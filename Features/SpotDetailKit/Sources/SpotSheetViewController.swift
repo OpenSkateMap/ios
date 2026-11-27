@@ -326,46 +326,24 @@ public final class SpotSheetViewController: UIViewController {
         view.setNeedsLayout()
     }
 
-    private func sendCheck(_ answer: SpotCheckView.Answer) {
+    private func sendCheck(_ answer: SpotCheckAnswer) {
         guard let spotID = checkSpotID, let fix = checkFix else {
             return
         }
-        let checkAnswer: SpotCheckAnswer =
-            switch answer {
-            case .skateable: .skateable
-            case .knobbed: .knobbed
-            case .gone: .gone
-            }
-        let location = SpotCheckLocation(
-            latitude: fix.coordinate.latitude,
-            longitude: fix.coordinate.longitude,
-            accuracy: fix.horizontalAccuracy,
-        )
         pageView.checkView.isSending = true
         Task { [weak self, contributor] in
             do {
-                _ = try await contributor.check(spotID, answer: checkAnswer, location: location)
+                _ = try await contributor.check(spotID, answer: answer, at: fix)
                 guard let self else {
                     return
                 }
                 if checkSpotID == spotID {
                     showCheck(false)
                 }
-                let line: String? =
-                    if checkAnswer.goesToCurators {
-                        isAdmin ? SpotDetailKitStrings.Spot.Check.applied : SpotDetailKitStrings.Spot.Check.sentToCurators
-                    } else {
-                        nil
-                    }
-                UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
-                await ToastView().show(.icon(
-                    predefinedIcon: .success,
-                    title: SpotDetailKitStrings.Spot.Check.done,
-                    subtitle: line,
-                ))
+                await SpotCheckView.confirm(answer, appliedAtOnce: isAdmin, from: view)
             } catch {
                 self?.pageView.checkView.isSending = false
-                ToastView.showFailure(SpotDetailKitStrings.Spot.Check.failed)
+                SpotCheckView.showFailure()
             }
         }
     }

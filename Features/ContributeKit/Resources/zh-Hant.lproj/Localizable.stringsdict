@@ -241,21 +241,6 @@
 			<string>%ld 張照片已上地圖</string>
 		</dict>
 	</dict>
-	<!-- The Curator Applications row's subtitle: how many wait. -->
-	<key>contribute.curatorApplications.waiting</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>other</key>
-			<string>%ld 份待處理</string>
-		</dict>
-	</dict>
 	<!-- On an application: the applicant's spots on the map in that city. -->
 	<key>contribute.curatorApplications.spots</key>
 	<dict>

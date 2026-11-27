@@ -527,6 +527,8 @@
 "celebration.level.title" = "लेवल %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "अब तक %1$@ और %2$@ मैप पर।";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "अब तक %@ मैप पर।";
 /* A streak headline. */
 "celebration.streak.four" = "लगातार चार हफ़्ते";
 "celebration.streak.fourMessage" = "इस महीने हर हफ़्ते मैप पर कुछ न कुछ।";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "मंज़ूर करें";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "आप %@ पर हैं। क्या अब भी स्केट करने लायक है?";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "जाँच दिया";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "यह क्यूरेटर के पास है।";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "स्पॉट पर अब यही दिखता है।";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "जाँच नहीं भेजी जा सकी";

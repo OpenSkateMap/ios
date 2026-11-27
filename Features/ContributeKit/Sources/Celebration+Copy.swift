@@ -5,13 +5,21 @@ extension Celebration {
     /// points they brought.
     func notice(spotsOnMap: Int, photosOnMap: Int) -> (title: String, line: String?) {
         let headline = moments.first
-        let others = moments.dropFirst().map { $0.title }
-        let quiet = Self.quietLine(quietApprovals)
-        let points = points > 0 ? ContributeKitStrings.Celebration.points(points) : nil
-        let line = [headline?.message(spotsOnMap: spotsOnMap, photosOnMap: photosOnMap)] + others.map(Optional.some)
-            + [quiet.map { $0 + "." }, points]
-        let text = line.compactMap(\.self).joined(separator: " ")
-        return (headline?.title ?? ContributeKitStrings.Celebration.Approved.title, text.isEmpty ? nil : text)
+        var lines = [headline?.message(spotsOnMap: spotsOnMap, photosOnMap: photosOnMap)].compactMap(\.self)
+        lines += moments.dropFirst().map(\.title)
+        if let quiet = Self.quietLine(quietApprovals) {
+            lines.append(quiet)
+        }
+        if points > 0 {
+            let points = ContributeKitStrings.Celebration.points(points)
+            lines = lines.isEmpty ? [points] : lines.dropLast() + [lines[lines.count - 1] + " " + points]
+        }
+        return (
+            headline?.title ?? ContributeKitStrings.Celebration.Approved.title,
+            lines.isEmpty
+                ? nil
+                : lines.joined(separator: "\n"),
+        )
     }
 
     /// "2 photos of Bercy and 1 fix at République": photos and fixes counted per spot, new spots by name.
@@ -79,10 +87,21 @@ extension Celebration.Moment {
         case .curator(nil): ContributeKitStrings.Celebration.Curator.messageNoCity
 
         case .level:
-            ContributeKitStrings.Celebration.Level.message(
-                ContributeKitStrings.Celebration.Count.spots(spotsOnMap),
-                ContributeKitStrings.Celebration.Count.photos(photosOnMap),
-            )
+            switch (spotsOnMap, photosOnMap) {
+            case (0, 0): nil
+
+            case (_, 0): ContributeKitStrings.Celebration.Level
+                .messageOneKind(ContributeKitStrings.Celebration.Count.spots(spotsOnMap))
+
+            case (0, _): ContributeKitStrings.Celebration.Level
+                .messageOneKind(ContributeKitStrings.Celebration.Count.photos(photosOnMap))
+
+            default:
+                ContributeKitStrings.Celebration.Level.message(
+                    ContributeKitStrings.Celebration.Count.spots(spotsOnMap),
+                    ContributeKitStrings.Celebration.Count.photos(photosOnMap),
+                )
+            }
 
         case .streak(4): ContributeKitStrings.Celebration.Streak.fourMessage
 

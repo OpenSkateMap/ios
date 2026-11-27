@@ -1,28 +1,23 @@
 import PinLayout
+public import SpotModelKit
 public import UIKit
 
 // MARK: - SpotCheckView
 
 /// "Still skateable?" at a spot: a line and three answers (Still Skateable, Knobbed, Gone), sharing a row or, at
-/// accessibility sizes, one under another. The spot sheet and Contribute's card both show it.
+/// accessibility sizes, one under another, and the toast once one went through. The spot sheet and Contribute's card
+/// both show it.
 public final class SpotCheckView: UIView {
-
-    // MARK: Types
-
-    public enum Answer: CaseIterable, Sendable {
-        case skateable
-        case knobbed
-        case gone
-    }
 
     // MARK: Static Properties
 
+    private static let answers: [SpotCheckAnswer] = [.skateable, .knobbed, .gone]
     private static let spacing: CGFloat = 8
     private static let buttonHeight: CGFloat = 40
 
     // MARK: Properties
 
-    public var onAnswer: ((Answer) -> Void)?
+    public var onAnswer: ((SpotCheckAnswer) -> Void)?
 
     /// While one is on its way the answers wait.
     public var isSending = false {
@@ -39,10 +34,11 @@ public final class SpotCheckView: UIView {
     // MARK: Lifecycle
 
     override public init(frame: CGRect) {
-        buttons = Answer.allCases.map { answer in
+        buttons = Self.answers.map { answer in
             var configuration = UIButton.Configuration.gray()
             configuration.title = answer.title
             configuration.cornerStyle = .capsule
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12)
             configuration.titleLineBreakMode = .byTruncatingTail
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
                 var attributes = attributes
@@ -57,7 +53,7 @@ public final class SpotCheckView: UIView {
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 0
         addSubview(titleLabel)
-        for (answer, button) in zip(Answer.allCases, buttons) {
+        for (answer, button) in zip(Self.answers, buttons) {
             button.addAction(UIAction { [weak self] _ in self?.onAnswer?(answer) }, for: .primaryActionTriggered)
             addSubview(button)
         }
@@ -80,6 +76,24 @@ public final class SpotCheckView: UIView {
         CGSize(width: size.width, height: layout(width: size.width))
     }
 
+    // MARK: Static Functions
+
+    /// A quiet success; a knobbed or gone answer says where it went: to the curators, or onto the spot at once.
+    public static func confirm(_ answer: SpotCheckAnswer, appliedAtOnce: Bool, from view: UIView) async {
+        let line: String? =
+            if answer.goesToCurators {
+                appliedAtOnce ? ComponentKitStrings.SpotCheck.applied : ComponentKitStrings.SpotCheck.sentToCurators
+            } else {
+                nil
+            }
+        UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
+        await ToastView().show(.icon(predefinedIcon: .success, title: ComponentKitStrings.SpotCheck.done, subtitle: line))
+    }
+
+    public static func showFailure() {
+        ToastView.showFailure(ComponentKitStrings.SpotCheck.failed)
+    }
+
     // MARK: Functions
 
     public func setTitle(_ title: String) {
@@ -93,17 +107,31 @@ public final class SpotCheckView: UIView {
             .start()
             .width(width)
             .sizeToFit(.width)
-        let stacks = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        let frames = RowLayout.frames(
-            for: buttons,
-            width: width,
-            spacing: Self.spacing,
-            stacks: stacks,
-            displayScale: traitCollection.displayScale,
-        ) { button, buttonWidth in
-            max(Self.buttonHeight, button.sizeThatFits(CGSize(width: buttonWidth, height: .greatestFiniteMagnitude)).height)
-        }
         let top = titleLabel.frame.maxY + 10
+        let fitted = buttons.map { $0.sizeThatFits(CGSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: .greatestFiniteMagnitude,
+        )) }
+        let room = width - Self.spacing * CGFloat(buttons.count - 1) - fitted.reduce(0) { $0 + ceil($1.width) }
+        // Answers share the row, each as wide as its title plus an even share of what's left; when a title wouldn't fit
+        // (a long language, a narrow phone) or at accessibility sizes, they stack.
+        let stacks = room < 0 || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        var frames = [CGRect]()
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        for (button, size) in zip(buttons, fitted) {
+            let buttonWidth = stacks ? width : ceil(size.width) + room / CGFloat(buttons.count)
+            let height = max(
+                Self.buttonHeight,
+                ceil(button.sizeThatFits(CGSize(width: buttonWidth, height: .greatestFiniteMagnitude)).height),
+            )
+            frames.append(CGRect(x: x, y: y, width: buttonWidth, height: height))
+            if stacks {
+                y += height + Self.spacing
+            } else {
+                x += buttonWidth + Self.spacing
+            }
+        }
         for (button, frame) in zip(buttons, frames) {
             button.pin
                 .top(top + frame.minY)
@@ -115,10 +143,10 @@ public final class SpotCheckView: UIView {
     }
 }
 
-extension SpotCheckView.Answer {
-    var title: String {
+extension SpotCheckAnswer {
+    fileprivate var title: String {
         switch self {
-        case .skateable: ComponentKitStrings.SpotCheck.skateable
+        case .skateable, .visited: ComponentKitStrings.SpotCheck.skateable
         case .knobbed: ComponentKitStrings.SpotCheck.knobbed
         case .gone: ComponentKitStrings.SpotCheck.gone
         }

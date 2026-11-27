@@ -527,6 +527,8 @@
 "celebration.level.title" = "Рівень %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "Поки на мапі: %1$@ і %2$@.";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "Поки на мапі: %@.";
 /* A streak headline. */
 "celebration.streak.four" = "Чотири тижні поспіль";
 "celebration.streak.fourMessage" = "Весь місяць щотижня щось на мапі.";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "Схвалити";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "Ви біля спота %@. Ще можна кататися?";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "Перевірено";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "Передано кураторам.";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "Тепер це видно на споті.";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "Не вдалося надіслати";

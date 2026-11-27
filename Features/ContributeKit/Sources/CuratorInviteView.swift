@@ -4,7 +4,7 @@ import PinLayout
 import UIKit
 
 /// The invitation to curate a city, with Apply; once applied, that it's with the admins.
-final class CuratorInviteCell: ContributeCardCell {
+final class CuratorInviteView: UIView {
 
     // MARK: Types
 
@@ -30,8 +30,8 @@ final class CuratorInviteCell: ContributeCardCell {
         messageLabel.numberOfLines = 0
         applyButton.configuration?.title = ContributeKitStrings.Contribute.CuratorInvite.apply
         applyButton.addAction(UIAction { [weak self] _ in self?.onApply?() }, for: .primaryActionTriggered)
-        card.addSubview(messageLabel)
-        card.addSubview(applyButton)
+        addSubview(messageLabel)
+        addSubview(applyButton)
     }
 
     @available(*, unavailable)
@@ -41,24 +41,14 @@ final class CuratorInviteCell: ContributeCardCell {
 
     // MARK: Overrides
 
-    override func layoutContent(width: CGFloat) -> CGFloat {
-        let padding = Self.padding
-        messageLabel.pin
-            .top(padding)
-            .start(padding)
-            .width(width)
-            .sizeToFit(.width)
-        guard !applyButton.isHidden else {
-            return messageLabel.frame.maxY - padding
-        }
-        let size = applyButton.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        applyButton.pin
-            .below(of: messageLabel)
-            .start(padding)
-            .width(min(ceil(size.width), width))
-            .height(max(36, ceil(size.height)))
-            .marginTop(12)
-        return applyButton.frame.maxY - padding
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        _ = layout(width: bounds.width)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: layout(width: size.width))
     }
 
     // MARK: Functions
@@ -76,4 +66,22 @@ final class CuratorInviteCell: ContributeCardCell {
         setNeedsLayout()
     }
 
+    private func layout(width: CGFloat) -> CGFloat {
+        messageLabel.pin
+            .top()
+            .start()
+            .width(width)
+            .sizeToFit(.width)
+        guard !applyButton.isHidden else {
+            return messageLabel.frame.maxY
+        }
+        let size = applyButton.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        applyButton.pin
+            .below(of: messageLabel)
+            .start()
+            .width(min(ceil(size.width), width))
+            .height(max(36, ceil(size.height)))
+            .marginTop(12)
+        return applyButton.frame.maxY
+    }
 }

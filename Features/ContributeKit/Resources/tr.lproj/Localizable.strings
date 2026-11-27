@@ -527,6 +527,8 @@
 "celebration.level.title" = "Seviye %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "Şimdiye kadar haritada %1$@ ve %2$@.";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "Şimdiye kadar haritada %@.";
 /* A streak headline. */
 "celebration.streak.four" = "Dört hafta üst üste";
 "celebration.streak.fourMessage" = "Bu ay her hafta haritada bir şey.";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "Onayla";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "%@ konumundasın. Hâlâ kayılabilir mi?";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "Kontrol edildi";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "Küratörlere gitti.";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "Spot artık bunu gösteriyor.";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "Gönderilemedi";

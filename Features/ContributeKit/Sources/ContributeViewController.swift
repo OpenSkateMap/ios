@@ -50,7 +50,7 @@ public final class ContributeViewController: UIViewController {
     /// The tab's rows beyond Near You and Your Spots, compared as one to reconfigure only what changed.
     private struct Extras: Equatable {
         var statsRow: StatsRow?
-        var curatorCard: CuratorInviteCell.Content?
+        var curatorCard: CuratorInviteView.Content?
         var atSpot: ContributeModel.AtSpot?
         var showsCuratorApplications = false
     }
@@ -86,6 +86,8 @@ public final class ContributeViewController: UIViewController {
     private var celebration = CelebrationState.idle
     /// One burst a foreground session, whatever earns it.
     private var hasBurstConfetti = false
+    /// What the last comparison was made from, so an unchanged pass compares nothing.
+    private var lastCelebrated: Celebration.Input?
     private var watchingBackground: Task<Void, Never>?
 
     // MARK: Lifecycle
@@ -462,21 +464,23 @@ public final class ContributeViewController: UIViewController {
             }
             cell.configure(with: row)
         }
-        let curatorCell = UICollectionView.CellRegistration<CuratorInviteCell, Item> { [weak self] cell, _, _ in
+        let curatorCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let content = self?.extras.curatorCard else {
                 return
             }
-            cell.configure(with: content)
-            cell.onApply = { [weak self] in self?.applyToCurate() }
+            let invite = cell.content { CuratorInviteView() }
+            invite.configure(with: content)
+            invite.onApply = { [weak self] in self?.applyToCurate() }
         }
-        let checkCell = UICollectionView.CellRegistration<SpotCheckCell, Item> { [weak self] cell, _, _ in
+        let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let here = self?.extras.atSpot else {
                 return
             }
-            cell.checkView.setTitle(ContributeKitStrings.Contribute.Check.title(here.spot.title))
-            cell.checkView.isSending = false
-            cell.checkView.onAnswer = { [weak self, weak cell] answer in
-                cell?.checkView.isSending = true
+            let check = cell.content { SpotCheckView() }
+            check.setTitle(ContributeKitStrings.Contribute.Check.title(here.spot.title))
+            check.isSending = false
+            check.onAnswer = { [weak self, weak check] answer in
+                check?.isSending = true
                 self?.check(answer, at: here)
             }
         }
@@ -666,36 +670,17 @@ public final class ContributeViewController: UIViewController {
         present(sheet, animated: true)
     }
 
-    private func check(_ answer: SpotCheckView.Answer, at here: ContributeModel.AtSpot) {
-        let checkAnswer: SpotCheckAnswer =
-            switch answer {
-            case .skateable: .skateable
-            case .knobbed: .knobbed
-            case .gone: .gone
-            }
+    private func check(_ answer: SpotCheckAnswer, at here: ContributeModel.AtSpot) {
         Task { [model] in
             do {
-                _ = try await model.check(checkAnswer, at: here)
-                let line: String? =
-                    if checkAnswer.goesToCurators {
-                        model.isAdmin
-                            ? ContributeKitStrings.Contribute.Check.applied
-                            : ContributeKitStrings.Contribute.Check.sentToCurators
-                    } else {
-                        nil
-                    }
-                UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
-                await ToastView().show(.icon(
-                    predefinedIcon: .success,
-                    title: ContributeKitStrings.Contribute.Check.done,
-                    subtitle: line,
-                ))
+                _ = try await model.check(answer, at: here)
+                await SpotCheckView.confirm(answer, appliedAtOnce: model.isAdmin, from: view)
             } catch {
-                ToastView.showFailure(ContributeKitStrings.Contribute.Check.failed)
+                SpotCheckView.showFailure()
                 setNeedsUpdateProperties()
                 if let path = dataSource?.indexPath(for: .check),
-                   let cell = collectionView.cellForItem(at: path) as? SpotCheckCell {
-                    cell.checkView.isSending = false
+                   let check = (collectionView.cellForItem(at: path) as? ContributeCardCell)?.content as? SpotCheckView {
+                    check.isSending = false
                 }
             }
         }
@@ -704,10 +689,11 @@ public final class ContributeViewController: UIViewController {
     /// Compares the latest stats and history with what was announced, once the tab is on screen: one notice for
     /// whatever landed together, and the confetti once a foreground session for the moments that earn it.
     private func celebrateIfNeeded() {
-        guard mode == .tab, isOnScreen, celebration == .idle, let input = model.celebrationInput else {
+        guard mode == .tab, isOnScreen, celebration == .idle, let input = model.celebrationInput, input != lastCelebrated else {
             return
         }
         celebration = .evaluating
+        lastCelebrated = input
         Task { [weak self, model] in
             let found = await model.celebrate(input)
             guard let self else {
@@ -726,17 +712,17 @@ public final class ContributeViewController: UIViewController {
     private func announce(_ celebration: Celebration) {
         let counts = model.onTheMap
         let notice = celebration.notice(spotsOnMap: counts.spots, photosOnMap: counts.photos)
-        let toast = ToastView()
-        Task { await toast.show(.icon(predefinedIcon: .success, title: notice.title, subtitle: notice.line), for: .seconds(5)) }
+        Task { await ToastView().show(
+            .icon(predefinedIcon: .success, title: notice.title, subtitle: notice.line),
+            for: .seconds(5),
+        ) }
         guard celebration.moments.first?.isConfetti == true, !hasBurstConfetti else {
             UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
             return
         }
         hasBurstConfetti = true
-        // The toast joins its window as it starts showing, on the task above.
-        Task { @MainActor in
-            ConfettiView.burst(from: toast.window == nil ? view : toast)
-        }
+        // From under where the toast lands: the toast itself starts above the screen as it drops in.
+        ConfettiView.burst(from: navigationController?.navigationBar ?? view)
     }
 
     private func goBack(_ action: YourSpot.WayBack.Action) {

@@ -75,3 +75,11 @@
 "spotCheck.knobbed" = "Con knob";
 /* A button at a spot: it isn't there any more. */
 "spotCheck.gone" = "Non c'è più";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Controllato";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "Ora tocca ai curatori.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "Lo spot ora lo indica.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Impossibile inviare";

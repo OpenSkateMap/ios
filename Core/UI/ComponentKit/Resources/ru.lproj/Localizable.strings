@@ -75,3 +75,11 @@
 "spotCheck.knobbed" = "Со стопперами";
 /* A button at a spot: it isn't there any more. */
 "spotCheck.gone" = "Больше нет";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Проверено";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "Передано кураторам.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "Теперь это видно на споте.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Не удалось отправить";

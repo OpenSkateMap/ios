@@ -160,8 +160,15 @@ public final class ContributorSession {
         }
     }
 
-    /// Sends a check and remembers it; a knobbed or gone report's edit lands in the history.
-    public func check(_ spotID: String, answer: SpotCheckAnswer, location: SpotCheckLocation?) async throws -> SpotCheckResult {
+    /// Sends a check with the fix it was made at and remembers it; a knobbed or gone report's edit lands in the history.
+    public func check(_ spotID: String, answer: SpotCheckAnswer, at fix: CLLocation?) async throws -> SpotCheckResult {
+        let location = fix.map {
+            SpotCheckLocation(
+                latitude: $0.coordinate.latitude,
+                longitude: $0.coordinate.longitude,
+                accuracy: $0.horizontalAccuracy,
+            )
+        }
         let result = try await api.check(spotID, answer, location)
         let check = MySpotCheck(spotID: spotID, answer: answer.rawValue, checkedAt: now())
         try await database.write { db in
@@ -212,7 +219,6 @@ public final class ContributorSession {
             try CuratorApplicationSent.find(accountID).delete().execute(db)
         }
     }
-
 }
 
 // MARK: - HistoryStamp

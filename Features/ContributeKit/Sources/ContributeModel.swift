@@ -81,7 +81,7 @@ final class ContributeModel {
         StatsRow(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
     }
 
-    var curatorCard: CuratorInviteCell.Content? {
+    var curatorCard: CuratorInviteView.Content? {
         guard let account = authSession.account, account.role == .user else {
             return nil
         }
@@ -189,12 +189,7 @@ final class ContributeModel {
     }
 
     func check(_ answer: SpotCheckAnswer, at here: AtSpot) async throws -> SpotCheckResult {
-        let location = SpotCheckLocation(
-            latitude: here.fix.coordinate.latitude,
-            longitude: here.fix.coordinate.longitude,
-            accuracy: here.fix.horizontalAccuracy,
-        )
-        let result = try await contributor.check(here.spot.id, answer: answer, location: location)
+        let result = try await contributor.check(here.spot.id, answer: answer, at: here.fix)
         atSpot = nil
         return result
     }
@@ -205,8 +200,14 @@ final class ContributeModel {
     }
 
     /// What's new since the last announcement, stored as announced at once, so nothing is celebrated twice.
+    /// An approval can land before the stats that pay for it, so stats are fetched once more before announcing one.
     func celebrate(_ input: Celebration.Input) async -> Celebration? {
         let mark = await contributor.celebrationMark()
+        var input = input
+        if let mark, input.approvals.contains(where: { !mark.approvedIDs.contains($0.id) }) {
+            await contributor.refresh()
+            input = celebrationInput ?? input
+        }
         let (celebration, next) = Celebration.evaluate(input, since: mark)
         await contributor.saveCelebrationMark(next)
         if input.role != "user" {

@@ -527,6 +527,8 @@
 "celebration.level.title" = "等級 %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "目前已有 %1$@和 %2$@上地圖。";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "目前已有 %@上地圖。";
 /* A streak headline. */
 "celebration.streak.four" = "連續四週";
 "celebration.streak.fourMessage" = "這個月每週都有東西上地圖。";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "核准";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "你在 %@。還能滑嗎？";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "已確認";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "已交給審核員。";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "場地資訊已更新。";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "無法傳送";

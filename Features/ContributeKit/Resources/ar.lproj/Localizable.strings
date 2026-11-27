@@ -527,6 +527,8 @@
 "celebration.level.title" = "المستوى %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "%1$@ و%2$@ على الخريطة حتى الآن.";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "%@ على الخريطة حتى الآن.";
 /* A streak headline. */
 "celebration.streak.four" = "أربعة أسابيع متتالية";
 "celebration.streak.fourMessage" = "شيء على الخريطة كل أسبوع هذا الشهر.";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "قبول";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "أنت في %@. هل لا يزال صالحًا للتزلج؟";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "تم التحقق";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "إنه لدى المشرفين.";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "السبوت يقول ذلك الآن.";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "تعذّر إرسال التحقق";

@@ -86,7 +86,7 @@ struct ContributorSessionTests {
         let fix = Self.fix(metresNorth: 20, accuracy: 10)
 
         #expect(await session.shouldAskForCheck("spot", latitude: Self.spot.latitude, longitude: Self.spot.longitude, fix: fix))
-        _ = try await session.check("spot", answer: .skateable, location: nil)
+        _ = try await session.check("spot", answer: .skateable, at: fix)
         #expect(await !session.shouldAskForCheck("spot", latitude: Self.spot.latitude, longitude: Self.spot.longitude, fix: fix))
         try await database.write { db in
             let weekAgo = Self.now.addingTimeInterval(-8 * 24 * 60 * 60)

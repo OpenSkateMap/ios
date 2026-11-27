@@ -75,3 +75,11 @@
 "spotCheck.knobbed" = "नॉब लगे हैं";
 /* A button at a spot: it isn't there any more. */
 "spotCheck.gone" = "अब नहीं रहा";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "जाँच दिया";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "यह क्यूरेटर के पास है।";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "स्पॉट पर अब यही दिखता है।";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "जाँच नहीं भेजी जा सकी";

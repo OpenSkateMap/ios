@@ -1,4 +1,3 @@
-public import Foundation
 public import SQLiteData
 
 /// The account's points, level and weeks as the server last computed them; `id` is the account's.

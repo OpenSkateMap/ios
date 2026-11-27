@@ -3,20 +3,6 @@ import Foundation
 public import OpenAPIRuntime
 public import SpotModelKit
 
-// MARK: - SpotCheckAnswer
-
-public enum SpotCheckAnswer: String, CaseIterable, Sendable {
-    case skateable
-    case visited
-    case knobbed
-    case gone
-
-    /// Knobbed and gone go to curators as an edit; the others confirm at once.
-    public var goesToCurators: Bool {
-        self == .knobbed || self == .gone
-    }
-}
-
 // MARK: - SpotCheckLocation
 
 public struct SpotCheckLocation: Equatable, Sendable {

@@ -527,6 +527,8 @@
 "celebration.level.title" = "Nível %ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "%1$@ e %2$@ no mapa até agora.";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "%@ no mapa até agora.";
 /* A streak headline. */
 "celebration.streak.four" = "Quatro semanas seguidas";
 "celebration.streak.fourMessage" = "Algo no mapa toda semana este mês.";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "Aprovar";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "Você está em %@. Ainda dá pra andar?";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "Conferido";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "Está com os curadores.";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "O pico já mostra isso.";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "Não foi possível enviar";

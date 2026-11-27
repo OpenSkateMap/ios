@@ -2,16 +2,19 @@ import ComponentKit
 import PinLayout
 import UIKit
 
-/// A card in Contribute's list on the screen's margins: the curator invite and the check at a spot.
+/// A card in Contribute's list on the screen's margins, around one view sized by its `sizeThatFits`: the curator
+/// invite and the check at a spot.
 final class ContributeCardCell: UICollectionViewListCell {
 
     // MARK: Static Properties
 
-    static let padding: CGFloat = 16
+    private static let padding: CGFloat = 16
 
     // MARK: Properties
 
-    let card = UIView()
+    private(set) var content: UIView?
+
+    private let card = UIView()
 
     // MARK: Lifecycle
 
@@ -35,32 +38,45 @@ final class ContributeCardCell: UICollectionViewListCell {
     override func layoutSubviews() {
         super.layoutSubviews()
 
-        _ = layoutCard(width: contentView.bounds.width)
+        _ = layout(width: contentView.bounds.width)
     }
 
     override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
         -> UICollectionViewLayoutAttributes {
         let fitted = attributes.copy() as? UICollectionViewLayoutAttributes ?? attributes
-        fitted.size.height = layoutCard(width: attributes.size.width)
+        fitted.size.height = layout(width: attributes.size.width)
         return fitted
     }
 
     // MARK: Functions
 
-    /// Lays out the card's content for `width` inside the padding and returns its height.
-    func layoutContent(width _: CGFloat) -> CGFloat {
-        0
+    /// The card's view, made once per cell: the same kind comes back on reuse.
+    func content<View: UIView>(_ make: () -> View) -> View {
+        if let view = content as? View {
+            return view
+        }
+        content?.removeFromSuperview()
+        let view = make()
+        card.addSubview(view)
+        content = view
+        return view
     }
 
-    private func layoutCard(width: CGFloat) -> CGFloat {
+    private func layout(width: CGFloat) -> CGFloat {
         let margins = contentView.layoutMargins
         let inner = max(width - margins.left - margins.right, 0)
-        let height = layoutContent(width: inner - Self.padding * 2) + Self.padding * 2
+        let contentWidth = max(inner - Self.padding * 2, 0)
+        let contentHeight = content?.sizeThatFits(CGSize(width: contentWidth, height: .greatestFiniteMagnitude)).height ?? 0
         card.pin
             .top(6)
             .start(margins)
             .width(inner)
-            .height(height)
-        return height + 12
+            .height(contentHeight + Self.padding * 2)
+        content?.pin
+            .top(Self.padding)
+            .start(Self.padding)
+            .width(contentWidth)
+            .height(contentHeight)
+        return card.frame.maxY + 6
     }
 }

@@ -75,3 +75,11 @@
 "spotCheck.knobbed" = "装了防滑块";
 /* A button at a spot: it isn't there any more. */
 "spotCheck.gone" = "已经没了";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "已确认";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "已交给审核员。";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "场地信息已更新。";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "无法发送";

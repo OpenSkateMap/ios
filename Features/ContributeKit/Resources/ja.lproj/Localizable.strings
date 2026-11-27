@@ -527,6 +527,8 @@
 "celebration.level.title" = "レベル%ld";
 /* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
 "celebration.level.message" = "これまでに%1$@と%2$@が地図に。";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "これまでに%@が地図に。";
 /* A streak headline. */
 "celebration.streak.four" = "4週連続";
 "celebration.streak.fourMessage" = "今月は毎週なにかを地図に。";
@@ -612,11 +614,3 @@
 "reviewQueue.note.confirm" = "承認";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "%@にいます。まだ滑れる？";
-/* A toast after a check from Contribute's card. */
-"contribute.check.done" = "チェックしました";
-/* Under the toast when Knobbed or Gone went to the curators. */
-"contribute.check.sentToCurators" = "キュレーターに届きました。";
-/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
-"contribute.check.applied" = "スポットに反映されました。";
-/* A failure toast when a check didn't go through. */
-"contribute.check.failed" = "送信できませんでした";

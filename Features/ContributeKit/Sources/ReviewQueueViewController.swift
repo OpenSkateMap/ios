@@ -301,7 +301,14 @@ final class ReviewQueueViewController: UIViewController {
     }
 
     private func approveTopCard(note: String? = nil) {
-        guard let id = topCard?.id, !model.isDeciding(id) else {
+        if let id = topCard?.id {
+            approve(id, note: note)
+        }
+    }
+
+    /// Only while `id` is still on top: a note is for the card it was written over.
+    private func approve(_ id: ReviewCard.ID, note: String?) {
+        guard topCard?.id == id, !model.isDeciding(id) else {
             return
         }
         UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
@@ -333,7 +340,7 @@ final class ReviewQueueViewController: UIViewController {
     }
 
     private func writeNote() {
-        guard topCard != nil else {
+        guard let id = topCard?.id else {
             return
         }
         let editor = SheetTextEditorView(
@@ -349,7 +356,7 @@ final class ReviewQueueViewController: UIViewController {
             confirmTitle: ContributeKitStrings.ReviewQueue.Note.confirm,
         ) { [weak self, editor] in
             let note = editor.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            self?.approveTopCard(note: note.isEmpty ? nil : note)
+            self?.approve(id, note: note.isEmpty ? nil : note)
         }
         present(sheet, animated: true) { _ = editor.becomeFirstResponder() }
     }

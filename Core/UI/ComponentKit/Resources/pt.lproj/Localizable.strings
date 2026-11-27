@@ -75,3 +75,11 @@
 "spotCheck.knobbed" = "Com stoppers";
 /* A button at a spot: it isn't there any more. */
 "spotCheck.gone" = "Não existe mais";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Conferido";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "Está com os curadores.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "O pico já mostra isso.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Não foi possível enviar";
