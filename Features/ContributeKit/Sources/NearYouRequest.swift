@@ -103,11 +103,14 @@ nonisolated struct NearYou: Equatable, Sendable {
     /// The one true thing a card says about what the spot is missing, the most useful first.
     enum Ask: Equatable, Sendable {
         case noPhoto
+        case onePhoto
         case noObstacles
 
         init?(_ spot: SpotIndex) {
             if spot.coverKey == nil {
                 self = .noPhoto
+            } else if spot.photoCount == 1 {
+                self = .onePhoto
             } else if spot.obstacles.isEmpty {
                 self = .noObstacles
             } else {

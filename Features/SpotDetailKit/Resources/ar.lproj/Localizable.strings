@@ -110,3 +110,18 @@
 "spot.delete.failed" = "تعذّر حذف السبوت";
 "spot.delete.question" = "لماذا يُحذف هذا السبوت؟";
 "spot.delete.footer" = "سيُزال من الخريطة للجميع مع صوره وفيديوهاته. سيرى من أضافه السبب الذي تختاره.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "أنت هنا. هل لا يزال صالحًا للتزلج؟";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "تم التحقق";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "إنه لدى المشرفين.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "السبوت يقول ذلك الآن.";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "تعذّر إرسال التحقق";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "تم التحقق %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "لا يراها غيرك حتى تتم مراجعتها";

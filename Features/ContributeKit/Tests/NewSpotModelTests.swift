@@ -168,7 +168,7 @@ struct NewSpotModelTests {
         let cards = [Self.card("top"), Self.card("opened")]
         var api = ReviewAPIManager.preview
         api.queue = { _, _ in ReviewQueue(cityIDs: nil, cards: cards) }
-        api.approve = { id, edits, seen in
+        api.approve = { id, edits, seen, _ in
             report.yield((id, edits))
             for await succeeds in answers {
                 guard succeeds else {
@@ -212,7 +212,7 @@ struct NewSpotModelTests {
         let (sent, report) = AsyncStream.makeStream(of: Date.self)
         var api = ReviewAPIManager.preview
         api.queue = { _, _ in ReviewQueue(cityIDs: nil, cards: [resent]) }
-        api.approve = { _, _, seen in
+        api.approve = { _, _, seen, _ in
             report.yield(seen)
             throw ReviewAPIError.conflict("changed")
         }
@@ -249,7 +249,7 @@ struct NewSpotModelTests {
         let card = Self.card("a")
         var api = ReviewAPIManager.preview
         api.queue = { _, _ in ReviewQueue(cityIDs: nil, cards: [card]) }
-        api.approve = { _, _, _ in throw ReviewAPIError.forbidden("The new pin is outside the cities you review") }
+        api.approve = { _, _, _, _ in throw ReviewAPIError.forbidden("The new pin is outside the cities you review") }
         let review = ReviewSession(api: api)
         await review.load()
         try await withModel(review: review, make: { NewSpotModel(reviewing: card) }) { model in
@@ -277,7 +277,7 @@ struct NewSpotModelTests {
             }
             throw ReviewAPIError.offline
         }
-        api.approve = { _, _, _ in throw ReviewAPIError.forbidden("The new pin is outside the cities you review") }
+        api.approve = { _, _, _, _ in throw ReviewAPIError.forbidden("The new pin is outside the cities you review") }
         let review = ReviewSession(api: api)
         await review.load()
         try await withModel(review: review, make: { NewSpotModel(reviewing: card) }) { model in

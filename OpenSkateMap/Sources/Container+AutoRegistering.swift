@@ -74,6 +74,7 @@ extension Container: @retroactive AutoRegistering {
                         await Container.shared.clipCache().removeAll()
                         await Container.shared.syncEngine().reset()
                         await Container.shared.contributionsOutbox().reset()
+                        await ContributorSession.reset(Container.shared.database())
                         await Container.shared.collectionsSync().reset()
                         await Container.shared.peopleStore().reset()
                         await Container.shared.reviewQueueStore().clear()

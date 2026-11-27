@@ -8,13 +8,20 @@ public struct LocationManager: Sendable {
     public var isAuthorized: @Sendable () -> Bool
     /// The last fix the system has, possibly from an earlier launch, without waiting for a new one; nil unless allowed.
     public var lastLocation: @Sendable () -> CLLocationCoordinate2D?
+    /// A fresh fix with its accuracy and time, for what has to know how good the fix is (a check at a spot).
+    public var currentFix: @Sendable () async throws -> CLLocation
 
     public init(currentLocation: @escaping @Sendable () async throws -> CLLocationCoordinate2D,
                 isAuthorized: @escaping @Sendable () -> Bool,
-                lastLocation: @escaping @Sendable () -> CLLocationCoordinate2D?) {
+                lastLocation: @escaping @Sendable () -> CLLocationCoordinate2D?,
+                currentFix: (@Sendable () async throws -> CLLocation)? = nil) {
         self.currentLocation = currentLocation
         self.isAuthorized = isAuthorized
         self.lastLocation = lastLocation
+        self.currentFix = currentFix ?? {
+            let coordinate = try await currentLocation()
+            return CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        }
     }
 }
 
@@ -26,10 +33,20 @@ public enum LocationError: Error, Equatable, Sendable {
 }
 
 extension LocationManager {
+    public static let live = LocationManager {
+        try await liveFix().coordinate
+    } isAuthorized: {
+        [.authorizedWhenInUse, .authorizedAlways].contains(CLLocationManager().authorizationStatus)
+    } lastLocation: {
+        CLLocationManager().location?.coordinate
+    } currentFix: {
+        try await liveFix()
+    }
+
     /// Updates keep coming without a location while there's no fix, so it gives up after `fixTimeout`, counted from
     /// when the permission prompt is answered: time spent reading it isn't time spent waiting for a fix.
-    public static let live = LocationManager {
-        try await withThrowingTaskGroup(of: CLLocationCoordinate2D.self) { group in
+    private static func liveFix() async throws -> CLLocation {
+        try await withThrowingTaskGroup(of: CLLocation.self) { group in
             let (decided, decide) = AsyncStream<Void>.makeStream()
             if CLLocationManager().authorizationStatus != .notDetermined {
                 decide.yield()
@@ -48,7 +65,7 @@ extension LocationManager {
                         decide.yield()
                     }
                     if let location = update.location {
-                        return location.coordinate
+                        return location
                     }
                 }
                 throw LocationError.unavailable
@@ -61,15 +78,11 @@ extension LocationManager {
                 throw LocationError.unavailable
             }
             defer { group.cancelAll() }
-            guard let coordinate = try await group.next() else {
+            guard let location = try await group.next() else {
                 throw LocationError.unavailable
             }
-            return coordinate
+            return location
         }
-    } isAuthorized: {
-        [.authorizedWhenInUse, .authorizedAlways].contains(CLLocationManager().authorizationStatus)
-    } lastLocation: {
-        CLLocationManager().location?.coordinate
     }
 
     private static let fixTimeout = Duration.seconds(15)

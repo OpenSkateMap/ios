@@ -47,6 +47,12 @@ struct YourSpot: Identifiable, Equatable, Sendable {
     let spotID: String?
     let date: Date
     let isUnsent: Bool
+    /// The approving curator's word.
+    var reviewNote: String?
+    /// The photos it adds: on the spot once approved, its uploads before.
+    var photoCount = 0
+    var firstPhotos = false
+    var isCover = false
 
 }
 

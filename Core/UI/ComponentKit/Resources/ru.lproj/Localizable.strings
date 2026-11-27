@@ -68,3 +68,10 @@
 "spotRemoval.notASpot.explanation" = "Это не скейт-спот";
 "spotRemoval.other.title" = "Другое";
 "spotRemoval.other.explanation" = "Кураторы убрали его с карты";
+
+/* A button at a spot: it's still there and still skateable. */
+"spotCheck.skateable" = "Ещё можно кататься";
+/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Со стопперами";
+/* A button at a spot: it isn't there any more. */
+"spotCheck.gone" = "Больше нет";

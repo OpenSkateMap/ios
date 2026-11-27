@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "添加照片";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "查看全部";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "等级 %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "距等级 %2$ld 还差 %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@ 的场地 %1$ld/%2$ld";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "这周还没结束";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "跳过也没关系，休息周会补上。";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "新的一周";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "说明积分和周数的规则";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "积分和周数";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "审核员把你提交的内容放上地图后才会得到积分。等级只是记录，不会解锁任何东西。";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "知道了";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "新场地：25";
+"contribute.stats.explainer.spot.message" = "审核员放上地图后。";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "照片或片段：5";
+"contribute.stats.explainer.photo.message" = "场地的首批照片 +10。每个场地最多计 3 张。";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "视频链接：10";
+"contribute.stats.explainer.video.message" = "每个场地最多 2 个。";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "修正：5";
+"contribute.stats.explainer.fix.message" = "同一周内对同一场地的修改只计一次。";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "确认：2";
+"contribute.stats.explainer.check.message" = "在场地现场，每个场地每周一次。";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "这一周就算数";
+"contribute.stats.explainer.week.message" = "只要提交任何内容。连续四周可存一周休息，最多两周，会自动使用。";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "你上地图了";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ 已上线，署着你的名字。";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ 上地图了";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "已上地图";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "等级 %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "目前已有 %1$@和 %2$@上地图。";
+/* A streak headline. */
+"celebration.streak.four" = "连续四周";
+"celebration.streak.fourMessage" = "这个月每周都有东西上地图。";
+/* A streak headline. */
+"celebration.streak.eight" = "连续八周";
+/* A streak headline. */
+"celebration.streak.twelve" = "连续十二周";
+"celebration.streak.twelveMessage" = "整整一个季度。";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "连续半年";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "连续一年";
+"celebration.streak.yearMessage" = "52 周，每周都在地图上。";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "你成为 %@ 的审核员了";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ 的新场地和照片会交给你审核。";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "你成为审核员了";
+"celebration.curator.messageNoCity" = "你所在城市的新场地和照片会交给你审核。";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@ 的 %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@ 的 %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "“%@”· 审核员";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "“%@”";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "这个场地的第一批照片";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "你的照片是封面";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "目前只有一张照片";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "你已经把 %2$@ 的 %1$ld 个场地放上地图。想帮忙审核新提交的内容吗？";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "申请";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "你审核 %@ 场地的申请正在等待管理员处理。";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "帮忙审核 %@";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "审核员会在新场地、修改和照片上地图前逐一查看。管理员会阅读每份申请。";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "想告诉管理员的话（可选）";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "发送申请";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "无法发送申请";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "审核员申请";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "没有待处理的申请";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "批准";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "拒绝";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "无法提交决定";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "无法加载申请";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "批准并留言";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "角度很棒";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "终于有这里的照片了";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "好发现";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "写留言…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "给提交者的留言";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "对方会在批准通知里看到，署名“审核员”。";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "简短友善";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "批准";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "你在 %@。还能滑吗？";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "已确认";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "已交给审核员。";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "场地信息已更新。";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "无法发送";

@@ -24,6 +24,11 @@ final class SpotPageView: UIView {
     private static let topInset: CGFloat = 20
     private static let bottomInset: CGFloat = 32
     private static let minimumCoverHeight: CGFloat = 150
+    private static let relativeDate: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        return formatter
+    }()
 
     // MARK: Computed Properties
 
@@ -42,6 +47,7 @@ final class SpotPageView: UIView {
             (titleLabel, Self.titleSpacing),
             (metaLabel, Self.metaSpacing),
             (tiles, Self.tilesSpacing),
+            (checkView, 20),
             (location, 28),
             (obstacles, 28),
             (about, 28),
@@ -90,6 +96,8 @@ final class SpotPageView: UIView {
     }
 
     let tiles = ActionTilesView()
+    /// "You're here. Still skateable?", shown by the sheet only at the spot.
+    let checkView = SpotCheckView()
     let addedByButton = UIButton(configuration: .plain())
     let mapCard = SpotMapCardView()
     let videosSection = SpotVideosSectionView(loader: Container.shared.imageLoader())
@@ -170,6 +178,8 @@ final class SpotPageView: UIView {
         }
         addVideoButton.configuration = addVideo
 
+        checkView.isHidden = true
+        checkView.setTitle(SpotDetailKitStrings.Spot.Check.title)
         for row in pageRows {
             stack.add(row.view, spacingBefore: row.spacingBefore)
         }
@@ -215,8 +225,12 @@ final class SpotPageView: UIView {
         )
         ratingView.isHidden = spot.isPrivate
         let condition = spot.condition == .skateable ? nil : spot.condition.title
-        metaLabel.text = [spot.kind.title, page.city?.localizedName, condition].compactMap(\.self).joined(separator: " · ")
-        cover.show(spot, photos: page.photos, scale: displayScale)
+        let checked = detail?.lastCheckedAt.map {
+            SpotDetailKitStrings.Spot.checked(Self.relativeDate.localizedString(for: $0, relativeTo: Date()))
+        }
+        metaLabel.text = [spot.kind.title, page.city?.localizedName, condition, checked].compactMap(\.self)
+            .joined(separator: " · ")
+        cover.show(spot, photos: page.photos, pending: page.myPendingPhotoKeys, scale: displayScale)
 
         mapCard.show(CLLocationCoordinate2D(latitude: spot.latitude, longitude: spot.longitude))
         addressLabel.text = address ?? page.city?.localizedName ?? SpotDetailKitStrings.Spot.findingAddress

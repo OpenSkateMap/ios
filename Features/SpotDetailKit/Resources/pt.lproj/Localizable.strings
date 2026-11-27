@@ -110,3 +110,18 @@
 "spot.delete.failed" = "Não foi possível apagar o pico";
 "spot.delete.question" = "Por que este pico vai ser apagado?";
 "spot.delete.footer" = "Ele sai do mapa para todos, com as fotos e os vídeos. Quem adicionou vê o motivo que você escolher.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Você está aqui. Ainda dá pra andar?";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "Conferido";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "Está com os curadores.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "O pico já mostra isso.";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "Não foi possível enviar";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "Conferido %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Só você vê até ser conferido";

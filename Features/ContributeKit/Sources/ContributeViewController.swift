@@ -1,3 +1,4 @@
+import AccountKit
 import AppLinkKit
 import ComponentKit
 import ContributionsKit
@@ -19,22 +20,45 @@ public final class ContributeViewController: UIViewController {
     }
 
     private nonisolated enum Section: Hashable {
+        case check
         case nearYou
         case hero
+        case curator
         case ways
+        case stats
         case yourSpots
     }
 
     private nonisolated enum Item: Hashable {
+        case check
         case nearYou(SpotIndex.ID)
         case noNearYou
         case hero
+        case curatorInvite
         case reviewQueue
+        case curatorApplications
+        case stats
         case noSpots
         case spot(YourSpot.ID)
     }
 
+    private enum CelebrationState: Equatable {
+        case idle
+        case evaluating
+    }
+
+    /// The tab's rows beyond Near You and Your Spots, compared as one to reconfigure only what changed.
+    private struct Extras: Equatable {
+        var statsRow: StatsRow?
+        var curatorCard: CuratorInviteCell.Content?
+        var atSpot: ContributeModel.AtSpot?
+        var showsCuratorApplications = false
+    }
+
     // MARK: Static Properties
+
+    /// Sections that are a single card or row, without a header.
+    private static let headerless: Set<Section> = [.check, .hero, .curator, .stats]
 
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
@@ -57,6 +81,12 @@ public final class ContributeViewController: UIViewController {
     private var hasMoreSpots = false
     private var hero = ContributeHeroView.Content(headline: "", message: "")
     private var reviewSubtitle = ""
+    private var extras = Extras()
+    private var isOnScreen = false
+    private var celebration = CelebrationState.idle
+    /// One burst a foreground session, whatever earns it.
+    private var hasBurstConfetti = false
+    private var watchingBackground: Task<Void, Never>?
 
     // MARK: Lifecycle
 
@@ -69,6 +99,14 @@ public final class ContributeViewController: UIViewController {
 
         setupViews()
         dataSource = makeDataSource()
+        if mode == .tab {
+            model.startStats()
+            watchingBackground = Task { [weak self] in
+                for await _ in NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification) {
+                    self?.hasBurstConfetti = false
+                }
+            }
+        }
         // The row tiles are images drawn at the text size.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             guard let dataSource = self.dataSource else {
@@ -90,11 +128,17 @@ public final class ContributeViewController: UIViewController {
             return
         }
         Task { await model.loadReviewQueue() }
-        Task { await model.loadNearYou() }
+        Task { [model] in
+            await model.loadNearYou()
+            await model.findSpotHere()
+        }
     }
 
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+
+        isOnScreen = true
+        celebrateIfNeeded()
 
         #if DEBUG
         if mode == .tab, ProcessInfo.processInfo.arguments.contains("-OSMConfetti") {
@@ -102,6 +146,12 @@ public final class ContributeViewController: UIViewController {
             ConfettiView.burst(from: hero?.hero ?? view)
         }
         #endif
+    }
+
+    override public func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+
+        isOnScreen = false
     }
 
     override public func viewDidLayoutSubviews() {
@@ -116,14 +166,28 @@ public final class ContributeViewController: UIViewController {
 
         if mode == .tab {
             navigationItem.subtitle = Self.summaryText(for: model.summary)
+            celebrateIfNeeded()
         }
+        let extras = mode == .tab
+            ? Extras(
+                statsRow: model.statsRow,
+                curatorCard: model.curatorCard,
+                atSpot: model.atSpot,
+                showsCuratorApplications: model.isAdmin,
+            )
+            : Extras()
         apply(
+            extras: extras,
             model.spots,
             nearYou: model.nearYou,
             hero: Self.heroContent(for: model.summary),
             showsReviewQueue: model.showsReviewQueue,
             reviewSubtitle: Self.reviewSubtitle(waiting: model.reviewWaiting),
         )
+    }
+
+    isolated deinit {
+        watchingBackground?.cancel()
     }
 
     init(mode: Mode) {
@@ -263,7 +327,7 @@ public final class ContributeViewController: UIViewController {
                 return Self.railSection(environment, spots: spots)
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            configuration.headerMode = section == .hero || self?.mode == .yourSpots ? .none : .supplementary
+            configuration.headerMode = Self.headerless.contains(section) || self?.mode == .yourSpots ? .none : .supplementary
             configuration.headerTopPadding = 0
             configuration.showsSeparators = section == .ways
             configuration.backgroundColor = .systemBackground
@@ -334,6 +398,14 @@ public final class ContributeViewController: UIViewController {
                     : ContributeKitStrings.ReviewQueue.ownerTitle
                 content.secondaryText = reviewSubtitle
 
+            case .curatorApplications:
+                content.image = .symbolTile(
+                    systemName: "person.badge.shield.checkmark.fill",
+                    color: .systemIndigo,
+                    traitCollection: cell.traitCollection,
+                )
+                content.text = ContributeKitStrings.Contribute.CuratorApplications.title
+
             default:
                 return
             }
@@ -384,16 +456,55 @@ public final class ContributeViewController: UIViewController {
             header.contentConfiguration = content
             header.accessories = self?.headerAccessories(for: section) ?? []
         }
+        let statsCell = UICollectionView.CellRegistration<ContributorStatsCell, Item> { [weak self] cell, _, _ in
+            guard let row = self?.extras.statsRow else {
+                return
+            }
+            cell.configure(with: row)
+        }
+        let curatorCell = UICollectionView.CellRegistration<CuratorInviteCell, Item> { [weak self] cell, _, _ in
+            guard let content = self?.extras.curatorCard else {
+                return
+            }
+            cell.configure(with: content)
+            cell.onApply = { [weak self] in self?.applyToCurate() }
+        }
+        let checkCell = UICollectionView.CellRegistration<SpotCheckCell, Item> { [weak self] cell, _, _ in
+            guard let here = self?.extras.atSpot else {
+                return
+            }
+            cell.checkView.setTitle(ContributeKitStrings.Contribute.Check.title(here.spot.title))
+            cell.checkView.isSending = false
+            cell.checkView.onAnswer = { [weak self, weak cell] answer in
+                cell?.checkView.isSending = true
+                self?.check(answer, at: here)
+            }
+        }
         let dataSource = UICollectionViewDiffableDataSource<
             Section,
             Item,
         >(collectionView: collectionView) { view, indexPath, item in
             switch item {
             case .nearYou(let id): view.dequeueConfiguredReusableCell(using: nearYouCell, for: indexPath, item: id)
+
             case .noNearYou: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
+
             case .hero: view.dequeueConfiguredReusableCell(using: heroCell, for: indexPath, item: item)
-            case .reviewQueue: view.dequeueConfiguredReusableCell(using: wayCell, for: indexPath, item: item)
+
+            case .reviewQueue, .curatorApplications: view.dequeueConfiguredReusableCell(
+                    using: wayCell,
+                    for: indexPath,
+                    item: item,
+                )
+
+            case .check: view.dequeueConfiguredReusableCell(using: checkCell, for: indexPath, item: item)
+
+            case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
+
+            case .stats: view.dequeueConfiguredReusableCell(using: statsCell, for: indexPath, item: item)
+
             case .noSpots: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
+
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
             }
         }
@@ -403,7 +514,8 @@ public final class ContributeViewController: UIViewController {
         return dataSource
     }
 
-    private func apply(_ allSpots: [YourSpot],
+    private func apply(extras: Extras,
+                       _ allSpots: [YourSpot],
                        nearYou: NearYou,
                        hero: ContributeHeroView.Content,
                        showsReviewQueue: Bool,
@@ -419,17 +531,34 @@ public final class ContributeViewController: UIViewController {
         hasMoreSpots = allSpots.count > spots.count
         self.hero = hero
         self.reviewSubtitle = reviewSubtitle
+        let previousExtras = self.extras
+        self.extras = extras
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
         if mode == .tab {
+            if extras.atSpot != nil {
+                snapshot.appendSections([.check])
+                snapshot.appendItems([.check])
+            }
             if nearYou.hasOrigin {
                 snapshot.appendSections([.nearYou])
                 snapshot.appendItems(nearYou.spots.isEmpty ? [.noNearYou] : nearYou.spots.map { .nearYou($0.id) })
             }
             snapshot.appendSections([.hero])
             snapshot.appendItems([.hero])
-            if showsReviewQueue {
+            if extras.curatorCard != nil {
+                snapshot.appendSections([.curator])
+                snapshot.appendItems([.curatorInvite])
+            }
+            let ways = (showsReviewQueue ? [Item.reviewQueue] : []) + (extras.showsCuratorApplications
+                ? [.curatorApplications]
+                : [])
+            if !ways.isEmpty {
                 snapshot.appendSections([.ways])
-                snapshot.appendItems([.reviewQueue])
+                snapshot.appendItems(ways)
+            }
+            if extras.statsRow != nil {
+                snapshot.appendSections([.stats])
+                snapshot.appendItems([.stats])
             }
         }
         snapshot.appendSections([.yourSpots])
@@ -443,6 +572,15 @@ public final class ContributeViewController: UIViewController {
         }
         if reviewChanged, showsReviewQueue {
             changed.append(.reviewQueue)
+        }
+        if extras.statsRow != previousExtras.statsRow {
+            changed.append(.stats)
+        }
+        if extras.curatorCard != previousExtras.curatorCard {
+            changed.append(.curatorInvite)
+        }
+        if extras.atSpot != previousExtras.atSpot {
+            changed.append(.check)
         }
         let shown = Set(snapshot.itemIdentifiers)
         snapshot.reconfigureItems(changed.filter(shown.contains))
@@ -494,6 +632,113 @@ public final class ContributeViewController: UIViewController {
         present(NewSpotSheetController(), animated: true)
     }
 
+    private func showStatsExplainer() {
+        let strings = ContributeKitStrings.Contribute.Stats.Explainer.self
+        let sheet = OptionSheetViewController(
+            title: strings.title,
+            message: strings.message,
+            content: StatsExplainerView(),
+            tint: nil,
+            confirmTitle: strings.confirm,
+        ) { }
+        present(sheet, animated: true)
+    }
+
+    private func applyToCurate() {
+        guard case .invite(let city) = extras.curatorCard else {
+            return
+        }
+        let editor = SheetTextEditorView(
+            text: "",
+            placeholder: ContributeKitStrings.Contribute.CuratorApply.placeholder,
+            limit: 500,
+        )
+        let sheet = OptionSheetViewController(
+            title: ContributeKitStrings.Contribute.CuratorApply.title(city.cityName),
+            message: ContributeKitStrings.Contribute.CuratorApply.message,
+            content: editor,
+            tint: nil,
+            confirmTitle: ContributeKitStrings.Contribute.CuratorApply.confirm,
+            failureTitle: ContributeKitStrings.Contribute.CuratorApply.failed,
+        ) { [model, editor] in
+            try await model.applyToCurate(city, note: editor.text.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        present(sheet, animated: true)
+    }
+
+    private func check(_ answer: SpotCheckView.Answer, at here: ContributeModel.AtSpot) {
+        let checkAnswer: SpotCheckAnswer =
+            switch answer {
+            case .skateable: .skateable
+            case .knobbed: .knobbed
+            case .gone: .gone
+            }
+        Task { [model] in
+            do {
+                _ = try await model.check(checkAnswer, at: here)
+                let line: String? =
+                    if checkAnswer.goesToCurators {
+                        model.isAdmin
+                            ? ContributeKitStrings.Contribute.Check.applied
+                            : ContributeKitStrings.Contribute.Check.sentToCurators
+                    } else {
+                        nil
+                    }
+                UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
+                await ToastView().show(.icon(
+                    predefinedIcon: .success,
+                    title: ContributeKitStrings.Contribute.Check.done,
+                    subtitle: line,
+                ))
+            } catch {
+                ToastView.showFailure(ContributeKitStrings.Contribute.Check.failed)
+                setNeedsUpdateProperties()
+                if let path = dataSource?.indexPath(for: .check),
+                   let cell = collectionView.cellForItem(at: path) as? SpotCheckCell {
+                    cell.checkView.isSending = false
+                }
+            }
+        }
+    }
+
+    /// Compares the latest stats and history with what was announced, once the tab is on screen: one notice for
+    /// whatever landed together, and the confetti once a foreground session for the moments that earn it.
+    private func celebrateIfNeeded() {
+        guard mode == .tab, isOnScreen, celebration == .idle, let input = model.celebrationInput else {
+            return
+        }
+        celebration = .evaluating
+        Task { [weak self, model] in
+            let found = await model.celebrate(input)
+            guard let self else {
+                return
+            }
+            celebration = .idle
+            if let found {
+                announce(found)
+            }
+            if model.celebrationInput != input {
+                celebrateIfNeeded()
+            }
+        }
+    }
+
+    private func announce(_ celebration: Celebration) {
+        let counts = model.onTheMap
+        let notice = celebration.notice(spotsOnMap: counts.spots, photosOnMap: counts.photos)
+        let toast = ToastView()
+        Task { await toast.show(.icon(predefinedIcon: .success, title: notice.title, subtitle: notice.line), for: .seconds(5)) }
+        guard celebration.moments.first?.isConfetti == true, !hasBurstConfetti else {
+            UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
+            return
+        }
+        hasBurstConfetti = true
+        // The toast joins its window as it starts showing, on the task above.
+        Task { @MainActor in
+            ConfettiView.burst(from: toast.window == nil ? view : toast)
+        }
+    }
+
     private func goBack(_ action: YourSpot.WayBack.Action) {
         switch action {
         case .newSpot: startNewSpot()
@@ -507,7 +752,7 @@ public final class ContributeViewController: UIViewController {
 extension ContributeViewController: UICollectionViewDelegate {
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource?.itemIdentifier(for: indexPath) {
-        case .nearYou, .reviewQueue: true
+        case .nearYou, .reviewQueue, .curatorApplications, .stats: true
         case .spot(let id): spotsByID[id]?.spotID != nil
         default: false
         }
@@ -525,6 +770,12 @@ extension ContributeViewController: UICollectionViewDelegate {
 
         case .reviewQueue:
             navigationController?.pushViewController(ReviewQueueViewController(), animated: true)
+
+        case .curatorApplications:
+            navigationController?.pushViewController(CuratorApplicationsViewController(), animated: true)
+
+        case .stats:
+            showStatsExplainer()
 
         case .spot(let id):
             if let spotID = spotsByID[id]?.spotID {

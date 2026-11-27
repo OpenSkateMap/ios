@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "新增照片";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "顯示全部";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "等級 %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "距等級 %2$ld 還差 %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@ 的場地 %1$ld/%2$ld";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "這週還沒結束";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "跳過也沒關係，休息週會補上。";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "新的一週";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "說明積分和週數的規則";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "積分和週數";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "審核員把你提交的內容放上地圖後才會得到積分。等級只是紀錄，不會解鎖任何東西。";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "知道了";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "新場地：25";
+"contribute.stats.explainer.spot.message" = "審核員放上地圖後。";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "照片或片段：5";
+"contribute.stats.explainer.photo.message" = "場地的首批照片 +10。每個場地最多計 3 張。";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "影片連結：10";
+"contribute.stats.explainer.video.message" = "每個場地最多 2 個。";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "修正：5";
+"contribute.stats.explainer.fix.message" = "同一週內對同一場地的修改只計一次。";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "確認：2";
+"contribute.stats.explainer.check.message" = "在場地現場，每個場地每週一次。";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "這一週就算數";
+"contribute.stats.explainer.week.message" = "只要提交任何內容。連續四週可存一週休息，最多兩週，會自動使用。";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "你上地圖了";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ 已上線，署著你的名字。";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ 上地圖了";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "已上地圖";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "等級 %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "目前已有 %1$@和 %2$@上地圖。";
+/* A streak headline. */
+"celebration.streak.four" = "連續四週";
+"celebration.streak.fourMessage" = "這個月每週都有東西上地圖。";
+/* A streak headline. */
+"celebration.streak.eight" = "連續八週";
+/* A streak headline. */
+"celebration.streak.twelve" = "連續十二週";
+"celebration.streak.twelveMessage" = "整整一季。";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "連續半年";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "連續一年";
+"celebration.streak.yearMessage" = "52 週，每週都在地圖上。";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "你成為 %@ 的審核員了";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ 的新場地和照片會交給你審核。";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "你成為審核員了";
+"celebration.curator.messageNoCity" = "你所在城市的新場地和照片會交給你審核。";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@ 的 %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@ 的 %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "「%@」· 審核員";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "「%@」";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "這個場地的第一批照片";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "你的照片是封面";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "目前只有一張照片";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "你已經把 %2$@ 的 %1$ld 個場地放上地圖。想幫忙審核新提交的內容嗎？";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "申請";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "你審核 %@ 場地的申請正在等待管理員處理。";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "幫忙審核 %@";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "審核員會在新場地、修改和照片上地圖前逐一查看。管理員會閱讀每份申請。";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "想告訴管理員的話（可選）";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "傳送申請";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "無法傳送申請";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "審核員申請";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "沒有待處理的申請";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "核准";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "拒絕";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "無法提交決定";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "無法載入申請";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "核准並留言";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "角度很棒";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "終於有這裡的照片了";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "好發現";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "寫留言…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "給提交者的留言";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "對方會在核准通知裡看到，署名「審核員」。";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "簡短友善";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "核准";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "你在 %@。還能滑嗎？";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "已確認";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "已交給審核員。";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "場地資訊已更新。";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "無法傳送";

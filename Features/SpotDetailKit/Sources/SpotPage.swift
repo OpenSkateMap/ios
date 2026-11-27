@@ -11,6 +11,8 @@ struct SpotPage: Equatable {
     var videoDraft: VideoDraft?
     var city: City?
     var isStarred = false
+    /// The person's own photos on their edits still waiting for a curator, which only they see.
+    var myPendingPhotoKeys = [String]()
 }
 
 // MARK: - SpotPageRequest
@@ -40,6 +42,11 @@ struct SpotPageRequest: FetchKeyRequest {
             videoDraft: VideoDraft.where { $0.spotID.eq(id) }.order { $0.createdAt.desc() }.fetchOne(db),
             city: spot.cityID.flatMap { try City.find($0).fetchOne(db) },
             isStarred: Self.isStarred(id, db),
+            myPendingPhotoKeys: MySubmission
+                .where { $0.spotID.eq(id) && $0.status.eq(SubmissionStatus.pending) }
+                .order(by: \.createdAt)
+                .fetchAll(db)
+                .flatMap(\.photoKeys),
         )
     }
 }

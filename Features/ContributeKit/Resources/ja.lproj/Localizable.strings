@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "写真を追加";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "すべて表示";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "レベル%ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "レベル%2$ldまであと%1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@のスポット %1$ld/%2$ld";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "今週はまだこれから";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "休んでも休息週がカバーします。";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "新しい週";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "ポイントと週の仕組みを表示";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "ポイントと週";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "送ったものをキュレーターが地図に載せるとポイントが入ります。レベルは記録で、何かが解放されることはありません。";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "OK";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "新しいスポット：25";
+"contribute.stats.explainer.spot.message" = "キュレーターが地図に載せたら。";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "写真かクリップ：5";
+"contribute.stats.explainer.photo.message" = "スポット初の写真は+10。1スポットにつき3枚まで。";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "動画リンク：10";
+"contribute.stats.explainer.video.message" = "1スポットにつき2本まで。";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "修正：5";
+"contribute.stats.explainer.fix.message" = "同じ週の同じスポットへの変更は1回分。";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "チェック：2";
+"contribute.stats.explainer.check.message" = "スポットの現地で、1スポット週1回。";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "その週がカウントされる";
+"contribute.stats.explainer.week.message" = "何かを送れば。4週連続で休息週が1つ貯まり（最大2つ）、自動で使われます。";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "地図に載りました";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@が公開されました。あなたの名前付きで。";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@が地図に載りました";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "地図に載りました";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "レベル%ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "これまでに%1$@と%2$@が地図に。";
+/* A streak headline. */
+"celebration.streak.four" = "4週連続";
+"celebration.streak.fourMessage" = "今月は毎週なにかを地図に。";
+/* A streak headline. */
+"celebration.streak.eight" = "8週連続";
+/* A streak headline. */
+"celebration.streak.twelve" = "12週連続";
+"celebration.streak.twelveMessage" = "ひとシーズン分です。";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "半年連続";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "1年連続";
+"celebration.streak.yearMessage" = "52週、毎週地図に。";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "%@のキュレーターになりました";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@の新しいスポットと写真が確認のために届きます。";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "キュレーターになりました";
+"celebration.curator.messageNoCity" = "あなたの街の新しいスポットと写真が確認のために届きます。";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@の%1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@の%1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "「%@」・キュレーター";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "「%@」";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "このスポット初の写真";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "あなたの写真がトップに";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "写真はまだ1枚だけ";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "%2$@のスポットを%1$ld件地図に載せました。届くものの確認を手伝いませんか？";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "応募する";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "%@のスポット確認への応募は管理者が確認中です。";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "%@の確認を手伝う";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "キュレーターは街の新しいスポット、修正、写真をすべて地図に載る前に確認します。応募はすべて管理者が読みます。";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "管理者に伝えたいこと（任意）";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "応募を送信";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "応募を送信できませんでした";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "キュレーター応募";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "保留中の応募はありません";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "承認";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "見送る";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "決定できませんでした";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "応募を読み込めませんでした";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "メモ付きで承認";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "いいアングル";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "やっとこのスポットの写真が";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "いい発見";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "メモを書く…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "送り主へのメモ";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "承認と一緒に「キュレーター」の署名で届きます。";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "短く、やさしく";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "承認";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "%@にいます。まだ滑れる？";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "チェックしました";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "キュレーターに届きました。";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "スポットに反映されました。";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "送信できませんでした";

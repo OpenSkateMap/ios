@@ -110,3 +110,18 @@
 "spot.delete.failed" = "スポットを削除できませんでした";
 "spot.delete.question" = "このスポットを削除する理由は？";
 "spot.delete.footer" = "写真や動画とともに、すべての人の地図から消えます。追加した人には、選んだ理由が表示されます。";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "今ここにいます。まだ滑れる？";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "チェックしました";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "キュレーターに届きました。";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "スポットに反映されました。";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "送信できませんでした";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@に確認";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "確認されるまで自分にだけ表示";

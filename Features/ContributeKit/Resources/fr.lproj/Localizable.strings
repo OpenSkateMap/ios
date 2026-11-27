@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "Ajouter des photos";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Tout afficher";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "Niveau %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "%1$ld avant le niveau %2$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%1$ld spots sur %2$ld à %3$@";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "Cette semaine est encore ouverte";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "Si vous la sautez, une semaine de repos vous couvre.";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "Nouvelle semaine";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "Explique les points et les semaines";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "Points et semaines";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "Les points arrivent quand un curateur met ce que vous avez envoyé sur la carte. Les niveaux sont un historique : ils ne débloquent rien.";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "Compris";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "Nouveau spot : 25";
+"contribute.stats.explainer.spot.message" = "Quand un curateur le met sur la carte.";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "Photo ou clip : 5";
+"contribute.stats.explainer.photo.message" = "Premières photos d'un spot +10. Jusqu'à trois par spot comptent.";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "Lien vidéo : 10";
+"contribute.stats.explainer.video.message" = "Jusqu'à deux par spot.";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "Correction : 5";
+"contribute.stats.explainer.fix.message" = "Les changements d'un même spot dans la semaine comptent une fois.";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "Vérification : 2";
+"contribute.stats.explainer.check.message" = "Sur place, une fois par semaine et par spot.";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "Votre semaine compte";
+"contribute.stats.explainer.week.message" = "Dès que vous envoyez quelque chose. Quatre semaines d'affilée vous valent une semaine de repos, jusqu'à deux, utilisées automatiquement.";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "Vous êtes sur la carte";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ est en ligne, avec votre nom.";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ est sur la carte";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "Sur la carte";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "Niveau %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "%1$@ et %2$@ sur la carte jusqu'ici.";
+/* A streak headline. */
+"celebration.streak.four" = "Quatre semaines d'affilée";
+"celebration.streak.fourMessage" = "Quelque chose sur la carte chaque semaine ce mois-ci.";
+/* A streak headline. */
+"celebration.streak.eight" = "Huit semaines d'affilée";
+/* A streak headline. */
+"celebration.streak.twelve" = "Douze semaines d'affilée";
+"celebration.streak.twelveMessage" = "C'est une saison.";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "Six mois d'affilée";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "Un an d'affilée";
+"celebration.streak.yearMessage" = "52 semaines, chacune sur la carte.";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "Vous êtes curateur pour %@";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "Les nouveaux spots et photos de %@ vous arrivent pour vérification.";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "Vous êtes curateur";
+"celebration.curator.messageNoCity" = "Les nouveaux spots et photos de votre ville vous arrivent pour vérification.";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%1$@ de %2$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%1$@ à %2$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "« %@ » · un curateur";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "« %@ »";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "Premières photos de ce spot";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "Votre photo ouvre la galerie";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "Une seule photo pour l'instant";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "Vous avez mis %1$ld spots de %2$@ sur la carte. Envie d'aider à vérifier ce qui arrive ?";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "Postuler";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "Votre candidature pour vérifier les spots de %@ est chez les admins.";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "Aider à vérifier %@";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "Les curateurs regardent chaque nouveau spot, modification et photo de leur ville avant la carte. Les admins lisent chaque candidature.";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "Ce que les admins devraient savoir (facultatif)";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "Envoyer la candidature";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "Candidature non envoyée";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "Candidatures de curateurs";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "Aucune candidature en attente";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "Approuver";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "Refuser";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "Décision non envoyée";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "Chargement impossible";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "Approuver avec un mot";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "Super angle";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "Enfin une photo de celui-là";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "Belle trouvaille";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "Écrire un mot…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "Un mot pour l'expéditeur";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "Il la verra avec votre approbation, signée « un curateur ».";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "Court et sympa";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "Approuver";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "Vous êtes à %@. Toujours skatable ?";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "Vérifié";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "C'est chez les curateurs.";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "Le spot l'indique maintenant.";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "Envoi impossible";

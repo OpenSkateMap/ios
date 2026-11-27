@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "Додати фото";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Усі";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "Рівень %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "%1$ld до рівня %2$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%1$ld з %2$ld спотів: %3$@";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "Цей тиждень ще відкритий";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "Пропустите — виручить тиждень відпочинку.";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "Новий тиждень";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "Показує, як працюють бали й тижні";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "Бали й тижні";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "Бали нараховуються, коли куратор додає надіслане вами на мапу. Рівні — просто літопис, вони нічого не відкривають.";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "Зрозуміло";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "Новий спот: 25";
+"contribute.stats.explainer.spot.message" = "Коли куратор додасть його на мапу.";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "Фото чи кліп: 5";
+"contribute.stats.explainer.photo.message" = "Перші фото спота +10. Зараховуються до трьох на спот.";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "Посилання на відео: 10";
+"contribute.stats.explainer.video.message" = "До двох на спот.";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "Правка: 5";
+"contribute.stats.explainer.fix.message" = "Правки одного спота за тиждень зараховуються один раз.";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "Перевірка: 2";
+"contribute.stats.explainer.check.message" = "На місці, раз на тиждень на спот.";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "Тиждень зараховується";
+"contribute.stats.explainer.week.message" = "Коли ви щось надсилаєте. Чотири тижні поспіль дають тиждень відпочинку, до двох, вони витрачаються самі.";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "Ви на мапі";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ уже на мапі, з вашим іменем.";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ на мапі";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "На мапі";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "Рівень %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "Поки на мапі: %1$@ і %2$@.";
+/* A streak headline. */
+"celebration.streak.four" = "Чотири тижні поспіль";
+"celebration.streak.fourMessage" = "Весь місяць щотижня щось на мапі.";
+/* A streak headline. */
+"celebration.streak.eight" = "Вісім тижнів поспіль";
+/* A streak headline. */
+"celebration.streak.twelve" = "Дванадцять тижнів поспіль";
+"celebration.streak.twelveMessage" = "Це цілий сезон.";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "Пів року поспіль";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "Рік поспіль";
+"celebration.streak.yearMessage" = "52 тижні, кожен на мапі.";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "Ви куратор: %@";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "Нові споти й фото з: %@ надходитимуть вам на перевірку.";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "Тепер ви куратор";
+"celebration.curator.messageNoCity" = "Нові споти й фото вашого міста надходитимуть вам на перевірку.";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@: %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@: %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "«%@» · куратор";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "«%@»";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "Перші фото цього спота";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "Ваше фото відкриває галерею";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "Поки лише одне фото";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "Ви додали на мапу %1$ld спотів: %2$@. Допоможете перевіряти нове?";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "Подати заявку";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "Ваша заявка на перевірку спотів: %@ в адміністраторів.";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "Допомагати перевіряти: %@";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "Куратори переглядають кожен новий спот, правку й фото свого міста, перш ніж вони потраплять на мапу. Адміністратори читають кожну заявку.";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "Що варто знати адміністраторам (необов’язково)";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "Надіслати заявку";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "Не вдалося надіслати заявку";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "Заявки кураторів";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "Немає заявок";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "Схвалити";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "Відхилити";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "Не вдалося ухвалити рішення";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "Не вдалося завантажити";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "Схвалити з нотаткою";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "Чудовий ракурс";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "Нарешті фото цього спота";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "Гарна знахідка";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "Написати нотатку…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "Нотатка відправнику";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "Відправник побачить її разом зі схваленням, з підписом «куратор».";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "Коротко й по-доброму";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "Схвалити";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "Ви біля спота %@. Ще можна кататися?";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "Перевірено";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "Передано кураторам.";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "Тепер це видно на споті.";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "Не вдалося надіслати";

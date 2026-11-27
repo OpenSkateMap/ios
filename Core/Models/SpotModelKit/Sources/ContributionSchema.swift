@@ -130,5 +130,60 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        migrator.registerMigration("Contributor stats, celebrations and spot checks") { db in
+            try #sql(
+                """
+                CREATE TABLE "contributor_stats" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "points" INTEGER NOT NULL,
+                  "level" INTEGER NOT NULL,
+                  "levelPoints" INTEGER NOT NULL,
+                  "nextLevelPoints" INTEGER NOT NULL,
+                  "streakWeeks" INTEGER NOT NULL,
+                  "bestStreakWeeks" INTEGER NOT NULL,
+                  "totalWeeks" INTEGER NOT NULL,
+                  "thisWeekCounted" INTEGER NOT NULL CHECK ("thisWeekCounted" IN (0, 1)),
+                  "restWeeks" INTEGER NOT NULL,
+                  "typicalReviewHours" INTEGER
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "celebration_mark" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "approvedIDs" TEXT NOT NULL,
+                  "level" INTEGER NOT NULL,
+                  "streakWeeks" INTEGER NOT NULL,
+                  "points" INTEGER NOT NULL,
+                  "role" TEXT NOT NULL,
+                  "invitedCityName" TEXT
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "my_spot_check" (
+                  "spotID" TEXT PRIMARY KEY NOT NULL,
+                  "answer" TEXT NOT NULL,
+                  "checkedAt" TEXT NOT NULL
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "curator_application_sent" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "cityID" TEXT NOT NULL,
+                  "cityName" TEXT NOT NULL,
+                  "sentAt" TEXT NOT NULL
+                ) STRICT
+                """
+            )
+            .execute(db)
+        }
     }
 }

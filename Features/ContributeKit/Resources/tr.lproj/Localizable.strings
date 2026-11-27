@@ -475,3 +475,148 @@
 "contribute.nearYou.addPhotos" = "Fotoğraf ekle";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Tümünü gör";
+
+/* The level in the row above Your Spots: a plain number, no rank name. */
+"contribute.stats.level" = "Seviye %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "Seviye %2$ld için %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@: %2$ld spottan %1$ld";
+/* When nothing has counted this week yet but a run is alive. */
+"contribute.stats.openWeek.title" = "Bu hafta hâlâ açık";
+/* After the open week's line, when a rest week is saved. */
+"contribute.stats.openWeek.rest" = "Atlarsan bir dinlenme haftası seni korur.";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "Yeni hafta";
+/* VoiceOver hint on the row: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "Puanların ve haftaların nasıl işlediğini gösterir";
+/* The sheet the row opens. */
+"contribute.stats.explainer.title" = "Puanlar ve haftalar";
+/* Under the sheet's title. */
+"contribute.stats.explainer.message" = "Puanlar, gönderdiğini bir küratör haritaya eklediğinde gelir. Seviyeler bir kayıttır, hiçbir şeyin kilidini açmaz.";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "Anladım";
+/* A row title: what a new spot earns, a bare number. */
+"contribute.stats.explainer.spot.title" = "Yeni spot: 25";
+"contribute.stats.explainer.spot.message" = "Bir küratör haritaya eklediğinde.";
+/* A row title: what a photo or clip earns. */
+"contribute.stats.explainer.photo.title" = "Fotoğraf ya da klip: 5";
+"contribute.stats.explainer.photo.message" = "Bir spotun ilk fotoğrafları +10. Spot başına üçe kadar sayılır.";
+/* A row title: what a video link earns. */
+"contribute.stats.explainer.video.title" = "Video bağlantısı: 10";
+"contribute.stats.explainer.video.message" = "Spot başına ikiye kadar.";
+/* A row title: what an edit that fixes a spot earns. */
+"contribute.stats.explainer.fix.title" = "Düzeltme: 5";
+"contribute.stats.explainer.fix.message" = "Aynı hafta bir spottaki değişiklikler bir kez sayılır.";
+/* A row title: what a check made at a spot earns. */
+"contribute.stats.explainer.check.title" = "Kontrol: 2";
+"contribute.stats.explainer.check.message" = "Spotta, spot başına haftada bir.";
+/* A row title: how a week counts for the run. */
+"contribute.stats.explainer.week.title" = "Haftan sayılır";
+"contribute.stats.explainer.week.message" = "Herhangi bir şey gönderdiğinde. Art arda dört hafta bir dinlenme haftası kazandırır, en fazla iki, kendiliğinden kullanılır.";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "Haritadasın";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ yayında, senin adınla.";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ haritada";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "Haritada";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "Seviye %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "Şimdiye kadar haritada %1$@ ve %2$@.";
+/* A streak headline. */
+"celebration.streak.four" = "Dört hafta üst üste";
+"celebration.streak.fourMessage" = "Bu ay her hafta haritada bir şey.";
+/* A streak headline. */
+"celebration.streak.eight" = "Sekiz hafta üst üste";
+/* A streak headline. */
+"celebration.streak.twelve" = "On iki hafta üst üste";
+"celebration.streak.twelveMessage" = "Bu bir sezon eder.";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "Yarım yıl üst üste";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "Bir yıl üst üste";
+"celebration.streak.yearMessage" = "52 hafta, her biri haritada.";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "Artık %@ küratörüsün";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ için yeni spotlar ve fotoğraflar kontrol için sana gelir.";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "Artık küratörsün";
+"celebration.curator.messageNoCity" = "Şehrindeki yeni spotlar ve fotoğraflar kontrol için sana gelir.";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@: %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@: %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "“%@” · bir küratör";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "“%@”";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "Bu spotun ilk fotoğrafları";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "Fotoğrafın galerinin başında";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "Şimdilik tek fotoğraf";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "%2$@ için haritaya %1$ld spot ekledin. Gelenleri kontrol etmeye yardım eder misin?";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "Başvur";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "%@ spotlarını kontrol etme başvurun yöneticilerde.";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "%@ kontrolüne yardım et";
+/* Under the sheet's title. */
+"contribute.curatorApply.message" = "Küratörler şehirlerindeki her yeni spotu, düzenlemeyi ve fotoğrafı haritaya girmeden önce inceler. Yöneticiler her başvuruyu okur.";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "Yöneticilerin bilmesi gerekenler (isteğe bağlı)";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "Başvuruyu gönder";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "Başvuru gönderilemedi";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "Küratör başvuruları";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "Bekleyen başvuru yok";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "Onayla";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "Reddet";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "Karar gönderilemedi";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "Başvurular yüklenemedi";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "Notla onayla";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "Harika açı";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "Sonunda bunun fotoğrafı";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "İyi buluş";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "Not yaz…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "Gönderene not";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "Onayınla birlikte “bir küratör” imzasıyla görür.";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "Kısa ve nazik";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "Onayla";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "%@ konumundasın. Hâlâ kayılabilir mi?";
+/* A toast after a check from Contribute's card. */
+"contribute.check.done" = "Kontrol edildi";
+/* Under the toast when Knobbed or Gone went to the curators. */
+"contribute.check.sentToCurators" = "Küratörlere gitti.";
+/* Under the toast when an admin's Knobbed or Gone changed the spot at once. */
+"contribute.check.applied" = "Spot artık bunu gösteriyor.";
+/* A failure toast when a check didn't go through. */
+"contribute.check.failed" = "Gönderilemedi";

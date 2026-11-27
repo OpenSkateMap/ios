@@ -68,3 +68,10 @@
 "spotRemoval.notASpot.explanation" = "Bir kaykay spotu değil";
 "spotRemoval.other.title" = "Diğer";
 "spotRemoval.other.explanation" = "Küratörler haritadan kaldırdı";
+
+/* A button at a spot: it's still there and still skateable. */
+"spotCheck.skateable" = "Hâlâ kayılabilir";
+/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Stopper'lı";
+/* A button at a spot: it isn't there any more. */
+"spotCheck.gone" = "Artık yok";

@@ -127,6 +127,21 @@ final class YourSpotCell: UICollectionViewListCell {
 
     // MARK: Static Functions
 
+    /// What an approved contribution did: its photos on the map, and whether they were the spot's first or lead it.
+    static func whatItDid(_ spot: YourSpot) -> String? {
+        let count = spot.photoCount > 0 ? ContributeKitStrings.Contribute.YourSpots.photosOnMap(spot.photoCount) : nil
+        let standing: String? =
+            if spot.firstPhotos {
+                ContributeKitStrings.Contribute.YourSpots.firstPhotos
+            } else if spot.isCover {
+                ContributeKitStrings.Contribute.YourSpots.leadsGallery
+            } else {
+                nil
+            }
+        let parts = [count, standing].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     private static func colors(for badge: YourSpot.Badge) -> (UIColor, UIColor) {
         switch badge {
         case .sending, .pending, .private: (.label, .secondarySystemBackground)
@@ -170,6 +185,15 @@ final class YourSpotCell: UICollectionViewListCell {
                 ? ContributeKitStrings.Contribute.YourSpots.Pending.edit
                 : ContributeKitStrings.Contribute.YourSpots.Pending.spot
             reasonLabel.textColor = .secondaryLabel
+
+        case .approved:
+            reasonLabel.text = Self.whatItDid(spot)
+            reasonLabel.textColor = .secondaryLabel
+            wayBackLabel.text = spot.reviewNote.map { note in
+                spot.isEdit
+                    ? ContributeKitStrings.Contribute.YourSpots.Note.quoted(note)
+                    : ContributeKitStrings.Contribute.YourSpots.Note.fromCurator(note)
+            }
 
         case .rejected(let reason, let wayBack):
             reasonLabel.text = reason

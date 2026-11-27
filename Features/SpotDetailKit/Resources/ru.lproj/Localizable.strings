@@ -110,3 +110,18 @@
 "spot.delete.failed" = "Не удалось удалить спот";
 "spot.delete.question" = "Почему этот спот удаляется?";
 "spot.delete.footer" = "Он исчезнет с карты для всех вместе с фото и видео. Тот, кто его добавил, увидит выбранную причину.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Вы на месте. Ещё можно кататься?";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "Проверено";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "Передано кураторам.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "Теперь это видно на споте.";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "Не удалось отправить";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "Проверено %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Видно только вам, пока не проверят";

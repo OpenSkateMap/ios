@@ -54,6 +54,7 @@ final class CoverCardView: UIView {
     private var loaders = [PhotoLoader]()
     private let prefetcher = PhotoPrefetcher()
     private var playGlyphs = [ClipPlayGlyphView]()
+    private var pendingBadges = [BadgeLabel]()
     private let clipView = ClipLayerView(revealDuration: 0.3)
     private var autoplayObservers = [any NSObjectProtocol]()
     @LazyInjected(\.photoURLBuilder) private var urlBuilder
@@ -145,6 +146,15 @@ final class CoverCardView: UIView {
                 .center()
                 .size(Self.playGlyphSize)
         }
+        let badgeWidth = max(bounds.width - 24, 0)
+        for badge in pendingBadges where !badge.isHidden {
+            let size = badge.sizeThatFits(CGSize(width: badgeWidth, height: .greatestFiniteMagnitude))
+            badge.pin
+                .top(12)
+                .start(12)
+                .width(min(ceil(size.width), badgeWidth))
+                .height(ceil(size.height))
+        }
         if clipView.superview != nil {
             clipView.pin
                 .all()
@@ -182,10 +192,10 @@ final class CoverCardView: UIView {
 
     // MARK: Functions
 
-    func show(_ spot: SpotIndex, photos: [SpotPhoto], scale: CGFloat) {
+    func show(_ spot: SpotIndex, photos: [SpotPhoto], pending: [String] = [], scale: CGFloat) {
         let tint = spot.kind.tint.resolvedColor(with: traitCollection)
         fallback.colors = [tint.cgColor, tint.withBrightness(0.72).cgColor]
-        let pages = GalleryPhoto.pages(of: spot, photos: photos)
+        let pages = GalleryPhoto.pages(of: spot, photos: photos, pending: pending)
         glyphView.image = pages.isEmpty ? UIImage(systemName: spot.kind.symbolName) : nil
         fallback.isHidden = !pages.isEmpty
         self.scale = scale
@@ -241,6 +251,17 @@ final class CoverCardView: UIView {
             glyph.isHidden = true
             view.addSubview(glyph)
             slot.addSubview(view)
+            let badge = BadgeLabel()
+            badge.text = SpotDetailKitStrings.Spot.Cover.pending
+            badge.font = .preferredFont(forTextStyle: .caption1, weight: .semibold)
+            badge.adjustsFontForContentSizeCategory = true
+            badge.numberOfLines = 2
+            badge.textColor = .white
+            badge.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            badge.clipsToBounds = true
+            badge.isAccessibilityElement = false
+            slot.addSubview(badge)
+            pendingBadges.append(badge)
             pager.addSubview(slot)
             slots.append(slot)
             pageViews.append(view)
@@ -249,9 +270,13 @@ final class CoverCardView: UIView {
         }
         while pageViews.count > pages.count {
             slots.removeLast().removeFromSuperview()
+            pendingBadges.removeLast()
             pageViews.removeLast()
             playGlyphs.removeLast()
             loaders.removeLast()
+        }
+        for (badge, page) in zip(pendingBadges, pages) {
+            badge.isHidden = !page.isPending
         }
         pageControl.numberOfPages = pages.count
         currentPage = min(currentPage, max(pages.count - 1, 0))
@@ -303,6 +328,13 @@ final class CoverCardView: UIView {
             return
         }
         let position = currentPage + 1
+        if pages[currentPage].isPending {
+            accessibilityValue = [
+                pages.count > 1 ? SpotDetailKitStrings.Spot.Cover.A11y.position(position, pages.count) : nil,
+                SpotDetailKitStrings.Spot.Cover.pending,
+            ].compactMap(\.self).joined(separator: ", ")
+            return
+        }
         accessibilityValue =
             switch (pages.count > 1, pages[currentPage].credit) {
             case (true, let credit?): SpotDetailKitStrings.Spot.Cover.A11y.positionAndCredit(position, pages.count, credit)

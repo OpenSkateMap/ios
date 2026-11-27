@@ -112,9 +112,12 @@ public final class ReviewSession {
     /// False when it didn't go through: the card is back (or gone, when it's no longer the reviewer's) and `notice` says why.
     /// `seenUpdatedAt` is the version an editor showed, which can be older than the queue's copy.
     @discardableResult
-    public func approve(_ id: ReviewCard.ID, edits: SpotEdits = .none, seenUpdatedAt: Date? = nil) async -> Bool {
+    public func approve(_ id: ReviewCard.ID,
+                        edits: SpotEdits = .none,
+                        seenUpdatedAt: Date? = nil,
+                        note: String? = nil) async -> Bool {
         await decide(id, in: \.cards, record: { self.lastDecision = Decision(card: $0, verdict: $1) }) { [api] card in
-            let decided = try await api.approve(card.id, edits, seenUpdatedAt ?? card.updatedAt)
+            let decided = try await api.approve(card.id, edits, seenUpdatedAt ?? card.updatedAt, note)
             return .approved(spotID: decided.spotID, title: edits.title ?? card.title)
         }
     }

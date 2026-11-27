@@ -230,6 +230,7 @@ extension NearYou.Ask {
     var title: String {
         switch self {
         case .noPhoto: ContributeKitStrings.Contribute.NearYou.Ask.noPhoto
+        case .onePhoto: ContributeKitStrings.Contribute.NearYou.Ask.onePhoto
         case .noObstacles: ContributeKitStrings.Contribute.NearYou.Ask.noObstacles
         }
     }

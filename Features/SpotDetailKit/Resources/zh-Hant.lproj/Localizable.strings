@@ -110,3 +110,18 @@
 "spot.delete.failed" = "無法刪除場地";
 "spot.delete.question" = "為什麼刪除這個場地？";
 "spot.delete.footer" = "它會連同照片和影片一起，從所有人的地圖上移除。新增它的人會看到你選擇的原因。";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "你就在這裡。還能滑嗎？";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "已確認";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "已交給審核員。";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "場地資訊已更新。";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "無法傳送";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@確認過";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "審核前只有你能看到";

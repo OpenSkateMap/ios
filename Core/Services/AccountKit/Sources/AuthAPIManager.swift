@@ -97,7 +97,22 @@ extension Account {
             case .editor: .editor
             case .admin: .admin
             }
-        self.init(id: me.id, name: me.name, email: me.email, role: role, createdAt: me.createdAt, pushIdentity: me.pushIdentity)
+        self.init(
+            id: me.id,
+            name: me.name,
+            email: me.email,
+            role: role,
+            createdAt: me.createdAt,
+            pushIdentity: me.pushIdentity,
+            curatorInvite: me.curatorInvite
+                .map { CuratorCity(cityID: $0.cityId, cityName: $0.cityName, spotsOnMap: $0.spotsOnMap) },
+            curatorProgress: me.curatorProgress.map {
+                CuratorProgress(
+                    city: CuratorCity(cityID: $0.cityId, cityName: $0.cityName, spotsOnMap: $0.spotsOnMap),
+                    needed: $0.needed,
+                )
+            },
+        )
     }
 }
 

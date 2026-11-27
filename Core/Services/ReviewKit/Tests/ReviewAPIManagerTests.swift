@@ -114,7 +114,7 @@ struct ReviewAPIManagerTests {
             }, middlewares: $0)
         }
 
-        let decided = try await api.approve(card.id, SpotEdits(title: "Undercroft"), card.updatedAt)
+        let decided = try await api.approve(card.id, SpotEdits(title: "Undercroft"), card.updatedAt, nil)
 
         expectNoDifference(decided.spotID, "spot-9")
         expectNoDifference(sent.withLock { $0 }, [
@@ -131,7 +131,7 @@ struct ReviewAPIManagerTests {
             }, middlewares: $0)
         }
 
-        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400))
+        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), nil)
 
         expectNoDifference(sent.withLock { $0 }, [#"{"seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#])
     }
@@ -166,7 +166,7 @@ struct ReviewAPIManagerTests {
         }
 
         await #expect(throws: ReviewAPIError.conflict("changed")) {
-            _ = try await conflict.approve("sub-1", .none, .now)
+            _ = try await conflict.approve("sub-1", .none, .now, nil)
         }
         await #expect(throws: ReviewAPIError.forbidden("not yours")) {
             _ = try await forbidden.undo("sub-1")

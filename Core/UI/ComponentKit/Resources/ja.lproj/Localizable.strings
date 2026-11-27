@@ -68,3 +68,10 @@
 "spotRemoval.notASpot.explanation" = "スケートスポットではありません";
 "spotRemoval.other.title" = "その他";
 "spotRemoval.other.explanation" = "キュレーターが地図から外しました";
+
+/* A button at a spot: it's still there and still skateable. */
+"spotCheck.skateable" = "まだ滑れる";
+/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "ストッパー付き";
+/* A button at a spot: it isn't there any more. */
+"spotCheck.gone" = "なくなった";

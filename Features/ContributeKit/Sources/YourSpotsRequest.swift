@@ -146,6 +146,10 @@ struct YourSpotsRequest: FetchKeyRequest {
                     : nil,
                 date: submission.createdAt,
                 isUnsent: false,
+                reviewNote: submission.reviewNote,
+                photoCount: submission.photoCount,
+                firstPhotos: submission.firstPhotos,
+                isCover: submission.isCover,
             )
         }
         return unsent + sent

@@ -4,8 +4,10 @@ import AppLinkKit
 import CollectionsKit
 import ComponentKit
 import ContributionsKit
+import CoreLocation
 import FactoryKit
 import ImageKit
+import LocationKit
 import os
 import PinLayout
 import SpotModelKit
@@ -68,6 +70,8 @@ public final class SpotSheetViewController: UIViewController {
     @Injected(\.authSession) private var authSession
     @Injected(\.analyticsManager) private var analytics
     @Injected(\.collectionsSession) private var collections
+    @Injected(\.contributorSession) private var contributor
+    @Injected(\.locationManager) private var locationManager
 
     private let tint = CAGradientLayer()
     private let scrollView = UIScrollView().softEdges()
@@ -81,6 +85,9 @@ public final class SpotSheetViewController: UIViewController {
     private var toastedDetailsFailure = false
     private var showsTitleBar = false
     private var isAppeared = false
+    /// The spot the check row was decided for, and the fix that put the person there.
+    private var checkSpotID: String?
+    private var checkFix: CLLocation?
     /// A sheet of ours over this one, which hides it (sheet levels).
     private weak var sheetAbove: UIViewController?
 
@@ -220,6 +227,7 @@ public final class SpotSheetViewController: UIViewController {
     }
 
     private func setupActions() {
+        pageView.checkView.onAnswer = { [weak self] answer in self?.sendCheck(answer) }
         let tiles = pageView.tiles
         tiles.directions.showsMenuAsPrimaryAction = true
         tiles.directions.accessibilityHint = SpotDetailKitStrings.Spot.Actions.A11y.directionsHint
@@ -281,8 +289,85 @@ public final class SpotSheetViewController: UIViewController {
             applyTint()
         }
         pageView.show(page, address: address)
+        decideCheck(for: spot)
         titleBar.title = spot.title
         pageView.isStarred = starred(page)
+    }
+
+    /// "Still skateable?" only when location is already allowed, at the spot, and not checked here this week.
+    private func decideCheck(for spot: SpotIndex) {
+        guard spot.id != checkSpotID else {
+            return
+        }
+        checkSpotID = spot.id
+        checkFix = nil
+        showCheck(false)
+        guard !spot.isPrivate, locationManager.isAuthorized() else {
+            return
+        }
+        Task { [weak self, contributor, locationManager] in
+            guard let fix = try? await locationManager.currentFix(),
+                  await contributor.shouldAskForCheck(spot.id, latitude: spot.latitude, longitude: spot.longitude, fix: fix),
+                  let self, checkSpotID == spot.id else {
+                return
+            }
+            checkFix = fix
+            showCheck(true)
+        }
+    }
+
+    private func showCheck(_ shows: Bool) {
+        guard pageView.checkView.isHidden == shows else {
+            return
+        }
+        pageView.checkView.isHidden = !shows
+        pageView.checkView.isSending = false
+        pageView.setNeedsLayout()
+        view.setNeedsLayout()
+    }
+
+    private func sendCheck(_ answer: SpotCheckView.Answer) {
+        guard let spotID = checkSpotID, let fix = checkFix else {
+            return
+        }
+        let checkAnswer: SpotCheckAnswer =
+            switch answer {
+            case .skateable: .skateable
+            case .knobbed: .knobbed
+            case .gone: .gone
+            }
+        let location = SpotCheckLocation(
+            latitude: fix.coordinate.latitude,
+            longitude: fix.coordinate.longitude,
+            accuracy: fix.horizontalAccuracy,
+        )
+        pageView.checkView.isSending = true
+        Task { [weak self, contributor] in
+            do {
+                _ = try await contributor.check(spotID, answer: checkAnswer, location: location)
+                guard let self else {
+                    return
+                }
+                if checkSpotID == spotID {
+                    showCheck(false)
+                }
+                let line: String? =
+                    if checkAnswer.goesToCurators {
+                        isAdmin ? SpotDetailKitStrings.Spot.Check.applied : SpotDetailKitStrings.Spot.Check.sentToCurators
+                    } else {
+                        nil
+                    }
+                UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
+                await ToastView().show(.icon(
+                    predefinedIcon: .success,
+                    title: SpotDetailKitStrings.Spot.Check.done,
+                    subtitle: line,
+                ))
+            } catch {
+                self?.pageView.checkView.isSending = false
+                ToastView.showFailure(SpotDetailKitStrings.Spot.Check.failed)
+            }
+        }
     }
 
     private func applyTint() {

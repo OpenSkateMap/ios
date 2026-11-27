@@ -104,5 +104,226 @@
 			<string>Removes %ld photos</string>
 		</dict>
 	</dict>
+	<!-- The run in the row above Your Spots: weeks in a row with something sent. -->
+	<key>contribute.stats.weeksRunning</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld week running</string>
+			<key>other</key>
+			<string>%ld weeks running</string>
+		</dict>
+	</dict>
+	<!-- Next to the level: rest weeks banked, which cover a missed week by themselves. -->
+	<key>contribute.stats.restWeeks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld rest week saved</string>
+			<key>other</key>
+			<string>%ld rest weeks saved</string>
+		</dict>
+	</dict>
+	<!-- After "This week's still open": what keeps the run going. -->
+	<key>contribute.stats.openWeek.message</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>A photo, a check or a new spot keeps your %ld week going.</string>
+			<key>other</key>
+			<string>A photo, a check or a new spot keeps your %ld weeks going.</string>
+		</dict>
+	</dict>
+	<!-- After "New week", when no run is going: the best run so far. -->
+	<key>contribute.stats.newWeek.best</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Best run: %ld week.</string>
+			<key>other</key>
+			<string>Best run: %ld weeks.</string>
+		</dict>
+	</dict>
+	<!-- After the best run: every week with something on the map. -->
+	<key>contribute.stats.newWeek.total</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld week on the map in all.</string>
+			<key>other</key>
+			<string>%ld weeks on the map in all.</string>
+		</dict>
+	</dict>
+	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->
+	<key>celebration.count.spots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld spot</string>
+			<key>other</key>
+			<string>%ld spots</string>
+		</dict>
+	</dict>
+	<!-- Counted photos, inside "12 spots and 30 photos" and "2 photos of Bercy". -->
+	<key>celebration.count.photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld photo</string>
+			<key>other</key>
+			<string>%ld photos</string>
+		</dict>
+	</dict>
+	<!-- Counted fixes, inside "1 fix at République". -->
+	<key>celebration.count.fixes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld fix</string>
+			<key>other</key>
+			<string>%ld fixes</string>
+		</dict>
+	</dict>
+	<!-- A streak headline for two years or more. -->
+	<key>celebration.streak.years</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld year running</string>
+			<key>other</key>
+			<string>%ld years running</string>
+		</dict>
+	</dict>
+	<!-- Under an approved contribution: how many of its photos are on the spot now. -->
+	<key>contribute.yourSpots.photosOnMap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld photo on the map</string>
+			<key>other</key>
+			<string>%ld photos on the map</string>
+		</dict>
+	</dict>
+	<!-- The Curator Applications row's subtitle: how many wait. -->
+	<key>contribute.curatorApplications.waiting</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld waiting</string>
+			<key>other</key>
+			<string>%ld waiting</string>
+		</dict>
+	</dict>
+	<!-- On an application: the applicant's spots on the map in that city. -->
+	<key>contribute.curatorApplications.spots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld spot on the map</string>
+			<key>other</key>
+			<string>%ld spots on the map</string>
+		</dict>
+	</dict>
+	<!-- On an application: the applicant's contributions curators turned down in 90 days. -->
+	<key>contribute.curatorApplications.rejects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld rejected in 90 days</string>
+			<key>other</key>
+			<string>%ld rejected in 90 days</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

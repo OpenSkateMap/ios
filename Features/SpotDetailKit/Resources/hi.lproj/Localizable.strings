@@ -110,3 +110,18 @@
 "spot.delete.failed" = "स्पॉट हटाया नहीं जा सका";
 "spot.delete.question" = "यह स्पॉट क्यों हटाया जा रहा है?";
 "spot.delete.footer" = "यह सबके लिए मैप से हट जाएगा, अपनी फ़ोटो और वीडियो के साथ। इसे जोड़ने वाले को आपका चुना हुआ कारण दिखेगा।";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "आप यहीं हैं। क्या अब भी स्केट करने लायक है?";
+/* A toast after the person checked a spot. */
+"spot.check.done" = "जाँच दिया";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spot.check.sentToCurators" = "यह क्यूरेटर के पास है।";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spot.check.applied" = "स्पॉट पर अब यही दिखता है।";
+/* A failure toast when a check didn't go through. */
+"spot.check.failed" = "जाँच नहीं भेजी जा सकी";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@ जाँचा गया";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "जाँच होने तक सिर्फ़ आपको दिखेगा";

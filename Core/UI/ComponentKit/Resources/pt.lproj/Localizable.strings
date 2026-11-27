@@ -68,3 +68,10 @@
 "spotRemoval.notASpot.explanation" = "Não é um pico de skate";
 "spotRemoval.other.title" = "Outro";
 "spotRemoval.other.explanation" = "Os curadores tiraram do mapa";
+
+/* A button at a spot: it's still there and still skateable. */
+"spotCheck.skateable" = "Ainda andável";
+/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Com stoppers";
+/* A button at a spot: it isn't there any more. */
+"spotCheck.gone" = "Não existe mais";

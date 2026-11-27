@@ -7,6 +7,7 @@ import MapKit
 import Observation
 import os
 import ReviewKit
+import SpotModelKit
 import SQLiteData
 import SQLiteKit
 
@@ -28,10 +29,18 @@ final class ContributeModel {
         case failed
     }
 
+    /// The person is at this spot now, with the fix that says so, and hasn't checked it this week.
+    struct AtSpot: Equatable {
+        let spot: SpotIndex
+        let fix: CLLocation
+    }
+
     // MARK: Static Properties
 
     private static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "contribute")
     private static let freshFixInterval = Duration.seconds(5 * 60)
+    /// An application the admins haven't answered stops showing after a month: a declined one is never announced.
+    private static let applicationShown: TimeInterval = 30 * 24 * 60 * 60
 
     // MARK: Computed Properties
 
@@ -64,7 +73,55 @@ final class ContributeModel {
         authSession.isCurator
     }
 
+    var isAdmin: Bool {
+        authSession.isAdmin
+    }
+
+    var statsRow: StatsRow? {
+        StatsRow(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
+    }
+
+    var curatorCard: CuratorInviteCell.Content? {
+        guard let account = authSession.account, account.role == .user else {
+            return nil
+        }
+        if let invite = account.curatorInvite {
+            return .invite(invite)
+        }
+        guard let sent = contributor.curatorApplication, sent.sentAt.distance(to: Date()) < Self.applicationShown else {
+            return nil
+        }
+        return .sent(cityName: sent.cityName)
+    }
+
+    /// What a celebration compares with what's been announced; nil until the stats have loaded once.
+    var celebrationInput: Celebration.Input? {
+        guard let stats = contributor.stats, let account = authSession.account else {
+            return nil
+        }
+        return Celebration.Input(
+            stats: stats,
+            approvals: approvedSpots.map {
+                Celebration.Approval(id: $0.id, title: $0.title, isNewSpot: !$0.isEdit, photoCount: $0.photoCount)
+            },
+            role: account.role.rawValue,
+            invitedCityName: account.curatorInvite?.cityName,
+        )
+    }
+
+    /// Approved, public and still on the map: what the level line counts.
+    var onTheMap: (spots: Int, photos: Int) {
+        let approved = approvedSpots
+        return (approved.count { !$0.isEdit }, approved.reduce(0) { $0 + $1.photoCount })
+    }
+
+    private var approvedSpots: [YourSpot] {
+        spots.filter { $0.badge == .approved && !$0.isUnsent }
+    }
+
     // MARK: Properties
+
+    private(set) var atSpot: AtSpot?
 
     @ObservationIgnored @Fetch(YourSpotsRequest()) var spots = []
     @ObservationIgnored @Fetch(NearYouRequest(origin: nil)) var nearYou = NearYou()
@@ -73,6 +130,7 @@ final class ContributeModel {
     @ObservationIgnored @Injected(\.authSession) private var authSession
     @ObservationIgnored @Injected(\.reviewSession) private var reviewSession
     @ObservationIgnored @Injected(\.locationManager) private var locationManager
+    @ObservationIgnored @Injected(\.contributorSession) private var contributor
     @ObservationIgnored private var nearYouOrigin: NearYouRequest.Origin?
     @ObservationIgnored private var lastFreshFix: ContinuousClock.Instant?
 
@@ -99,9 +157,62 @@ final class ContributeModel {
     /// A pull the person started; false when the submission history didn't come back (the queue reports its own).
     func refresh() async -> Bool {
         async let queue: Void = loadReviewQueue()
+        async let stats = contributor.refresh()
         let refreshed = await session.pull()
         await queue
+        _ = await stats
         return refreshed
+    }
+
+    func startStats() {
+        contributor.start()
+    }
+
+    /// The spot the person is at right now, from a fresh fix, among the ones Near You found; only when location is
+    /// already allowed.
+    func findSpotHere() async {
+        guard locationManager.isAuthorized(), let fix = try? await locationManager.currentFix() else {
+            atSpot = nil
+            return
+        }
+        let nearest = nearYou.spots
+            .map(\.spot)
+            .min { fix.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude))
+                < fix.distance(from: CLLocation(latitude: $1.latitude, longitude: $1.longitude))
+            }
+        guard let nearest,
+              await contributor.shouldAskForCheck(nearest.id, latitude: nearest.latitude, longitude: nearest.longitude, fix: fix) else {
+            atSpot = nil
+            return
+        }
+        atSpot = AtSpot(spot: nearest, fix: fix)
+    }
+
+    func check(_ answer: SpotCheckAnswer, at here: AtSpot) async throws -> SpotCheckResult {
+        let location = SpotCheckLocation(
+            latitude: here.fix.coordinate.latitude,
+            longitude: here.fix.coordinate.longitude,
+            accuracy: here.fix.horizontalAccuracy,
+        )
+        let result = try await contributor.check(here.spot.id, answer: answer, location: location)
+        atSpot = nil
+        return result
+    }
+
+    func applyToCurate(_ city: CuratorCity, note: String) async throws {
+        try await contributor.applyToCurate(cityID: city.cityID, cityName: city.cityName, note: note)
+        await authSession.refreshAccount()
+    }
+
+    /// What's new since the last announcement, stored as announced at once, so nothing is celebrated twice.
+    func celebrate(_ input: Celebration.Input) async -> Celebration? {
+        let mark = await contributor.celebrationMark()
+        let (celebration, next) = Celebration.evaluate(input, since: mark)
+        await contributor.saveCelebrationMark(next)
+        if input.role != "user" {
+            await contributor.forgetCuratorApplication()
+        }
+        return celebration
     }
 
     /// Around the person's last fix once allowed (never asked for here), else the map's last camera; then, when allowed,
