@@ -211,8 +211,43 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Me/pushIdentity`.
             public var pushIdentity: Swift.String?
+            /// Set while you may apply to curate a city (`POST /v1/me/curator-applications`)
+            ///
             /// - Remark: Generated from `#/components/schemas/Me/curatorInvite`.
-            public var curatorInvite: Components.Schemas.CuratorInvite?
+            public struct CuratorInvitePayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Me/curatorInvite/cityId`.
+                public var cityId: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Me/curatorInvite/cityName`.
+                public var cityName: Swift.String
+                /// Your approved new spots in the city that are on the map
+                ///
+                /// - Remark: Generated from `#/components/schemas/Me/curatorInvite/spotsOnMap`.
+                public var spotsOnMap: Swift.Int
+                /// Creates a new `CuratorInvitePayload`.
+                ///
+                /// - Parameters:
+                ///   - cityId:
+                ///   - cityName:
+                ///   - spotsOnMap: Your approved new spots in the city that are on the map
+                public init(
+                    cityId: Swift.String,
+                    cityName: Swift.String,
+                    spotsOnMap: Swift.Int
+                ) {
+                    self.cityId = cityId
+                    self.cityName = cityName
+                    self.spotsOnMap = spotsOnMap
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case cityId
+                    case cityName
+                    case spotsOnMap
+                }
+            }
+            /// Set while you may apply to curate a city (`POST /v1/me/curator-applications`)
+            ///
+            /// - Remark: Generated from `#/components/schemas/Me/curatorInvite`.
+            public var curatorInvite: Components.Schemas.Me.CuratorInvitePayload?
             /// - Remark: Generated from `#/components/schemas/Me/curatorProgress`.
             public var curatorProgress: Components.Schemas.CuratorProgress?
             /// Creates a new `Me`.
@@ -224,7 +259,7 @@ extension Components {
             ///   - role:
             ///   - createdAt:
             ///   - pushIdentity: Pass to BuzzKit's identify as `identityHash` (the id is `id`); null while push isn't set up
-            ///   - curatorInvite:
+            ///   - curatorInvite: Set while you may apply to curate a city (`POST /v1/me/curator-applications`)
             ///   - curatorProgress:
             public init(
                 id: Swift.String,
@@ -233,7 +268,7 @@ extension Components {
                 role: Components.Schemas.Role,
                 createdAt: Foundation.Date,
                 pushIdentity: Swift.String? = nil,
-                curatorInvite: Components.Schemas.CuratorInvite? = nil,
+                curatorInvite: Components.Schemas.Me.CuratorInvitePayload? = nil,
                 curatorProgress: Components.Schemas.CuratorProgress? = nil
             ) {
                 self.id = id
@@ -261,6 +296,47 @@ extension Components {
             case user = "user"
             case editor = "editor"
             case admin = "admin"
+        }
+        /// On the way to curating a city: at least 5 spots there, short of `needed`, and not its curator yet
+        ///
+        /// - Remark: Generated from `#/components/schemas/CuratorProgress`.
+        public struct CuratorProgress: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CuratorProgress/cityId`.
+            public var cityId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorProgress/cityName`.
+            public var cityName: Swift.String
+            /// Your approved new spots in the city that are on the map
+            ///
+            /// - Remark: Generated from `#/components/schemas/CuratorProgress/spotsOnMap`.
+            public var spotsOnMap: Swift.Int
+            /// How many spots on the map make you eligible to apply
+            ///
+            /// - Remark: Generated from `#/components/schemas/CuratorProgress/needed`.
+            public var needed: Swift.Int
+            /// Creates a new `CuratorProgress`.
+            ///
+            /// - Parameters:
+            ///   - cityId:
+            ///   - cityName:
+            ///   - spotsOnMap: Your approved new spots in the city that are on the map
+            ///   - needed: How many spots on the map make you eligible to apply
+            public init(
+                cityId: Swift.String,
+                cityName: Swift.String,
+                spotsOnMap: Swift.Int,
+                needed: Swift.Int
+            ) {
+                self.cityId = cityId
+                self.cityName = cityName
+                self.spotsOnMap = spotsOnMap
+                self.needed = needed
+            }
+            public enum CodingKeys: String, CodingKey {
+                case cityId
+                case cityName
+                case spotsOnMap
+                case needed
+            }
         }
         /// - Remark: Generated from `#/components/schemas/SignInWithAppleRequest`.
         public struct SignInWithAppleRequest: Codable, Hashable, Sendable {
@@ -429,6 +505,223 @@ extension Components {
                 case data
             }
         }
+        /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse`.
+        public struct GetMyStatsResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse/data`.
+            public var data: Components.Schemas.ContributorStats
+            /// Creates a new `GetMyStatsResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.ContributorStats
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ContributorStats`.
+        public struct ContributorStats: Codable, Hashable, Sendable {
+            /// Earned only by what curators put on the map (and checks made at spots); taken back if a spot comes down for breaking a rule
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/points`.
+            public var points: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/level`.
+            public var level: Swift.Int
+            /// Where the current level starts
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/levelPoints`.
+            public var levelPoints: Swift.Int
+            /// Where the next level starts; there's always one
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/nextLevelPoints`.
+            public var nextLevelPoints: Swift.Int
+            /// Weeks in a row with something sent, ending this week if it counts yet, else last week. Weeks a rest week covered keep the run but aren't counted
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/streakWeeks`.
+            public var streakWeeks: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/bestStreakWeeks`.
+            public var bestStreakWeeks: Swift.Int
+            /// Every week that ever counted
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/totalWeeks`.
+            public var totalWeeks: Swift.Int
+            /// Something sent this week (Monday to Sunday in `timeZone`)
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/thisWeekCounted`.
+            public var thisWeekCounted: Swift.Bool
+            /// Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/restWeeks`.
+            public var restWeeks: Swift.Int
+            /// Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/typicalReviewHours`.
+            public var typicalReviewHours: Swift.Double?
+            /// Creates a new `ContributorStats`.
+            ///
+            /// - Parameters:
+            ///   - points: Earned only by what curators put on the map (and checks made at spots); taken back if a spot comes down for breaking a rule
+            ///   - level:
+            ///   - levelPoints: Where the current level starts
+            ///   - nextLevelPoints: Where the next level starts; there's always one
+            ///   - streakWeeks: Weeks in a row with something sent, ending this week if it counts yet, else last week. Weeks a rest week covered keep the run but aren't counted
+            ///   - bestStreakWeeks:
+            ///   - totalWeeks: Every week that ever counted
+            ///   - thisWeekCounted: Something sent this week (Monday to Sunday in `timeZone`)
+            ///   - restWeeks: Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
+            ///   - typicalReviewHours: Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
+            public init(
+                points: Swift.Int,
+                level: Swift.Int,
+                levelPoints: Swift.Int,
+                nextLevelPoints: Swift.Int,
+                streakWeeks: Swift.Int,
+                bestStreakWeeks: Swift.Int,
+                totalWeeks: Swift.Int,
+                thisWeekCounted: Swift.Bool,
+                restWeeks: Swift.Int,
+                typicalReviewHours: Swift.Double? = nil
+            ) {
+                self.points = points
+                self.level = level
+                self.levelPoints = levelPoints
+                self.nextLevelPoints = nextLevelPoints
+                self.streakWeeks = streakWeeks
+                self.bestStreakWeeks = bestStreakWeeks
+                self.totalWeeks = totalWeeks
+                self.thisWeekCounted = thisWeekCounted
+                self.restWeeks = restWeeks
+                self.typicalReviewHours = typicalReviewHours
+            }
+            public enum CodingKeys: String, CodingKey {
+                case points
+                case level
+                case levelPoints
+                case nextLevelPoints
+                case streakWeeks
+                case bestStreakWeeks
+                case totalWeeks
+                case thisWeekCounted
+                case restWeeks
+                case typicalReviewHours
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse`.
+        public struct ApplyToCurateResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse/data`.
+            public var data: Components.Schemas.CuratorApplication
+            /// Creates a new `ApplyToCurateResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.CuratorApplication
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CuratorApplication`.
+        public struct CuratorApplication: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/cityId`.
+            public var cityId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/cityName`.
+            public var cityName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/status`.
+            public var status: Components.Schemas.CuratorApplicationStatus
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/note`.
+            public var note: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/createdAt`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/CuratorApplication/decidedAt`.
+            public var decidedAt: Foundation.Date?
+            /// Creates a new `CuratorApplication`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - cityId:
+            ///   - cityName:
+            ///   - status:
+            ///   - note:
+            ///   - createdAt:
+            ///   - decidedAt:
+            public init(
+                id: Swift.String,
+                cityId: Swift.String,
+                cityName: Swift.String,
+                status: Components.Schemas.CuratorApplicationStatus,
+                note: Swift.String,
+                createdAt: Foundation.Date,
+                decidedAt: Foundation.Date? = nil
+            ) {
+                self.id = id
+                self.cityId = cityId
+                self.cityName = cityName
+                self.status = status
+                self.note = note
+                self.createdAt = createdAt
+                self.decidedAt = decidedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case cityId
+                case cityName
+                case status
+                case note
+                case createdAt
+                case decidedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CuratorApplicationStatus`.
+        @frozen public enum CuratorApplicationStatus: String, Codable, Hashable, Sendable, CaseIterable {
+            case pending = "pending"
+            case approved = "approved"
+            case declined = "declined"
+        }
+        /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft`.
+        public struct CuratorApplicationDraft: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft/cityId`.
+            public var cityId: Swift.String
+            /// For the admins: why you'd like to, what you know about the city's spots
+            ///
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft/note`.
+            public var note: Swift.String?
+            /// Creates a new `CuratorApplicationDraft`.
+            ///
+            /// - Parameters:
+            ///   - cityId:
+            ///   - note: For the admins: why you'd like to, what you know about the city's spots
+            public init(
+                cityId: Swift.String,
+                note: Swift.String? = nil
+            ) {
+                self.cityId = cityId
+                self.note = note
+            }
+            public enum CodingKeys: String, CodingKey {
+                case cityId
+                case note
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/DeleteMeResponse`.
         public struct DeleteMeResponse: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DeleteMeResponse/ok`.
@@ -563,14 +856,14 @@ extension Components {
             public var version: Swift.Int
             /// - Remark: Generated from `#/components/schemas/SpotIndexRow/cover`.
             public var cover: Components.Schemas.SpotCover?
-            /// What's there to skate (ledges, rails, …), so apps can filter the map offline
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpotIndexRow/obstacles`.
-            public var obstacles: [Swift.String]
             /// How many photos the spot has; changes only with them, which moves the version
             ///
             /// - Remark: Generated from `#/components/schemas/SpotIndexRow/photoCount`.
             public var photoCount: Swift.Int
+            /// What's there to skate (ledges, rails, …), so apps can filter the map offline
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotIndexRow/obstacles`.
+            public var obstacles: [Swift.String]
             /// Creates a new `SpotIndexRow`.
             ///
             /// - Parameters:
@@ -583,8 +876,8 @@ extension Components {
             ///   - longitude:
             ///   - version: Increases with every change to any spot; the sync cursor
             ///   - cover:
-            ///   - obstacles: What's there to skate (ledges, rails, …), so apps can filter the map offline
             ///   - photoCount: How many photos the spot has; changes only with them, which moves the version
+            ///   - obstacles: What's there to skate (ledges, rails, …), so apps can filter the map offline
             public init(
                 id: Swift.String,
                 title: Swift.String,
@@ -595,8 +888,8 @@ extension Components {
                 longitude: Swift.Double,
                 version: Swift.Int,
                 cover: Components.Schemas.SpotCover? = nil,
-                obstacles: [Swift.String],
-                photoCount: Swift.Int
+                photoCount: Swift.Int,
+                obstacles: [Swift.String]
             ) {
                 self.id = id
                 self.title = title
@@ -607,8 +900,8 @@ extension Components {
                 self.longitude = longitude
                 self.version = version
                 self.cover = cover
-                self.obstacles = obstacles
                 self.photoCount = photoCount
+                self.obstacles = obstacles
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -620,8 +913,8 @@ extension Components {
                 case longitude
                 case version
                 case cover
-                case obstacles
                 case photoCount
+                case obstacles
             }
         }
         /// - Remark: Generated from `#/components/schemas/SpotKind`.
@@ -903,8 +1196,6 @@ extension Components {
             public var videos: [Components.Schemas.SpotVideo]
             /// - Remark: Generated from `#/components/schemas/SpotDetail/votes`.
             public var votes: Components.Schemas.SpotVotes
-            /// - Remark: Generated from `#/components/schemas/SpotDetail/createdAt`.
-            public var createdAt: Foundation.Date
             /// When someone last confirmed it (still skateable, or was here); null if nobody has
             ///
             /// - Remark: Generated from `#/components/schemas/SpotDetail/lastCheckedAt`.
@@ -913,6 +1204,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SpotDetail/checksLast30Days`.
             public var checksLast30Days: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SpotDetail/createdAt`.
+            public var createdAt: Foundation.Date
             /// Creates a new `SpotDetail`.
             ///
             /// - Parameters:
@@ -931,9 +1224,9 @@ extension Components {
             ///   - addedBy:
             ///   - videos: Approved YouTube and Instagram videos of the spot, oldest first
             ///   - votes:
-            ///   - createdAt:
             ///   - lastCheckedAt: When someone last confirmed it (still skateable, or was here); null if nobody has
             ///   - checksLast30Days: How many confirmations (still skateable, or was here) it had in the last 30 days
+            ///   - createdAt:
             public init(
                 id: Swift.String,
                 title: Swift.String,
@@ -950,9 +1243,9 @@ extension Components {
                 addedBy: Components.Schemas.SpotDetail.AddedByPayload? = nil,
                 videos: [Components.Schemas.SpotVideo],
                 votes: Components.Schemas.SpotVotes,
-                createdAt: Foundation.Date,
                 lastCheckedAt: Foundation.Date? = nil,
-                checksLast30Days: Swift.Int
+                checksLast30Days: Swift.Int,
+                createdAt: Foundation.Date
             ) {
                 self.id = id
                 self.title = title
@@ -969,9 +1262,9 @@ extension Components {
                 self.addedBy = addedBy
                 self.videos = videos
                 self.votes = votes
-                self.createdAt = createdAt
                 self.lastCheckedAt = lastCheckedAt
                 self.checksLast30Days = checksLast30Days
+                self.createdAt = createdAt
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -989,9 +1282,9 @@ extension Components {
                 case addedBy
                 case videos
                 case votes
-                case createdAt
                 case lastCheckedAt
                 case checksLast30Days
+                case createdAt
             }
         }
         /// public: on the map. private: only in collections, seen by their people
@@ -1937,10 +2230,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/removal`.
             public var removal: Components.Schemas.Submission.RemovalPayload?
-            /// - Remark: Generated from `#/components/schemas/Submission/createdAt`.
-            public var createdAt: Foundation.Date
-            /// - Remark: Generated from `#/components/schemas/Submission/updatedAt`.
-            public var updatedAt: Foundation.Date
             /// The approving curator's note to the submitter, if they wrote one
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/reviewNote`.
@@ -1961,6 +2250,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/isCover`.
             public var isCover: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Submission/createdAt`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/Submission/updatedAt`.
+            public var updatedAt: Foundation.Date
             /// Creates a new `Submission`.
             ///
             /// - Parameters:
@@ -1982,13 +2275,13 @@ extension Components {
             ///   - collectionId: Set for a private spot: the collection it went into
             ///   - rejectReason: Why a curator rejected it
             ///   - removal: Set when an admin took its spot down: the history keeps the row and says why
-            ///   - createdAt:
-            ///   - updatedAt:
             ///   - reviewNote: The approving curator's note to the submitter, if they wrote one
             ///   - photoCount: How many photos it adds: once approved, those of its photos on the spot now; before that, its new uploads
             ///   - photoKeys: The keys of those photos, so the submitter can see their own pending photos on the spot; once approved, in the spot's order
             ///   - firstPhotos: Approved, and the spot had no photo before its photos went on it
             ///   - isCover: Approved, and one of its photos is the spot's cover now
+            ///   - createdAt:
+            ///   - updatedAt:
             public init(
                 id: Swift.String,
                 kind: Components.Schemas.Submission.KindPayload,
@@ -2008,13 +2301,13 @@ extension Components {
                 collectionId: Swift.String? = nil,
                 rejectReason: Components.Schemas.Submission.RejectReasonPayload? = nil,
                 removal: Components.Schemas.Submission.RemovalPayload? = nil,
-                createdAt: Foundation.Date,
-                updatedAt: Foundation.Date,
                 reviewNote: Swift.String? = nil,
                 photoCount: Swift.Int,
                 photoKeys: [Swift.String],
                 firstPhotos: Swift.Bool,
-                isCover: Swift.Bool
+                isCover: Swift.Bool,
+                createdAt: Foundation.Date,
+                updatedAt: Foundation.Date
             ) {
                 self.id = id
                 self.kind = kind
@@ -2034,13 +2327,13 @@ extension Components {
                 self.collectionId = collectionId
                 self.rejectReason = rejectReason
                 self.removal = removal
-                self.createdAt = createdAt
-                self.updatedAt = updatedAt
                 self.reviewNote = reviewNote
                 self.photoCount = photoCount
                 self.photoKeys = photoKeys
                 self.firstPhotos = firstPhotos
                 self.isCover = isCover
+                self.createdAt = createdAt
+                self.updatedAt = updatedAt
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -2061,13 +2354,13 @@ extension Components {
                 case collectionId
                 case rejectReason
                 case removal
-                case createdAt
-                case updatedAt
                 case reviewNote
                 case photoCount
                 case photoKeys
                 case firstPhotos
                 case isCover
+                case createdAt
+                case updatedAt
             }
         }
         /// - Remark: Generated from `#/components/schemas/SubmissionStatus`.
@@ -2672,12 +2965,12 @@ extension Components {
             public var status: Components.Schemas.VideoStatus
             /// - Remark: Generated from `#/components/schemas/VideoSubmission/rejectReason`.
             public var rejectReason: Components.Schemas.VideoRejectReason?
-            /// - Remark: Generated from `#/components/schemas/VideoSubmission/updatedAt`.
-            public var updatedAt: Foundation.Date
             /// The approving curator's note to the submitter, if they wrote one
             ///
             /// - Remark: Generated from `#/components/schemas/VideoSubmission/reviewNote`.
             public var reviewNote: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/VideoSubmission/updatedAt`.
+            public var updatedAt: Foundation.Date
             /// Creates a new `VideoSubmission`.
             ///
             /// - Parameters:
@@ -2692,8 +2985,8 @@ extension Components {
             ///   - createdAt:
             ///   - status:
             ///   - rejectReason:
-            ///   - updatedAt:
             ///   - reviewNote: The approving curator's note to the submitter, if they wrote one
+            ///   - updatedAt:
             public init(
                 id: Swift.String,
                 spotId: Swift.String,
@@ -2706,8 +2999,8 @@ extension Components {
                 createdAt: Foundation.Date,
                 status: Components.Schemas.VideoStatus,
                 rejectReason: Components.Schemas.VideoRejectReason? = nil,
-                updatedAt: Foundation.Date,
-                reviewNote: Swift.String? = nil
+                reviewNote: Swift.String? = nil,
+                updatedAt: Foundation.Date
             ) {
                 self.id = id
                 self.spotId = spotId
@@ -2720,8 +3013,8 @@ extension Components {
                 self.createdAt = createdAt
                 self.status = status
                 self.rejectReason = rejectReason
-                self.updatedAt = updatedAt
                 self.reviewNote = reviewNote
+                self.updatedAt = updatedAt
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -2735,8 +3028,8 @@ extension Components {
                 case createdAt
                 case status
                 case rejectReason
-                case updatedAt
                 case reviewNote
+                case updatedAt
             }
         }
         /// - Remark: Generated from `#/components/schemas/VideoStatus`.
@@ -2895,6 +3188,136 @@ extension Components {
                 case up
                 case down
                 case score
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse`.
+        public struct SaveSpotCheckResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse/data`.
+            public var data: Components.Schemas.SpotCheck
+            /// Creates a new `SaveSpotCheckResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.SpotCheck
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SpotCheck`.
+        public struct SpotCheck: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/spotId`.
+            public var spotId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/answer`.
+            public var answer: Components.Schemas.SpotCheckAnswer
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Made at the spot: within 150 m of it, with a location accurate to 100 m. Only these count for the streak
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/atSpot`.
+            public var atSpot: Swift.Bool
+            /// It earned points: a confirmation made at the spot, the first paid one for this spot this week (UTC), within the day's five
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/counted`.
+            public var counted: Swift.Bool
+            /// For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/editId`.
+            public var editId: Swift.String?
+            /// Creates a new `SpotCheck`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - spotId:
+            ///   - answer:
+            ///   - createdAt:
+            ///   - atSpot: Made at the spot: within 150 m of it, with a location accurate to 100 m. Only these count for the streak
+            ///   - counted: It earned points: a confirmation made at the spot, the first paid one for this spot this week (UTC), within the day's five
+            ///   - editId: For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting
+            public init(
+                id: Swift.String,
+                spotId: Swift.String,
+                answer: Components.Schemas.SpotCheckAnswer,
+                createdAt: Foundation.Date,
+                atSpot: Swift.Bool,
+                counted: Swift.Bool,
+                editId: Swift.String? = nil
+            ) {
+                self.id = id
+                self.spotId = spotId
+                self.answer = answer
+                self.createdAt = createdAt
+                self.atSpot = atSpot
+                self.counted = counted
+                self.editId = editId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case spotId
+                case answer
+                case createdAt
+                case atSpot
+                case counted
+                case editId
+            }
+        }
+        /// skateable (still skateable) and visited (I was here) confirm the spot at once; knobbed and gone go to curators as a condition edit
+        ///
+        /// - Remark: Generated from `#/components/schemas/SpotCheckAnswer`.
+        @frozen public enum SpotCheckAnswer: String, Codable, Hashable, Sendable, CaseIterable {
+            case skateable = "skateable"
+            case visited = "visited"
+            case knobbed = "knobbed"
+            case gone = "gone"
+        }
+        /// The location only decides whether the check was made at the spot and isn't stored. Without one the check is kept but never paid or counted for the streak
+        ///
+        /// - Remark: Generated from `#/components/schemas/SpotCheckDraft`.
+        public struct SpotCheckDraft: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/answer`.
+            public var answer: Components.Schemas.SpotCheckAnswer
+            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/latitude`.
+            public var latitude: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/longitude`.
+            public var longitude: Swift.Double?
+            /// The location's accuracy in metres, as the phone reports it; only with a location
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/accuracy`.
+            public var accuracy: Swift.Double?
+            /// Creates a new `SpotCheckDraft`.
+            ///
+            /// - Parameters:
+            ///   - answer:
+            ///   - latitude:
+            ///   - longitude:
+            ///   - accuracy: The location's accuracy in metres, as the phone reports it; only with a location
+            public init(
+                answer: Components.Schemas.SpotCheckAnswer,
+                latitude: Swift.Double? = nil,
+                longitude: Swift.Double? = nil,
+                accuracy: Swift.Double? = nil
+            ) {
+                self.answer = answer
+                self.latitude = latitude
+                self.longitude = longitude
+                self.accuracy = accuracy
+            }
+            public enum CodingKeys: String, CodingKey {
+                case answer
+                case latitude
+                case longitude
+                case accuracy
             }
         }
         /// - Remark: Generated from `#/components/schemas/UploadPhotoResponse`.
@@ -3529,6 +3952,197 @@ extension Components {
             public init(
                 ok: Swift.Bool,
                 data: Components.Schemas.VideoSubmission
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse`.
+        public struct GetCuratorApplicationsResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data`.
+            public struct DataPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data/applications`.
+                public var applications: [Components.Schemas.CuratorApplicationCard]
+                /// Creates a new `DataPayload`.
+                ///
+                /// - Parameters:
+                ///   - applications:
+                public init(applications: [Components.Schemas.CuratorApplicationCard]) {
+                    self.applications = applications
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case applications
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data`.
+            public var data: Components.Schemas.GetCuratorApplicationsResponse.DataPayload
+            /// Creates a new `GetCuratorApplicationsResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.GetCuratorApplicationsResponse.DataPayload
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard`.
+        public struct CuratorApplicationCard: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant`.
+            public struct ApplicantPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/username`.
+                public var username: Swift.String?
+                /// Creates a new `ApplicantPayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - name:
+                ///   - username:
+                public init(
+                    id: Swift.String,
+                    name: Swift.String,
+                    username: Swift.String? = nil
+                ) {
+                    self.id = id
+                    self.name = name
+                    self.username = username
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case name
+                    case username
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant`.
+            public var applicant: Components.Schemas.CuratorApplicationCard.ApplicantPayload
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city`.
+            public struct CityPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city/name`.
+                public var name: Swift.String
+                /// Creates a new `CityPayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - name:
+                public init(
+                    id: Swift.String,
+                    name: Swift.String
+                ) {
+                    self.id = id
+                    self.name = name
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case name
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city`.
+            public var city: Components.Schemas.CuratorApplicationCard.CityPayload
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/spotsOnMap`.
+            public var spotsOnMap: Swift.Int
+            /// Their spots, edits and videos curators or admins rejected in the last 90 days (not spot owners)
+            ///
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/rejectsLast90Days`.
+            public var rejectsLast90Days: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/note`.
+            public var note: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Creates a new `CuratorApplicationCard`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - applicant:
+            ///   - city:
+            ///   - spotsOnMap:
+            ///   - rejectsLast90Days: Their spots, edits and videos curators or admins rejected in the last 90 days (not spot owners)
+            ///   - note:
+            ///   - createdAt:
+            public init(
+                id: Swift.String,
+                applicant: Components.Schemas.CuratorApplicationCard.ApplicantPayload,
+                city: Components.Schemas.CuratorApplicationCard.CityPayload,
+                spotsOnMap: Swift.Int,
+                rejectsLast90Days: Swift.Int,
+                note: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.id = id
+                self.applicant = applicant
+                self.city = city
+                self.spotsOnMap = spotsOnMap
+                self.rejectsLast90Days = rejectsLast90Days
+                self.note = note
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case applicant
+                case city
+                case spotsOnMap
+                case rejectsLast90Days
+                case note
+                case createdAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse`.
+        public struct ApproveCuratorApplicationResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse/data`.
+            public var data: Components.Schemas.CuratorApplication
+            /// Creates a new `ApproveCuratorApplicationResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.CuratorApplication
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse`.
+        public struct DeclineCuratorApplicationResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse/data`.
+            public var data: Components.Schemas.CuratorApplication
+            /// Creates a new `DeclineCuratorApplicationResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.CuratorApplication
             ) {
                 self.ok = ok
                 self.data = data
@@ -5478,618 +6092,6 @@ extension Components {
             public init(
                 ok: Swift.Bool,
                 data: Components.Schemas.GetUserCollectionsResponse.DataPayload
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// Set while you may apply to curate a city (`POST /v1/me/curator-applications`)
-        ///
-        /// - Remark: Generated from `#/components/schemas/CuratorInvite`.
-        public struct CuratorInvite: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CuratorInvite/cityId`.
-            public var cityId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorInvite/cityName`.
-            public var cityName: Swift.String
-            /// Your approved new spots in the city that are on the map
-            ///
-            /// - Remark: Generated from `#/components/schemas/CuratorInvite/spotsOnMap`.
-            public var spotsOnMap: Swift.Int
-            /// Creates a new `CuratorInvite`.
-            ///
-            /// - Parameters:
-            ///   - cityId:
-            ///   - cityName:
-            ///   - spotsOnMap: Your approved new spots in the city that are on the map
-            public init(
-                cityId: Swift.String,
-                cityName: Swift.String,
-                spotsOnMap: Swift.Int
-            ) {
-                self.cityId = cityId
-                self.cityName = cityName
-                self.spotsOnMap = spotsOnMap
-            }
-            public enum CodingKeys: String, CodingKey {
-                case cityId
-                case cityName
-                case spotsOnMap
-            }
-        }
-        /// On the way to curating a city: at least 5 spots there, short of `needed`, and not its curator yet
-        ///
-        /// - Remark: Generated from `#/components/schemas/CuratorProgress`.
-        public struct CuratorProgress: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CuratorProgress/cityId`.
-            public var cityId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorProgress/cityName`.
-            public var cityName: Swift.String
-            /// Your approved new spots in the city that are on the map
-            ///
-            /// - Remark: Generated from `#/components/schemas/CuratorProgress/spotsOnMap`.
-            public var spotsOnMap: Swift.Int
-            /// How many spots on the map make you eligible to apply
-            ///
-            /// - Remark: Generated from `#/components/schemas/CuratorProgress/needed`.
-            public var needed: Swift.Int
-            /// Creates a new `CuratorProgress`.
-            ///
-            /// - Parameters:
-            ///   - cityId:
-            ///   - cityName:
-            ///   - spotsOnMap: Your approved new spots in the city that are on the map
-            ///   - needed: How many spots on the map make you eligible to apply
-            public init(
-                cityId: Swift.String,
-                cityName: Swift.String,
-                spotsOnMap: Swift.Int,
-                needed: Swift.Int
-            ) {
-                self.cityId = cityId
-                self.cityName = cityName
-                self.spotsOnMap = spotsOnMap
-                self.needed = needed
-            }
-            public enum CodingKeys: String, CodingKey {
-                case cityId
-                case cityName
-                case spotsOnMap
-                case needed
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse`.
-        public struct GetMyStatsResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/GetMyStatsResponse/data`.
-            public var data: Components.Schemas.ContributorStats
-            /// Creates a new `GetMyStatsResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.ContributorStats
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ContributorStats`.
-        public struct ContributorStats: Codable, Hashable, Sendable {
-            /// Earned only by what curators put on the map (and checks made at spots); taken back if a spot comes down for breaking a rule
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/points`.
-            public var points: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/level`.
-            public var level: Swift.Int
-            /// Where the current level starts
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/levelPoints`.
-            public var levelPoints: Swift.Int
-            /// Where the next level starts; there's always one
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/nextLevelPoints`.
-            public var nextLevelPoints: Swift.Int
-            /// Weeks in a row with something sent, ending this week if it counts yet, else last week. Weeks a rest week covered keep the run but aren't counted
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/streakWeeks`.
-            public var streakWeeks: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/bestStreakWeeks`.
-            public var bestStreakWeeks: Swift.Int
-            /// Every week that ever counted
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/totalWeeks`.
-            public var totalWeeks: Swift.Int
-            /// Something sent this week (Monday to Sunday in `timeZone`)
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/thisWeekCounted`.
-            public var thisWeekCounted: Swift.Bool
-            /// Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/restWeeks`.
-            public var restWeeks: Swift.Int
-            /// Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
-            ///
-            /// - Remark: Generated from `#/components/schemas/ContributorStats/typicalReviewHours`.
-            public var typicalReviewHours: Swift.Double?
-            /// Creates a new `ContributorStats`.
-            ///
-            /// - Parameters:
-            ///   - points: Earned only by what curators put on the map (and checks made at spots); taken back if a spot comes down for breaking a rule
-            ///   - level:
-            ///   - levelPoints: Where the current level starts
-            ///   - nextLevelPoints: Where the next level starts; there's always one
-            ///   - streakWeeks: Weeks in a row with something sent, ending this week if it counts yet, else last week. Weeks a rest week covered keep the run but aren't counted
-            ///   - bestStreakWeeks:
-            ///   - totalWeeks: Every week that ever counted
-            ///   - thisWeekCounted: Something sent this week (Monday to Sunday in `timeZone`)
-            ///   - restWeeks: Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
-            ///   - typicalReviewHours: Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
-            public init(
-                points: Swift.Int,
-                level: Swift.Int,
-                levelPoints: Swift.Int,
-                nextLevelPoints: Swift.Int,
-                streakWeeks: Swift.Int,
-                bestStreakWeeks: Swift.Int,
-                totalWeeks: Swift.Int,
-                thisWeekCounted: Swift.Bool,
-                restWeeks: Swift.Int,
-                typicalReviewHours: Swift.Double? = nil
-            ) {
-                self.points = points
-                self.level = level
-                self.levelPoints = levelPoints
-                self.nextLevelPoints = nextLevelPoints
-                self.streakWeeks = streakWeeks
-                self.bestStreakWeeks = bestStreakWeeks
-                self.totalWeeks = totalWeeks
-                self.thisWeekCounted = thisWeekCounted
-                self.restWeeks = restWeeks
-                self.typicalReviewHours = typicalReviewHours
-            }
-            public enum CodingKeys: String, CodingKey {
-                case points
-                case level
-                case levelPoints
-                case nextLevelPoints
-                case streakWeeks
-                case bestStreakWeeks
-                case totalWeeks
-                case thisWeekCounted
-                case restWeeks
-                case typicalReviewHours
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse`.
-        public struct ApplyToCurateResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse/data`.
-            public var data: Components.Schemas.CuratorApplication
-            /// Creates a new `ApplyToCurateResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.CuratorApplication
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/CuratorApplication`.
-        public struct CuratorApplication: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/cityId`.
-            public var cityId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/cityName`.
-            public var cityName: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/status`.
-            public var status: Components.Schemas.CuratorApplicationStatus
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/note`.
-            public var note: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/createdAt`.
-            public var createdAt: Foundation.Date
-            /// - Remark: Generated from `#/components/schemas/CuratorApplication/decidedAt`.
-            public var decidedAt: Foundation.Date?
-            /// Creates a new `CuratorApplication`.
-            ///
-            /// - Parameters:
-            ///   - id:
-            ///   - cityId:
-            ///   - cityName:
-            ///   - status:
-            ///   - note:
-            ///   - createdAt:
-            ///   - decidedAt:
-            public init(
-                id: Swift.String,
-                cityId: Swift.String,
-                cityName: Swift.String,
-                status: Components.Schemas.CuratorApplicationStatus,
-                note: Swift.String,
-                createdAt: Foundation.Date,
-                decidedAt: Foundation.Date? = nil
-            ) {
-                self.id = id
-                self.cityId = cityId
-                self.cityName = cityName
-                self.status = status
-                self.note = note
-                self.createdAt = createdAt
-                self.decidedAt = decidedAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case id
-                case cityId
-                case cityName
-                case status
-                case note
-                case createdAt
-                case decidedAt
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/CuratorApplicationStatus`.
-        @frozen public enum CuratorApplicationStatus: String, Codable, Hashable, Sendable, CaseIterable {
-            case pending = "pending"
-            case approved = "approved"
-            case declined = "declined"
-        }
-        /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft`.
-        public struct CuratorApplicationDraft: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft/cityId`.
-            public var cityId: Swift.String
-            /// For the admins: why you'd like to, what you know about the city's spots
-            ///
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationDraft/note`.
-            public var note: Swift.String?
-            /// Creates a new `CuratorApplicationDraft`.
-            ///
-            /// - Parameters:
-            ///   - cityId:
-            ///   - note: For the admins: why you'd like to, what you know about the city's spots
-            public init(
-                cityId: Swift.String,
-                note: Swift.String? = nil
-            ) {
-                self.cityId = cityId
-                self.note = note
-            }
-            public enum CodingKeys: String, CodingKey {
-                case cityId
-                case note
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse`.
-        public struct SaveSpotCheckResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/SaveSpotCheckResponse/data`.
-            public var data: Components.Schemas.SpotCheck
-            /// Creates a new `SaveSpotCheckResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.SpotCheck
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SpotCheck`.
-        public struct SpotCheck: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/spotId`.
-            public var spotId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/answer`.
-            public var answer: Components.Schemas.SpotCheckAnswer
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/createdAt`.
-            public var createdAt: Foundation.Date
-            /// Made at the spot: within 150 m of it, with a location accurate to 100 m. Only these count for the streak
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/atSpot`.
-            public var atSpot: Swift.Bool
-            /// It earned points: a confirmation made at the spot, the first paid one for this spot this week (UTC), within the day's five
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/counted`.
-            public var counted: Swift.Bool
-            /// For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpotCheck/editId`.
-            public var editId: Swift.String?
-            /// Creates a new `SpotCheck`.
-            ///
-            /// - Parameters:
-            ///   - id:
-            ///   - spotId:
-            ///   - answer:
-            ///   - createdAt:
-            ///   - atSpot: Made at the spot: within 150 m of it, with a location accurate to 100 m. Only these count for the streak
-            ///   - counted: It earned points: a confirmation made at the spot, the first paid one for this spot this week (UTC), within the day's five
-            ///   - editId: For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting
-            public init(
-                id: Swift.String,
-                spotId: Swift.String,
-                answer: Components.Schemas.SpotCheckAnswer,
-                createdAt: Foundation.Date,
-                atSpot: Swift.Bool,
-                counted: Swift.Bool,
-                editId: Swift.String? = nil
-            ) {
-                self.id = id
-                self.spotId = spotId
-                self.answer = answer
-                self.createdAt = createdAt
-                self.atSpot = atSpot
-                self.counted = counted
-                self.editId = editId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case id
-                case spotId
-                case answer
-                case createdAt
-                case atSpot
-                case counted
-                case editId
-            }
-        }
-        /// skateable (still skateable) and visited (I was here) confirm the spot at once; knobbed and gone go to curators as a condition edit
-        ///
-        /// - Remark: Generated from `#/components/schemas/SpotCheckAnswer`.
-        @frozen public enum SpotCheckAnswer: String, Codable, Hashable, Sendable, CaseIterable {
-            case skateable = "skateable"
-            case visited = "visited"
-            case knobbed = "knobbed"
-            case gone = "gone"
-        }
-        /// The location only decides whether the check was made at the spot and isn't stored. Without one the check is kept but never paid or counted for the streak
-        ///
-        /// - Remark: Generated from `#/components/schemas/SpotCheckDraft`.
-        public struct SpotCheckDraft: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/answer`.
-            public var answer: Components.Schemas.SpotCheckAnswer
-            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/latitude`.
-            public var latitude: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/longitude`.
-            public var longitude: Swift.Double?
-            /// The location's accuracy in metres, as the phone reports it; only with a location
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpotCheckDraft/accuracy`.
-            public var accuracy: Swift.Double?
-            /// Creates a new `SpotCheckDraft`.
-            ///
-            /// - Parameters:
-            ///   - answer:
-            ///   - latitude:
-            ///   - longitude:
-            ///   - accuracy: The location's accuracy in metres, as the phone reports it; only with a location
-            public init(
-                answer: Components.Schemas.SpotCheckAnswer,
-                latitude: Swift.Double? = nil,
-                longitude: Swift.Double? = nil,
-                accuracy: Swift.Double? = nil
-            ) {
-                self.answer = answer
-                self.latitude = latitude
-                self.longitude = longitude
-                self.accuracy = accuracy
-            }
-            public enum CodingKeys: String, CodingKey {
-                case answer
-                case latitude
-                case longitude
-                case accuracy
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse`.
-        public struct GetCuratorApplicationsResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data`.
-            public struct DataPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data/applications`.
-                public var applications: [Components.Schemas.CuratorApplicationCard]
-                /// Creates a new `DataPayload`.
-                ///
-                /// - Parameters:
-                ///   - applications:
-                public init(applications: [Components.Schemas.CuratorApplicationCard]) {
-                    self.applications = applications
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case applications
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/GetCuratorApplicationsResponse/data`.
-            public var data: Components.Schemas.GetCuratorApplicationsResponse.DataPayload
-            /// Creates a new `GetCuratorApplicationsResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.GetCuratorApplicationsResponse.DataPayload
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard`.
-        public struct CuratorApplicationCard: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant`.
-            public struct ApplicantPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/name`.
-                public var name: Swift.String
-                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant/username`.
-                public var username: Swift.String?
-                /// Creates a new `ApplicantPayload`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                ///   - name:
-                ///   - username:
-                public init(
-                    id: Swift.String,
-                    name: Swift.String,
-                    username: Swift.String? = nil
-                ) {
-                    self.id = id
-                    self.name = name
-                    self.username = username
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case id
-                    case name
-                    case username
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/applicant`.
-            public var applicant: Components.Schemas.CuratorApplicationCard.ApplicantPayload
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city`.
-            public struct CityPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city/name`.
-                public var name: Swift.String
-                /// Creates a new `CityPayload`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                ///   - name:
-                public init(
-                    id: Swift.String,
-                    name: Swift.String
-                ) {
-                    self.id = id
-                    self.name = name
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case id
-                    case name
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/city`.
-            public var city: Components.Schemas.CuratorApplicationCard.CityPayload
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/spotsOnMap`.
-            public var spotsOnMap: Swift.Int
-            /// Their spots, edits and videos curators or admins rejected in the last 90 days (not spot owners)
-            ///
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/rejectsLast90Days`.
-            public var rejectsLast90Days: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/note`.
-            public var note: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CuratorApplicationCard/createdAt`.
-            public var createdAt: Foundation.Date
-            /// Creates a new `CuratorApplicationCard`.
-            ///
-            /// - Parameters:
-            ///   - id:
-            ///   - applicant:
-            ///   - city:
-            ///   - spotsOnMap:
-            ///   - rejectsLast90Days: Their spots, edits and videos curators or admins rejected in the last 90 days (not spot owners)
-            ///   - note:
-            ///   - createdAt:
-            public init(
-                id: Swift.String,
-                applicant: Components.Schemas.CuratorApplicationCard.ApplicantPayload,
-                city: Components.Schemas.CuratorApplicationCard.CityPayload,
-                spotsOnMap: Swift.Int,
-                rejectsLast90Days: Swift.Int,
-                note: Swift.String,
-                createdAt: Foundation.Date
-            ) {
-                self.id = id
-                self.applicant = applicant
-                self.city = city
-                self.spotsOnMap = spotsOnMap
-                self.rejectsLast90Days = rejectsLast90Days
-                self.note = note
-                self.createdAt = createdAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case id
-                case applicant
-                case city
-                case spotsOnMap
-                case rejectsLast90Days
-                case note
-                case createdAt
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse`.
-        public struct ApproveCuratorApplicationResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/ApproveCuratorApplicationResponse/data`.
-            public var data: Components.Schemas.CuratorApplication
-            /// Creates a new `ApproveCuratorApplicationResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.CuratorApplication
-            ) {
-                self.ok = ok
-                self.data = data
-            }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse`.
-        public struct DeclineCuratorApplicationResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/DeclineCuratorApplicationResponse/data`.
-            public var data: Components.Schemas.CuratorApplication
-            /// Creates a new `DeclineCuratorApplicationResponse`.
-            ///
-            /// - Parameters:
-            ///   - ok:
-            ///   - data:
-            public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.CuratorApplication
             ) {
                 self.ok = ok
                 self.data = data

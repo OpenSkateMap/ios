@@ -37,6 +37,20 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/me`.
     /// - Remark: Generated from `#/paths//v1/me/delete(deleteMe)`.
     func deleteMe(_ input: Operations.DeleteMe.Input) async throws -> Operations.DeleteMe.Output
+    /// Your points, level and weekly streak
+    ///
+    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
+    ///
+    /// - Remark: HTTP `GET /v1/me/stats`.
+    /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
+    func getMyStats(_ input: Operations.GetMyStats.Input) async throws -> Operations.GetMyStats.Output
+    /// Apply to curate a city
+    ///
+    /// Open while `Me.curatorInvite` names the city: 10 of your new spots on the map there, nothing of yours rejected in 30 days, not its curator yet, no application waiting and none declined in 90 days. Otherwise, or once one is waiting, 409. Admins decide.
+    ///
+    /// - Remark: HTTP `POST /v1/me/curator-applications`.
+    /// - Remark: Generated from `#/paths//v1/me/curator-applications/post(applyToCurate)`.
+    func applyToCurate(_ input: Operations.ApplyToCurate.Input) async throws -> Operations.ApplyToCurate.Output
     /// Spots changed since a cursor
     ///
     /// Start at cursor 0 and keep the returned `nextCursor`. Apply each page (upserts, then tombstones, then the cursor) in one local transaction, and ask again right away while `hasMore` is true.
@@ -142,6 +156,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/spot-scores`.
     /// - Remark: Generated from `#/paths//v1/spot-scores/get(getSpotScores)`.
     func getSpotScores(_ input: Operations.GetSpotScores.Input) async throws -> Operations.GetSpotScores.Output
+    /// Answer “Still skateable?” or “I was here” at a spot
+    ///
+    /// One check per rider, spot and UTC day: sending again that day replaces it, so a retry changes nothing. skateable and visited confirm the spot at once (`lastCheckedAt` on its details) and never change it. knobbed and gone never change the spot either: the first such report while none is waiting becomes a suggested edit of its condition (knobbed, or demolished for gone), yours, reviewed like any edit; an admin's applies at once, as their edits do. Published public spots only; otherwise 404.
+    ///
+    /// - Remark: HTTP `POST /v1/spots/{spotId}/checks`.
+    /// - Remark: Generated from `#/paths//v1/spots/{spotId}/checks/post(saveSpotCheck)`.
+    func saveSpotCheck(_ input: Operations.SaveSpotCheck.Input) async throws -> Operations.SaveSpotCheck.Output
     /// Upload one photo for a submission
     ///
     /// A JPEG with upright pixels (the server removes Exif, XMP and IPTC metadata, orientation included). The id is chosen by the app; uploading the same id again returns the photo stored the first time.
@@ -197,6 +218,27 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/review/videos/{videoId}/undo`.
     /// - Remark: Generated from `#/paths//v1/review/videos/{videoId}/undo/post(undoVideoDecision)`.
     func undoVideoDecision(_ input: Operations.UndoVideoDecision.Input) async throws -> Operations.UndoVideoDecision.Output
+    /// Applications to curate a city, waiting for an admin
+    ///
+    /// Admins only. Oldest first, at most 200, with what the applicant has on the map there and their rejections in the last 90 days.
+    ///
+    /// - Remark: HTTP `GET /v1/review/curator-applications`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/get(getCuratorApplications)`.
+    func getCuratorApplications(_ input: Operations.GetCuratorApplications.Input) async throws -> Operations.GetCuratorApplications.Output
+    /// Make the applicant the city's curator
+    ///
+    /// Admins only. Grants the city (lapsing after 90 days without a decision), makes a plain account an editor and tells them. Approving again returns it; a declined one is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/approve`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/approve/post(approveCuratorApplication)`.
+    func approveCuratorApplication(_ input: Operations.ApproveCuratorApplication.Input) async throws -> Operations.ApproveCuratorApplication.Output
+    /// Turn an application down
+    ///
+    /// Admins only, unannounced. The applicant may apply for the city again after 90 days. Declining again returns it; an approved one is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/decline/post(declineCuratorApplication)`.
+    func declineCuratorApplication(_ input: Operations.DeclineCuratorApplication.Input) async throws -> Operations.DeclineCuratorApplication.Output
     /// A person's public profile
     ///
     /// Name, username, bio, handles, role, cities they review and contribution stats. Never an email.
@@ -365,48 +407,6 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/users/{userId}/collections`.
     /// - Remark: Generated from `#/paths//v1/users/{userId}/collections/get(getUserCollections)`.
     func getUserCollections(_ input: Operations.GetUserCollections.Input) async throws -> Operations.GetUserCollections.Output
-    /// Your points, level and weekly streak
-    ///
-    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
-    ///
-    /// - Remark: HTTP `GET /v1/me/stats`.
-    /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
-    func getMyStats(_ input: Operations.GetMyStats.Input) async throws -> Operations.GetMyStats.Output
-    /// Apply to curate a city
-    ///
-    /// Open while `Me.curatorInvite` names the city: 10 of your new spots on the map there, nothing of yours rejected in 30 days, not its curator yet, no application waiting and none declined in 90 days. Otherwise, or once one is waiting, 409. Admins decide.
-    ///
-    /// - Remark: HTTP `POST /v1/me/curator-applications`.
-    /// - Remark: Generated from `#/paths//v1/me/curator-applications/post(applyToCurate)`.
-    func applyToCurate(_ input: Operations.ApplyToCurate.Input) async throws -> Operations.ApplyToCurate.Output
-    /// Answer “Still skateable?” or “I was here” at a spot
-    ///
-    /// One check per rider, spot and UTC day: sending again that day replaces it, so a retry changes nothing. skateable and visited confirm the spot at once (`lastCheckedAt` on its details) and never change it. knobbed and gone never change the spot either: the first such report while none is waiting becomes a suggested edit of its condition (knobbed, or demolished for gone), yours, reviewed like any edit; an admin's applies at once, as their edits do. Published public spots only; otherwise 404.
-    ///
-    /// - Remark: HTTP `POST /v1/spots/{spotId}/checks`.
-    /// - Remark: Generated from `#/paths//v1/spots/{spotId}/checks/post(saveSpotCheck)`.
-    func saveSpotCheck(_ input: Operations.SaveSpotCheck.Input) async throws -> Operations.SaveSpotCheck.Output
-    /// Applications to curate a city, waiting for an admin
-    ///
-    /// Admins only. Oldest first, at most 200, with what the applicant has on the map there and their rejections in the last 90 days.
-    ///
-    /// - Remark: HTTP `GET /v1/review/curator-applications`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/get(getCuratorApplications)`.
-    func getCuratorApplications(_ input: Operations.GetCuratorApplications.Input) async throws -> Operations.GetCuratorApplications.Output
-    /// Make the applicant the city's curator
-    ///
-    /// Admins only. Grants the city (lapsing after 90 days without a decision), makes a plain account an editor and tells them. Approving again returns it; a declined one is 409.
-    ///
-    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/approve/post(approveCuratorApplication)`.
-    func approveCuratorApplication(_ input: Operations.ApproveCuratorApplication.Input) async throws -> Operations.ApproveCuratorApplication.Output
-    /// Turn an application down
-    ///
-    /// Admins only, unannounced. The applicant may apply for the city again after 90 days. Declining again returns it; an approved one is 409.
-    ///
-    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/decline/post(declineCuratorApplication)`.
-    func declineCuratorApplication(_ input: Operations.DeclineCuratorApplication.Input) async throws -> Operations.DeclineCuratorApplication.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -466,6 +466,36 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/me/delete(deleteMe)`.
     public func deleteMe(headers: Operations.DeleteMe.Input.Headers = .init()) async throws -> Operations.DeleteMe.Output {
         try await deleteMe(Operations.DeleteMe.Input(headers: headers))
+    }
+    /// Your points, level and weekly streak
+    ///
+    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
+    ///
+    /// - Remark: HTTP `GET /v1/me/stats`.
+    /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
+    public func getMyStats(
+        query: Operations.GetMyStats.Input.Query = .init(),
+        headers: Operations.GetMyStats.Input.Headers = .init()
+    ) async throws -> Operations.GetMyStats.Output {
+        try await getMyStats(Operations.GetMyStats.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Apply to curate a city
+    ///
+    /// Open while `Me.curatorInvite` names the city: 10 of your new spots on the map there, nothing of yours rejected in 30 days, not its curator yet, no application waiting and none declined in 90 days. Otherwise, or once one is waiting, 409. Admins decide.
+    ///
+    /// - Remark: HTTP `POST /v1/me/curator-applications`.
+    /// - Remark: Generated from `#/paths//v1/me/curator-applications/post(applyToCurate)`.
+    public func applyToCurate(
+        headers: Operations.ApplyToCurate.Input.Headers = .init(),
+        body: Operations.ApplyToCurate.Input.Body
+    ) async throws -> Operations.ApplyToCurate.Output {
+        try await applyToCurate(Operations.ApplyToCurate.Input(
+            headers: headers,
+            body: body
+        ))
     }
     /// Spots changed since a cursor
     ///
@@ -678,6 +708,23 @@ extension APIProtocol {
     public func getSpotScores(headers: Operations.GetSpotScores.Input.Headers = .init()) async throws -> Operations.GetSpotScores.Output {
         try await getSpotScores(Operations.GetSpotScores.Input(headers: headers))
     }
+    /// Answer “Still skateable?” or “I was here” at a spot
+    ///
+    /// One check per rider, spot and UTC day: sending again that day replaces it, so a retry changes nothing. skateable and visited confirm the spot at once (`lastCheckedAt` on its details) and never change it. knobbed and gone never change the spot either: the first such report while none is waiting becomes a suggested edit of its condition (knobbed, or demolished for gone), yours, reviewed like any edit; an admin's applies at once, as their edits do. Published public spots only; otherwise 404.
+    ///
+    /// - Remark: HTTP `POST /v1/spots/{spotId}/checks`.
+    /// - Remark: Generated from `#/paths//v1/spots/{spotId}/checks/post(saveSpotCheck)`.
+    public func saveSpotCheck(
+        path: Operations.SaveSpotCheck.Input.Path,
+        headers: Operations.SaveSpotCheck.Input.Headers = .init(),
+        body: Operations.SaveSpotCheck.Input.Body
+    ) async throws -> Operations.SaveSpotCheck.Output {
+        try await saveSpotCheck(Operations.SaveSpotCheck.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// Upload one photo for a submission
     ///
     /// A JPEG with upright pixels (the server removes Exif, XMP and IPTC metadata, orientation included). The id is chosen by the app; uploading the same id again returns the photo stored the first time.
@@ -813,6 +860,45 @@ extension APIProtocol {
         headers: Operations.UndoVideoDecision.Input.Headers = .init()
     ) async throws -> Operations.UndoVideoDecision.Output {
         try await undoVideoDecision(Operations.UndoVideoDecision.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Applications to curate a city, waiting for an admin
+    ///
+    /// Admins only. Oldest first, at most 200, with what the applicant has on the map there and their rejections in the last 90 days.
+    ///
+    /// - Remark: HTTP `GET /v1/review/curator-applications`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/get(getCuratorApplications)`.
+    public func getCuratorApplications(headers: Operations.GetCuratorApplications.Input.Headers = .init()) async throws -> Operations.GetCuratorApplications.Output {
+        try await getCuratorApplications(Operations.GetCuratorApplications.Input(headers: headers))
+    }
+    /// Make the applicant the city's curator
+    ///
+    /// Admins only. Grants the city (lapsing after 90 days without a decision), makes a plain account an editor and tells them. Approving again returns it; a declined one is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/approve`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/approve/post(approveCuratorApplication)`.
+    public func approveCuratorApplication(
+        path: Operations.ApproveCuratorApplication.Input.Path,
+        headers: Operations.ApproveCuratorApplication.Input.Headers = .init()
+    ) async throws -> Operations.ApproveCuratorApplication.Output {
+        try await approveCuratorApplication(Operations.ApproveCuratorApplication.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Turn an application down
+    ///
+    /// Admins only, unannounced. The applicant may apply for the city again after 90 days. Declining again returns it; an approved one is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/decline/post(declineCuratorApplication)`.
+    public func declineCuratorApplication(
+        path: Operations.DeclineCuratorApplication.Input.Path,
+        headers: Operations.DeclineCuratorApplication.Input.Headers = .init()
+    ) async throws -> Operations.DeclineCuratorApplication.Output {
+        try await declineCuratorApplication(Operations.DeclineCuratorApplication.Input(
             path: path,
             headers: headers
         ))
@@ -1187,92 +1273,6 @@ extension APIProtocol {
         headers: Operations.GetUserCollections.Input.Headers = .init()
     ) async throws -> Operations.GetUserCollections.Output {
         try await getUserCollections(Operations.GetUserCollections.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Your points, level and weekly streak
-    ///
-    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
-    ///
-    /// - Remark: HTTP `GET /v1/me/stats`.
-    /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
-    public func getMyStats(
-        query: Operations.GetMyStats.Input.Query = .init(),
-        headers: Operations.GetMyStats.Input.Headers = .init()
-    ) async throws -> Operations.GetMyStats.Output {
-        try await getMyStats(Operations.GetMyStats.Input(
-            query: query,
-            headers: headers
-        ))
-    }
-    /// Apply to curate a city
-    ///
-    /// Open while `Me.curatorInvite` names the city: 10 of your new spots on the map there, nothing of yours rejected in 30 days, not its curator yet, no application waiting and none declined in 90 days. Otherwise, or once one is waiting, 409. Admins decide.
-    ///
-    /// - Remark: HTTP `POST /v1/me/curator-applications`.
-    /// - Remark: Generated from `#/paths//v1/me/curator-applications/post(applyToCurate)`.
-    public func applyToCurate(
-        headers: Operations.ApplyToCurate.Input.Headers = .init(),
-        body: Operations.ApplyToCurate.Input.Body
-    ) async throws -> Operations.ApplyToCurate.Output {
-        try await applyToCurate(Operations.ApplyToCurate.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Answer “Still skateable?” or “I was here” at a spot
-    ///
-    /// One check per rider, spot and UTC day: sending again that day replaces it, so a retry changes nothing. skateable and visited confirm the spot at once (`lastCheckedAt` on its details) and never change it. knobbed and gone never change the spot either: the first such report while none is waiting becomes a suggested edit of its condition (knobbed, or demolished for gone), yours, reviewed like any edit; an admin's applies at once, as their edits do. Published public spots only; otherwise 404.
-    ///
-    /// - Remark: HTTP `POST /v1/spots/{spotId}/checks`.
-    /// - Remark: Generated from `#/paths//v1/spots/{spotId}/checks/post(saveSpotCheck)`.
-    public func saveSpotCheck(
-        path: Operations.SaveSpotCheck.Input.Path,
-        headers: Operations.SaveSpotCheck.Input.Headers = .init(),
-        body: Operations.SaveSpotCheck.Input.Body
-    ) async throws -> Operations.SaveSpotCheck.Output {
-        try await saveSpotCheck(Operations.SaveSpotCheck.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Applications to curate a city, waiting for an admin
-    ///
-    /// Admins only. Oldest first, at most 200, with what the applicant has on the map there and their rejections in the last 90 days.
-    ///
-    /// - Remark: HTTP `GET /v1/review/curator-applications`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/get(getCuratorApplications)`.
-    public func getCuratorApplications(headers: Operations.GetCuratorApplications.Input.Headers = .init()) async throws -> Operations.GetCuratorApplications.Output {
-        try await getCuratorApplications(Operations.GetCuratorApplications.Input(headers: headers))
-    }
-    /// Make the applicant the city's curator
-    ///
-    /// Admins only. Grants the city (lapsing after 90 days without a decision), makes a plain account an editor and tells them. Approving again returns it; a declined one is 409.
-    ///
-    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/approve/post(approveCuratorApplication)`.
-    public func approveCuratorApplication(
-        path: Operations.ApproveCuratorApplication.Input.Path,
-        headers: Operations.ApproveCuratorApplication.Input.Headers = .init()
-    ) async throws -> Operations.ApproveCuratorApplication.Output {
-        try await approveCuratorApplication(Operations.ApproveCuratorApplication.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Turn an application down
-    ///
-    /// Admins only, unannounced. The applicant may apply for the city again after 90 days. Declining again returns it; an approved one is 409.
-    ///
-    /// - Remark: HTTP `POST /v1/review/curator-applications/{applicationId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/review/curator-applications/{applicationId}/decline/post(declineCuratorApplication)`.
-    public func declineCuratorApplication(
-        path: Operations.DeclineCuratorApplication.Input.Path,
-        headers: Operations.DeclineCuratorApplication.Input.Headers = .init()
-    ) async throws -> Operations.DeclineCuratorApplication.Output {
-        try await declineCuratorApplication(Operations.DeclineCuratorApplication.Input(
             path: path,
             headers: headers
         ))
