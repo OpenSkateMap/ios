@@ -166,6 +166,11 @@ extension MySubmission {
             removedAt: submission.removal?.removedAt,
             createdAt: submission.createdAt,
             updatedAt: submission.updatedAt,
+            reviewNote: submission.reviewNote,
+            photoCount: submission.photoCount,
+            photoKeys: submission.photoKeys,
+            firstPhotos: submission.firstPhotos,
+            isCover: submission.isCover,
         )
     }
 }

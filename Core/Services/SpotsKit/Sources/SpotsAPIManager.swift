@@ -147,6 +147,7 @@ extension SpotIndex {
             coverHeight: row.cover?.height,
             coverThumbhash: row.cover?.thumbhash,
             obstacles: row.obstacles,
+            photoCount: row.photoCount,
         )
     }
 }
@@ -192,6 +193,8 @@ extension RemoteSpotDetail {
                 )
             },
             votes: SpotVoteTotals(detail.votes),
+            lastCheckedAt: detail.lastCheckedAt,
+            checksLast30Days: detail.checksLast30Days,
         )
     }
 }

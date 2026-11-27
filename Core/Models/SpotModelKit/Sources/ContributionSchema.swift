@@ -117,5 +117,18 @@ extension DatabaseSchema {
         migrator.registerMigration("The submission history keeps its cover's key") { db in
             try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "coverKey" TEXT"#).execute(db)
         }
+        migrator.registerMigration("The submission history says what each one did") { db in
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "reviewNote" TEXT"#).execute(db)
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "photoCount" INTEGER NOT NULL DEFAULT 0"#).execute(db)
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "photoKeys" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
+            try #sql(
+                #"ALTER TABLE "my_submission" ADD COLUMN "firstPhotos" INTEGER NOT NULL DEFAULT 0 CHECK ("firstPhotos" IN (0, 1))"#
+            )
+            .execute(db)
+            try #sql(
+                #"ALTER TABLE "my_submission" ADD COLUMN "isCover" INTEGER NOT NULL DEFAULT 0 CHECK ("isCover" IN (0, 1))"#
+            )
+            .execute(db)
+        }
     }
 }

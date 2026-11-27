@@ -18,6 +18,7 @@ public struct SpotIndex: Identifiable, Equatable, Sendable {
     public var isPrivate: Bool
     @Column(as: [String].JSONRepresentation.self)
     public var obstacles: [String]
+    public var photoCount: Int
 
     public init(id: String,
                 title: String,
@@ -33,7 +34,8 @@ public struct SpotIndex: Identifiable, Equatable, Sendable {
                 coverThumbhash: String? = nil,
                 reindexEpoch: Int = 0,
                 isPrivate: Bool = false,
-                obstacles: [String] = []) {
+                obstacles: [String] = [],
+                photoCount: Int = 0) {
         self.id = id
         self.title = title
         self.kind = kind
@@ -49,5 +51,6 @@ public struct SpotIndex: Identifiable, Equatable, Sendable {
         self.reindexEpoch = reindexEpoch
         self.isPrivate = isPrivate
         self.obstacles = obstacles
+        self.photoCount = photoCount
     }
 }
