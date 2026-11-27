@@ -25,7 +25,7 @@ final class NextSpotRow: UIControl {
 
     var onAddPhotos: (() -> Void)?
 
-    private let tileView = UIImageView()
+    private let tileView = SpotArtView()
     private let titleLabel = Label()
     private let detailLabel = Label()
     private let addButton = UIButton(configuration: NearYouCell.addPhotosConfiguration())
@@ -38,15 +38,10 @@ final class NextSpotRow: UIControl {
         backgroundColor = .tertiarySystemFill
         layer.cornerRadius = 20
         layer.cornerCurve = .continuous
-        tileView.backgroundColor = spot.spot.kind.tint
-        tileView.image = UIImage(systemName: spot.spot.kind.symbolName)
-        tileView.tintColor = .white
-        tileView.contentMode = .center
-        tileView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
+        tileView.show(spot.spot.kind, id: spot.spot.id)
         tileView.layer.cornerRadius = 12
         tileView.layer.cornerCurve = .continuous
         tileView.clipsToBounds = true
-        tileView.isUserInteractionEnabled = false
         titleLabel.text = spot.spot.title
         titleLabel.font = .preferredFont(forTextStyle: .body, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true

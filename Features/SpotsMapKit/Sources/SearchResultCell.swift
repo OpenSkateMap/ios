@@ -14,6 +14,7 @@ final class SearchResultCell: CardListCell {
 
     private let thumbnailView = UIImageView()
     private let glyphView = UIImageView()
+    private let artView = SpotArtView()
     private let titleLabel = Label()
     private let subtitleLabel = Label()
     private let loader = PhotoLoader()
@@ -27,6 +28,7 @@ final class SearchResultCell: CardListCell {
         thumbnailView.clipsToBounds = true
         thumbnailView.layer.cornerRadius = 10
         thumbnailView.layer.cornerCurve = .continuous
+        thumbnailView.addSubview(artView)
         glyphView.contentMode = .center
         glyphView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
         titleLabel.font = .preferredFont(forTextStyle: .body)
@@ -65,7 +67,6 @@ final class SearchResultCell: CardListCell {
 
         loader.cancel()
         thumbnailView.image = nil
-        thumbnailView.image = nil
         glyphView.image = nil
     }
 
@@ -77,6 +78,8 @@ final class SearchResultCell: CardListCell {
             .vCenter()
             .start(margin)
             .size(Self.thumbnailSide)
+        artView.pin
+            .all()
         glyphView.pin
             .center(to: thumbnailView.anchor.center)
             .size(Self.thumbnailSide)
@@ -131,13 +134,14 @@ final class SearchResultCell: CardListCell {
         thumbnailView.backgroundColor = spot.kind.tint
         // A place row before reuse made it a circle.
         thumbnailView.layer.cornerRadius = 10
-        glyphView.tintColor = .white
+        glyphView.image = nil
         if spot.coverKey == nil, spot.coverThumbhash == nil {
             loader.cancel()
             thumbnailView.image = nil
-            glyphView.image = UIImage(systemName: spot.kind.symbolName)
+            artView.show(spot.kind, id: spot.id)
+            artView.isHidden = false
         } else {
-            glyphView.image = nil
+            artView.isHidden = true
             let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 3
             loader.show(key: spot.coverKey, thumbhash: spot.coverThumbhash, size: .pin, scale: scale, in: thumbnailView)
         }
@@ -151,6 +155,7 @@ final class SearchResultCell: CardListCell {
         accessibilityUserInputLabels = [placeTitle]
         loader.cancel()
         thumbnailView.image = nil
+        artView.isHidden = true
         thumbnailView.backgroundColor = .tertiarySystemFill
         thumbnailView.layer.cornerRadius = Self.thumbnailSide / 2
         glyphView.tintColor = .secondaryLabel

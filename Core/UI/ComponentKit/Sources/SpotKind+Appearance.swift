@@ -20,12 +20,8 @@ extension SpotKind {
         }
     }
 
+    /// The slab of the kind's art, in each appearance: what stands in for a spot's photo while it loads.
     public var tint: UIColor {
-        switch self {
-        case .street: .systemBlue
-        case .park: .systemGreen
-        case .diy: .systemOrange
-        case .plaza: .systemPurple
-        }
+        SpotArt.slab(for: self)
     }
 }

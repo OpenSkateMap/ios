@@ -26,6 +26,7 @@ final class YourSpotCell: UICollectionViewListCell {
     @Injected(\.photoURLBuilder) private var urls
 
     private let thumbnailView = UIImageView()
+    private let artView = SpotArtView()
     private let badgeLabel = InsetLabel()
     private let sendingSpinner = UIActivityIndicatorView(style: .medium)
     private let titleLabel = Label()
@@ -45,7 +46,7 @@ final class YourSpotCell: UICollectionViewListCell {
         thumbnailView.layer.cornerCurve = .continuous
         thumbnailView.clipsToBounds = true
         thumbnailView.contentMode = .scaleAspectFill
-        thumbnailView.tintColor = .white
+        thumbnailView.addSubview(artView)
         badgeLabel.font = .preferredFont(forTextStyle: .caption2, weight: .semibold)
         badgeLabel.adjustsFontForContentSizeCategory = true
         badgeLabel.linesAtAccessibilitySizes = 0
@@ -230,11 +231,12 @@ final class YourSpotCell: UICollectionViewListCell {
                 return true
             }]
         }
-        thumbnailView.backgroundColor = spot.kind.tint
-        thumbnailView.image = UIImage(systemName: spot.kind.symbolName)
-        thumbnailView.contentMode = .center
-        loading?.cancel()
         let photoURL = spot.coverKey.flatMap { urls.url(for: $0, size: .avatar, scale: traitCollection.displayScale) }
+        thumbnailView.backgroundColor = spot.kind.tint
+        thumbnailView.image = nil
+        artView.show(spot.kind, id: spot.spotID ?? spot.id)
+        artView.isHidden = spot.thumbhash != nil || photoURL != nil
+        loading?.cancel()
         loading = spot.thumbhash == nil && photoURL == nil
             ? nil
             : Task { [renderer, loader, weak self] in
@@ -254,7 +256,6 @@ final class YourSpotCell: UICollectionViewListCell {
 
     private func showThumbnail(_ image: UIImage) {
         thumbnailView.image = image
-        thumbnailView.contentMode = .scaleAspectFill
     }
 
     private func layout() {
@@ -263,6 +264,8 @@ final class YourSpotCell: UICollectionViewListCell {
             .top(12)
             .start(contentView.layoutMargins)
             .size(side)
+        artView.pin
+            .all()
         titleLabel.pin
             .top(12)
             .after(of: thumbnailView)

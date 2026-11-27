@@ -101,7 +101,7 @@ nonisolated struct NearYou: Equatable, Sendable {
     }
 
     /// The one true thing a card says about what the spot is missing, the most useful first.
-    enum Ask: Equatable, Sendable {
+    enum Ask: CaseIterable, Equatable, Sendable {
         case noPhoto
         case onePhoto
         case noObstacles

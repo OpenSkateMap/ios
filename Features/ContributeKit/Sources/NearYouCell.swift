@@ -7,8 +7,7 @@ import UIKit
 
 // MARK: - NearYouCell
 
-/// A spot in Near You: its cover (or its kind's glyph) with what it's missing, the name, how far and what's there, and
-/// Add Photos.
+/// A spot in Near You: its cover (or its art), the name, how far and what's there, what it's missing, and Add Photos.
 final class NearYouCell: UICollectionViewCell {
 
     // MARK: Static Properties
@@ -35,9 +34,10 @@ final class NearYouCell: UICollectionViewCell {
     @Injected(\.photoURLBuilder) private var urls
 
     private let photoView = UIImageView()
-    private let badgeLabel = InsetLabel()
+    private let artView = SpotArtView()
     private let titleLabel = Label()
     private let detailLabel = Label()
+    private let askLabel = Label()
     private let addButton = UIButton(configuration: NearYouCell.addPhotosConfiguration())
     private var loading: Task<Void, Never>?
 
@@ -51,18 +51,8 @@ final class NearYouCell: UICollectionViewCell {
         contentView.layer.cornerCurve = .continuous
         contentView.clipsToBounds = true
         photoView.clipsToBounds = true
-        photoView.tintColor = .white
-        photoView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .title1)
-        badgeLabel.font = .preferredFont(forTextStyle: .caption1, weight: .semibold)
-        badgeLabel.adjustsFontForContentSizeCategory = true
-        badgeLabel.numberOfLines = 2
-        badgeLabel.linesAtAccessibilitySizes = 0
-        badgeLabel.textColor = .white
-        badgeLabel.backgroundColor = UIColor.black.withAlphaComponent(0.45)
-        badgeLabel.insets = NSDirectionalEdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
-        badgeLabel.layer.cornerRadius = 10
-        badgeLabel.layer.cornerCurve = .continuous
-        badgeLabel.clipsToBounds = true
+        photoView.contentMode = .scaleAspectFill
+        photoView.addSubview(artView)
         titleLabel.font = .preferredFont(forTextStyle: .subheadline, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.linesAtAccessibilitySizes = 2
@@ -70,8 +60,12 @@ final class NearYouCell: UICollectionViewCell {
         detailLabel.adjustsFontForContentSizeCategory = true
         detailLabel.textColor = .secondaryLabel
         detailLabel.linesAtAccessibilitySizes = 2
+        askLabel.font = .preferredFont(forTextStyle: .footnote)
+        askLabel.adjustsFontForContentSizeCategory = true
+        askLabel.numberOfLines = 2
+        askLabel.linesAtAccessibilitySizes = 0
         addButton.addAction(UIAction { [weak self] _ in self?.onAddPhotos?() }, for: .primaryActionTriggered)
-        for view in [photoView, badgeLabel, titleLabel, detailLabel, addButton] {
+        for view in [photoView, titleLabel, detailLabel, askLabel, addButton] {
             contentView.addSubview(view)
         }
         isAccessibilityElement = true
@@ -129,13 +123,17 @@ final class NearYouCell: UICollectionViewCell {
         return [distance, what].compactMap(\.self).joined(separator: " · ")
     }
 
-    /// The tallest of these cards at `width`, measured with the text they'd show.
+    /// The tallest of these cards at `width`, measured with the text they'd show and room for the longest ask, so the
+    /// row keeps its height whichever asks it holds.
     static func height(fitting spots: [NearYou.Spot], width: CGFloat, traits: UITraitCollection) -> CGFloat {
         let sizing = NearYouCell()
         sizing.traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
-        return spots.map { spot in
+        return spots.flatMap { spot -> [CGFloat] in
             sizing.showText(for: spot)
-            return sizing.height(fitting: width)
+            return NearYou.Ask.allCases.map { ask in
+                sizing.askLabel.text = ask.title
+                return sizing.height(fitting: width)
+            }
         }.max() ?? 0
     }
 
@@ -145,8 +143,7 @@ final class NearYouCell: UICollectionViewCell {
         let index = spot.spot
         let hasPhoto = index.coverKey != nil
         showText(for: spot)
-        badgeLabel.text = spot.ask?.title
-        badgeLabel.isHidden = spot.ask == nil
+        askLabel.text = spot.ask?.title
         // The spots that need a photo most get the strongest button.
         addButton.configuration?.baseBackgroundColor = hasPhoto ? .tertiarySystemFill : .label
         addButton.configuration?.baseForegroundColor = hasPhoto ? .label : .inverseLabel
@@ -154,8 +151,9 @@ final class NearYouCell: UICollectionViewCell {
         accessibilityValue = [detailLabel.text, spot.ask?.title].compactMap(\.self).joined(separator: ", ")
         accessibilityUserInputLabels = [index.title]
         photoView.backgroundColor = index.kind.tint
-        photoView.image = UIImage(systemName: index.kind.symbolName)
-        photoView.contentMode = .center
+        photoView.image = nil
+        artView.show(index.kind, id: index.id)
+        artView.isHidden = hasPhoto
         loading?.cancel()
         let photoURL = index.coverKey.flatMap { urls.url(for: $0, size: .card, scale: traitCollection.displayScale) }
         loading = photoURL == nil
@@ -182,12 +180,11 @@ final class NearYouCell: UICollectionViewCell {
 
     private func showPhoto(_ image: UIImage) {
         photoView.image = image
-        photoView.contentMode = .scaleAspectFill
     }
 
     private func height(fitting width: CGFloat) -> CGFloat {
         layout(width: width)
-        return addButton.frame.maxY + Self.inset
+        return askLabel.frame.maxY + 8 + addButton.frame.height + Self.inset
     }
 
     private func layout(width: CGFloat) {
@@ -198,13 +195,8 @@ final class NearYouCell: UICollectionViewCell {
             .start()
             .width(width)
             .height((width * Self.photoAspect).rounded())
-        let badgeWidth = max(width - 16, 0)
-        let badge = badgeLabel.sizeThatFits(CGSize(width: badgeWidth, height: .greatestFiniteMagnitude))
-        badgeLabel.pin
-            .top(8)
-            .start(8)
-            .width(min(ceil(badge.width), badgeWidth))
-            .height(ceil(badge.height))
+        artView.pin
+            .all()
         titleLabel.pin
             .below(of: photoView)
             .start(inset)
@@ -217,12 +209,19 @@ final class NearYouCell: UICollectionViewCell {
             .width(inner)
             .marginTop(1)
             .sizeToFit(.width)
-        addButton.pin
+        askLabel.pin
             .below(of: detailLabel)
             .start(inset)
             .width(inner)
-            .height(max(36, ceil(addButton.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude)).height)))
-            .marginTop(8)
+            .marginTop(4)
+            .sizeToFit(.width)
+        let buttonHeight = max(36, ceil(addButton.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude)).height))
+        // At the card's foot, so every card in the row lines its button up whatever its text.
+        addButton.pin
+            .top(max(askLabel.frame.maxY + 8, contentView.bounds.height - inset - buttonHeight))
+            .start(inset)
+            .width(inner)
+            .height(buttonHeight)
     }
 }
 

@@ -45,8 +45,7 @@ final class CoverCardView: UIView {
     let clipPlayback = ClipPlayback(cache: Container.shared.clipCache())
     private(set) var pages = [GalleryPhoto]()
 
-    private let fallback = CAGradientLayer()
-    private let glyphView = UIImageView()
+    private let artView = SpotArtView()
     private let pager = UIScrollView().softEdges()
     private let pageControl = UIPageControl()
     private var slots = [UIView]()
@@ -70,10 +69,6 @@ final class CoverCardView: UIView {
         clipsToBounds = true
         layer.cornerRadius = SpotPageView.cardCornerRadius
         layer.cornerCurve = .continuous
-        layer.addSublayer(fallback)
-        glyphView.tintColor = UIColor.white.withAlphaComponent(0.9)
-        glyphView.contentMode = .center
-        glyphView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 34, weight: .semibold)
         pager.isPagingEnabled = true
         pager.clipsToBounds = false
         pager.showsHorizontalScrollIndicator = false
@@ -89,7 +84,7 @@ final class CoverCardView: UIView {
             }
             show(page: pageControl.currentPage, animated: pageControl.interactionState != .continuous)
         }, for: .valueChanged)
-        addSubview(glyphView)
+        addSubview(artView)
         addSubview(pager)
         addSubview(pageControl)
         isAccessibilityElement = true
@@ -119,11 +114,7 @@ final class CoverCardView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        fallback.frame = bounds
-        CATransaction.commit()
-        glyphView.pin
+        artView.pin
             .all()
         let stride = bounds.width + Self.pageGap
         pager.pin
@@ -193,11 +184,9 @@ final class CoverCardView: UIView {
     // MARK: Functions
 
     func show(_ spot: SpotIndex, photos: [SpotPhoto], pending: [String] = [], scale: CGFloat) {
-        let tint = spot.kind.tint.resolvedColor(with: traitCollection)
-        fallback.colors = [tint.cgColor, tint.withBrightness(0.72).cgColor]
         let pages = GalleryPhoto.pages(of: spot, photos: photos, pending: pending)
-        glyphView.image = pages.isEmpty ? UIImage(systemName: spot.kind.symbolName) : nil
-        fallback.isHidden = !pages.isEmpty
+        artView.show(spot.kind, id: spot.id)
+        artView.isHidden = !pages.isEmpty
         self.scale = scale
         let spotChanged = spot.id != spotID
         if spotChanged {
@@ -395,18 +384,5 @@ extension CoverCardView: UIScrollViewDelegate {
 
     func scrollViewDidEndScrollingAnimation(_: UIScrollView) {
         renderClip()
-    }
-}
-
-extension UIColor {
-    fileprivate func withBrightness(_ factor: CGFloat) -> UIColor {
-        var hue: CGFloat = 0
-        var saturation: CGFloat = 0
-        var brightness: CGFloat = 0
-        var alpha: CGFloat = 0
-        guard getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
-            return self
-        }
-        return UIColor(hue: hue, saturation: saturation, brightness: brightness * factor, alpha: alpha)
     }
 }
