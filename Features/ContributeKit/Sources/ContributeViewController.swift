@@ -286,6 +286,43 @@ public final class ContributeViewController: UIViewController {
         return section
     }
 
+    /// Matches as cards in a row like Near You's, wider for the photo.
+    private static func matchesSection(_ environment: any NSCollectionLayoutEnvironment,
+                                       content: FromYourPhotosModel.Content) -> NSCollectionLayoutSection {
+        guard case .matches(let cards, _) = content else {
+            return railSection(environment, spots: [])
+        }
+        let traits = environment.traitCollection
+        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(for: LibraryMatchCell.width, compatibleWith: traits)
+        let width = min(scaled, environment.container.effectiveContentSize.width - 64)
+        let height = LibraryMatchCell.height(fitting: cards, width: width, traits: traits)
+        let size = NSCollectionLayoutSize(widthDimension: .absolute(width), heightDimension: .absolute(height))
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
+        let section = NSCollectionLayoutSection(group: group)
+        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
+        section.interGroupSpacing = 10
+        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+        section.boundarySupplementaryItems = [
+            NSCollectionLayoutBoundarySupplementaryItem(
+                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
+                elementKind: UICollectionView.elementKindSectionHeader,
+                alignment: .top,
+            )
+        ]
+        return section
+    }
+
+    private static func changedPhotoItems(from old: FromYourPhotosModel.Content,
+                                          to new: FromYourPhotosModel.Content) -> [Item] {
+        var changed = old.prompt != new.prompt ? [Item.photosPrompt] : []
+        if case .matches(let oldCards, _) = old, case .matches(let newCards, _) = new {
+            changed += newCards
+                .filter { card in oldCards.first { $0.id == card.id }.map { $0 != card } ?? false }
+                .map { .libraryMatch($0.id) }
+        }
+        return changed
+    }
+
     // MARK: Functions
 
     public func showReviewQueue() {
@@ -341,7 +378,12 @@ public final class ContributeViewController: UIViewController {
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
             // Under the cards, From Your Photos' note goes without a header of its own.
-            let isNote = if case .matches = self?.photosContent { section == .photos } else { false }
+            let isNote =
+                if case .matches = self?.photosContent {
+                    section == .photos
+                } else {
+                    false
+                }
             configuration.headerMode = Self.headerless.contains(section) || isNote || self?.mode == .yourSpots
                 ? .none
                 : .supplementary
@@ -356,32 +398,6 @@ public final class ContributeViewController: UIViewController {
             layoutSection.contentInsets.bottom = 0
             return layoutSection
         }, configuration: configuration)
-    }
-
-    /// Matches as cards in a row like Near You's, wider for the photo.
-    private static func matchesSection(_ environment: any NSCollectionLayoutEnvironment,
-                                       content: FromYourPhotosModel.Content) -> NSCollectionLayoutSection {
-        guard case .matches(let cards, _) = content else {
-            return railSection(environment, spots: [])
-        }
-        let traits = environment.traitCollection
-        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(for: LibraryMatchCell.width, compatibleWith: traits)
-        let width = min(scaled, environment.container.effectiveContentSize.width - 64)
-        let height = LibraryMatchCell.height(fitting: cards, width: width, traits: traits)
-        let size = NSCollectionLayoutSize(widthDimension: .absolute(width), heightDimension: .absolute(height))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
-        let section = NSCollectionLayoutSection(group: group)
-        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
-        section.interGroupSpacing = 10
-        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
-        section.boundarySupplementaryItems = [
-            NSCollectionLayoutBoundarySupplementaryItem(
-                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
-                elementKind: UICollectionView.elementKindSectionHeader,
-                alignment: .top,
-            ),
-        ]
-        return section
     }
 
     private func discardAction(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
@@ -713,17 +729,6 @@ public final class ContributeViewController: UIViewController {
                 snapshot.appendItems([.photosPrompt])
             }
         }
-    }
-
-    private static func changedPhotoItems(from old: FromYourPhotosModel.Content,
-                                          to new: FromYourPhotosModel.Content) -> [Item] {
-        var changed = old.prompt != new.prompt ? [Item.photosPrompt] : []
-        if case .matches(let oldCards, _) = old, case .matches(let newCards, _) = new {
-            changed += newCards
-                .filter { card in oldCards.first { $0.id == card.id }.map { $0 != card } ?? false }
-                .map { .libraryMatch($0.id) }
-        }
-        return changed
     }
 
     private func act(on prompt: FromYourPhotosModel.Prompt) {

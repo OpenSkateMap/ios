@@ -113,8 +113,7 @@ public final class SpotCheckView: UIView {
             height: .greatestFiniteMagnitude,
         )) }
         let room = width - Self.spacing * CGFloat(buttons.count - 1) - fitted.reduce(0) { $0 + ceil($1.width) }
-        // Answers share the row, each as wide as its title plus an even share of what's left; when a title wouldn't fit
-        // (a long language, a narrow phone) or at accessibility sizes, they stack.
+        // Each answer is its title's width plus an even share; they stack when one won't fit or at accessibility sizes.
         let stacks = room < 0 || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         var frames = [CGRect]()
         var x: CGFloat = 0

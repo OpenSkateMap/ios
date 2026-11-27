@@ -189,7 +189,7 @@ final class ReviewQueueViewController: UIViewController {
     private func setupActions() {
         rejectButton.addAction(UIAction { [weak self] _ in self?.askRejectReason() }, for: .primaryActionTriggered)
         approveButton.addAction(UIAction { [weak self] _ in self?.approveTopCard() }, for: .primaryActionTriggered)
-        // A long press offers a note; a tap or a swipe approves as before, without one.
+        // A long press offers a note; a tap or a swipe approves without one.
         approveButton.menu = noteMenu()
         toast.onUndo = { [weak self] in
             Task { [weak self] in
