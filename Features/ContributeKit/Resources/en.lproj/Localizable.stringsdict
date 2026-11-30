@@ -308,5 +308,39 @@
 			<string>%ld rejected in 90 days</string>
 		</dict>
 	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Curators usually answer within an hour.</string>
+			<key>other</key>
+			<string>Curators usually answer within %ld hours.</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Curators usually answer within a day.</string>
+			<key>other</key>
+			<string>Curators usually answer within %ld days.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

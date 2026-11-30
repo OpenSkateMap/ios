@@ -115,7 +115,7 @@ final class YourSpotCell: UICollectionViewListCell {
         contentView.frame.size.width = size.width
         layout()
         let text = [reasonLabel, wayBackLabel, actionButton].filter { !$0.isHidden }.map(\.frame.maxY).max() ?? 0
-        let bottom = max(badgeLabel.frame.maxY, text)
+        let bottom = max(badgeLabel.isHidden ? thumbnailView.frame.maxY : badgeLabel.frame.maxY, text)
         return CGSize(width: size.width, height: max(bottom, detailLabel.frame.maxY) + 12)
     }
 
@@ -155,7 +155,8 @@ final class YourSpotCell: UICollectionViewListCell {
 
     // MARK: Functions
 
-    func configure(with spot: YourSpot) {
+    /// `showsBadge` is false where a group's header already says it.
+    func configure(with spot: YourSpot, showsBadge: Bool = true) {
         titleLabel.text = spot.title
         let place = "\(spot.cityName ?? spot.kind.title) · \(spot.date.formatted(Self.dateFormat))"
         detailLabel.text = spot.isEdit ? ContributeKitStrings.Contribute.YourSpots.suggestedEdit(place) : place
@@ -163,6 +164,7 @@ final class YourSpotCell: UICollectionViewListCell {
         let (foreground, background) = Self.colors(for: spot.badge)
         badgeLabel.textColor = foreground
         badgeLabel.backgroundColor = background
+        badgeLabel.isHidden = !showsBadge
         let isSending = spot.badge == .sending
         badgeLabel.insets.leading = isSending ? Self.badgeInset + Self.spinnerSide + 3 : Self.badgeInset
         sendingSpinner.color = foreground
@@ -234,7 +236,7 @@ final class YourSpotCell: UICollectionViewListCell {
         let photoURL = spot.coverKey.flatMap { urls.url(for: $0, size: .avatar, scale: traitCollection.displayScale) }
         thumbnailView.backgroundColor = spot.kind.tint
         thumbnailView.image = nil
-        artView.show(spot.kind, id: spot.spotID ?? spot.id)
+        artView.show(spot.kind)
         artView.isHidden = spot.thumbhash != nil || photoURL != nil
         loading?.cancel()
         loading = spot.thumbhash == nil && photoURL == nil
@@ -278,7 +280,7 @@ final class YourSpotCell: UICollectionViewListCell {
             .end(to: titleLabel.edge.end)
             .marginTop(2)
             .sizeToFit(.width)
-        let badgeUnderDetails = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let badgeUnderDetails = traitCollection.preferredContentSizeCategory.isAccessibilityCategory && !badgeLabel.isHidden
         if badgeUnderDetails {
             let fitted = badgeLabel.sizeThatFits(CGSize(width: titleLabel.frame.width, height: .greatestFiniteMagnitude))
             badgeLabel.pin

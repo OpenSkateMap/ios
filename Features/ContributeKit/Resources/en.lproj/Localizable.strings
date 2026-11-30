@@ -515,6 +515,12 @@
 "contribute.nearYou.addPhotos" = "Add Photos";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "See All";
+/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "In Review";
+/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "On the Map";
+/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.needsAnotherLook" = "Needs Another Look";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Level %ld";
@@ -528,6 +534,18 @@
 "contribute.stats.openWeek.rest" = "Skip it and a rest week covers you.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "New week";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "How It Works";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "Last 8 weeks";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "counted";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "rest week";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "this week, still open";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "nothing sent";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Shows how points and weeks work";
 /* Under the level sheet's title ("Level 3"). */

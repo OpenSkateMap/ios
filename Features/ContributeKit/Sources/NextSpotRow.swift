@@ -38,7 +38,7 @@ final class NextSpotRow: UIControl {
         backgroundColor = .tertiarySystemFill
         layer.cornerRadius = 20
         layer.cornerCurve = .continuous
-        tileView.show(spot.spot.kind, id: spot.spot.id)
+        tileView.show(spot.spot.kind)
         tileView.layer.cornerRadius = 12
         tileView.layer.cornerCurve = .continuous
         tileView.clipsToBounds = true

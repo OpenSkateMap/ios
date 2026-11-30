@@ -319,5 +319,39 @@
 			<string>%ld rechazados en 90 días</string>
 		</dict>
 	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Los curadores suelen responder en menos de una hora.</string>
+			<key>other</key>
+			<string>Los curadores suelen responder en menos de %ld horas.</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Los curadores suelen responder en menos de un día.</string>
+			<key>other</key>
+			<string>Los curadores suelen responder en menos de %ld días.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

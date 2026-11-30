@@ -507,6 +507,12 @@
 "contribute.nearYou.addPhotos" = "Додати фото";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Усі";
+/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "На перевірці";
+/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "На мапі";
+/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.needsAnotherLook" = "Варто доопрацювати";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Рівень %ld";
@@ -520,6 +526,18 @@
 "contribute.stats.openWeek.rest" = "Пропустите — виручить тиждень відпочинку.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Новий тиждень";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "Як це працює";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "Останні 8 тижнів";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "зараховано";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "тиждень відпочинку";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "цей тиждень, ще відкритий";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "нічого не надіслано";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Показує, як працюють бали й тижні";
 /* Under the level sheet's title ("Level 3"). */

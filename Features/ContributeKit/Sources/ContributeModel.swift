@@ -77,8 +77,37 @@ final class ContributeModel {
         authSession.isAdmin
     }
 
+    /// Everyone's median from sending to a decision, once the server has enough of them.
+    var typicalReviewHours: Int? {
+        contributor.stats?.typicalReviewHours
+    }
+
     var statsSummary: StatsSummary? {
         StatsSummary(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
+    }
+
+    /// The last eight weeks from what this device's history sent (private spots never count) and checked.
+    var weekDots: WeekDots? {
+        guard let stats = contributor.stats else {
+            return nil
+        }
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = .current
+        let sent = spots.filter { spot in
+            if spot.isUnsent {
+                return false
+            }
+            if case .private = spot.badge {
+                return false
+            }
+            return true
+        }
+        return WeekDots(
+            stats: stats,
+            activity: sent.map(\.date) + checks.map(\.checkedAt),
+            now: Date(),
+            calendar: calendar,
+        )
     }
 
     var curatorCard: CuratorInviteView.Content? {
@@ -125,6 +154,8 @@ final class ContributeModel {
 
     @ObservationIgnored @Fetch(YourSpotsRequest()) var spots = []
     @ObservationIgnored @Fetch(NearYouRequest(origin: nil)) var nearYou = NearYou()
+
+    @ObservationIgnored @FetchAll(MySpotCheck.all) private var checks: [MySpotCheck]
 
     @ObservationIgnored @Injected(\.contributionsSession) private var session
     @ObservationIgnored @Injected(\.authSession) private var authSession

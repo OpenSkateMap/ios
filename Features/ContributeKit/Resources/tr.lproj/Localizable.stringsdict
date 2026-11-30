@@ -307,5 +307,39 @@
 			<string>90 günde %ld ret</string>
 		</dict>
 	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Küratörler genelde bir saat içinde yanıt verir.</string>
+			<key>other</key>
+			<string>Küratörler genelde %ld saat içinde yanıt verir.</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Küratörler genelde bir gün içinde yanıt verir.</string>
+			<key>other</key>
+			<string>Küratörler genelde %ld gün içinde yanıt verir.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

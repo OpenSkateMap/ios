@@ -507,6 +507,12 @@
 "contribute.nearYou.addPhotos" = "Aggiungi foto";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Mostra tutti";
+/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "In revisione";
+/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "Sulla mappa";
+/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.needsAnotherLook" = "Da rivedere";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Livello %ld";
@@ -520,6 +526,18 @@
 "contribute.stats.openWeek.rest" = "Se la salti, ti copre una settimana di pausa.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nuova settimana";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "Come funziona";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "Ultime 8 settimane";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "contata";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "settimana di pausa";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "questa settimana, ancora aperta";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "niente inviato";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Mostra come funzionano punti e settimane";
 /* Under the level sheet's title ("Level 3"). */

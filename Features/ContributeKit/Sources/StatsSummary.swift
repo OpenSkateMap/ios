@@ -33,6 +33,7 @@ nonisolated struct StatsSummary: Equatable {
 
     let level: Level
     let weeks: Weeks?
+    let bestRun: Int
     let restWeeks: Int
     let curatorProgress: CuratorProgress?
 
@@ -56,6 +57,7 @@ nonisolated struct StatsSummary: Equatable {
             progress: min(max(Double(stats.points - stats.levelPoints) / Double(span), 0), 1),
             toNext: max(stats.nextLevelPoints - stats.points, 0),
         )
+        bestRun = stats.bestStreakWeeks
         restWeeks = stats.restWeeks
         self.curatorProgress = curatorProgress
     }

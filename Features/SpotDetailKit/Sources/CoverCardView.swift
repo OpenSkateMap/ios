@@ -185,7 +185,7 @@ final class CoverCardView: UIView {
 
     func show(_ spot: SpotIndex, photos: [SpotPhoto], pending: [String] = [], scale: CGFloat) {
         let pages = GalleryPhoto.pages(of: spot, photos: photos, pending: pending)
-        artView.show(spot.kind, id: spot.id)
+        artView.show(spot.kind)
         artView.isHidden = !pages.isEmpty
         self.scale = scale
         let spotChanged = spot.id != spotID
