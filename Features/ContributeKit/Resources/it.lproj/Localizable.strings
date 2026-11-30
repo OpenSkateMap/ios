@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Mostra tutti";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Livello %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld al livello %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Se la salti, ti copre una settimana di pausa.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nuova settimana";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Mostra come funzionano punti e settimane";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Punti e settimane";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "I punti arrivano quando un curatore mette sulla mappa ciò che hai inviato. I livelli sono un traguardo, non sbloccano nulla.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Ho capito";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "La tua candidatura per controllare gli spot di %@ è dagli admin.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Aiuta a controllare %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "I curatori guardano ogni nuovo spot, modifica e foto della loro città prima che vada sulla mappa. Gli admin leggono ogni candidatura.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Qualcosa che gli admin dovrebbero sapere (facoltativo)";

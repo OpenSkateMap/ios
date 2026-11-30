@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Ver tudo";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Nível %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld para o nível %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Se pular, uma semana de descanso cobre você.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nova semana";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Mostra como funcionam pontos e semanas";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Pontos e semanas";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Os pontos chegam quando um curador coloca no mapa o que você enviou. Os níveis são um registro; não liberam nada.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Entendi";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Sua candidatura para conferir os picos de %@ está com os admins.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Ajude a conferir %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Curadores olham cada pico, edição e foto novos da cidade antes de irem ao mapa. Os admins leem cada candidatura.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Algo que os admins devam saber (opcional)";

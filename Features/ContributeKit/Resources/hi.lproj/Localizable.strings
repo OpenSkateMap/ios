@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "सभी देखें";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "लेवल %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "लेवल %2$ld तक %1$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "छोड़ दें तो एक आराम वाला हफ़्ता काम आएगा।";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "नया हफ़्ता";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "दिखाता है कि पॉइंट और हफ़्ते कैसे काम करते हैं";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "पॉइंट और हफ़्ते";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "पॉइंट तब मिलते हैं जब कोई क्यूरेटर आपकी भेजी चीज़ मैप पर डालता है। लेवल बस रिकॉर्ड हैं, इनसे कुछ अनलॉक नहीं होता।";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "समझ गया";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "%@ के स्पॉट जाँचने का आपका आवेदन एडमिन के पास है।";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "%@ जाँचने में मदद करें";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "क्यूरेटर अपने शहर का हर नया स्पॉट, बदलाव और फ़ोटो मैप पर जाने से पहले देखते हैं। एडमिन हर आवेदन पढ़ते हैं।";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "एडमिन को कुछ बताना हो तो (वैकल्पिक)";

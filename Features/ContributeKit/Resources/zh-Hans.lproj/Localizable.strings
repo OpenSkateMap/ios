@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "查看全部";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "等级 %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "距等级 %2$ld 还差 %1$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "跳过也没关系，休息周会补上。";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "新的一周";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "说明积分和周数的规则";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "积分和周数";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "审核员把你提交的内容放上地图后才会得到积分。等级只是记录，不会解锁任何东西。";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "知道了";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "你审核 %@ 场地的申请正在等待管理员处理。";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "帮忙审核 %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "审核员会在新场地、修改和照片上地图前逐一查看。管理员会阅读每份申请。";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "想告诉管理员的话（可选）";

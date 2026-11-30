@@ -2,9 +2,9 @@ import AccountKit
 import Foundation
 import SpotModelKit
 
-/// What the row above Your Spots says, from the stats and the curator progress: the run once something was sent, the
-/// level once something was approved, and nothing at all before either.
-nonisolated struct StatsRow: Equatable {
+/// Where the account stands, from the stats and the curator progress: the level the navigation bar shows and the
+/// explainer's lines. Nothing before the first send.
+nonisolated struct StatsSummary: Equatable {
 
     // MARK: Nested Types
 
@@ -31,15 +31,15 @@ nonisolated struct StatsRow: Equatable {
 
     // MARK: Properties
 
+    let level: Level
     let weeks: Weeks?
-    let level: Level?
     let restWeeks: Int
     let curatorProgress: CuratorProgress?
 
     // MARK: Lifecycle
 
     init?(stats: ContributorStats?, curatorProgress: CuratorProgress?) {
-        guard let stats else {
+        guard let stats, stats.totalWeeks > 0 || stats.points > 0 || curatorProgress != nil else {
             return nil
         }
         weeks =
@@ -51,17 +51,12 @@ nonisolated struct StatsRow: Equatable {
                 nil
             }
         let span = max(stats.nextLevelPoints - stats.levelPoints, 1)
-        level = stats.points > 0
-            ? Level(
-                number: stats.level,
-                progress: min(max(Double(stats.points - stats.levelPoints) / Double(span), 0), 1),
-                toNext: max(stats.nextLevelPoints - stats.points, 0),
-            )
-            : nil
+        level = Level(
+            number: stats.level,
+            progress: min(max(Double(stats.points - stats.levelPoints) / Double(span), 0), 1),
+            toNext: max(stats.nextLevelPoints - stats.points, 0),
+        )
         restWeeks = stats.restWeeks
         self.curatorProgress = curatorProgress
-        guard weeks != nil || level != nil || curatorProgress != nil else {
-            return nil
-        }
     }
 }

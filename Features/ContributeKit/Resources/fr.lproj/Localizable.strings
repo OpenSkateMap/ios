@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Tout afficher";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Niveau %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld avant le niveau %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Si vous la sautez, une semaine de repos vous couvre.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nouvelle semaine";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Explique les points et les semaines";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Points et semaines";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Les points arrivent quand un curateur met ce que vous avez envoyé sur la carte. Les niveaux sont un historique : ils ne débloquent rien.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Compris";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Votre candidature pour vérifier les spots de %@ est chez les admins.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Aider à vérifier %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Les curateurs regardent chaque nouveau spot, modification et photo de leur ville avant la carte. Les admins lisent chaque candidature.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Ce que les admins devraient savoir (facultatif)";

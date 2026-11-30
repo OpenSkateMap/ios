@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "عرض الكل";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "المستوى %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld للوصول إلى المستوى %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "إن فوّته فسيغطيك أسبوع راحة.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "أسبوع جديد";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "يعرض كيف تعمل النقاط والأسابيع";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "النقاط والأسابيع";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "تأتي النقاط عندما يضع أحد المشرفين ما أرسلته على الخريطة. المستويات مجرد سجل ولا تفتح شيئًا.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "حسنًا";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "طلبك لمراجعة سبوتات %@ لدى المسؤولين.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "ساعد في مراجعة %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "يراجع المشرفون كل سبوت وتعديل وصورة جديدة في مدينتهم قبل نشرها على الخريطة. يقرأ المسؤولون كل طلب.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "أي شيء يجب أن يعرفه المسؤولون (اختياري)";

@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Alle anzeigen";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Level %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "Noch %1$ld bis Level %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Lässt du sie aus, springt eine Pausenwoche ein.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Neue Woche";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Zeigt, wie Punkte und Wochen funktionieren";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Punkte und Wochen";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Punkte gibt es, sobald Kurator:innen deinen Beitrag auf die Karte bringen. Level sind nur eine Bilanz und schalten nichts frei.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Verstanden";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Deine Bewerbung für %@ liegt bei den Admins.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Hilf beim Prüfen: %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Kurator:innen sehen sich jeden neuen Spot, jede Änderung und jedes Foto ihrer Stadt an, bevor es auf die Karte kommt. Die Admins lesen jede Bewerbung.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Was die Admins wissen sollten (optional)";

@@ -27,7 +27,6 @@ public final class ContributeViewController: UIViewController {
         case hero
         case curator
         case ways
-        case stats
         case yourSpots
     }
 
@@ -41,7 +40,6 @@ public final class ContributeViewController: UIViewController {
         case curatorInvite
         case reviewQueue
         case curatorApplications
-        case stats
         case noSpots
         case spot(YourSpot.ID)
     }
@@ -53,7 +51,6 @@ public final class ContributeViewController: UIViewController {
 
     /// The tab's rows beyond Near You and Your Spots, compared as one to reconfigure only what changed.
     private struct Extras: Equatable {
-        var statsRow: StatsRow?
         var curatorCard: CuratorInviteView.Content?
         var atSpot: ContributeModel.AtSpot?
         var showsCuratorApplications = false
@@ -62,7 +59,7 @@ public final class ContributeViewController: UIViewController {
     // MARK: Static Properties
 
     /// Sections that are a single card or row, without a header.
-    private static let headerless: Set<Section> = [.check, .hero, .curator, .stats]
+    private static let headerless: Set<Section> = [.check, .hero, .curator]
 
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
@@ -95,6 +92,8 @@ public final class ContributeViewController: UIViewController {
     /// What the last comparison was made from, so an unchanged pass compares nothing.
     private var lastCelebrated: Celebration.Input?
     private var watchingBackground: Task<Void, Never>?
+    /// The level in the navigation bar, once there's a summary to show.
+    private var levelItem: LevelBarItemView?
 
     // MARK: Lifecycle
 
@@ -147,6 +146,7 @@ public final class ContributeViewController: UIViewController {
         super.viewDidAppear(animated)
 
         isOnScreen = true
+        showLevel(model.statsSummary)
         celebrateIfNeeded()
 
         #if DEBUG
@@ -175,11 +175,11 @@ public final class ContributeViewController: UIViewController {
 
         if mode == .tab {
             navigationItem.subtitle = Self.summaryText(for: model.summary)
+            showLevel(model.statsSummary)
             celebrateIfNeeded()
         }
         let extras = mode == .tab
             ? Extras(
-                statsRow: model.statsRow,
                 curatorCard: model.curatorCard,
                 atSpot: model.atSpot,
                 showsCuratorApplications: model.isAdmin,
@@ -532,12 +532,6 @@ public final class ContributeViewController: UIViewController {
             header.contentConfiguration = content
             header.accessories = self?.headerAccessories(for: section) ?? []
         }
-        let statsCell = UICollectionView.CellRegistration<ContributorStatsCell, Item> { [weak self] cell, _, _ in
-            guard let row = self?.extras.statsRow else {
-                return
-            }
-            cell.configure(with: row)
-        }
         let curatorCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let content = self?.extras.curatorCard else {
                 return
@@ -583,8 +577,6 @@ public final class ContributeViewController: UIViewController {
 
             case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
 
-            case .stats: view.dequeueConfiguredReusableCell(using: statsCell, for: indexPath, item: item)
-
             case .noSpots: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
 
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
@@ -628,9 +620,9 @@ public final class ContributeViewController: UIViewController {
                 snapshot.appendSections([.nearYou])
                 snapshot.appendItems(nearYou.spots.isEmpty ? [.noNearYou] : nearYou.spots.map { .nearYou($0.id) })
             }
-            appendPhotos(photos, to: &snapshot)
             snapshot.appendSections([.hero])
             snapshot.appendItems([.hero])
+            appendPhotos(photos, to: &snapshot)
             if extras.curatorCard != nil {
                 snapshot.appendSections([.curator])
                 snapshot.appendItems([.curatorInvite])
@@ -641,10 +633,6 @@ public final class ContributeViewController: UIViewController {
             if !ways.isEmpty {
                 snapshot.appendSections([.ways])
                 snapshot.appendItems(ways)
-            }
-            if extras.statsRow != nil {
-                snapshot.appendSections([.stats])
-                snapshot.appendItems([.stats])
             }
         }
         snapshot.appendSections([.yourSpots])
@@ -658,9 +646,6 @@ public final class ContributeViewController: UIViewController {
         }
         if reviewChanged, showsReviewQueue {
             changed.append(.reviewQueue)
-        }
-        if extras.statsRow != previousExtras.statsRow {
-            changed.append(.stats)
         }
         if extras.curatorCard != previousExtras.curatorCard {
             changed.append(.curatorInvite)
@@ -754,12 +739,38 @@ public final class ContributeViewController: UIViewController {
         present(NewSpotSheetController(), animated: true)
     }
 
+    /// The level as a trailing bar item once there's a summary. A change made while the tab is away waits for it to
+    /// come back, so a level-up is seen filling the ring.
+    private func showLevel(_ summary: StatsSummary?) {
+        guard mode == .tab else {
+            return
+        }
+        guard let summary else {
+            levelItem = nil
+            navigationItem.setRightBarButton(nil, animated: isOnScreen)
+            return
+        }
+        guard let levelItem else {
+            let item = LevelBarItemView(level: summary.level)
+            item.addAction(UIAction { [weak self] _ in self?.showStatsExplainer() }, for: .primaryActionTriggered)
+            levelItem = item
+            navigationItem.setRightBarButton(UIBarButtonItem(customView: item), animated: isOnScreen)
+            return
+        }
+        if isOnScreen {
+            levelItem.show(summary.level, animated: true)
+        }
+    }
+
     private func showStatsExplainer() {
+        guard let summary = model.statsSummary else {
+            return
+        }
         let strings = ContributeKitStrings.Contribute.Stats.Explainer.self
         let sheet = OptionSheetViewController(
-            title: strings.title,
+            title: ContributeKitStrings.Contribute.Stats.level(summary.level.number),
             message: strings.message,
-            content: StatsExplainerView(),
+            content: StatsExplainerView(summary: summary),
             tint: nil,
             confirmTitle: strings.confirm,
         ) { }
@@ -839,8 +850,8 @@ public final class ContributeViewController: UIViewController {
             return
         }
         hasBurstConfetti = true
-        // From under where the toast lands: the toast itself starts above the screen as it drops in.
-        ConfettiView.burst(from: navigationController?.navigationBar ?? view)
+        let level = levelItem.flatMap { $0.window == nil ? nil : $0 }
+        ConfettiView.burst(from: level ?? navigationController?.navigationBar ?? view)
     }
 
     private func goBack(_ action: YourSpot.WayBack.Action) {
@@ -856,7 +867,7 @@ public final class ContributeViewController: UIViewController {
 extension ContributeViewController: UICollectionViewDelegate {
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource?.itemIdentifier(for: indexPath) {
-        case .nearYou, .reviewQueue, .curatorApplications, .stats: true
+        case .nearYou, .reviewQueue, .curatorApplications: true
         case .spot(let id): spotsByID[id]?.spotID != nil
         default: false
         }
@@ -877,9 +888,6 @@ extension ContributeViewController: UICollectionViewDelegate {
 
         case .curatorApplications:
             navigationController?.pushViewController(CuratorApplicationsViewController(), animated: true)
-
-        case .stats:
-            showStatsExplainer()
 
         case .spot(let id):
             if let spotID = spotsByID[id]?.spotID {

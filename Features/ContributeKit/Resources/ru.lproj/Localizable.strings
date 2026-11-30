@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Все";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Уровень %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld до уровня %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Пропустите — выручит неделя отдыха.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Новая неделя";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Показывает, как работают очки и недели";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Очки и недели";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Очки начисляются, когда куратор добавляет присланное вами на карту. Уровни — просто летопись, они ничего не открывают.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Понятно";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Ваша заявка на проверку спотов: %@ у администраторов.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Помогать проверять: %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Кураторы смотрят каждый новый спот, правку и фото своего города до того, как они попадут на карту. Администраторы читают каждую заявку.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Что стоит знать администраторам (необязательно)";

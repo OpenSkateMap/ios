@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Ver todo";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Nivel %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld para el nivel %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Si te la saltas, te cubre una semana de descanso.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nueva semana";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Muestra cómo funcionan los puntos y las semanas";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Puntos y semanas";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Los puntos llegan cuando un curador pone en el mapa lo que enviaste. Los niveles son un registro; no desbloquean nada.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Entendido";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Tu solicitud para revisar los spots de %@ está con los administradores.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Ayuda a revisar %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Los curadores revisan cada spot, edición y foto nuevos de su ciudad antes de que salgan en el mapa. Los administradores leen cada solicitud.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Algo que los administradores deban saber (opcional)";

@@ -120,26 +120,26 @@ struct CelebrationTests {
     }
 }
 
-// MARK: - StatsRowTests
+// MARK: - StatsSummaryTests
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct StatsRowTests {
+struct StatsSummaryTests {
 
     @Test
-    func `nothing before the first send; the run after it, the level only once something's approved`() {
-        #expect(StatsRow(stats: ContributorStats(id: "rider"), curatorProgress: nil) == nil)
-        let sent = StatsRow(
+    func `nothing before the first send; the level from the first send on, empty until something's approved`() {
+        #expect(StatsSummary(stats: ContributorStats(id: "rider"), curatorProgress: nil) == nil)
+        let sent = StatsSummary(
             stats: ContributorStats(id: "rider", streakWeeks: 1, totalWeeks: 1, thisWeekCounted: true),
             curatorProgress: nil,
         )
         expectNoDifference(sent?.weeks, .running(weeks: 1, thisWeekCounted: true))
-        #expect(sent?.level == nil)
+        expectNoDifference(sent?.level, StatsSummary.Level(number: 1, progress: 0, toNext: 50))
     }
 
     @Test
     func `a run that ended shows a new week with the best run and the total, never a broken streak`() {
-        let row = StatsRow(
+        let summary = StatsSummary(
             stats: ContributorStats(
                 id: "rider",
                 points: 80,
@@ -152,20 +152,20 @@ struct StatsRowTests {
             curatorProgress: nil,
         )
 
-        expectNoDifference(row?.weeks, .newWeek(best: 9, total: 31))
-        expectNoDifference(row?.level, StatsRow.Level(number: 2, progress: 0.3, toNext: 70))
-        #expect(row?.isWeekOpen == false)
+        expectNoDifference(summary?.weeks, .newWeek(best: 9, total: 31))
+        expectNoDifference(summary?.level, StatsSummary.Level(number: 2, progress: 0.3, toNext: 70))
+        #expect(summary?.isWeekOpen == false)
     }
 
     @Test
-    func `a live run with nothing this week yet is an open week`() {
-        let row = StatsRow(
+    func `a live run with nothing this week yet is an open week, and its notes say so with the rest week and the city`() {
+        let summary = StatsSummary(
             stats: ContributorStats(id: "rider", points: 60, streakWeeks: 6, totalWeeks: 6, thisWeekCounted: false, restWeeks: 1),
             curatorProgress: CuratorProgress(city: CuratorCity(cityID: "lis", cityName: "Lisbon", spotsOnMap: 7), needed: 10),
         )
 
-        #expect(row?.isWeekOpen == true)
-        expectNoDifference(row?.restWeeks, 1)
-        expectNoDifference(row?.curatorProgress?.city.spotsOnMap, 7)
+        #expect(summary?.isWeekOpen == true)
+        expectNoDifference(summary.map(StatsExplainerView.notes(for:))?.count, 3)
+        expectNoDifference(summary?.curatorProgress?.city.spotsOnMap, 7)
     }
 }

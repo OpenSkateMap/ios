@@ -77,8 +77,8 @@ final class ContributeModel {
         authSession.isAdmin
     }
 
-    var statsRow: StatsRow? {
-        StatsRow(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
+    var statsSummary: StatsSummary? {
+        StatsSummary(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
     }
 
     var curatorCard: CuratorInviteView.Content? {

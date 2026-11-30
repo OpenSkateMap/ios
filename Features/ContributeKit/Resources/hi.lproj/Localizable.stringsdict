@@ -103,7 +103,7 @@
 			<string>%ld फ़ोटो हटाता है</string>
 		</dict>
 	</dict>
-	<!-- The run in the row above Your Spots: weeks in a row with something sent. -->
+	<!-- The run in the level sheet: weeks in a row with something sent. -->
 	<key>contribute.stats.weeksRunning</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

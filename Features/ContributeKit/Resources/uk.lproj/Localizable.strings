@@ -508,7 +508,7 @@
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Усі";
 
-/* The level in the row above Your Spots: a plain number, no rank name. */
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Рівень %ld";
 /* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
 "contribute.stats.toNextLevel" = "%1$ld до рівня %2$ld";
@@ -520,11 +520,9 @@
 "contribute.stats.openWeek.rest" = "Пропустите — виручить тиждень відпочинку.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Новий тиждень";
-/* VoiceOver hint on the row: it opens how points and weeks work. */
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Показує, як працюють бали й тижні";
-/* The sheet the row opens. */
-"contribute.stats.explainer.title" = "Бали й тижні";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.stats.explainer.message" = "Бали нараховуються, коли куратор додає надіслане вами на мапу. Рівні — просто літопис, вони нічого не відкривають.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Зрозуміло";
@@ -606,7 +604,7 @@
 "contribute.curatorInvite.sent" = "Ваша заявка на перевірку спотів: %@ в адміністраторів.";
 /* The application sheet's title; the value is the city. */
 "contribute.curatorApply.title" = "Допомагати перевіряти: %@";
-/* Under the sheet's title. */
+/* Under the level sheet's title ("Level 3"). */
 "contribute.curatorApply.message" = "Куратори переглядають кожен новий спот, правку й фото свого міста, перш ніж вони потраплять на мапу. Адміністратори читають кожну заявку.";
 /* The note field's placeholder. */
 "contribute.curatorApply.placeholder" = "Що варто знати адміністраторам (необов’язково)";
