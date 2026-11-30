@@ -520,6 +520,18 @@
 "contribute.stats.openWeek.rest" = "छोड़ दें तो एक आराम वाला हफ़्ता काम आएगा।";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "नया हफ़्ता";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "यह कैसे काम करता है";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "पिछले 8 हफ़्ते";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "गिना गया";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "आराम वाला हफ़्ता";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "यह हफ़्ता, अभी खुला है";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "कुछ नहीं भेजा";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "दिखाता है कि पॉइंट और हफ़्ते कैसे काम करते हैं";
 /* Under the level sheet's title ("Level 3"). */

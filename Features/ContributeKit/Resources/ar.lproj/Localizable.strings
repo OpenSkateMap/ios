@@ -520,6 +520,18 @@
 "contribute.stats.openWeek.rest" = "إن فوّته فسيغطيك أسبوع راحة.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "أسبوع جديد";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "كيف يعمل";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "آخر 8 أسابيع";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "محتسب";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "أسبوع راحة";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "هذا الأسبوع، ما زال مفتوحًا";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "لم يُرسَل شيء";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "يعرض كيف تعمل النقاط والأسابيع";
 /* Under the level sheet's title ("Level 3"). */

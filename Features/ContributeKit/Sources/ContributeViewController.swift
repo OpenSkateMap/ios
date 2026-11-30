@@ -752,7 +752,7 @@ public final class ContributeViewController: UIViewController {
         }
         guard let levelItem else {
             let item = LevelBarItemView(level: summary.level)
-            item.addAction(UIAction { [weak self] _ in self?.showStatsExplainer() }, for: .primaryActionTriggered)
+            item.addAction(UIAction { [weak self] _ in self?.showLevelCard() }, for: .primaryActionTriggered)
             levelItem = item
             navigationItem.setRightBarButton(UIBarButtonItem(customView: item), animated: isOnScreen)
             return
@@ -760,6 +760,16 @@ public final class ContributeViewController: UIViewController {
         if isOnScreen {
             levelItem.show(summary.level, animated: true)
         }
+    }
+
+    private func showLevelCard() {
+        guard let summary = model.statsSummary, let item = navigationItem.rightBarButtonItem else {
+            return
+        }
+        let card = LevelCardController(summary: summary, weeks: model.weekDots, from: item) { [weak self] in
+            self?.showStatsExplainer()
+        }
+        present(card, animated: true)
     }
 
     private func showStatsExplainer() {
