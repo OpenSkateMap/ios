@@ -40,7 +40,8 @@ final class ContributeHeroCell: UICollectionViewCell {
     override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
         -> UICollectionViewLayoutAttributes {
         let fitted = attributes.copy() as? UICollectionViewLayoutAttributes ?? attributes
-        let width = attributes.size.width - contentView.layoutMargins.left - contentView.layoutMargins.right - Self.extraMargin * 2
+        let margins = contentView.layoutMargins.left + contentView.layoutMargins.right + Self.extraMargin * 2
+        let width = attributes.size.width - margins
         fitted.size.height = hero.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height + 8
         return fitted
     }
