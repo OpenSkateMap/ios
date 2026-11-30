@@ -30,6 +30,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case privacy
         case appearance
         case notifications
+        case permissions
         case support
         case feedback
         case signOut
@@ -91,7 +92,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         snapshot.appendSections([.profile, .yours, .preferences, .app, .account])
         snapshot.appendItems([.profile], toSection: .profile)
         snapshot.appendItems([.collections, .privacy], toSection: .yours)
-        snapshot.appendItems([.appearance, .notifications], toSection: .preferences)
+        snapshot.appendItems([.appearance, .notifications, .permissions], toSection: .preferences)
         snapshot.appendItems([.support, .feedback], toSection: .app)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
@@ -165,7 +166,8 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
         case .profile, nil: false
-        case .account, .collections, .privacy, .appearance, .notifications, .support, .feedback, .signOut, .deleteAccount:
+        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback, .signOut,
+             .deleteAccount:
             !model.isDeletingAccount
         }
     }
@@ -188,6 +190,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
         case .notifications:
             navigationController?.pushViewController(NotificationSettingsViewController(), animated: true)
+
+        case .permissions:
+            navigationController?.pushViewController(PermissionsViewController(), animated: true)
 
         case .support:
             openSupport()
@@ -401,6 +406,16 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             content.image = .symbolTile(systemName: "bell.badge.fill", color: .systemRed, traitCollection: cell.traitCollection)
             cell.accessories = [.disclosureIndicator()]
 
+        case .permissions:
+            content = .cell()
+            content.text = ProfileKitStrings.Permissions.title
+            content.image = .symbolTile(
+                systemName: "checkmark.shield.fill",
+                color: .systemGreen,
+                traitCollection: cell.traitCollection,
+            )
+            cell.accessories = [.disclosureIndicator()]
+
         case .support:
             content = .cell()
             content.text = ProfileKitStrings.Support.title
@@ -561,7 +576,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         switch item {
         case .profile: .profile
         case .collections, .privacy: .yours
-        case .appearance, .notifications: .preferences
+        case .appearance, .notifications, .permissions: .preferences
         case .support, .feedback: .app
         case .account, .signOut, .deleteAccount: .account
         }

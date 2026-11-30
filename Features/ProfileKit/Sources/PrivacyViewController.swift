@@ -119,11 +119,7 @@ final class PrivacyViewController: UIViewController, UICollectionViewDelegate {
                     color: .systemBlue,
                     traitCollection: cell.traitCollection,
                 )
-                let arrow = UIImageView(image: UIImage(systemName: "arrow.up.forward"))
-                arrow.tintColor = .tertiaryLabel
-                arrow.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote, scale: .medium)
-                    .applying(UIImage.SymbolConfiguration(weight: .semibold))
-                cell.accessories = [.customView(configuration: .init(customView: arrow, placement: .trailing()))]
+                cell.accessories = [.opensElsewhere()]
 
             case .analytics:
                 break

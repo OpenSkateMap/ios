@@ -1,3 +1,4 @@
+public import Foundation
 public import Observation
 public import SpotModelKit
 
@@ -21,6 +22,8 @@ public final class LibraryMatchSession {
         case ready
         /// Ready, having looked only at the photos the person chose to share.
         case limited
+        /// Turned off in settings: nothing is scanned or kept.
+        case off
     }
 
     private struct Scan {
@@ -29,20 +32,31 @@ public final class LibraryMatchSession {
         let task: Task<Void, Never>
     }
 
+    // MARK: Static Properties
+
+    private static let enabledKey = "libraryMatch.isEnabled"
+
     // MARK: Properties
 
-    public private(set) var phase = Phase.unknown
+    public private(set) var phase: Phase
+    /// Per device, on until the person turns it off.
+    public private(set) var isEnabled: Bool
 
     @ObservationIgnored private let engine: LibraryMatchEngine
     @ObservationIgnored private let library: PhotoLibrary
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var scan: Scan?
     @ObservationIgnored private var lastScanID = 0
 
     // MARK: Lifecycle
 
-    public init(engine: LibraryMatchEngine, library: PhotoLibrary) {
+    public init(engine: LibraryMatchEngine, library: PhotoLibrary, defaults: UserDefaults = .standard) {
         self.engine = engine
         self.library = library
+        self.defaults = defaults
+        let isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
+        self.isEnabled = isEnabled
+        phase = isEnabled ? .unknown : .off
     }
 
     isolated deinit {
@@ -78,6 +92,23 @@ public final class LibraryMatchSession {
         await apply(library.requestAccess())
     }
 
+    /// Off stops the scan and clears every match; on looks at the library again when access allows.
+    public func setEnabled(_ isEnabled: Bool) async {
+        guard isEnabled != self.isEnabled else {
+            return
+        }
+        self.isEnabled = isEnabled
+        defaults.set(isEnabled, forKey: Self.enabledKey)
+        if isEnabled {
+            phase = .unknown
+            await refresh()
+        } else {
+            stopScanning()
+            phase = .off
+            await engine.reset()
+        }
+    }
+
     /// Not This One.
     public func skip(_ id: LibraryMatch.ID) async {
         await engine.setState(.skipped, ofMatch: id)
@@ -88,6 +119,11 @@ public final class LibraryMatchSession {
     }
 
     private func apply(_ access: PhotoAccess) async {
+        guard isEnabled else {
+            stopScanning()
+            phase = .off
+            return
+        }
         switch access {
         case .notDetermined:
             stopScanning()

@@ -214,3 +214,26 @@
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
 "profile.value.on" = "On";
 "profile.value.off" = "Off";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "Permissions";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "Allow";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "Allowed";
+"permissions.state.limited" = "Limited";
+"permissions.state.denied" = "Off";
+"permissions.state.notAsked" = "Not allowed yet";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "Location";
+"permissions.location.detail" = "The map, Near You and spot checks. Checks never store it";
+"permissions.photos.title" = "Photos";
+"permissions.photos.detail" = "Finds your spot shots here. Only ones you add are sent";
+"permissions.notifications.detail" = "Only the kinds you chose in Notifications";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "From Your Photos";
+"permissions.fromYourPhotos.detail" = "Your spot shots, ready to add in Contribute";

@@ -211,3 +211,26 @@
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
 "profile.value.on" = "Вкл.";
 "profile.value.off" = "Выкл.";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "Разрешения";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "Разрешить";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "Разрешено";
+"permissions.state.limited" = "Ограничено";
+"permissions.state.denied" = "Выкл.";
+"permissions.state.notAsked" = "Ещё не разрешено";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "Геопозиция";
+"permissions.location.detail" = "Вы на карте, «Рядом с вами», проверки. Проверки её не хранят";
+"permissions.photos.title" = "Фото";
+"permissions.photos.detail" = "Находит ваши фото спотов здесь. Отправляются только добавленные";
+"permissions.notifications.detail" = "Только то, что вы выбрали в «Уведомлениях»";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "Из ваших фото";
+"permissions.fromYourPhotos.detail" = "Ваши фото спотов, готовые во «Вкладе»";

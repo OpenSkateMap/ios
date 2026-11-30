@@ -211,3 +211,26 @@
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
 "profile.value.on" = "開啟";
 "profile.value.off" = "關閉";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "權限";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "允許";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "已允許";
+"permissions.state.limited" = "有限";
+"permissions.state.denied" = "關閉";
+"permissions.state.notAsked" = "尚未允許";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "位置";
+"permissions.location.detail" = "地圖上的你、附近和地點確認。確認從不儲存位置";
+"permissions.photos.title" = "照片";
+"permissions.photos.detail" = "在本機找到你拍的地點照片。只傳送你加入的";
+"permissions.notifications.detail" = "只有你在「通知」中選擇的類型";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "來自你的照片";
+"permissions.fromYourPhotos.detail" = "你拍的地點照片，可在「貢獻」中加入";

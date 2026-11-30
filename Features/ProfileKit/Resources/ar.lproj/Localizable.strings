@@ -211,3 +211,26 @@
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
 "profile.value.on" = "تشغيل";
 "profile.value.off" = "إيقاف";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "الأذونات";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "السماح";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "مسموح";
+"permissions.state.limited" = "محدود";
+"permissions.state.denied" = "إيقاف";
+"permissions.state.notAsked" = "لم يُسمح بعد";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "الموقع";
+"permissions.location.detail" = "موقعك على الخريطة، وبالقرب منك، وفحص الأماكن. لا يحفظه أي فحص";
+"permissions.photos.title" = "الصور";
+"permissions.photos.detail" = "يجد صورك للأماكن هنا. لا يُرسل إلا ما تضيفه";
+"permissions.notifications.detail" = "فقط الأنواع التي اخترتها في الإشعارات";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "من صورك";
+"permissions.fromYourPhotos.detail" = "صورك للأماكن، جاهزة للإضافة في ساهم";

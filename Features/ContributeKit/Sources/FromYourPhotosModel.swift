@@ -52,6 +52,7 @@ final class FromYourPhotosModel {
 
     static func content(for phase: LibraryMatchSession.Phase, matches: [LibraryMatchCard]) -> Content {
         switch phase {
+        case .off: .hidden
         case .notAsked: .prompt(.intro)
         // Matches found before access was taken away can't show their photos.
         case .denied: .prompt(.denied)
