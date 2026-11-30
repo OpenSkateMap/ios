@@ -234,3 +234,8 @@
 /* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
 "permissions.fromYourPhotos.title" = "Dans vos photos";
 "permissions.fromYourPhotos.detail" = "Vos photos de spots, prêtes dans Contribuer";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "Vos contributions";
+"notifications.group.aroundYou" = "Autour de vous";
+"notifications.group.curators" = "Pour les curateurs";

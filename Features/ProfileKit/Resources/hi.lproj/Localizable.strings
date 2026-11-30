@@ -234,3 +234,8 @@
 /* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
 "permissions.fromYourPhotos.title" = "आपकी फ़ोटो से";
 "permissions.fromYourPhotos.detail" = "स्पॉट की आपकी फ़ोटो, योगदान में तैयार";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "आपका योगदान";
+"notifications.group.aroundYou" = "आपके आसपास";
+"notifications.group.curators" = "क्यूरेटर के लिए";

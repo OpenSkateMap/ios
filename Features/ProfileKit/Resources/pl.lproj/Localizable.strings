@@ -234,3 +234,8 @@
 /* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
 "permissions.fromYourPhotos.title" = "Z Twoich zdjęć";
 "permissions.fromYourPhotos.detail" = "Twoje zdjęcia spotów, gotowe w zakładce Wkład";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "Twój wkład";
+"notifications.group.aroundYou" = "Wokół Ciebie";
+"notifications.group.curators" = "Dla kuratorów";

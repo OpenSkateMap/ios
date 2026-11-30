@@ -38,18 +38,41 @@ public struct NotificationSubscriber: Equatable, Sendable {
 // MARK: - NotificationTopic
 
 public struct NotificationTopic: Identifiable, Equatable, Sendable {
+
+    // MARK: Types
+
+    /// Where settings lists a kind, in this order.
+    public enum Group: CaseIterable, Sendable {
+        /// What happens to what you sent and added.
+        case yours
+        /// Spots and people around you.
+        case aroundYou
+        /// Only for editors and admins.
+        case curators
+    }
+
+    // MARK: Computed Properties
+
+    public var isForCurators: Bool {
+        group == .curators
+    }
+
+    // MARK: Properties
+
     public var id: String
     public var title: String
     public var detail: String
-    public var isForCurators: Bool
+    public var group: Group
     public var isOn: Bool
     public var isAvailable: Bool
 
-    public init(id: String, title: String, detail: String, isForCurators: Bool, isOn: Bool, isAvailable: Bool) {
+    // MARK: Lifecycle
+
+    public init(id: String, title: String, detail: String, group: Group, isOn: Bool, isAvailable: Bool) {
         self.id = id
         self.title = title
         self.detail = detail
-        self.isForCurators = isForCurators
+        self.group = group
         self.isOn = isOn
         self.isAvailable = isAvailable
     }
@@ -96,27 +119,32 @@ public struct NotificationsManager: Sendable {
 // MARK: - Catalog
 
 extension NotificationTopic {
-    static let catalog: [(id: String, title: String, detail: String, isForCurators: Bool)] = [
+    static let catalog: [(id: String, title: String, detail: String, group: Group)] = [
         (
             "review-results",
             NotificationsKitStrings.Topic.ReviewResults.title,
             NotificationsKitStrings.Topic.ReviewResults.detail,
-            false,
-        ),
-        (
-            "collection-invites",
-            NotificationsKitStrings.Topic.CollectionInvites.title,
-            NotificationsKitStrings.Topic.CollectionInvites.detail,
-            false,
+            .yours,
         ),
         (
             "spot-changes",
             NotificationsKitStrings.Topic.SpotChanges.title,
             NotificationsKitStrings.Topic.SpotChanges.detail,
-            false,
+            .yours,
         ),
-        ("new-spots", NotificationsKitStrings.Topic.NewSpots.title, NotificationsKitStrings.Topic.NewSpots.detail, false),
-        ("review-queue", NotificationsKitStrings.Topic.ReviewQueue.title, NotificationsKitStrings.Topic.ReviewQueue.detail, true),
+        ("new-spots", NotificationsKitStrings.Topic.NewSpots.title, NotificationsKitStrings.Topic.NewSpots.detail, .aroundYou),
+        (
+            "collection-invites",
+            NotificationsKitStrings.Topic.CollectionInvites.title,
+            NotificationsKitStrings.Topic.CollectionInvites.detail,
+            .aroundYou,
+        ),
+        (
+            "review-queue",
+            NotificationsKitStrings.Topic.ReviewQueue.title,
+            NotificationsKitStrings.Topic.ReviewQueue.detail,
+            .curators,
+        ),
     ]
 
     public static var placeholders: [NotificationTopic] {
@@ -130,7 +158,7 @@ extension NotificationTopic {
                 id: entry.id,
                 title: entry.title,
                 detail: entry.detail,
-                isForCurators: entry.isForCurators,
+                group: entry.group,
                 isOn: topic?.isOn ?? false,
                 isAvailable: topic != nil,
             )
@@ -140,7 +168,7 @@ extension NotificationTopic {
                 id: topic.slug,
                 title: topic.name,
                 detail: topic.description ?? "",
-                isForCurators: false,
+                group: .aroundYou,
                 isOn: topic.isOn,
                 isAvailable: true,
             )

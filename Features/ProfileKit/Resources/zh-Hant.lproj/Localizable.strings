@@ -234,3 +234,8 @@
 /* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
 "permissions.fromYourPhotos.title" = "來自你的照片";
 "permissions.fromYourPhotos.detail" = "你拍的地點照片，可在「貢獻」中加入";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "你的貢獻";
+"notifications.group.aroundYou" = "你的周圍";
+"notifications.group.curators" = "策展人專用";

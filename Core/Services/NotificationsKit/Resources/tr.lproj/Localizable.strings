@@ -1,11 +1,11 @@
-/* Notifications settings (Profile → Notifications): one row per kind, its title and a line under it. */
+/* Notifications settings (Profile → Notifications): one row per kind, its title and a line under it saying when it comes (one short line). */
 "topic.reviewResults.title" = "Gönderdiklerin";
-"topic.reviewResults.detail" = "Gönderdiğin spot, düzenleme veya video onaylandığında ya da reddedildiğinde";
+"topic.reviewResults.detail" = "Küratörler karar verir vermez";
 "topic.reviewQueue.title" = "İnceleme sırası";
-"topic.reviewQueue.detail" = "Şehirlerinde bekleyen yeni spotlar, düzenlemeler ve videolar";
+"topic.reviewQueue.detail" = "Şehirlerinde bekleyenler";
 "topic.collectionInvites.title" = "Paylaşılan koleksiyonlar";
-"topic.collectionInvites.detail" = "Koleksiyon davetleri ve koleksiyonlarına katılma istekleri";
+"topic.collectionInvites.detail" = "Davetler ve katılma istekleri";
 "topic.spotChanges.title" = "Spotlarındaki değişiklikler";
-"topic.spotChanges.detail" = "Biri eklediğin bir spota düzenleme önerdiğinde ya da video eklediğinde";
+"topic.spotChanges.detail" = "Spotlarındaki düzenleme ve klipler";
 "topic.newSpots.title" = "Yakınındaki yeni spotlar";
-"topic.newSpots.detail" = "Haftada bir, haritanın bulunduğu yere eklenen spotlar";
+"topic.newSpots.detail" = "Kaydığın yerden haftalık özet";
