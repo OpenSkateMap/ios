@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "まだマップにないレッジ、DIY、プラザ";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "写真から";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "地図のスポットで撮った？";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "写真の中から見つけます。追加するまで、何もiPhoneの外に出ません。";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "写真を探す";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "写真へのアクセスがオフです";
-"contribute.fromYourPhotos.denied.message" = "設定でオンにすると、地図のスポットで撮った写真を見つけます。追加するまで、何もiPhoneの外に出ません。";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "設定を開く";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "写真を確認しています…";
-"contribute.fromYourPhotos.scanning.message" = "iPhoneの中だけで行います。何も送信されません。";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "地図のスポットで撮った写真はまだありません";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "共有した写真には、地図のスポットで撮ったものがありません";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "写真からスポットを探します（スマホ内だけで処理）";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "写真を探す";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "OpenSkateMapと共有した写真だけを確認しています";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "%2$@に%1$@で撮りましたか？";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "%2$@に%1$@で撮りましたか？";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "スポットに追加";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "これじゃない";
 /* A section header. */
 "contribute.ways.header" = "協力する方法";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "スポットを送信しました！";
 "spotSubmitted.message" = "地図に載る前に、キュレーターがすべてのスポットをチェックします。判断は「投稿」で確認できます。";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "マップに載るとレベル%2$ldまであと%1$ld";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "マップに載るとレベル%ld";
 "spotSubmitted.edit.title" = "編集を送信しました！";
 "spotSubmitted.edit.message" = "スポットが変更される前に、そのスポットを追加した人かキュレーターがすべての編集をチェックします。判断は「投稿」で確認できます。";
 "spotSubmitted.directEdit.title" = "編集を保存しました！";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "このスポットを送信できませんでした";
 "spotSubmitted.viewInContribute" = "「投稿」で見る";
 "spotSubmitted.addAnother" = "もう1つ追加";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "送信済み";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "キュレーターが確認中";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "スポットの登録者かキュレーターが確認中";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "マップに掲載";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "完了";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "現在";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "次";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "OK";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "このあたりに、まだ写真のないスポットがもう1つ";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "写真を追加";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "すべて表示";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "はじめの一歩";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "スポットを追加";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "スポットに写真を追加";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "いるスポットをチェック";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "完了";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "審査中";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

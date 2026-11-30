@@ -4,14 +4,15 @@ public import UIKit
 
 // MARK: - SpotCheckView
 
-/// "Still skateable?" at a spot: a line and three answers (Still Skateable, Knobbed, Gone), sharing a row or, at
-/// accessibility sizes, one under another, and the toast once one went through. The spot sheet and Contribute's card
-/// both show it.
+/// "Still skateable?" at a spot: a line and two answers, Yes in one tap and Not Anymore with Knobbed or Gone in its
+/// menu, sharing a row or, at accessibility sizes, one under another, and the toast once one went through. The spot
+/// sheet and Contribute's card both show it.
 public final class SpotCheckView: UIView {
 
     // MARK: Static Properties
 
-    private static let answers: [SpotCheckAnswer] = [.skateable, .knobbed, .gone]
+    /// What Not Anymore's menu offers.
+    private static let notAnymore: [SpotCheckAnswer] = [.knobbed, .gone]
     private static let spacing: CGFloat = 8
     private static let buttonHeight: CGFloat = 40
 
@@ -34,9 +35,9 @@ public final class SpotCheckView: UIView {
     // MARK: Lifecycle
 
     override public init(frame: CGRect) {
-        buttons = Self.answers.map { answer in
+        buttons = [ComponentKitStrings.SpotCheck.yes, ComponentKitStrings.SpotCheck.notAnymore].map { title in
             var configuration = UIButton.Configuration.gray()
-            configuration.title = answer.title
+            configuration.title = title
             configuration.cornerStyle = .capsule
             configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12)
             configuration.titleLineBreakMode = .byTruncatingTail
@@ -53,8 +54,12 @@ public final class SpotCheckView: UIView {
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 0
         addSubview(titleLabel)
-        for (answer, button) in zip(Self.answers, buttons) {
-            button.addAction(UIAction { [weak self] _ in self?.onAnswer?(answer) }, for: .primaryActionTriggered)
+        buttons[0].addAction(UIAction { [weak self] _ in self?.onAnswer?(.skateable) }, for: .primaryActionTriggered)
+        buttons[1].menu = UIMenu(children: Self.notAnymore.map { answer in
+            UIAction(title: answer.title) { [weak self] _ in self?.onAnswer?(answer) }
+        })
+        buttons[1].showsMenuAsPrimaryAction = true
+        for button in buttons {
             addSubview(button)
         }
     }
@@ -145,7 +150,7 @@ public final class SpotCheckView: UIView {
 extension SpotCheckAnswer {
     fileprivate var title: String {
         switch self {
-        case .skateable, .visited: ComponentKitStrings.SpotCheck.skateable
+        case .skateable, .visited: ComponentKitStrings.SpotCheck.yes
         case .knobbed: ComponentKitStrings.SpotCheck.knobbed
         case .gone: ComponentKitStrings.SpotCheck.gone
         }

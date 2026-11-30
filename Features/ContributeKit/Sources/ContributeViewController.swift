@@ -25,6 +25,7 @@ public final class ContributeViewController: UIViewController {
         case photoMatches
         case photos
         case hero
+        case starter
         case curator
         case ways
         case yourSpots
@@ -36,9 +37,10 @@ public final class ContributeViewController: UIViewController {
         case check
         case nearYou(SpotIndex.ID)
         case libraryMatch(LibraryMatch.ID)
-        case photosPrompt
+        case photosNote
         case noNearYou
         case hero
+        case starter
         case curatorInvite
         case reviewQueue
         case curatorApplications
@@ -55,13 +57,14 @@ public final class ContributeViewController: UIViewController {
     private struct Extras: Equatable {
         var curatorCard: CuratorInviteView.Content?
         var atSpot: ContributeModel.AtSpot?
+        var starterSteps: Set<StarterView.Step>?
         var showsCuratorApplications = false
     }
 
     // MARK: Static Properties
 
-    /// Sections that are a single card or row, without a header.
-    private static let headerless: Set<Section> = [.check, .hero, .curator]
+    /// Sections that are a single card or row, without a header; From Your Photos' note sits under its cards.
+    private static let headerless: Set<Section> = [.check, .hero, .starter, .curator, .photos]
 
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
@@ -185,6 +188,7 @@ public final class ContributeViewController: UIViewController {
             ? Extras(
                 curatorCard: model.curatorCard,
                 atSpot: model.atSpot,
+                starterSteps: model.starterSteps,
                 showsCuratorApplications: model.isAdmin,
             )
             : Extras()
@@ -318,7 +322,7 @@ public final class ContributeViewController: UIViewController {
 
     private static func changedPhotoItems(from old: FromYourPhotosModel.Content,
                                           to new: FromYourPhotosModel.Content) -> [Item] {
-        var changed = old.prompt != new.prompt ? [Item.photosPrompt] : []
+        var changed = [Item]()
         if case .matches(let oldCards, _) = old, case .matches(let newCards, _) = new {
             changed += newCards
                 .filter { card in oldCards.first { $0.id == card.id }.map { $0 != card } ?? false }
@@ -381,14 +385,7 @@ public final class ContributeViewController: UIViewController {
                 return Self.matchesSection(environment, content: self?.photosContent ?? .hidden)
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            // Under the cards, From Your Photos' note goes without a header of its own.
-            let isNote =
-                if case .matches = self?.photosContent {
-                    section == .photos
-                } else {
-                    false
-                }
-            configuration.headerMode = Self.headerless.contains(section) || isNote || section == .yourSpots
+            configuration.headerMode = Self.headerless.contains(section) || section == .yourSpots
                 && self?.mode == .yourSpots
                 ? .none
                 : .supplementary
@@ -454,12 +451,12 @@ public final class ContributeViewController: UIViewController {
             cell.onAdd = { Container.shared.spotEditOpener()?(card.match.spotID, libraryPhotoIDs: [card.match.assetID]) }
             cell.onSkip = { [weak self] in Task { await self?.photos.skip(id) } }
         }
-        let promptCell = UICollectionView.CellRegistration<LibraryPromptCell, Item> { [weak self] cell, _, _ in
-            guard let self, let prompt = photosContent.prompt else {
-                return
+        let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
+            cell.onChange = {
+                if let settings = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(settings)
+                }
             }
-            cell.configure(with: prompt)
-            cell.onAction = { [weak self] in self?.act(on: prompt) }
         }
         let wayCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
             guard let self else {
@@ -521,7 +518,7 @@ public final class ContributeViewController: UIViewController {
             content.text =
                 switch section {
                 case .nearYou: ContributeKitStrings.Contribute.NearYou.header
-                case .photoMatches, .photos: ContributeKitStrings.Contribute.FromYourPhotos.header
+                case .photoMatches: ContributeKitStrings.Contribute.FromYourPhotos.header
                 case .ways: ContributeKitStrings.Contribute.Ways.header
                 case .group(let group): group.title
                 default: ContributeKitStrings.Contribute.YourSpots.header
@@ -557,6 +554,14 @@ public final class ContributeViewController: UIViewController {
             invite.configure(with: content)
             invite.onApply = { [weak self] in self?.applyToCurate() }
         }
+        let starterCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
+            guard let done = self?.extras.starterSteps else {
+                return
+            }
+            let starter = cell.content { StarterView() }
+            starter.configure(done: done)
+            starter.onStep = { [weak self] step in self?.start(step) }
+        }
         let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let here = self?.extras.atSpot else {
                 return
@@ -578,7 +583,7 @@ public final class ContributeViewController: UIViewController {
 
             case .libraryMatch(let id): view.dequeueConfiguredReusableCell(using: matchCell, for: indexPath, item: id)
 
-            case .photosPrompt: view.dequeueConfiguredReusableCell(using: promptCell, for: indexPath, item: item)
+            case .photosNote: view.dequeueConfiguredReusableCell(using: noteCell, for: indexPath, item: item)
 
             case .noNearYou: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
 
@@ -591,6 +596,8 @@ public final class ContributeViewController: UIViewController {
                 )
 
             case .check: view.dequeueConfiguredReusableCell(using: checkCell, for: indexPath, item: item)
+
+            case .starter: view.dequeueConfiguredReusableCell(using: starterCell, for: indexPath, item: item)
 
             case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
 
@@ -644,6 +651,10 @@ public final class ContributeViewController: UIViewController {
             }
             snapshot.appendSections([.hero])
             snapshot.appendItems([.hero])
+            if extras.starterSteps != nil {
+                snapshot.appendSections([.starter])
+                snapshot.appendItems([.starter])
+            }
             appendPhotos(photos, to: &snapshot)
             if extras.curatorCard != nil {
                 snapshot.appendSections([.curator])
@@ -681,6 +692,9 @@ public final class ContributeViewController: UIViewController {
         }
         if extras.atSpot != previousExtras.atSpot {
             changed.append(.check)
+        }
+        if extras.starterSteps != previousExtras.starterSteps {
+            changed.append(.starter)
         }
         changed += Self.changedPhotoItems(from: previousPhotos, to: photos)
         let shown = Set(snapshot.itemIdentifiers)
@@ -731,37 +745,39 @@ public final class ContributeViewController: UIViewController {
         case .hidden:
             break
 
-        case .prompt:
-            snapshot.appendSections([.photos])
-            snapshot.appendItems([.photosPrompt])
-
-        case .matches(let cards, let note):
+        case .matches(let cards, let isLimited):
             snapshot.appendSections([.photoMatches])
             snapshot.appendItems(cards.map { .libraryMatch($0.id) })
-            if note != nil {
+            if isLimited {
                 snapshot.appendSections([.photos])
-                snapshot.appendItems([.photosPrompt])
+                snapshot.appendItems([.photosNote])
             }
-        }
-    }
-
-    private func act(on prompt: FromYourPhotosModel.Prompt) {
-        switch prompt {
-        case .intro:
-            Task { await photos.findMyShots() }
-
-        case .denied, .limited:
-            if let settings = URL(string: UIApplication.openSettingsURLString) {
-                UIApplication.shared.open(settings)
-            }
-
-        case .scanning, .nothingFound:
-            break
         }
     }
 
     private func showAllSpots() {
         navigationController?.pushViewController(ContributeViewController(mode: .yourSpots), animated: true)
+    }
+
+    /// A first step: add a spot; add a photo to the nearest spot without one; check the spot you're at, or open the
+    /// nearest on the map, whose sheet asks once you're there.
+    private func start(_ step: StarterView.Step) {
+        switch step {
+        case .addSpot:
+            startNewSpot()
+
+        case .addPhoto:
+            if let spot = nearYou.spots.first {
+                Container.shared.spotEditOpener()?(spot.id)
+            }
+
+        case .check:
+            if let path = dataSource?.indexPath(for: .check) {
+                collectionView.scrollToItem(at: path, at: .top, animated: true)
+            } else if let spot = nearYou.spots.min(by: { ($0.distanceMeters ?? .max) < ($1.distanceMeters ?? .max) }) {
+                links.open(.spot(id: spot.id))
+            }
+        }
     }
 
     private func startNewSpot() {
@@ -799,6 +815,17 @@ public final class ContributeViewController: UIViewController {
             self?.showStatsExplainer()
         }
         present(card, animated: true)
+    }
+
+    private func showTimeline(of spot: YourSpot) {
+        let sheet = OptionSheetViewController(
+            title: spot.title,
+            message: nil,
+            content: ReviewTimelineView(isEdit: spot.isEdit, typicalWait: typicalWait),
+            tint: nil,
+            confirmTitle: ContributeKitStrings.ReviewTimeline.close,
+        ) { }
+        present(sheet, animated: true)
     }
 
     private func showStatsExplainer() {
@@ -907,7 +934,7 @@ extension ContributeViewController: UICollectionViewDelegate {
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource?.itemIdentifier(for: indexPath) {
         case .nearYou, .reviewQueue, .curatorApplications: true
-        case .spot(let id): spotsByID[id]?.spotID != nil
+        case .spot(let id): spotsByID[id].map { $0.spotID != nil || $0.badge == .pending } ?? false
         default: false
         }
     }
@@ -929,8 +956,13 @@ extension ContributeViewController: UICollectionViewDelegate {
             navigationController?.pushViewController(CuratorApplicationsViewController(), animated: true)
 
         case .spot(let id):
-            if let spotID = spotsByID[id]?.spotID {
+            guard let spot = spotsByID[id] else {
+                break
+            }
+            if let spotID = spot.spotID {
                 links.open(.spot(id: spotID))
+            } else if spot.badge == .pending {
+                showTimeline(of: spot)
             }
 
         default:

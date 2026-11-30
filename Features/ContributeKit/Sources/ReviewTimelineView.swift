@@ -1,0 +1,170 @@
+import ComponentKit
+import PinLayout
+import UIKit
+
+// MARK: - ReviewTimelineView
+
+/// Where something sent for review is, as three quiet steps down a line: Sent, With the curators (how long they
+/// usually take), On the map. Spot Submitted and Edit Submitted show it, and so does a pending row's sheet.
+final class ReviewTimelineView: UIView {
+
+    // MARK: Types
+
+    enum State {
+        case done
+        case current
+        case upcoming
+    }
+
+    struct Step {
+        let title: String
+        let detail: String?
+        let state: State
+    }
+
+    // MARK: Static Properties
+
+    private static let markerColumn: CGFloat = 28
+    private static let stepSpacing: CGFloat = 18
+    private static let lineWidth: CGFloat = 2
+
+    // MARK: Properties
+
+    private let rows: [(marker: UIImageView, title: Label, detail: Label, step: Step)]
+    private let lines: [UIView]
+
+    // MARK: Lifecycle
+
+    init(isEdit: Bool, typicalWait: String?) {
+        let strings = ContributeKitStrings.ReviewTimeline.self
+        let steps = [
+            Step(title: strings.sent, detail: nil, state: .done),
+            Step(title: isEdit ? strings.withOwner : strings.withCurators, detail: typicalWait, state: .current),
+            Step(title: strings.onTheMap, detail: nil, state: .upcoming),
+        ]
+        rows = steps.map { step in
+            let marker = UIImageView()
+            marker.contentMode = .center
+            marker.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body, scale: .medium)
+            let title = Label()
+            title.text = step.title
+            title.adjustsFontForContentSizeCategory = true
+            title.numberOfLines = 0
+            let detail = Label()
+            detail.text = step.detail
+            detail.font = .preferredFont(forTextStyle: .subheadline)
+            detail.adjustsFontForContentSizeCategory = true
+            detail.textColor = .secondaryLabel
+            detail.numberOfLines = 0
+            detail.isHidden = step.detail == nil
+            switch step.state {
+            case .done:
+                marker.image = UIImage(systemName: "checkmark.circle.fill")
+                marker.tintColor = .brand
+                title.font = .preferredFont(forTextStyle: .body)
+                title.textColor = .label
+
+            case .current:
+                marker.image = UIImage(systemName: "circle.inset.filled")
+                marker.tintColor = .label
+                title.font = .preferredFont(forTextStyle: .body, weight: .semibold)
+                title.textColor = .label
+
+            case .upcoming:
+                marker.image = UIImage(systemName: "circle")
+                marker.tintColor = .tertiaryLabel
+                title.font = .preferredFont(forTextStyle: .body)
+                title.textColor = .secondaryLabel
+            }
+            return (marker, title, detail, step)
+        }
+        lines = steps.dropLast().map { _ in
+            let line = UIView()
+            line.backgroundColor = .separator
+            line.layer.cornerRadius = Self.lineWidth / 2
+            return line
+        }
+        super.init(frame: .zero)
+
+        for view in lines {
+            addSubview(view)
+        }
+        for row in rows {
+            addSubview(row.marker)
+            addSubview(row.title)
+            addSubview(row.detail)
+        }
+        isAccessibilityElement = false
+        accessibilityElements = rows.map { row in
+            let element = UIAccessibilityElement(accessibilityContainer: self)
+            element.accessibilityLabel = [row.step.title, row.step.detail].compactMap(\.self).joined(separator: ", ")
+            element.accessibilityValue =
+                switch row.step.state {
+                case .done: strings.State.done
+                case .current: strings.State.current
+                case .upcoming: strings.State.upcoming
+                }
+            return element
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    // MARK: Overrides
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        _ = layout(width: bounds.width)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: layout(width: size.width))
+    }
+
+    // MARK: Functions
+
+    private func layout(width: CGFloat) -> CGFloat {
+        var top: CGFloat = 0
+        for (index, row) in rows.enumerated() {
+            row.title.pin
+                .top(top)
+                .start(Self.markerColumn)
+                .width(width - Self.markerColumn)
+                .sizeToFit(.width)
+            let firstLine = ceil(row.title.font.lineHeight)
+            row.marker.pin
+                .top(top)
+                .start()
+                .width(Self.markerColumn - 8)
+                .height(firstLine)
+            row.detail.pin
+                .below(of: row.title)
+                .start(Self.markerColumn)
+                .width(width - Self.markerColumn)
+                .marginTop(2)
+                .sizeToFit(.width)
+            let bottom = row.detail.isHidden ? row.title.frame.maxY : row.detail.frame.maxY
+            if index < lines.count {
+                lines[index].pin
+                    .top(row.marker.frame.maxY + 4)
+                    .hCenter(to: row.marker.edge.hCenter)
+                    .width(Self.lineWidth)
+                    .height(bottom + Self.stepSpacing - row.marker.frame.maxY - 8)
+            }
+            top = bottom + Self.stepSpacing
+            if let element = accessibilityElements?[index] as? UIAccessibilityElement {
+                element.accessibilityFrameInContainerSpace = CGRect(
+                    x: 0,
+                    y: row.title.frame.minY,
+                    width: width,
+                    height: bottom - row.title.frame.minY,
+                )
+            }
+        }
+        return max(top - Self.stepSpacing, 0)
+    }
+}

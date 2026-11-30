@@ -69,11 +69,13 @@
 "spotRemoval.other.title" = "Inne";
 "spotRemoval.other.explanation" = "Kuratorzy zdjęli go z mapy";
 
-/* A button at a spot: it's still there and still skateable. */
-"spotCheck.skateable" = "Nadal do jazdy";
-/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "Tak";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "Już nie";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
 "spotCheck.knobbed" = "Ze stopperami";
-/* A button at a spot: it isn't there any more. */
+/* In Not Anymore's menu at a spot: it isn't there any more. */
 "spotCheck.gone" = "Nie ma go";
 /* A toast after the person checked a spot. */
 "spotCheck.done" = "Sprawdzone";

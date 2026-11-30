@@ -69,11 +69,13 @@
 "spotRemoval.other.title" = "أخرى";
 "spotRemoval.other.explanation" = "أزاله المشرفون من الخريطة";
 
-/* A button at a spot: it's still there and still skateable. */
-"spotCheck.skateable" = "لا يزال صالحًا للتزلج";
-/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "نعم";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "لم يعد";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
 "spotCheck.knobbed" = "عليه مانعات";
-/* A button at a spot: it isn't there any more. */
+/* In Not Anymore's menu at a spot: it isn't there any more. */
 "spotCheck.gone" = "اختفى";
 /* A toast after the person checked a spot. */
 "spotCheck.done" = "تم التحقق";

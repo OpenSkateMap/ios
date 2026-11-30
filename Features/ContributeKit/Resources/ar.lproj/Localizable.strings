@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "ليدج أو DIY أو بلازا غير موجودة على الخريطة بعد";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "من صورك";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "صوّرت سبوتات على الخريطة؟";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "سنجدها في صورك. لا يغادر شيء هاتفك حتى تضيف صورة.";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "ابحث عن لقطاتي";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "الوصول إلى الصور متوقف";
-"contribute.fromYourPhotos.denied.message" = "فعّله في الإعدادات وسنجد لقطاتك في سبوتات على الخريطة. لا يغادر شيء هاتفك حتى تضيف صورة.";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "فتح الإعدادات";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "نبحث في صورك…";
-"contribute.fromYourPhotos.scanning.message" = "على هاتفك فقط. لا يُرسَل شيء.";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "لا لقطات لسبوتات على الخريطة في صورك بعد";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "لا لقطات لسبوتات على الخريطة في الصور التي شاركتها";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "يبحث عن السبوتات في صورك، على هاتفك فقط";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "ابحث عن لقطاتي";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "نتحقق فقط من الصور التي شاركتها مع OpenSkateMap";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "هل التقطتها في %1$@ عام %2$@؟";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "هل التقطتها في %1$@ في %2$@؟";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "أضف إلى السبوت";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "ليست هذه";
 /* A section header. */
 "contribute.ways.header" = "طرق للمساعدة";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "تم إرسال السبوت!";
 "spotSubmitted.message" = "يراجع أحد المشرفين كل سبوت قبل ظهوره على الخريطة. سترى قراره في ساهم.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld للوصول إلى المستوى %2$ld حين يظهر على الخريطة";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "المستوى %ld حين يظهر على الخريطة";
 "spotSubmitted.edit.title" = "تم إرسال التعديل!";
 "spotSubmitted.edit.message" = "يراجع الشخص الذي أضاف السبوت، أو أحد المشرفين، كل تعديل قبل أن يغيّر السبوت. سترى القرار في ساهم.";
 "spotSubmitted.directEdit.title" = "تم حفظ التعديل!";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "تعذّر إرسال هذا السبوت";
 "spotSubmitted.viewInContribute" = "عرض في ساهم";
 "spotSubmitted.addAnother" = "إضافة آخر";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "أُرسل";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "مع المشرفين";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "مع صاحب السبوت أو أحد المشرفين";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "على الخريطة";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "تم";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "الآن";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "التالي";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "حسنًا";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "سبوت آخر هنا ليس له صورة بعد";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "إضافة صور";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "عرض الكل";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "الخطوات الأولى";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "أضف سبوت";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "أضف صورة إلى سبوت";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "تحقق من سبوت أنت فيه";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "تم";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "قيد المراجعة";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "कोई लेज, DIY या प्लाज़ा जो अभी मैप पर नहीं है";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "आपकी फ़ोटो से";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "मैप के स्पॉट पर शूट किया है?";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "हम उन्हें आपकी फ़ोटो में ढूँढेंगे। जब तक आप कोई फ़ोटो न जोड़ें, कुछ भी आपके फ़ोन से बाहर नहीं जाता।";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "मेरे शॉट ढूँढें";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "फ़ोटो की अनुमति बंद है";
-"contribute.fromYourPhotos.denied.message" = "सेटिंग्स में इसे चालू करें, हम मैप के स्पॉट पर लिए आपके शॉट ढूँढेंगे। जब तक आप कोई फ़ोटो न जोड़ें, कुछ भी आपके फ़ोन से बाहर नहीं जाता।";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "सेटिंग्स खोलें";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "आपकी फ़ोटो देखी जा रही हैं…";
-"contribute.fromYourPhotos.scanning.message" = "सिर्फ़ आपके फ़ोन पर। कुछ भी नहीं भेजा जाता।";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "आपकी फ़ोटो में अभी मैप के स्पॉट का कोई शॉट नहीं है";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "आपकी शेयर की गई फ़ोटो में मैप के स्पॉट का कोई शॉट नहीं है";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "आपकी फ़ोटो में स्पॉट ढूँढता है, सिर्फ़ आपके फ़ोन पर";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "मेरे शॉट ढूँढें";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "सिर्फ़ वही फ़ोटो देखी जाती हैं जो आपने OpenSkateMap के साथ शेयर की हैं";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "क्या यह %2$@ में %1$@ पर लिया था?";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "क्या यह %2$@ में %1$@ पर लिया था?";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "स्पॉट में जोड़ें";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "यह नहीं";
 /* A section header. */
 "contribute.ways.header" = "मदद के तरीके";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "स्पॉट जमा हो गया!";
 "spotSubmitted.message" = "मैप पर आने से पहले हर स्पॉट को क्यूरेटर जाँचता है। उनका फ़ैसला आपको योगदान में दिखेगा।";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "मैप पर आते ही लेवल %2$ld तक %1$ld बाकी";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "मैप पर आते ही लेवल %ld";
 "spotSubmitted.edit.title" = "बदलाव जमा हो गया!";
 "spotSubmitted.edit.message" = "स्पॉट बदलने से पहले हर बदलाव को स्पॉट जोड़ने वाला व्यक्ति या कोई क्यूरेटर जाँचता है। फ़ैसला आपको योगदान में दिखेगा।";
 "spotSubmitted.directEdit.title" = "बदलाव सहेजा गया!";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "यह स्पॉट भेजा नहीं जा सका";
 "spotSubmitted.viewInContribute" = "योगदान में देखें";
 "spotSubmitted.addAnother" = "एक और जोड़ें";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "भेजा गया";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "क्यूरेटर के पास";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "स्पॉट जोड़ने वाले या किसी क्यूरेटर के पास";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "मैप पर";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "हो गया";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "अभी";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "आगे";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "समझ गया";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "यहाँ आसपास एक और स्पॉट की अभी कोई फ़ोटो नहीं है";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "फ़ोटो जोड़ें";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "सभी देखें";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "पहले कदम";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "स्पॉट जोड़ें";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "किसी स्पॉट में फ़ोटो जोड़ें";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "जहाँ आप हैं, उस स्पॉट को जाँचें";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "हो गया";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "समीक्षा में";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

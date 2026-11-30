@@ -110,6 +110,7 @@ public final class NewSpotSheetController: UINavigationController {
                 isReviewed: model.goesToCurators,
                 collection: collection,
                 editedSpotID: editedSpotID,
+                photoCount: model.form.photos.count,
             ),
             tint: tint,
             onViewInContribute: { [unowned self] in viewInContribute() },

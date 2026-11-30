@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "Henüz haritada olmayan bir ledge, DIY ya da plaza";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Fotoğraflarından";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "Haritadaki spotlarda çekim yaptın mı?";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "Onları fotoğraflarında bulacağız. Sen bir tane ekleyene kadar hiçbir şey telefonundan çıkmaz.";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "Çekimlerimi bul";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "Fotoğraf erişimi kapalı";
-"contribute.fromYourPhotos.denied.message" = "Ayarlar'dan aç, haritadaki spotlarda çektiğin fotoğrafları bulalım. Sen bir tane ekleyene kadar hiçbir şey telefonundan çıkmaz.";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "Ayarlar'ı aç";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "Fotoğrafların taranıyor…";
-"contribute.fromYourPhotos.scanning.message" = "Yalnızca telefonunda. Hiçbir şey gönderilmez.";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "Fotoğraflarında henüz haritadaki spotlardan çekim yok";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "Paylaştığın fotoğraflarda haritadaki spotlardan çekim yok";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Fotoğraflarında spot arar, yalnızca telefonunda";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "Çekimlerimi bul";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Yalnızca OpenSkateMap ile paylaştığın fotoğraflar kontrol edilir";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "Bunu %2$@ yılında %1$@ spotunda mı çektin?";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "Bunu %2$@ ayında %1$@ spotunda mı çektin?";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "Spota ekle";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "Bu değil";
 /* A section header. */
 "contribute.ways.header" = "Nasıl yardım edebilirsin";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "Spot gönderildi!";
 "spotSubmitted.message" = "Bir küratör her spotu haritaya girmeden önce kontrol eder. Kararı Katkı sekmesinde görürsün.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "Haritaya girince Seviye %2$ld için %1$ld kaldı";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Haritaya girince Seviye %ld";
 "spotSubmitted.edit.title" = "Düzenleme gönderildi!";
 "spotSubmitted.edit.message" = "Spot değişmeden önce her düzenlemeyi spotu ekleyen kişi ya da bir küratör kontrol eder. Kararı Katkı sekmesinde görürsün.";
 "spotSubmitted.directEdit.title" = "Düzenleme kaydedildi!";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "Bu spot gönderilemedi";
 "spotSubmitted.viewInContribute" = "Katkı'da gör";
 "spotSubmitted.addAnother" = "Bir tane daha ekle";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Gönderildi";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "Küratörlerde";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "Spotu ekleyende ya da bir küratörde";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "Haritada";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "tamam";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "şu an";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "sonra";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Anladım";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Buralarda bir spotun daha fotoğrafı yok";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "Fotoğraf ekle";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Tümünü gör";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "İlk Adımlar";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "Spot Ekle";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "Bir Spota Fotoğraf Ekle";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "Bulunduğun Spotu Kontrol Et";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "Tamam";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "İncelemede";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "Ледж, DIY или плаза, которых ещё нет на карте";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Из ваших фото";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "Снимали на спотах с карты?";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "Мы найдём их в ваших фото. Ничего не покидает телефон, пока вы не добавите снимок.";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "Найти мои снимки";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "Доступ к фото выключен";
-"contribute.fromYourPhotos.denied.message" = "Включите его в Настройках, и мы найдём ваши снимки со спотов на карте. Ничего не покидает телефон, пока вы не добавите снимок.";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "Открыть Настройки";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "Смотрим ваши фото…";
-"contribute.fromYourPhotos.scanning.message" = "Только на вашем телефоне. Ничего не отправляется.";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "В ваших фото пока нет снимков со спотов на карте";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "Среди фото, которыми вы поделились, нет снимков со спотов на карте";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Ищет споты на ваших фото, только на телефоне";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "Найти мои снимки";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Проверяются только фото, которыми вы поделились с OpenSkateMap";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "Это снято на %1$@ в %2$@ году?";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "Это снято на %1$@ (%2$@)?";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "Добавить к споту";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "Не этот";
 /* A section header. */
 "contribute.ways.header" = "Чем помочь";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "Спот отправлен!";
 "spotSubmitted.message" = "Куратор проверяет каждый спот, прежде чем он попадёт на карту. Решение вы увидите во вкладке «Вклад».";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld до уровня %2$ld, когда он появится на карте";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Уровень %ld, когда он появится на карте";
 "spotSubmitted.edit.title" = "Правка отправлена!";
 "spotSubmitted.edit.message" = "Каждую правку, прежде чем спот изменится, проверяет тот, кто его добавил, или куратор. Решение вы увидите во вкладке «Вклад».";
 "spotSubmitted.directEdit.title" = "Правка сохранена!";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "Не удалось отправить этот спот";
 "spotSubmitted.viewInContribute" = "Открыть «Вклад»";
 "spotSubmitted.addAnother" = "Добавить ещё";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Отправлено";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "У кураторов";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "У автора спота или куратора";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "На карте";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "готово";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "сейчас";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "дальше";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Понятно";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Ещё у одного спота поблизости нет фото";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "Добавить фото";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Все";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "Первые шаги";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "Добавить спот";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "Добавить фото к споту";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "Отметить спот, где вы сейчас";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "Готово";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "На проверке";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

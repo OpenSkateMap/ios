@@ -66,6 +66,15 @@ final class NewSpotModel {
         form.canSubmit && !isSubmitting && !isCreatingCollection
     }
 
+    /// Suggest an Edit offers Find My Shots among Add Photos' sources until the photo library was asked about: the one
+    /// place the app asks for it.
+    var offersFindMyShots: Bool {
+        guard case .edit = form.mode else {
+            return false
+        }
+        return libraryMatches.phase == .notAsked
+    }
+
     private var looksUpNearby: Bool {
         switch form.mode {
         case .new: true
@@ -133,6 +142,11 @@ final class NewSpotModel {
     }
 
     // MARK: Functions
+
+    /// The system asks for access, then the library is scanned; matches land in Contribute's From Your Photos.
+    func findMyShots() async {
+        await libraryMatches.findMyShots()
+    }
 
     func edit(_ change: (inout NewSpotForm) -> Void) {
         change(&form)

@@ -226,7 +226,7 @@ final class YourSpotCell: UICollectionViewListCell {
         accessibilityValue = [spot.badge.title, detailLabel.text, reasonLabel.text, wayBackLabel.text]
             .compactMap(\.self)
             .joined(separator: ", ")
-        accessibilityTraits = spot.spotID == nil ? .none : .button
+        accessibilityTraits = spot.spotID == nil && spot.badge != .pending ? .none : .button
         accessibilityCustomActions = actionTitle.map { title in
             [UIAccessibilityCustomAction(name: title) { [weak self] _ in
                 self?.action?()

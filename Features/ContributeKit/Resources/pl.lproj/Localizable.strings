@@ -16,24 +16,10 @@
 "contribute.hero.summary.message" = "Ledge, DIY albo plaza, których jeszcze nie ma na mapie";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Z Twoich zdjęć";
-/* The card before photo access was asked for: a question in the magazine's voice. */
-"contribute.fromYourPhotos.intro.headline" = "Robisz zdjęcia na spotach z mapy?";
-/* Under it: photos are looked through on the phone; one is sent only once the person adds it to a spot. */
-"contribute.fromYourPhotos.intro.message" = "Znajdziemy je w Twoich zdjęciach. Nic nie opuszcza telefonu, dopóki któregoś nie dodasz.";
-/* The card's button: asks for photo access, then looks through the library. */
-"contribute.fromYourPhotos.intro.button" = "Znajdź moje zdjęcia";
-/* The card when photo access is off. */
-"contribute.fromYourPhotos.denied.headline" = "Dostęp do zdjęć jest wyłączony";
-"contribute.fromYourPhotos.denied.message" = "Włącz go w Ustawieniach, a znajdziemy Twoje zdjęcia ze spotów z mapy. Nic nie opuszcza telefonu, dopóki któregoś nie dodasz.";
-/* A button: opens the app's page in the Settings app. */
-"contribute.fromYourPhotos.openSettings" = "Otwórz Ustawienia";
-/* The card while the library is looked through, over a progress bar. */
-"contribute.fromYourPhotos.scanning.headline" = "Przeglądamy Twoje zdjęcia…";
-"contribute.fromYourPhotos.scanning.message" = "Tylko na Twoim telefonie. Nic nie jest wysyłane.";
-/* A quiet line: no photo was taken at a spot on the map. */
-"contribute.fromYourPhotos.nothingFound" = "W Twoich zdjęciach nie ma jeszcze ujęć ze spotów z mapy";
-/* With access to only some photos: none of them was taken at a spot. */
-"contribute.fromYourPhotos.limited.nothingFound" = "Wśród udostępnionych zdjęć nie ma ujęć ze spotów z mapy";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Szuka spotów na Twoich zdjęciach, tylko na telefonie";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "Znajdź moje zdjęcia";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Sprawdzamy tylko zdjęcia udostępnione OpenSkateMap";
 /* A button: opens Settings, where the person can share more photos, or all of them. */
@@ -42,9 +28,9 @@
 "contribute.fromYourPhotos.question.year" = "Zrobione na %1$@ w %2$@ roku?";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
 "contribute.fromYourPhotos.question.month" = "Zrobione na %1$@ (%2$@)?";
-/* A card's button: opens the spot with Suggest an Edit, the photo already added. */
+/* A card's VoiceOver action, as a tap on its photo: opens the spot with Suggest an Edit, the photo already added. */
 "contribute.fromYourPhotos.addToSpot" = "Dodaj do spotu";
-/* A card's button: the photo isn't of that spot; the card goes and doesn't come back. */
+/* A card's VoiceOver action, as its ✕: the photo isn't of that spot; the card goes and doesn't come back. */
 "contribute.fromYourPhotos.skip" = "Nie to";
 /* A section header. */
 "contribute.ways.header" = "Jak pomóc";
@@ -304,6 +290,10 @@
 
 "spotSubmitted.title" = "Spot wysłany!";
 "spotSubmitted.message" = "Kurator sprawdza każdy spot, zanim trafi na mapę. Jego decyzję zobaczysz w zakładce Wkład.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld do poziomu %2$ld, gdy trafi na mapę";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Poziom %ld, gdy trafi na mapę";
 "spotSubmitted.edit.title" = "Poprawka wysłana!";
 "spotSubmitted.edit.message" = "Każdą poprawkę, zanim zmieni spot, sprawdza osoba, która go dodała, albo kurator. Decyzję zobaczysz w zakładce Wkład.";
 "spotSubmitted.directEdit.title" = "Poprawka zapisana!";
@@ -324,6 +314,22 @@
 "spotSubmitted.failed.defaultReason" = "Nie udało się wysłać tego spotu";
 "spotSubmitted.viewInContribute" = "Zobacz we Wkładzie";
 "spotSubmitted.addAnother" = "Dodaj kolejny";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Wysłano";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "U kuratorów";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "U osoby, która dodała spot, lub kuratora";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "Na mapie";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "gotowe";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "teraz";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "dalej";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Rozumiem";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Jeszcze jeden spot w okolicy nie ma zdjęcia";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
@@ -507,6 +513,16 @@
 "contribute.nearYou.addPhotos" = "Dodaj zdjęcia";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Pokaż wszystkie";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "Pierwsze kroki";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "Dodaj spot";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "Dodaj zdjęcie do spotu";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "Sprawdź spot, na którym jesteś";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "Gotowe";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "W weryfikacji";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

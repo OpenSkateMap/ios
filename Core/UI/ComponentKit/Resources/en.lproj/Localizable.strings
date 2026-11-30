@@ -70,11 +70,13 @@
 "spotRemoval.other.title" = "Other";
 "spotRemoval.other.explanation" = "Curators took it off the map";
 
-/* A button at a spot: it's still there and still skateable. */
-"spotCheck.skateable" = "Still Skateable";
-/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "Yes";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "Not Anymore";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
 "spotCheck.knobbed" = "Knobbed";
-/* A button at a spot: it isn't there any more. */
+/* In Not Anymore's menu at a spot: it isn't there any more. */
 "spotCheck.gone" = "Gone";
 /* A toast after the person checked a spot. */
 "spotCheck.done" = "Checked";
