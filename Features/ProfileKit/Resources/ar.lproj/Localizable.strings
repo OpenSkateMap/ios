@@ -207,3 +207,7 @@
 "appearance.appIcon.conical" = "مخروطي";
 "appearance.appIcon.conical.detail" = "يوريثان كلاسيكي";
 "appearance.appIcon.failed" = "تعذّر تغيير أيقونة التطبيق";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "تشغيل";
+"profile.value.off" = "إيقاف";

@@ -54,6 +54,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     private var displayedProfile: PublicProfile?
     private var displayedLoadFailed = false
     private var displayedDeleting = false
+    private var displayedNotificationsOn: Bool?
+    private var displayedColorScheme: ColorScheme?
+    private var watchingForeground: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
     private var loading: Task<Void, Never>?
 
@@ -72,9 +75,14 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         navigationItem.rightBarButtonItem = edit
     }
 
+    isolated deinit {
+        watchingForeground?.cancel()
+    }
+
     override public func viewDidLoad() {
         super.viewDidLoad()
 
+        watchForeground()
         collectionView.delegate = self
         collectionView.refreshControl = refreshControl
         view.addSubview(collectionView)
@@ -99,6 +107,11 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         super.viewWillAppear(animated)
 
         reload()
+        if displayedColorScheme != ColorScheme.current {
+            displayedColorScheme = ColorScheme.current
+            reconfigure(.appearance)
+        }
+        Task { [model] in await model.refreshSettings() }
     }
 
     override public func updateProperties() {
@@ -114,6 +127,10 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         if model.isDeletingAccount != displayedDeleting {
             displayedDeleting = model.isDeletingAccount
             changed.append(.deleteAccount)
+        }
+        if model.notificationsAreOn != displayedNotificationsOn {
+            displayedNotificationsOn = model.notificationsAreOn
+            changed.append(.notifications)
         }
         if model.profile != displayedProfile {
             displayedProfile = model.profile
@@ -367,8 +384,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             cell.accessories = [.disclosureIndicator()]
 
         case .appearance:
-            content = .cell()
+            content = .valueCell()
             content.text = ProfileKitStrings.Appearance.title
+            content.secondaryText = ColorScheme.current.title
             content.image = .symbolTile(
                 systemName: "circle.lefthalf.filled",
                 color: .systemTeal,
@@ -377,8 +395,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             cell.accessories = [.disclosureIndicator()]
 
         case .notifications:
-            content = .cell()
+            content = .valueCell()
             content.text = ProfileKitStrings.Notifications.title
+            content.secondaryText = model.notificationsAreOn ? ProfileKitStrings.Profile.Value.on : ProfileKitStrings.Profile.Value.off
             content.image = .symbolTile(systemName: "bell.badge.fill", color: .systemRed, traitCollection: cell.traitCollection)
             cell.accessories = [.disclosureIndicator()]
 
@@ -419,6 +438,17 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         cell.contentConfiguration = content
         cell.accessibilityTraits = .button
         cell.accessibilityUserInputLabels = content.text.map { [$0] }
+        let hasValue = item == .appearance || item == .notifications
+        cell.accessibilityLabel = hasValue ? content.text : nil
+        cell.accessibilityValue = hasValue ? content.secondaryText : nil
+    }
+
+    private func watchForeground() {
+        watchingForeground = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
+                await self?.model.refreshSettings()
+            }
+        }
     }
 
     private func openAccountActions(at indexPath: IndexPath) {

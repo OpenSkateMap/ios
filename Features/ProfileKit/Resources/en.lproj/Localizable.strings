@@ -210,3 +210,7 @@
 "appearance.appIcon.conical" = "Conical";
 "appearance.appIcon.conical.detail" = "Old-school urethane";
 "appearance.appIcon.failed" = "Couldn't Change the App Icon";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "On";
+"profile.value.off" = "Off";

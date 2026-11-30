@@ -207,3 +207,7 @@
 "appearance.appIcon.conical" = "Konik";
 "appearance.appIcon.conical.detail" = "Eski usul üretan";
 "appearance.appIcon.failed" = "Uygulama simgesi değiştirilemedi";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "Açık";
+"profile.value.off" = "Kapalı";

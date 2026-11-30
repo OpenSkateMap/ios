@@ -207,3 +207,7 @@
 "appearance.appIcon.conical" = "锥形";
 "appearance.appIcon.conical.detail" = "老派聚氨酯";
 "appearance.appIcon.failed" = "无法更改 App 图标";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "打开";
+"profile.value.off" = "关闭";

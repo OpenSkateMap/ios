@@ -207,3 +207,7 @@
 "appearance.appIcon.conical" = "コニカル";
 "appearance.appIcon.conical.detail" = "オールドスクールなウレタン";
 "appearance.appIcon.failed" = "Appアイコンを変更できませんでした";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "オン";
+"profile.value.off" = "オフ";

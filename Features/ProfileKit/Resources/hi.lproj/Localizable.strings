@@ -207,3 +207,7 @@
 "appearance.appIcon.conical" = "कोनिकल";
 "appearance.appIcon.conical.detail" = "ओल्ड-स्कूल यूरीथेन";
 "appearance.appIcon.failed" = "ऐप आइकन बदला नहीं जा सका";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "चालू";
+"profile.value.off" = "बंद";
