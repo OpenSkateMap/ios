@@ -37,6 +37,10 @@ public final class LibraryMatchSession {
     @ObservationIgnored private let library: PhotoLibrary
     @ObservationIgnored private var scan: Scan?
     @ObservationIgnored private var lastScanID = 0
+    /// While access is given: a spot with a waiting match got new photos, so its match is checked against them.
+    @ObservationIgnored private var watchingSpotPhotos: Task<Void, Never>?
+    /// Spot photos changed during a scan, which read them before: one more scan follows it.
+    @ObservationIgnored private var rescansAfter = false
 
     // MARK: Lifecycle
 
@@ -47,6 +51,7 @@ public final class LibraryMatchSession {
 
     isolated deinit {
         scan?.task.cancel()
+        watchingSpotPhotos?.cancel()
     }
 
     // MARK: Static Functions
@@ -99,6 +104,7 @@ public final class LibraryMatchSession {
 
         case .limited, .full:
             let isLimited = access == .limited
+            watchSpotPhotos()
             if let scan, scan.isLimited == isLimited {
                 return await scan.task.value
             }
@@ -143,10 +149,37 @@ public final class LibraryMatchSession {
         // Cancelled from outside (the account ended): the next refresh reads access and scans again.
         case .cancelled: phase = .unknown
         }
+        if rescansAfter, outcome != .cancelled {
+            rescansAfter = false
+            _ = startScan(isLimited: isLimited)
+        }
+    }
+
+    private func watchSpotPhotos() {
+        guard watchingSpotPhotos == nil else {
+            return
+        }
+        watchingSpotPhotos = Task { [weak self, engine] in
+            // The first read is what the scan under way, or the next, looks at anyway.
+            for await _ in engine.spotPhotoChanges().dropFirst() {
+                self?.spotPhotosChanged()
+            }
+        }
+    }
+
+    private func spotPhotosChanged() {
+        switch phase {
+        case .scanning: rescansAfter = true
+        case .ready, .limited: _ = startScan(isLimited: phase == .limited)
+        case .unknown, .notAsked, .denied: break
+        }
     }
 
     private func stopScanning() {
         scan?.task.cancel()
         scan = nil
+        rescansAfter = false
+        watchingSpotPhotos?.cancel()
+        watchingSpotPhotos = nil
     }
 }

@@ -6,9 +6,12 @@ import Vision
 /// What's in a photo, computed on the device with Vision.
 public struct ImageClassifier: Sendable {
     public var analyze: @Sendable (_ image: UIImage) async throws -> ImageAnalysis
+    public var featurePrint: @Sendable (_ image: UIImage) async throws -> FeaturePrint
 
-    public init(analyze: @escaping @Sendable (_ image: UIImage) async throws -> ImageAnalysis) {
+    public init(analyze: @escaping @Sendable (_ image: UIImage) async throws -> ImageAnalysis,
+                featurePrint: @escaping @Sendable (_ image: UIImage) async throws -> FeaturePrint) {
         self.analyze = analyze
+        self.featurePrint = featurePrint
     }
 }
 
@@ -24,9 +27,31 @@ extension ImageClassifier {
             labels: Dictionary(labels.map { ($0.identifier, $0.confidence) }, uniquingKeysWith: max),
             largestFace: faces.map { Double($0.boundingBox.width * $0.boundingBox.height) }.max() ?? 0,
         )
+    } featurePrint: { image in
+        guard let cgImage = image.cgImage else {
+            throw FeaturePrintError.unavailable
+        }
+        let observation = try await GenerateImageFeaturePrintRequest()
+            .perform(on: cgImage, orientation: CGImagePropertyOrientation(image.imageOrientation))
+        guard observation.elementType == .float else {
+            throw FeaturePrintError.unexpectedElements
+        }
+        return FeaturePrint(data: observation.data)
     }
 
-    public static let preview = ImageClassifier { _ in ImageAnalysis() }
+    public static let preview = ImageClassifier { _ in
+        ImageAnalysis()
+    } featurePrint: { _ in
+        throw FeaturePrintError.unavailable
+    }
+}
+
+// MARK: - FeaturePrintError
+
+public enum FeaturePrintError: Error, Equatable, Sendable {
+    case unavailable
+    /// Not 32-bit floats: a revision this code doesn't know.
+    case unexpectedElements
 }
 
 // MARK: - ImageAnalysis

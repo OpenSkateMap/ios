@@ -20,6 +20,10 @@ final class FakePhotoLibrary: Sendable {
         var assets = [String: (asset: LibraryAsset, version: Int)]()
         var deleted = [String: Int]()
         var analyses = [String: ImageAnalysis]()
+        /// By the image's owner: an asset id, or `photo:<key>` for a spot's photo.
+        var prints = [String: FeaturePrint]()
+        var spotPhotoImages = [String: UIImage]()
+        var downloads = [String]()
         var images = [String: UIImage]()
         var owners = [ObjectIdentifier: String]()
         var reads = [String]()
@@ -33,6 +37,20 @@ final class FakePhotoLibrary: Sendable {
 
     var reads: [String] {
         state.withLock(\.reads)
+    }
+
+    /// The spot photos downloaded, in order.
+    var downloads: [String] {
+        state.withLock(\.downloads)
+    }
+
+    var spotImages: SpotPhotoImages {
+        SpotPhotoImages { [self] key in
+            state.withLock { state in
+                state.downloads.append(key)
+                return state.spotPhotoImages[key]
+            }
+        }
     }
 
     var prompts: Int {
@@ -81,6 +99,10 @@ final class FakePhotoLibrary: Sendable {
                     token: newToken,
                 )
             }
+        } assets: { [self] from, to in
+            state.withLock { state in
+                state.assets.values.map(\.asset).filter { $0.takenAt >= from && $0.takenAt < to }.sorted { $0.id < $1.id }
+            }
         } image: { [self] assetID, _, _ in
             state.withLock { $0.images[assetID] }
         } imageData: { assetID in
@@ -92,6 +114,13 @@ final class FakePhotoLibrary: Sendable {
         ImageClassifier { [self] image in
             state.withLock { state in
                 state.owners[ObjectIdentifier(image)].flatMap { state.analyses[$0] } ?? ImageAnalysis()
+            }
+        } featurePrint: { [self] image in
+            try state.withLock { state in
+                guard let print = state.owners[ObjectIdentifier(image)].flatMap({ state.prints[$0] }) else {
+                    throw FeaturePrintError.unavailable
+                }
+                return print
             }
         }
     }
@@ -112,14 +141,25 @@ final class FakePhotoLibrary: Sendable {
 
     // MARK: Functions
 
-    func add(_ asset: LibraryAsset, labels: [String: Float] = [:], largestFace: Double = 0) {
+    func add(_ asset: LibraryAsset, labels: [String: Float] = [:], largestFace: Double = 0, print: FeaturePrint? = nil) {
         state.withLock { state in
             state.version += 1
             state.assets[asset.id] = (asset, state.version)
             state.analyses[asset.id] = ImageAnalysis(labels: labels, largestFace: largestFace)
+            state.prints[asset.id] = print
             let image = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in }
             state.images[asset.id] = image
             state.owners[ObjectIdentifier(image)] = asset.id
+        }
+    }
+
+    /// A photo on the map, as the image pipeline would load it.
+    func addSpotPhoto(_ key: String, print: FeaturePrint) {
+        state.withLock { state in
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in }
+            state.spotPhotoImages[key] = image
+            state.owners[ObjectIdentifier(image)] = "photo:\(key)"
+            state.prints["photo:\(key)"] = print
         }
     }
 

@@ -25,6 +25,8 @@ public actor DetailFetcher {
 
     private var selected: String?
     private var visible = [String]()
+    /// Spots nothing shows that want stored photos (library matches), asked for after the selected and visible ones.
+    private var wanted = [String]()
     private var inFlight = Set<String>()
     private var restingUntil = [String: Date]()
     private var failed = Set<String>()
@@ -100,6 +102,12 @@ public actor DetailFetcher {
         return failed.contains(id)
     }
 
+    /// Replaces what was wanted before; returns once these spots' details are fetched or failed.
+    public func load(_ ids: [String]) async {
+        wanted = ids
+        await flush()
+    }
+
     public func refresh() async {
         await flush()
     }
@@ -125,7 +133,7 @@ public actor DetailFetcher {
         let now = now()
         var demand = [String]()
         var seen = Set<String>()
-        for id in [selected].compactMap(\.self) + visible where seen.insert(id).inserted {
+        for id in [selected].compactMap(\.self) + visible + wanted where seen.insert(id).inserted {
             if !inFlight.contains(id), (restingUntil[id] ?? .distantPast) <= now {
                 demand.append(id)
             }

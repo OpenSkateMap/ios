@@ -46,6 +46,9 @@ extension Container: @retroactive AutoRegistering {
                 }
             }
             backgroundTime.register { .application }
+            spotDetailsLoader.register {
+                SpotDetailsLoader { ids in await Container.shared.spotsSession().loadDetails(ids) }
+            }
             blocksChangedHandler.register {
                 BlocksChangedHandler { await Container.shared.spotsSession().refreshDetails() }
             }

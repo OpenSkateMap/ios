@@ -47,11 +47,30 @@ struct FromYourPhotosTests {
         )
     }
 
+    private static func submission(_ id: String, of spotID: String, status: SubmissionStatus, photoCount: Int) -> MySubmission {
+        MySubmission(
+            id: id,
+            title: spotID,
+            kind: .street,
+            cityID: nil,
+            latitude: 51.5,
+            longitude: -0.1,
+            status: status,
+            rejectReason: nil,
+            spotID: spotID,
+            changedFields: photoCount > 0 ? [.photos] : [.description],
+            coverThumbhash: nil,
+            createdAt: takenAt,
+            updatedAt: takenAt,
+            photoCount: photoCount,
+        )
+    }
+
     // MARK: Functions
 
     @Test
     func `the cards are the waiting matches of standing public spots, likeliest first`() throws {
-        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches])
+        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
         try database.write { db in
             try SpotIndex.insert {
                 [
@@ -80,6 +99,34 @@ struct FromYourPhotosTests {
 
         expectNoDifference(cards.map(\.id), ["undercroft/2026-03-02", "undercroft/2026-03-01"])
         expectNoDifference(cards.map(\.spotTitle), ["Undercroft", "Undercroft"])
+    }
+
+    @Test
+    func `no cards for a spot the person's own photos are waiting on`() throws {
+        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
+        try database.write { db in
+            try SpotIndex.insert { [Self.spot("undercroft"), Self.spot("ledges"), Self.spot("bank")] }.execute(db)
+            try LibraryMatch.insert {
+                [
+                    Self.match("undercroft", day: "2026-03-01", score: 1),
+                    Self.match("ledges", day: "2026-03-01", score: 2),
+                    Self.match("bank", day: "2026-03-01", score: 3),
+                ]
+            }
+            .execute(db)
+            try MySubmission.insert {
+                [
+                    Self.submission("photos", of: "undercroft", status: .pending, photoCount: 2),
+                    Self.submission("words", of: "ledges", status: .pending, photoCount: 0),
+                    Self.submission("decided", of: "bank", status: .approved, photoCount: 1),
+                ]
+            }
+            .execute(db)
+        }
+
+        let cards = try database.read { db in try LibraryMatchesRequest().fetch(db) }
+
+        expectNoDifference(cards.map(\.id), ["bank/2026-03-01", "ledges/2026-03-01"])
     }
 
     @Test

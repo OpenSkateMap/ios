@@ -6,7 +6,9 @@ let project = moduleProject(
     dependencies: [
         .project(target: "SQLiteKit", path: "../../Foundation/SQLiteKit"),
         .project(target: "SpotModelKit", path: "../../Models/SpotModelKit"),
+        .project(target: "ImageKit", path: "../ImageKit"),
         .external(name: "FactoryKit"),
+        .external(name: "GRDB"),
         .external(name: "SQLiteData"),
     ],
     hasTests: true,

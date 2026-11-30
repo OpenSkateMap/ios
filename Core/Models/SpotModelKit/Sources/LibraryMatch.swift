@@ -15,6 +15,9 @@ public struct LibraryMatch: Identifiable, Equatable, Sendable {
     /// Higher is likelier a shot of the spot; only compared between matches.
     public var score: Double
     public var state: LibraryMatchState
+    /// The spot's photo keys this match was checked against, sorted and joined: when the spot's photos differ from
+    /// these, the match is checked again, so a card goes once its photo is on the spot.
+    public var spotPhotos: String
 
     public init(assetID: String,
                 spotID: String,
@@ -22,7 +25,8 @@ public struct LibraryMatch: Identifiable, Equatable, Sendable {
                 takenAt: Date,
                 distanceMeters: Double,
                 score: Double,
-                state: LibraryMatchState = .new) {
+                state: LibraryMatchState = .new,
+                spotPhotos: String = "") {
         id = Self.id(spotID: spotID, day: day)
         self.assetID = assetID
         self.spotID = spotID
@@ -31,6 +35,7 @@ public struct LibraryMatch: Identifiable, Equatable, Sendable {
         self.distanceMeters = distanceMeters
         self.score = score
         self.state = state
+        self.spotPhotos = spotPhotos
     }
 
     public static func id(spotID: String, day: String) -> String {
