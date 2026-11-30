@@ -4,7 +4,6 @@ import UIKit
 
 // MARK: - PermissionsViewController
 
-/// Location, Photos and Notifications: what iOS allows, what each is for, and the way to change it.
 final class PermissionsViewController: UIViewController, UICollectionViewDelegate {
 
     // MARK: Types
@@ -27,6 +26,7 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         var photos: PermissionsModel.Access?
         var notifications: PermissionsModel.Access?
         var isLibraryEnabled: Bool
+        var photosNeedAttention: Bool
     }
 
     // MARK: Properties
@@ -90,6 +90,7 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
             photos: model.photos,
             notifications: model.notifications,
             isLibraryEnabled: model.isLibraryEnabled,
+            photosNeedAttention: model.photosNeedAttention,
         )
         guard state != shown else {
             return
@@ -98,6 +99,69 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         var snapshot = dataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
         dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
+    // MARK: Static Functions
+
+    private static func content(title: String, detail: String) -> UIListContentConfiguration {
+        var content = UIListContentConfiguration.subtitleCell()
+        content.text = title
+        content.textProperties.font = .preferredFont(forTextStyle: .body)
+        content.secondaryText = detail
+        content.secondaryTextProperties.color = .secondaryLabel
+        content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
+        return content
+    }
+
+    private static func accessories(for access: PermissionsModel.Access?) -> [UICellAccessory] {
+        switch access {
+        case .notAsked:
+            [.label(text: ProfileKitStrings.Permissions.allow, options: .init(tintColor: .tintColor))]
+
+        case .allowed, .limited, .denied:
+            [.opensElsewhere(), .label(text: value(of: access) ?? "")]
+
+        case nil:
+            []
+        }
+    }
+
+    /// What the row shows on its trailing side: Allow before iOS has asked, the state after.
+    private static func title(of access: PermissionsModel.Access?) -> String? {
+        access == .notAsked ? ProfileKitStrings.Permissions.allow : value(of: access)
+    }
+
+    private static func detail(of item: Item) -> String {
+        switch item {
+        case .location: ProfileKitStrings.Permissions.Location.detail
+        case .photos: ProfileKitStrings.Permissions.Photos.detail
+        case .notifications: ProfileKitStrings.Permissions.Notifications.detail
+        case .fromYourPhotos: ProfileKitStrings.Permissions.FromYourPhotos.detail
+        }
+    }
+
+    /// At accessibility sizes the state goes under the line, where it has the row's width.
+    private static func stacked(detail: String, state: String, access: PermissionsModel.Access?) -> NSAttributedString {
+        let font = UIFont.preferredFont(forTextStyle: .subheadline)
+        let text = NSMutableAttributedString(
+            string: detail + "\n",
+            attributes: [.font: font, .foregroundColor: UIColor.secondaryLabel],
+        )
+        text.append(NSAttributedString(string: state, attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .body),
+            .foregroundColor: access == .notAsked ? UIColor.tintColor : UIColor.label,
+        ]))
+        return text
+    }
+
+    private static func value(of access: PermissionsModel.Access?) -> String? {
+        switch access {
+        case .notAsked: ProfileKitStrings.Permissions.State.notAsked
+        case .allowed: ProfileKitStrings.Permissions.State.allowed
+        case .limited: ProfileKitStrings.Permissions.State.limited
+        case .denied: ProfileKitStrings.Permissions.State.denied
+        case nil: nil
+        }
     }
 
     // MARK: Functions
@@ -180,7 +244,11 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 title: ProfileKitStrings.Permissions.FromYourPhotos.title,
                 detail: Self.detail(of: .fromYourPhotos),
             )
-            content.image = .symbolTile(systemName: "photo.stack.fill", color: .systemOrange, traitCollection: cell.traitCollection)
+            content.image = .symbolTile(
+                systemName: "photo.stack.fill",
+                color: .systemOrange,
+                traitCollection: cell.traitCollection,
+            )
             cell.show(content, isOn: model.isLibraryEnabled)
             cell.onChange = { [model] isOn in
                 Task { await model.setLibraryEnabled(isOn) }
@@ -191,16 +259,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 ? view.dequeueConfiguredReusableCell(using: libraryRow, for: indexPath, item: item)
                 : view.dequeueConfiguredReusableCell(using: row, for: indexPath, item: item)
         }
-    }
-
-    private static func content(title: String, detail: String) -> UIListContentConfiguration {
-        var content = UIListContentConfiguration.subtitleCell()
-        content.text = title
-        content.textProperties.font = .preferredFont(forTextStyle: .body)
-        content.secondaryText = detail
-        content.secondaryTextProperties.color = .secondaryLabel
-        content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
-        return content
     }
 
     private func configure(_ cell: UICollectionViewListCell, for item: Item) {
@@ -242,61 +300,17 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
             cell.accessories = Self.accessories(for: access)
         }
         cell.contentConfiguration = content
+        let attention = item == .photos && model.photosNeedAttention
+        if attention {
+            cell.accessories.insert(.attentionDot(), at: 0)
+        }
         cell.accessibilityLabel = content.text
-        cell.accessibilityValue = Self.value(of: access)
+        cell.accessibilityValue = [Self.value(of: access), attention ? ProfileKitStrings.Profile.Attention.photos : nil]
+            .compactMap(\.self)
+            .joined(separator: ", ")
         cell.accessibilityHint = Self.detail(of: item)
         cell.accessibilityTraits = .button
         cell.accessibilityUserInputLabels = content.text.map { [$0] }
     }
 
-    private static func accessories(for access: PermissionsModel.Access?) -> [UICellAccessory] {
-        switch access {
-        case .notAsked:
-            [.label(text: ProfileKitStrings.Permissions.allow, options: .init(tintColor: .tintColor))]
-
-        case .allowed, .limited, .denied:
-            [.opensElsewhere(), .label(text: value(of: access) ?? "")]
-
-        case nil:
-            []
-        }
-    }
-
-    /// What the row shows on its trailing side: Allow before iOS has asked, the state after.
-    private static func title(of access: PermissionsModel.Access?) -> String? {
-        access == .notAsked ? ProfileKitStrings.Permissions.allow : value(of: access)
-    }
-
-    private static func detail(of item: Item) -> String {
-        switch item {
-        case .location: ProfileKitStrings.Permissions.Location.detail
-        case .photos: ProfileKitStrings.Permissions.Photos.detail
-        case .notifications: ProfileKitStrings.Permissions.Notifications.detail
-        case .fromYourPhotos: ProfileKitStrings.Permissions.FromYourPhotos.detail
-        }
-    }
-
-    /// At accessibility sizes the state goes under the line, where it has the row's width.
-    private static func stacked(detail: String, state: String, access: PermissionsModel.Access?) -> NSAttributedString {
-        let font = UIFont.preferredFont(forTextStyle: .subheadline)
-        let text = NSMutableAttributedString(
-            string: detail + "\n",
-            attributes: [.font: font, .foregroundColor: UIColor.secondaryLabel],
-        )
-        text.append(NSAttributedString(string: state, attributes: [
-            .font: UIFont.preferredFont(forTextStyle: .body),
-            .foregroundColor: access == .notAsked ? UIColor.tintColor : UIColor.label,
-        ]))
-        return text
-    }
-
-    private static func value(of access: PermissionsModel.Access?) -> String? {
-        switch access {
-        case .notAsked: ProfileKitStrings.Permissions.State.notAsked
-        case .allowed: ProfileKitStrings.Permissions.State.allowed
-        case .limited: ProfileKitStrings.Permissions.State.limited
-        case .denied: ProfileKitStrings.Permissions.State.denied
-        case nil: nil
-        }
-    }
 }

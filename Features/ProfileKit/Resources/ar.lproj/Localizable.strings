@@ -239,3 +239,7 @@
 "notifications.group.yours" = "مساهماتك";
 "notifications.group.aroundYou" = "من حولك";
 "notifications.group.curators" = "للمشرفين";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "الإشعارات متوقفة في الإعدادات";
+"profile.attention.photos" = "«من صورك» مفعّل، لكن الوصول إلى الصور متوقف";

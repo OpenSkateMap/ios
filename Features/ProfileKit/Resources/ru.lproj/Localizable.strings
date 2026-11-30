@@ -239,3 +239,7 @@
 "notifications.group.yours" = "Ваш вклад";
 "notifications.group.aroundYou" = "Вокруг вас";
 "notifications.group.curators" = "Для кураторов";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "Уведомления выключены в Настройках";
+"profile.attention.photos" = "«Из ваших фото» включено, но доступ к фото выключен";

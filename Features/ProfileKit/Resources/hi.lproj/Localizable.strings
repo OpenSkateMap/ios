@@ -239,3 +239,7 @@
 "notifications.group.yours" = "आपका योगदान";
 "notifications.group.aroundYou" = "आपके आसपास";
 "notifications.group.curators" = "क्यूरेटर के लिए";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "सेटिंग्ज़ में सूचनाएँ बंद हैं";
+"profile.attention.photos" = "“आपकी फ़ोटो से” चालू है, पर फ़ोटो की अनुमति बंद है";

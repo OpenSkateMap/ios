@@ -239,3 +239,7 @@
 "notifications.group.yours" = "Deine Beiträge";
 "notifications.group.aroundYou" = "Um dich herum";
 "notifications.group.curators" = "Für Kurator:innen";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "Mitteilungen sind in den Einstellungen aus";
+"profile.attention.photos" = "„Aus deinen Fotos“ ist an, aber der Fotozugriff ist aus";

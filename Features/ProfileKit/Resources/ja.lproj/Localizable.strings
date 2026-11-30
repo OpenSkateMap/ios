@@ -239,3 +239,7 @@
 "notifications.group.yours" = "あなたの投稿";
 "notifications.group.aroundYou" = "あなたの周り";
 "notifications.group.curators" = "キュレーター向け";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "「設定」で通知がオフになっています";
+"profile.attention.photos" = "「写真から」はオンですが、写真へのアクセスがオフです";

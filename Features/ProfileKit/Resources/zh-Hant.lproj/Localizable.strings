@@ -239,3 +239,7 @@
 "notifications.group.yours" = "你的貢獻";
 "notifications.group.aroundYou" = "你的周圍";
 "notifications.group.curators" = "策展人專用";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "通知已在「設定」中關閉";
+"profile.attention.photos" = "「來自你的照片」已開啟，但照片取用已關閉";

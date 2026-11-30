@@ -1,5 +1,6 @@
 import AccountKit
 import FactoryKit
+import LibraryMatchKit
 import NotificationsKit
 import Observation
 import PeopleKit
@@ -23,6 +24,16 @@ final class ProfileModel {
         storedProfile
     }
 
+    /// iOS has them off; not asked yet isn't a problem.
+    var notificationsNeedAttention: Bool {
+        notificationPermission == .denied
+    }
+
+    /// From Your Photos is on but iOS took photo access away.
+    var permissionsNeedAttention: Bool {
+        librarySession.phase == .denied
+    }
+
     /// Off while iOS has them off, or while every kind last loaded is off.
     var notificationsAreOn: Bool {
         notificationPermission == .allowed && anyTopicIsOn != false
@@ -41,6 +52,7 @@ final class ProfileModel {
     @ObservationIgnored @Injected(\.authSession) private var authSession
     @ObservationIgnored @Injected(\.profileSession) private var profileSession
     @ObservationIgnored @Injected(\.notificationsManager) private var notifications
+    @ObservationIgnored @Injected(\.libraryMatchSession) private var librarySession
 
     // MARK: Lifecycle
 
@@ -73,7 +85,6 @@ final class ProfileModel {
         }
     }
 
-    /// What the settings rows show: iOS's notification permission and the choices last loaded.
     func refreshSettings() async {
         anyTopicIsOn = notifications.cachedTopics().map { $0.contains(where: \.isOn) }
         notificationPermission = await notifications.permission()

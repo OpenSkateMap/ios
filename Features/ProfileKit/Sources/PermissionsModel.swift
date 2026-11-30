@@ -28,7 +28,7 @@ final class PermissionsModel {
 
     /// From Your Photos is on but iOS took photo access away.
     var photosNeedAttention: Bool {
-        library.isEnabled && photos == .denied
+        library.phase == .denied
     }
 
     // MARK: Properties

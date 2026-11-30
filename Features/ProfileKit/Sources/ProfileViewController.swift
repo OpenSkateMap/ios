@@ -56,6 +56,8 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     private var displayedLoadFailed = false
     private var displayedDeleting = false
     private var displayedNotificationsOn: Bool?
+    private var displayedNotificationsAttention = false
+    private var displayedPermissionsAttention = false
     private var displayedColorScheme: ColorScheme?
     private var watchingForeground: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
@@ -129,9 +131,15 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             displayedDeleting = model.isDeletingAccount
             changed.append(.deleteAccount)
         }
-        if model.notificationsAreOn != displayedNotificationsOn {
+        if model.notificationsAreOn != displayedNotificationsOn
+            || model.notificationsNeedAttention != displayedNotificationsAttention {
             displayedNotificationsOn = model.notificationsAreOn
+            displayedNotificationsAttention = model.notificationsNeedAttention
             changed.append(.notifications)
+        }
+        if model.permissionsNeedAttention != displayedPermissionsAttention {
+            displayedPermissionsAttention = model.permissionsNeedAttention
+            changed.append(.permissions)
         }
         if model.profile != displayedProfile {
             displayedProfile = model.profile
@@ -404,7 +412,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             content.text = ProfileKitStrings.Notifications.title
             content.secondaryText = model.notificationsAreOn ? ProfileKitStrings.Profile.Value.on : ProfileKitStrings.Profile.Value.off
             content.image = .symbolTile(systemName: "bell.badge.fill", color: .systemRed, traitCollection: cell.traitCollection)
-            cell.accessories = [.disclosureIndicator()]
+            cell.accessories = model.notificationsNeedAttention
+                ? [.attentionDot(), .disclosureIndicator()]
+                : [.disclosureIndicator()]
 
         case .permissions:
             content = .cell()
@@ -414,7 +424,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 color: .systemGreen,
                 traitCollection: cell.traitCollection,
             )
-            cell.accessories = [.disclosureIndicator()]
+            cell.accessories = model.permissionsNeedAttention
+                ? [.attentionDot(), .disclosureIndicator()]
+                : [.disclosureIndicator()]
 
         case .support:
             content = .cell()
@@ -453,9 +465,18 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         cell.contentConfiguration = content
         cell.accessibilityTraits = .button
         cell.accessibilityUserInputLabels = content.text.map { [$0] }
-        let hasValue = item == .appearance || item == .notifications
+        let attention = attentionReason(for: item)
+        let hasValue = item == .appearance || item == .notifications || attention != nil
         cell.accessibilityLabel = hasValue ? content.text : nil
-        cell.accessibilityValue = hasValue ? content.secondaryText : nil
+        cell.accessibilityValue = hasValue ? [content.secondaryText, attention].compactMap(\.self).joined(separator: ", ") : nil
+    }
+
+    private func attentionReason(for item: Item) -> String? {
+        switch item {
+        case .notifications where model.notificationsNeedAttention: ProfileKitStrings.Profile.Attention.notifications
+        case .permissions where model.permissionsNeedAttention: ProfileKitStrings.Profile.Attention.photos
+        default: nil
+        }
     }
 
     private func watchForeground() {

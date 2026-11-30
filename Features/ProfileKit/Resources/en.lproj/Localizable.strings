@@ -242,3 +242,7 @@
 "notifications.group.yours" = "Your Contributions";
 "notifications.group.aroundYou" = "Around You";
 "notifications.group.curators" = "For Curators";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "Notifications are off in Settings";
+"profile.attention.photos" = "From Your Photos is on, but photo access is off";
