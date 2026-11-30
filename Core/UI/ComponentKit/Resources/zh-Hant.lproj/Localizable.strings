@@ -69,11 +69,13 @@
 "spotRemoval.other.title" = "其他";
 "spotRemoval.other.explanation" = "管理員已將它從地圖移除";
 
-/* A button at a spot: it's still there and still skateable. */
-"spotCheck.skateable" = "還能滑";
-/* A button at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "是";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "不能了";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
 "spotCheck.knobbed" = "裝了防滑塊";
-/* A button at a spot: it isn't there any more. */
+/* In Not Anymore's menu at a spot: it isn't there any more. */
 "spotCheck.gone" = "已經沒了";
 /* A toast after the person checked a spot. */
 "spotCheck.done" = "已確認";
