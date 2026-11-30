@@ -138,7 +138,7 @@ final class SearchResultCell: CardListCell {
         if spot.coverKey == nil, spot.coverThumbhash == nil {
             loader.cancel()
             thumbnailView.image = nil
-            artView.show(spot.kind, id: spot.id)
+            artView.show(spot.kind)
             artView.isHidden = false
         } else {
             artView.isHidden = true

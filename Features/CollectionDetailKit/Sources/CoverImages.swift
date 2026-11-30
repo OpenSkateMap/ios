@@ -23,7 +23,7 @@ struct CoverImages {
         let size = CGSize(width: side, height: side)
         let color = spot.coverThumbhash.flatMap { ThumbHashRenderer.averageColor(base64: $0) }
         if color == nil, spot.coverKey == nil {
-            return SpotArt.dynamicImage(kind: spot.kind, id: spot.id, size: size, scale: traits.displayScale)
+            return SpotArtView.image(spot.kind, size: size, scale: traits.displayScale)
         }
         let fill = (color ?? spot.kind.tint).resolvedColor(with: traits)
         return UIGraphicsImageRenderer(size: size).image { _ in

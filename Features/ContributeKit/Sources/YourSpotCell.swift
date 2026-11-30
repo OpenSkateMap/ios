@@ -234,7 +234,7 @@ final class YourSpotCell: UICollectionViewListCell {
         let photoURL = spot.coverKey.flatMap { urls.url(for: $0, size: .avatar, scale: traitCollection.displayScale) }
         thumbnailView.backgroundColor = spot.kind.tint
         thumbnailView.image = nil
-        artView.show(spot.kind, id: spot.spotID ?? spot.id)
+        artView.show(spot.kind)
         artView.isHidden = spot.thumbhash != nil || photoURL != nil
         loading?.cancel()
         loading = spot.thumbhash == nil && photoURL == nil

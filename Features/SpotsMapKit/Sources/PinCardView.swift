@@ -20,7 +20,7 @@ final class PinCardView: UIView {
     private let frameView = UIImageView()
     private let photoView = UIImageView()
     private let artView = SpotArtView()
-    private var shown: (id: String, key: String?, thumbhash: String?, kind: SpotKind)?
+    private var shown: (key: String?, thumbhash: String?, kind: SpotKind)?
     private let loader = PhotoLoader()
 
     // MARK: Lifecycle
@@ -61,15 +61,14 @@ final class PinCardView: UIView {
     // MARK: Functions
 
     func show(_ spot: SpotIndex) {
-        if let shown, shown.id == spot.id, shown.key == spot.coverKey, shown.thumbhash == spot.coverThumbhash,
-           shown.kind == spot.kind {
+        if let shown, shown.key == spot.coverKey, shown.thumbhash == spot.coverThumbhash, shown.kind == spot.kind {
             return
         }
         reset()
-        shown = (spot.id, spot.coverKey, spot.coverThumbhash, spot.kind)
+        shown = (spot.coverKey, spot.coverThumbhash, spot.kind)
         photoView.backgroundColor = spot.kind.tint
         guard spot.coverKey != nil || spot.coverThumbhash != nil else {
-            artView.show(spot.kind, id: spot.id)
+            artView.show(spot.kind)
             artView.isHidden = false
             return
         }

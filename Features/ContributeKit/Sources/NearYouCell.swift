@@ -152,7 +152,7 @@ final class NearYouCell: UICollectionViewCell {
         accessibilityUserInputLabels = [index.title]
         photoView.backgroundColor = index.kind.tint
         photoView.image = nil
-        artView.show(index.kind, id: index.id)
+        artView.show(index.kind)
         artView.isHidden = hasPhoto
         loading?.cancel()
         let photoURL = index.coverKey.flatMap { urls.url(for: $0, size: .card, scale: traitCollection.displayScale) }
