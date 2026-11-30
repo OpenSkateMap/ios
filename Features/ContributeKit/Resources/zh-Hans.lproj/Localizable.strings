@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "无法发送这个场地";
 "spotSubmitted.viewInContribute" = "在“贡献”中查看";
 "spotSubmitted.addAnother" = "再添加一个";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "已发送";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "审核员审核中";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "场地添加者或审核员审核中";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "上地图";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "已完成";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "当前";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "下一步";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "知道了";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "附近还有 1 个场地没有照片";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

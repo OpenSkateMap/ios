@@ -38,6 +38,9 @@ final class SpotSubmittedViewController: UIViewController {
     private let placeLabel = Label()
     private let mapView = SpotLocationMapView()
     private let messageLabel = Label()
+    private var timelineView: ReviewTimelineView?
+    /// The wait the timeline shows; nil while there's no timeline.
+    private var timelineWait: String??
     private let nextSpotsView = NextSpotsView()
     private let viewButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.SpotSubmitted.viewInContribute))
     private let anotherButton = UIButton(configuration: .secondaryCapsule(title: ContributeKitStrings.SpotSubmitted.addAnother))
@@ -161,13 +164,23 @@ final class SpotSubmittedViewController: UIViewController {
             .width(width)
             .marginTop(16)
             .sizeToFit(.width)
+        var aboveNextSpots: UIView = messageLabel
+        if let timelineView {
+            timelineView.pin
+                .below(of: messageLabel)
+                .start(sides)
+                .width(width)
+                .height(timelineView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+                .marginTop(24)
+            aboveNextSpots = timelineView
+        }
         nextSpotsView.pin
-            .below(of: messageLabel)
+            .below(of: aboveNextSpots)
             .start(sides)
             .width(width)
             .height(nextSpotsView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
             .marginTop(28)
-        let contentBottom = nextSpotsView.isHidden ? messageLabel.frame.maxY : nextSpotsView.frame.maxY
+        let contentBottom = nextSpotsView.isHidden ? aboveNextSpots.frame.maxY : nextSpotsView.frame.maxY
         scrollView.contentSize = CGSize(width: view.bounds.width, height: contentBottom + 16)
     }
 
@@ -221,6 +234,7 @@ final class SpotSubmittedViewController: UIViewController {
         if !isSent {
             iconView.removeAllSymbolEffects()
         }
+        showTimeline(isSent && model.showsTimeline)
         showNextSpots(model.nextSpots)
         view.setNeedsLayout()
     }
@@ -291,6 +305,20 @@ final class SpotSubmittedViewController: UIViewController {
         anotherButton.addAction(UIAction { [weak self] _ in self?.onAddAnother?() }, for: .primaryActionTriggered)
         nextSpotsView.onOpen = { [weak self] id in self?.links.open(.spot(id: id)) }
         nextSpotsView.onAddPhotos = { id in Container.shared.spotEditOpener()?(id) }
+    }
+
+    /// Made again when the typical wait arrives, so its line is in the step.
+    private func showTimeline(_ shown: Bool) {
+        let wanted: String?? = shown ? .some(model.typicalWait) : nil
+        guard wanted != timelineWait else {
+            return
+        }
+        timelineWait = wanted
+        timelineView?.removeFromSuperview()
+        timelineView = shown ? ReviewTimelineView(isEdit: model.isEdit, typicalWait: model.typicalWait) : nil
+        if let timelineView {
+            scrollView.addSubview(timelineView)
+        }
     }
 
     /// Spots that arrive once the page is up fade in rather than pop; none hides the section.

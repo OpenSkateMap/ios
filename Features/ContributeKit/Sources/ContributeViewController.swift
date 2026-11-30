@@ -801,6 +801,17 @@ public final class ContributeViewController: UIViewController {
         present(card, animated: true)
     }
 
+    private func showTimeline(of spot: YourSpot) {
+        let sheet = OptionSheetViewController(
+            title: spot.title,
+            message: nil,
+            content: ReviewTimelineView(isEdit: spot.isEdit, typicalWait: typicalWait),
+            tint: nil,
+            confirmTitle: ContributeKitStrings.ReviewTimeline.close,
+        ) { }
+        present(sheet, animated: true)
+    }
+
     private func showStatsExplainer() {
         guard let summary = model.statsSummary else {
             return
@@ -907,7 +918,7 @@ extension ContributeViewController: UICollectionViewDelegate {
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource?.itemIdentifier(for: indexPath) {
         case .nearYou, .reviewQueue, .curatorApplications: true
-        case .spot(let id): spotsByID[id]?.spotID != nil
+        case .spot(let id): spotsByID[id].map { $0.spotID != nil || $0.badge == .pending } ?? false
         default: false
         }
     }
@@ -929,8 +940,13 @@ extension ContributeViewController: UICollectionViewDelegate {
             navigationController?.pushViewController(CuratorApplicationsViewController(), animated: true)
 
         case .spot(let id):
-            if let spotID = spotsByID[id]?.spotID {
+            guard let spot = spotsByID[id] else {
+                break
+            }
+            if let spotID = spot.spotID {
                 links.open(.spot(id: spotID))
+            } else if spot.badge == .pending {
+                showTimeline(of: spot)
             }
 
         default:

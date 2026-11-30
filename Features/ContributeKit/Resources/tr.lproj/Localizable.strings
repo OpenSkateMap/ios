@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "Bu spot gönderilemedi";
 "spotSubmitted.viewInContribute" = "Katkı'da gör";
 "spotSubmitted.addAnother" = "Bir tane daha ekle";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Gönderildi";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "Küratörlerde";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "Spotu ekleyende ya da bir küratörde";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "Haritada";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "tamam";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "şu an";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "sonra";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Anladım";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Buralarda bir spotun daha fotoğrafı yok";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

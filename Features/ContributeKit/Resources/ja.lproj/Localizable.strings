@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "このスポットを送信できませんでした";
 "spotSubmitted.viewInContribute" = "「投稿」で見る";
 "spotSubmitted.addAnother" = "もう1つ追加";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "送信済み";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "キュレーターが確認中";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "スポットの登録者かキュレーターが確認中";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "マップに掲載";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "完了";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "現在";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "次";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "OK";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "このあたりに、まだ写真のないスポットがもう1つ";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

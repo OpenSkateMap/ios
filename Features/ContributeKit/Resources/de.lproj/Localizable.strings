@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "Dieser Spot konnte nicht gesendet werden";
 "spotSubmitted.viewInContribute" = "In „Beitragen“ ansehen";
 "spotSubmitted.addAnother" = "Weiteren hinzufügen";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Gesendet";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "Bei den Kurator:innen";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "Bei der Person, die den Spot angelegt hat, oder den Kurator:innen";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "Auf der Karte";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "erledigt";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "jetzt";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "als Nächstes";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Verstanden";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Ein weiterer Spot hier in der Nähe hat noch kein Foto";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

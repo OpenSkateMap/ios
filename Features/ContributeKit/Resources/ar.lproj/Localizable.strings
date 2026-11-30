@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "تعذّر إرسال هذا السبوت";
 "spotSubmitted.viewInContribute" = "عرض في ساهم";
 "spotSubmitted.addAnother" = "إضافة آخر";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "أُرسل";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "مع المشرفين";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "مع صاحب السبوت أو أحد المشرفين";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "على الخريطة";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "تم";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "الآن";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "التالي";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "حسنًا";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "سبوت آخر هنا ليس له صورة بعد";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

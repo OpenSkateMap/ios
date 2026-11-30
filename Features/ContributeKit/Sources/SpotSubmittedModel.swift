@@ -1,7 +1,10 @@
+import ContributionsKit
 import CoreLocation
+import FactoryKit
 import Foundation
 import Observation
 import os
+import SpotModelKit
 import SQLiteData
 import SQLiteKit
 
@@ -30,6 +33,16 @@ final class SpotSubmittedModel {
         )
     }
 
+    /// How long curators usually take, once the server knows.
+    var typicalWait: String? {
+        YourSpotGroup.typicalWait(hours: contributor.stats?.typicalReviewHours)
+    }
+
+    /// Only what a curator or the spot's owner reviews gets the timeline.
+    var showsTimeline: Bool {
+        isReviewed && collection == nil
+    }
+
     // MARK: Properties
 
     let title: String
@@ -41,6 +54,8 @@ final class SpotSubmittedModel {
 
     @ObservationIgnored @Fetch var status: SubmittedSpotStatus
     @ObservationIgnored @Fetch(NearYouRequest(origin: nil)) var nearby = NearYou()
+
+    @ObservationIgnored @Injected(\.contributorSession) private var contributor
 
     // MARK: Lifecycle
 

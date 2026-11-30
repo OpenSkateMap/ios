@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "Não foi possível enviar este pico";
 "spotSubmitted.viewInContribute" = "Ver em Contribuir";
 "spotSubmitted.addAnother" = "Adicionar outro";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Enviado";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "Com os curadores";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "Com quem adicionou o pico ou um curador";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "No mapa";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "feito";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "agora";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "depois";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Entendi";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "Mais um pico por aqui ainda não tem foto";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */

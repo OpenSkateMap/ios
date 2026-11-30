@@ -324,6 +324,22 @@
 "spotSubmitted.failed.defaultReason" = "यह स्पॉट भेजा नहीं जा सका";
 "spotSubmitted.viewInContribute" = "योगदान में देखें";
 "spotSubmitted.addAnother" = "एक और जोड़ें";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "भेजा गया";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "क्यूरेटर के पास";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "स्पॉट जोड़ने वाले या किसी क्यूरेटर के पास";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "मैप पर";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "हो गया";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "अभी";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "आगे";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "समझ गया";
 /* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
 "spotSubmitted.nextSpots.one" = "यहाँ आसपास एक और स्पॉट की अभी कोई फ़ोटो नहीं है";
 /* On Spot Submitted, above two nearby spots that have no photo yet. */
