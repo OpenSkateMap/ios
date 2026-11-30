@@ -243,3 +243,7 @@
 /* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
 "profile.attention.notifications" = "الإشعارات متوقفة في الإعدادات";
 "profile.attention.photos" = "«من صورك» مفعّل، لكن الوصول إلى الصور متوقف";
+
+/* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
+"profile.rate.title" = "قيّم OpenSkateMap";
+"profile.github.title" = "OpenSkateMap على GitHub";
