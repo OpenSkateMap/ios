@@ -1,5 +1,7 @@
 import AccountKit
 import FactoryKit
+import LibraryMatchKit
+import NotificationsKit
 import Observation
 import PeopleKit
 import SQLiteData
@@ -22,15 +24,35 @@ final class ProfileModel {
         storedProfile
     }
 
+    /// iOS has them off; not asked yet isn't a problem.
+    var notificationsNeedAttention: Bool {
+        notificationPermission == .denied
+    }
+
+    /// From Your Photos is on but iOS took photo access away.
+    var permissionsNeedAttention: Bool {
+        librarySession.phase == .denied
+    }
+
+    /// Off while iOS has them off, or while every kind last loaded is off.
+    var notificationsAreOn: Bool {
+        notificationPermission == .allowed && anyTopicIsOn != false
+    }
+
     // MARK: Properties
 
     private(set) var isDeletingAccount = false
     private(set) var loadFailed = false
+    private(set) var notificationPermission: NotificationPermission?
+    /// Nil before the choices have ever loaded for this account.
+    private(set) var anyTopicIsOn: Bool?
 
     @ObservationIgnored @Fetch private var storedProfile: PublicProfile?
     @ObservationIgnored private var observedID: String?
     @ObservationIgnored @Injected(\.authSession) private var authSession
     @ObservationIgnored @Injected(\.profileSession) private var profileSession
+    @ObservationIgnored @Injected(\.notificationsManager) private var notifications
+    @ObservationIgnored @Injected(\.libraryMatchSession) private var librarySession
 
     // MARK: Lifecycle
 
@@ -61,6 +83,11 @@ final class ProfileModel {
             loadFailed = true
             throw error
         }
+    }
+
+    func refreshSettings() async {
+        anyTopicIsOn = notifications.cachedTopics().map { $0.contains(where: \.isOn) }
+        notificationPermission = await notifications.permission()
     }
 
     func signOut() async {

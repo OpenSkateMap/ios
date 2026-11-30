@@ -17,6 +17,7 @@ struct LibraryMatchSessionTests {
     private let photos = FakePhotoLibrary()
     private let database: any DatabaseWriter
     private let engine: LibraryMatchEngine
+    private let defaults = UserDefaults(suiteName: UUID().uuidString)!
     private let session: LibraryMatchSession
 
     // MARK: Lifecycle
@@ -30,7 +31,24 @@ struct LibraryMatchSessionTests {
             now: { LibraryMatcherTests.now },
             calendar: LibraryMatcherTests.london,
         )
-        session = LibraryMatchSession(engine: engine, library: photos.library)
+        session = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults)
+        try database.write { db in
+            let spot = LibraryMatcherTests.undercroft
+            try SpotIndex.insert {
+                SpotIndex(
+                    id: spot.id,
+                    title: spot.id,
+                    kind: spot.kind,
+                    condition: .skateable,
+                    cityID: nil,
+                    latitude: spot.latitude,
+                    longitude: spot.longitude,
+                    version: 1,
+                )
+            }
+            .execute(db)
+        }
+        photos.add(LibraryMatcherTests.asset("trick", takenAt: LibraryMatcherTests.now.addingTimeInterval(-86400)))
     }
 
     // MARK: Functions
@@ -135,5 +153,55 @@ struct LibraryMatchSessionTests {
         await session.refresh()
 
         expectNoDifference(session.phase, .denied)
+    }
+
+    @Test
+    func `turned off, the matches go and nothing is scanned, on this launch or the next`() async throws {
+        photos.setAccess(.full)
+        await session.refresh()
+        expectNoDifference(try matchCount(), 1)
+
+        await session.setEnabled(false)
+        await session.refresh()
+
+        expectNoDifference(session.phase, .off)
+        expectNoDifference(try matchCount(), 0)
+        expectNoDifference(photos.reads, ["all"])
+        let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults)
+        await relaunched.refresh()
+        expectNoDifference(relaunched.isEnabled, false)
+        expectNoDifference(relaunched.phase, .off)
+        expectNoDifference(photos.reads, ["all"])
+    }
+
+    @Test
+    func `turned off mid-scan, the scan stops`() async throws {
+        photos.setAccess(.full)
+        photos.holdNextRead()
+        async let scanned: Void = session.refresh()
+        for await _ in photos.readHeld {
+            break
+        }
+
+        await session.setEnabled(false)
+        await scanned
+
+        expectNoDifference(session.phase, .off)
+        expectNoDifference(try matchCount(), 0)
+    }
+
+    @Test
+    func `turned back on, it scans again when access allows`() async throws {
+        photos.setAccess(.full)
+        await session.setEnabled(false)
+
+        await session.setEnabled(true)
+
+        expectNoDifference(session.phase, .ready)
+        expectNoDifference(try matchCount(), 1)
+    }
+
+    private func matchCount() throws -> Int {
+        try database.read { db in try LibraryMatch.fetchCount(db) }
     }
 }

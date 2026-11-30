@@ -14,21 +14,22 @@ struct NotificationTopicTests {
 
         expectNoDifference(topics.map(\.id), [
             "review-results",
-            "collection-invites",
             "spot-changes",
             "new-spots",
+            "collection-invites",
             "review-queue",
             "weekly-tips",
         ])
         expectNoDifference(topics.map(\.title), [
             NotificationsKitStrings.Topic.ReviewResults.title,
-            NotificationsKitStrings.Topic.CollectionInvites.title,
             NotificationsKitStrings.Topic.SpotChanges.title,
             NotificationsKitStrings.Topic.NewSpots.title,
+            NotificationsKitStrings.Topic.CollectionInvites.title,
             NotificationsKitStrings.Topic.ReviewQueue.title,
             "Weekly tips",
         ])
+        expectNoDifference(topics.map(\.group), [.yours, .yours, .aroundYou, .aroundYou, .curators, .aroundYou])
         expectNoDifference(topics.map(\.isOn), [true, false, false, false, false, true])
-        expectNoDifference(topics.map(\.isAvailable), [true, false, false, true, false, true])
+        expectNoDifference(topics.map(\.isAvailable), [true, false, true, false, false, true])
     }
 }

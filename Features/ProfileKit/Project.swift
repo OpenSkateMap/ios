@@ -11,6 +11,8 @@ let project = moduleProject(
         .project(target: "ImageKit", path: "../../Core/Services/ImageKit"),
         .project(target: "TipJarKit", path: "../../Core/Services/TipJarKit"),
         .project(target: "NotificationsKit", path: "../../Core/Services/NotificationsKit"),
+        .project(target: "LocationKit", path: "../../Core/Services/LocationKit"),
+        .project(target: "LibraryMatchKit", path: "../../Core/Services/LibraryMatchKit"),
         .project(target: "AnalyticsKit", path: "../../Core/Services/AnalyticsKit"),
         .project(target: "ComponentKit", path: "../../Core/UI/ComponentKit"),
         .project(target: "SQLiteKit", path: "../../Core/Foundation/SQLiteKit"),

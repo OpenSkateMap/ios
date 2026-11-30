@@ -20,6 +20,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case yours
         case preferences
         case app
+        case resources
         case account
     }
 
@@ -30,11 +31,19 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case privacy
         case appearance
         case notifications
+        case permissions
         case support
         case feedback
+        case rate
+        case github
         case signOut
         case deleteAccount
     }
+
+    // MARK: Static Properties
+
+    private static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6822363864?action=write-review")!
+    private static let githubURL = URL(string: "https://github.com/OpenSkateMap")!
 
     // MARK: Properties
 
@@ -54,6 +63,11 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     private var displayedProfile: PublicProfile?
     private var displayedLoadFailed = false
     private var displayedDeleting = false
+    private var displayedNotificationsOn: Bool?
+    private var displayedNotificationsAttention = false
+    private var displayedPermissionsAttention = false
+    private var displayedColorScheme: ColorScheme?
+    private var watchingForeground: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
     private var loading: Task<Void, Never>?
 
@@ -75,16 +89,18 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     override public func viewDidLoad() {
         super.viewDidLoad()
 
+        watchForeground()
         collectionView.delegate = self
         collectionView.refreshControl = refreshControl
         view.addSubview(collectionView)
 
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
-        snapshot.appendSections([.profile, .yours, .preferences, .app, .account])
+        snapshot.appendSections([.profile, .yours, .preferences, .app, .resources, .account])
         snapshot.appendItems([.profile], toSection: .profile)
         snapshot.appendItems([.collections, .privacy], toSection: .yours)
-        snapshot.appendItems([.appearance, .notifications], toSection: .preferences)
+        snapshot.appendItems([.appearance, .notifications, .permissions], toSection: .preferences)
         snapshot.appendItems([.support, .feedback], toSection: .app)
+        snapshot.appendItems([.rate, .github], toSection: .resources)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
         // The row tiles are images drawn at the text size.
@@ -99,6 +115,11 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         super.viewWillAppear(animated)
 
         reload()
+        if displayedColorScheme != ColorScheme.current {
+            displayedColorScheme = ColorScheme.current
+            reconfigure(.appearance)
+        }
+        Task { [model] in await model.refreshSettings() }
     }
 
     override public func updateProperties() {
@@ -114,6 +135,16 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         if model.isDeletingAccount != displayedDeleting {
             displayedDeleting = model.isDeletingAccount
             changed.append(.deleteAccount)
+        }
+        if model.notificationsAreOn != displayedNotificationsOn
+            || model.notificationsNeedAttention != displayedNotificationsAttention {
+            displayedNotificationsOn = model.notificationsAreOn
+            displayedNotificationsAttention = model.notificationsNeedAttention
+            changed.append(.notifications)
+        }
+        if model.permissionsNeedAttention != displayedPermissionsAttention {
+            displayedPermissionsAttention = model.permissionsNeedAttention
+            changed.append(.permissions)
         }
         if model.profile != displayedProfile {
             displayedProfile = model.profile
@@ -138,6 +169,10 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             .all()
     }
 
+    isolated deinit {
+        watchingForeground?.cancel()
+    }
+
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
@@ -148,7 +183,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
         case .profile, nil: false
-        case .account, .collections, .privacy, .appearance, .notifications, .support, .feedback, .signOut, .deleteAccount:
+        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback, .rate, .github,
+             .signOut,
+             .deleteAccount:
             !model.isDeletingAccount
         }
     }
@@ -172,11 +209,20 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case .notifications:
             navigationController?.pushViewController(NotificationSettingsViewController(), animated: true)
 
+        case .permissions:
+            navigationController?.pushViewController(PermissionsViewController(), animated: true)
+
         case .support:
             openSupport()
 
         case .feedback:
             openFeedback()
+
+        case .rate:
+            open(Self.writeReviewURL)
+
+        case .github:
+            present(SFSafariViewController(url: Self.githubURL), animated: true)
 
         case .signOut:
             run { await $0.signOut() }
@@ -367,8 +413,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             cell.accessories = [.disclosureIndicator()]
 
         case .appearance:
-            content = .cell()
+            content = .valueCell()
             content.text = ProfileKitStrings.Appearance.title
+            content.secondaryText = ColorScheme.current.title
             content.image = .symbolTile(
                 systemName: "circle.lefthalf.filled",
                 color: .systemTeal,
@@ -377,10 +424,27 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             cell.accessories = [.disclosureIndicator()]
 
         case .notifications:
-            content = .cell()
+            content = .valueCell()
             content.text = ProfileKitStrings.Notifications.title
+            content.secondaryText = model.notificationsAreOn
+                ? ProfileKitStrings.Profile.Value.on
+                : ProfileKitStrings.Profile.Value.off
             content.image = .symbolTile(systemName: "bell.badge.fill", color: .systemRed, traitCollection: cell.traitCollection)
-            cell.accessories = [.disclosureIndicator()]
+            cell.accessories = model.notificationsNeedAttention
+                ? [.attentionDot(), .disclosureIndicator()]
+                : [.disclosureIndicator()]
+
+        case .permissions:
+            content = .cell()
+            content.text = ProfileKitStrings.Permissions.title
+            content.image = .symbolTile(
+                systemName: "checkmark.shield.fill",
+                color: .systemGreen,
+                traitCollection: cell.traitCollection,
+            )
+            cell.accessories = model.permissionsNeedAttention
+                ? [.attentionDot(), .disclosureIndicator()]
+                : [.disclosureIndicator()]
 
         case .support:
             content = .cell()
@@ -395,6 +459,23 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             if preparingFeedback != nil {
                 cell.accessories = [.spinner()]
             }
+
+        case .rate:
+            content = .cell()
+            content.text = ProfileKitStrings.Profile.Rate.title
+            content.image = .symbolTile(systemName: "star.fill", color: .systemYellow, traitCollection: cell.traitCollection)
+            cell.accessories = [.opensElsewhere()]
+
+        case .github:
+            content = .cell()
+            content.text = ProfileKitStrings.Profile.Github.title
+            content.image = .tile(
+                glyph: ProfileKitAsset.githubGlyph.image,
+                fill: .color(.black),
+                glyphScale: 0.6,
+                traitCollection: cell.traitCollection,
+            )
+            cell.accessories = [.opensElsewhere()]
 
         case .signOut:
             content = .cell()
@@ -419,6 +500,26 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         cell.contentConfiguration = content
         cell.accessibilityTraits = .button
         cell.accessibilityUserInputLabels = content.text.map { [$0] }
+        let attention = attentionReason(for: item)
+        let hasValue = item == .appearance || item == .notifications || attention != nil
+        cell.accessibilityLabel = hasValue ? content.text : nil
+        cell.accessibilityValue = hasValue ? [content.secondaryText, attention].compactMap(\.self).joined(separator: ", ") : nil
+    }
+
+    private func attentionReason(for item: Item) -> String? {
+        switch item {
+        case .notifications where model.notificationsNeedAttention: ProfileKitStrings.Profile.Attention.notifications
+        case .permissions where model.permissionsNeedAttention: ProfileKitStrings.Profile.Attention.photos
+        default: nil
+        }
+    }
+
+    private func watchForeground() {
+        watchingForeground = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
+                await self?.model.refreshSettings()
+            }
+        }
     }
 
     private func openAccountActions(at indexPath: IndexPath) {
@@ -523,7 +624,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case .profile: displayedLoadFailed ? ProfileKitStrings.Profile.loadFailed : nil
         case .app: hasTipped ? ProfileKitStrings.Profile.Support.thanks : nil
         case .account: ProfileKitStrings.Profile.Account.footer
-        case .yours, .preferences, nil: nil
+        case .yours, .preferences, .resources, nil: nil
         }
     }
 
@@ -531,8 +632,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         switch item {
         case .profile: .profile
         case .collections, .privacy: .yours
-        case .appearance, .notifications: .preferences
+        case .appearance, .notifications, .permissions: .preferences
         case .support, .feedback: .app
+        case .rate, .github: .resources
         case .account, .signOut, .deleteAccount: .account
         }
     }

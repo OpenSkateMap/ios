@@ -207,3 +207,43 @@
 "appearance.appIcon.conical" = "Конічний";
 "appearance.appIcon.conical.detail" = "Олдскульний уретан";
 "appearance.appIcon.failed" = "Не вдалося змінити значок застосунку";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "Увімк.";
+"profile.value.off" = "Вимк.";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "Дозволи";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "Дозволити";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "Дозволено";
+"permissions.state.limited" = "Обмежено";
+"permissions.state.denied" = "Вимк.";
+"permissions.state.notAsked" = "Ще не дозволено";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "Геопозиція";
+"permissions.location.detail" = "Ви на мапі, «Поруч із вами», перевірки. Перевірки її не зберігають";
+"permissions.photos.title" = "Фото";
+"permissions.photos.detail" = "Знаходить ваші фото спотів тут. Надсилаються лише додані";
+"permissions.notifications.detail" = "Лише те, що ви вибрали в «Сповіщеннях»";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "З ваших фото";
+"permissions.fromYourPhotos.detail" = "Ваші фото спотів, готові у «Внеску»";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "Ваш внесок";
+"notifications.group.aroundYou" = "Навколо вас";
+"notifications.group.curators" = "Для кураторів";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "Сповіщення вимкнено в Параметрах";
+"profile.attention.photos" = "«З ваших фото» увімкнено, але доступ до фото вимкнено";
+
+/* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
+"profile.rate.title" = "Оцінити OpenSkateMap";
+"profile.github.title" = "OpenSkateMap на GitHub";
