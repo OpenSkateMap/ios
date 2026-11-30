@@ -83,20 +83,17 @@ struct FromYourPhotosTests {
     }
 
     @Test
-    func `the section follows the scan's phase`() {
+    func `the section shows only once there are matches, with the note when only shared photos were looked at`() {
         let cards = [Self.card]
         let content = FromYourPhotosModel.content(for:matches:)
+        let phases: [LibraryMatchSession.Phase] = [.unknown, .notAsked, .denied, .scanning(progress: 0.5), .ready, .limited]
 
-        expectNoDifference(content(.unknown, []), .hidden)
-        expectNoDifference(content(.unknown, cards), .matches(cards, note: nil))
-        expectNoDifference(content(.notAsked, []), .prompt(.intro))
-        expectNoDifference(content(.denied, cards), .prompt(.denied))
-        expectNoDifference(content(.scanning(progress: 0.5), []), .prompt(.scanning(progress: 0.5)))
-        expectNoDifference(content(.scanning(progress: 0.5), cards), .matches(cards, note: nil))
-        expectNoDifference(content(.ready, []), .prompt(.nothingFound))
-        expectNoDifference(content(.ready, cards), .matches(cards, note: nil))
-        expectNoDifference(content(.limited, []), .prompt(.limited(nothingFound: true)))
-        expectNoDifference(content(.limited, cards), .matches(cards, note: .limited(nothingFound: false)))
+        expectNoDifference(phases.map { content($0, []) }, Array(repeating: .hidden, count: phases.count))
+        expectNoDifference(content(.unknown, cards), .matches(cards, isLimited: false))
+        expectNoDifference(content(.denied, cards), .hidden)
+        expectNoDifference(content(.scanning(progress: 0.5), cards), .matches(cards, isLimited: false))
+        expectNoDifference(content(.ready, cards), .matches(cards, isLimited: false))
+        expectNoDifference(content(.limited, cards), .matches(cards, isLimited: true))
     }
 
     @Test

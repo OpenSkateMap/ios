@@ -5,8 +5,8 @@ import PinLayout
 import SpotModelKit
 import UIKit
 
-/// A photo from the person's library taken at a spot: the photo, "Shot this at <spot> in <year>?", Add to Spot and
-/// Not This One.
+/// A photo from the person's library taken at a spot: the photo, which adds it to the spot when tapped, a small ✕ in its
+/// corner that skips it, and "Shot this at <spot> in <year>?" under it. VoiceOver keeps both as actions.
 final class LibraryMatchCell: UICollectionViewCell {
 
     // MARK: Static Properties
@@ -15,6 +15,7 @@ final class LibraryMatchCell: UICollectionViewCell {
 
     private static let photoAspect: CGFloat = 3 / 4
     private static let inset: CGFloat = 12
+    private static let skipSide: CGFloat = 32
 
     // MARK: Properties
 
@@ -24,10 +25,9 @@ final class LibraryMatchCell: UICollectionViewCell {
     @Injected(\.photoLibrary) private var library
 
     private let photoView = UIImageView()
+    private let addControl = UIControl()
     private let questionLabel = Label()
-    private let addButton =
-        UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.Contribute.FromYourPhotos.addToSpot))
-    private let skipButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.Contribute.FromYourPhotos.skip))
+    private let skipButton = UIButton(configuration: .glass())
     private var loading: Task<Void, Never>?
 
     // MARK: Lifecycle
@@ -46,20 +46,21 @@ final class LibraryMatchCell: UICollectionViewCell {
         questionLabel.adjustsFontForContentSizeCategory = true
         questionLabel.numberOfLines = 3
         questionLabel.linesAtAccessibilitySizes = 0
-        skipButton.configuration?.baseBackgroundColor = .tertiarySystemFill
-        skipButton.configuration?.baseForegroundColor = .label
-        for button in [addButton, skipButton] {
-            button.configuration?.buttonSize = .small
-            button.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12)
-            button.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-                var attributes = attributes
-                attributes.font = UIFont.preferredFont(forTextStyle: .subheadline, weight: .semibold)
-                return attributes
-            }
-        }
-        addButton.addAction(UIAction { [weak self] _ in self?.onAdd?() }, for: .primaryActionTriggered)
+        skipButton.configuration?.image = UIImage(systemName: "xmark")
+        skipButton.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            pointSize: 11,
+            weight: .bold,
+        )
+        skipButton.configuration?.cornerStyle = .capsule
+        skipButton.configuration?.contentInsets = .zero
+        addControl.addAction(UIAction { [weak self] _ in self?.onAdd?() }, for: .primaryActionTriggered)
+        addControl.addAction(UIAction { [weak self] _ in self?.press(true) }, for: [.touchDown, .touchDragEnter])
+        addControl.addAction(
+            UIAction { [weak self] _ in self?.press(false) },
+            for: [.touchUpInside, .touchUpOutside, .touchDragExit, .touchCancel],
+        )
         skipButton.addAction(UIAction { [weak self] _ in self?.onSkip?() }, for: .primaryActionTriggered)
-        for view in [photoView, questionLabel, addButton, skipButton] {
+        for view in [photoView, addControl, questionLabel, skipButton] {
             contentView.addSubview(view)
         }
         isAccessibilityElement = true
@@ -97,18 +98,6 @@ final class LibraryMatchCell: UICollectionViewCell {
         super.layoutSubviews()
 
         layout(width: contentView.bounds.width)
-        // Every card in the row is as tall as the tallest: the buttons line up along the bottom.
-        skipButton.pin
-            .bottom(Self.inset)
-            .start(Self.inset)
-            .width(skipButton.bounds.width)
-            .height(skipButton.bounds.height)
-        addButton.pin
-            .above(of: skipButton)
-            .start(Self.inset)
-            .width(addButton.bounds.width)
-            .height(addButton.bounds.height)
-            .marginBottom(6)
     }
 
     override func accessibilityActivate() -> Bool {
@@ -159,7 +148,14 @@ final class LibraryMatchCell: UICollectionViewCell {
 
     private func height(fitting width: CGFloat) -> CGFloat {
         layout(width: width)
-        return skipButton.frame.maxY + Self.inset
+        return questionLabel.frame.maxY + Self.inset
+    }
+
+    /// The photo dims a little while it's held, as a button's title would.
+    private func press(_ pressed: Bool) {
+        UIView.animate(withDuration: pressed ? 0.08 : 0.2) {
+            self.photoView.alpha = pressed ? 0.7 : 1
+        }
     }
 
     private func layout(width: CGFloat) {
@@ -170,27 +166,20 @@ final class LibraryMatchCell: UICollectionViewCell {
             .start()
             .width(width)
             .height((width * Self.photoAspect).rounded())
+        addControl.pin
+            .top()
+            .start()
+            .width(width)
+            .height(photoView.frame.height)
+        skipButton.pin
+            .top(8)
+            .end(8)
+            .size(Self.skipSide)
         questionLabel.pin
             .below(of: photoView)
             .start(inset)
             .width(inner)
             .marginTop(10)
             .sizeToFit(.width)
-        addButton.pin
-            .below(of: questionLabel)
-            .start(inset)
-            .width(inner)
-            .height(buttonHeight(addButton, width: inner))
-            .marginTop(10)
-        skipButton.pin
-            .below(of: addButton)
-            .start(inset)
-            .width(inner)
-            .height(buttonHeight(skipButton, width: inner))
-            .marginTop(6)
-    }
-
-    private func buttonHeight(_ button: UIButton, width: CGFloat) -> CGFloat {
-        max(36, ceil(button.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height))
     }
 }

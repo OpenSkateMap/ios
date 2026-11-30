@@ -37,7 +37,7 @@ public final class ContributeViewController: UIViewController {
         case check
         case nearYou(SpotIndex.ID)
         case libraryMatch(LibraryMatch.ID)
-        case photosPrompt
+        case photosNote
         case noNearYou
         case hero
         case starter
@@ -63,8 +63,8 @@ public final class ContributeViewController: UIViewController {
 
     // MARK: Static Properties
 
-    /// Sections that are a single card or row, without a header.
-    private static let headerless: Set<Section> = [.check, .hero, .starter, .curator]
+    /// Sections that are a single card or row, without a header; From Your Photos' note sits under its cards.
+    private static let headerless: Set<Section> = [.check, .hero, .starter, .curator, .photos]
 
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
@@ -322,7 +322,7 @@ public final class ContributeViewController: UIViewController {
 
     private static func changedPhotoItems(from old: FromYourPhotosModel.Content,
                                           to new: FromYourPhotosModel.Content) -> [Item] {
-        var changed = old.prompt != new.prompt ? [Item.photosPrompt] : []
+        var changed = [Item]()
         if case .matches(let oldCards, _) = old, case .matches(let newCards, _) = new {
             changed += newCards
                 .filter { card in oldCards.first { $0.id == card.id }.map { $0 != card } ?? false }
@@ -385,14 +385,7 @@ public final class ContributeViewController: UIViewController {
                 return Self.matchesSection(environment, content: self?.photosContent ?? .hidden)
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            // Under the cards, From Your Photos' note goes without a header of its own.
-            let isNote =
-                if case .matches = self?.photosContent {
-                    section == .photos
-                } else {
-                    false
-                }
-            configuration.headerMode = Self.headerless.contains(section) || isNote || section == .yourSpots
+            configuration.headerMode = Self.headerless.contains(section) || section == .yourSpots
                 && self?.mode == .yourSpots
                 ? .none
                 : .supplementary
@@ -458,12 +451,12 @@ public final class ContributeViewController: UIViewController {
             cell.onAdd = { Container.shared.spotEditOpener()?(card.match.spotID, libraryPhotoIDs: [card.match.assetID]) }
             cell.onSkip = { [weak self] in Task { await self?.photos.skip(id) } }
         }
-        let promptCell = UICollectionView.CellRegistration<LibraryPromptCell, Item> { [weak self] cell, _, _ in
-            guard let self, let prompt = photosContent.prompt else {
-                return
+        let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
+            cell.onChange = {
+                if let settings = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(settings)
+                }
             }
-            cell.configure(with: prompt)
-            cell.onAction = { [weak self] in self?.act(on: prompt) }
         }
         let wayCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
             guard let self else {
@@ -525,7 +518,7 @@ public final class ContributeViewController: UIViewController {
             content.text =
                 switch section {
                 case .nearYou: ContributeKitStrings.Contribute.NearYou.header
-                case .photoMatches, .photos: ContributeKitStrings.Contribute.FromYourPhotos.header
+                case .photoMatches: ContributeKitStrings.Contribute.FromYourPhotos.header
                 case .ways: ContributeKitStrings.Contribute.Ways.header
                 case .group(let group): group.title
                 default: ContributeKitStrings.Contribute.YourSpots.header
@@ -590,7 +583,7 @@ public final class ContributeViewController: UIViewController {
 
             case .libraryMatch(let id): view.dequeueConfiguredReusableCell(using: matchCell, for: indexPath, item: id)
 
-            case .photosPrompt: view.dequeueConfiguredReusableCell(using: promptCell, for: indexPath, item: item)
+            case .photosNote: view.dequeueConfiguredReusableCell(using: noteCell, for: indexPath, item: item)
 
             case .noNearYou: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
 
@@ -752,32 +745,13 @@ public final class ContributeViewController: UIViewController {
         case .hidden:
             break
 
-        case .prompt:
-            snapshot.appendSections([.photos])
-            snapshot.appendItems([.photosPrompt])
-
-        case .matches(let cards, let note):
+        case .matches(let cards, let isLimited):
             snapshot.appendSections([.photoMatches])
             snapshot.appendItems(cards.map { .libraryMatch($0.id) })
-            if note != nil {
+            if isLimited {
                 snapshot.appendSections([.photos])
-                snapshot.appendItems([.photosPrompt])
+                snapshot.appendItems([.photosNote])
             }
-        }
-    }
-
-    private func act(on prompt: FromYourPhotosModel.Prompt) {
-        switch prompt {
-        case .intro:
-            Task { await photos.findMyShots() }
-
-        case .denied, .limited:
-            if let settings = URL(string: UIApplication.openSettingsURLString) {
-                UIApplication.shared.open(settings)
-            }
-
-        case .scanning, .nothingFound:
-            break
         }
     }
 

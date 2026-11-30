@@ -252,6 +252,25 @@ final class NewSpotViewController: UIViewController {
         scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
     }
 
+    /// Under the sources, while the library hasn't been asked about: Find My Shots, saying nothing leaves the phone.
+    private func findMyShotsElement() -> UIMenuElement {
+        UIDeferredMenuElement.uncached { [weak self] completion in
+            guard let self, model.offersFindMyShots else {
+                completion([])
+                return
+            }
+            let strings = ContributeKitStrings.Contribute.FromYourPhotos.FindMyShots.self
+            let find = UIAction(
+                title: strings.title,
+                subtitle: strings.subtitle,
+                image: UIImage(systemName: "sparkle.magnifyingglass"),
+            ) { [weak self] _ in
+                Task { await self?.model.findMyShots() }
+            }
+            completion([UIMenu(options: .displayInline, children: [find])])
+        }
+    }
+
     private func setupNavigationItems() {
         navigationItem.largeTitleDisplayMode = .never
         let close = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.onClose?() })
@@ -268,7 +287,7 @@ final class NewSpotViewController: UIViewController {
         view.backgroundColor = .systemBackground
         scrollView.alwaysBounceVertical = true
         scrollView.keyboardDismissMode = .interactive
-        cover.addPhotosMenu = UIMenu(children: photoPicker.actions())
+        cover.addPhotosMenu = UIMenu(children: photoPicker.actions() + [findMyShotsElement()])
         nameField.placeholder = ContributeKitStrings.NewSpot.namePlaceholder
         nameField.autocorrectionType = .no
         nameField.returnKeyType = .done
