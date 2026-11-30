@@ -527,6 +527,16 @@
 "contribute.nearYou.addPhotos" = "写真を追加";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "すべて表示";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "はじめの一歩";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "スポットを追加";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "スポットに写真を追加";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "いるスポットをチェック";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "完了";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "審査中";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

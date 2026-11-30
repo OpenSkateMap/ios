@@ -25,6 +25,7 @@ public final class ContributeViewController: UIViewController {
         case photoMatches
         case photos
         case hero
+        case starter
         case curator
         case ways
         case yourSpots
@@ -39,6 +40,7 @@ public final class ContributeViewController: UIViewController {
         case photosPrompt
         case noNearYou
         case hero
+        case starter
         case curatorInvite
         case reviewQueue
         case curatorApplications
@@ -55,13 +57,14 @@ public final class ContributeViewController: UIViewController {
     private struct Extras: Equatable {
         var curatorCard: CuratorInviteView.Content?
         var atSpot: ContributeModel.AtSpot?
+        var starterSteps: Set<StarterView.Step>?
         var showsCuratorApplications = false
     }
 
     // MARK: Static Properties
 
     /// Sections that are a single card or row, without a header.
-    private static let headerless: Set<Section> = [.check, .hero, .curator]
+    private static let headerless: Set<Section> = [.check, .hero, .starter, .curator]
 
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
@@ -185,6 +188,7 @@ public final class ContributeViewController: UIViewController {
             ? Extras(
                 curatorCard: model.curatorCard,
                 atSpot: model.atSpot,
+                starterSteps: model.starterSteps,
                 showsCuratorApplications: model.isAdmin,
             )
             : Extras()
@@ -557,6 +561,14 @@ public final class ContributeViewController: UIViewController {
             invite.configure(with: content)
             invite.onApply = { [weak self] in self?.applyToCurate() }
         }
+        let starterCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
+            guard let done = self?.extras.starterSteps else {
+                return
+            }
+            let starter = cell.content { StarterView() }
+            starter.configure(done: done)
+            starter.onStep = { [weak self] step in self?.start(step) }
+        }
         let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let here = self?.extras.atSpot else {
                 return
@@ -591,6 +603,8 @@ public final class ContributeViewController: UIViewController {
                 )
 
             case .check: view.dequeueConfiguredReusableCell(using: checkCell, for: indexPath, item: item)
+
+            case .starter: view.dequeueConfiguredReusableCell(using: starterCell, for: indexPath, item: item)
 
             case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
 
@@ -644,6 +658,10 @@ public final class ContributeViewController: UIViewController {
             }
             snapshot.appendSections([.hero])
             snapshot.appendItems([.hero])
+            if extras.starterSteps != nil {
+                snapshot.appendSections([.starter])
+                snapshot.appendItems([.starter])
+            }
             appendPhotos(photos, to: &snapshot)
             if extras.curatorCard != nil {
                 snapshot.appendSections([.curator])
@@ -681,6 +699,9 @@ public final class ContributeViewController: UIViewController {
         }
         if extras.atSpot != previousExtras.atSpot {
             changed.append(.check)
+        }
+        if extras.starterSteps != previousExtras.starterSteps {
+            changed.append(.starter)
         }
         changed += Self.changedPhotoItems(from: previousPhotos, to: photos)
         let shown = Set(snapshot.itemIdentifiers)
@@ -762,6 +783,27 @@ public final class ContributeViewController: UIViewController {
 
     private func showAllSpots() {
         navigationController?.pushViewController(ContributeViewController(mode: .yourSpots), animated: true)
+    }
+
+    /// A first step: add a spot; add a photo to the nearest spot without one; check the spot you're at, or open the
+    /// nearest on the map, whose sheet asks once you're there.
+    private func start(_ step: StarterView.Step) {
+        switch step {
+        case .addSpot:
+            startNewSpot()
+
+        case .addPhoto:
+            if let spot = nearYou.spots.first {
+                Container.shared.spotEditOpener()?(spot.id)
+            }
+
+        case .check:
+            if let path = dataSource?.indexPath(for: .check) {
+                collectionView.scrollToItem(at: path, at: .top, animated: true)
+            } else if let spot = nearYou.spots.min(by: { ($0.distanceMeters ?? .max) < ($1.distanceMeters ?? .max) }) {
+                links.open(.spot(id: spot.id))
+            }
+        }
     }
 
     private func startNewSpot() {

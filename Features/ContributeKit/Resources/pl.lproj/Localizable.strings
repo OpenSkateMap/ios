@@ -527,6 +527,16 @@
 "contribute.nearYou.addPhotos" = "Dodaj zdjęcia";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Pokaż wszystkie";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "Pierwsze kroki";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "Dodaj spot";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "Dodaj zdjęcie do spotu";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "Sprawdź spot, na którym jesteś";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "Gotowe";
 /* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "W weryfikacji";
 /* Your Spots in full, a group's header: what curators put on the map (and private spots). */

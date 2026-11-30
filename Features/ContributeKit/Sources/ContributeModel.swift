@@ -86,6 +86,25 @@ final class ContributeModel {
         StatsSummary(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
     }
 
+    /// The first steps done so far, until Level 2 or all three; nothing before the stats load, so the card never
+    /// flashes for someone past it.
+    var starterSteps: Set<StarterView.Step>? {
+        guard let stats = contributor.stats, stats.level < 2 else {
+            return nil
+        }
+        var done = Set<StarterView.Step>()
+        if spots.contains(where: { !$0.isEdit }) {
+            done.insert(.addSpot)
+        }
+        if spots.contains(where: { $0.isEdit && $0.photoCount > 0 }) {
+            done.insert(.addPhoto)
+        }
+        if !checks.isEmpty {
+            done.insert(.check)
+        }
+        return done.count == StarterView.Step.allCases.count ? nil : done
+    }
+
     /// The last eight weeks from what this device's history sent (private spots never count) and checked.
     var weekDots: WeekDots? {
         guard let stats = contributor.stats else {
