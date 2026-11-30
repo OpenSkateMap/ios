@@ -451,5 +451,55 @@
 			<string>رُفض %ld خلال 90 يومًا</string>
 		</dict>
 	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>يرد المشرفون عادةً خلال ساعة.</string>
+			<key>one</key>
+			<string>يرد المشرفون عادةً خلال ساعة.</string>
+			<key>two</key>
+			<string>يرد المشرفون عادةً خلال ساعتين.</string>
+			<key>few</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعات.</string>
+			<key>many</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعة.</string>
+			<key>other</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعة.</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>يرد المشرفون عادةً خلال يوم.</string>
+			<key>one</key>
+			<string>يرد المشرفون عادةً خلال يوم.</string>
+			<key>two</key>
+			<string>يرد المشرفون عادةً خلال يومين.</string>
+			<key>few</key>
+			<string>يرد المشرفون عادةً خلال %ld أيام.</string>
+			<key>many</key>
+			<string>يرد المشرفون عادةً خلال %ld يومًا.</string>
+			<key>other</key>
+			<string>يرد المشرفون عادةً خلال %ld يوم.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

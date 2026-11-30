@@ -507,6 +507,12 @@
 "contribute.nearYou.addPhotos" = "添加照片";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "查看全部";
+/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "审核中";
+/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "已上地图";
+/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.needsAnotherLook" = "需要再看看";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "等级 %ld";

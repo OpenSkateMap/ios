@@ -307,5 +307,39 @@
 			<string>90 दिनों में %ld अस्वीकार</string>
 		</dict>
 	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>क्यूरेटर आमतौर पर एक घंटे में जवाब देते हैं।</string>
+			<key>other</key>
+			<string>क्यूरेटर आमतौर पर %ld घंटों में जवाब देते हैं।</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>क्यूरेटर आमतौर पर एक दिन में जवाब देते हैं।</string>
+			<key>other</key>
+			<string>क्यूरेटर आमतौर पर %ld दिनों में जवाब देते हैं।</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -77,6 +77,11 @@ final class ContributeModel {
         authSession.isAdmin
     }
 
+    /// Everyone's median from sending to a decision, once the server has enough of them.
+    var typicalReviewHours: Int? {
+        contributor.stats?.typicalReviewHours
+    }
+
     var statsSummary: StatsSummary? {
         StatsSummary(stats: contributor.stats, curatorProgress: authSession.account?.curatorProgress)
     }

@@ -507,6 +507,12 @@
 "contribute.nearYou.addPhotos" = "Додати фото";
 /* Your Spots' header button when the tab shows only the latest few. */
 "contribute.yourSpots.seeAll" = "Усі";
+/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "На перевірці";
+/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "На мапі";
+/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.needsAnotherLook" = "Варто доопрацювати";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Рівень %ld";

@@ -28,6 +28,8 @@ public final class ContributeViewController: UIViewController {
         case curator
         case ways
         case yourSpots
+        /// Your Spots in full, one section per group.
+        case group(YourSpotGroup)
     }
 
     private nonisolated enum Item: Hashable {
@@ -81,6 +83,7 @@ public final class ContributeViewController: UIViewController {
     private var spotsByID = [YourSpot.ID: YourSpot]()
     private var nearYou = NearYou()
     private var hasMoreSpots = false
+    private var typicalWait: String?
     private var hero = ContributeHeroView.Content(headline: "", message: "")
     private var reviewSubtitle = ""
     private var photosContent = FromYourPhotosModel.Content.hidden
@@ -188,6 +191,7 @@ public final class ContributeViewController: UIViewController {
         apply(
             extras: extras,
             model.spots,
+            typicalWait: YourSpotGroup.typicalWait(hours: model.typicalReviewHours),
             nearYou: model.nearYou,
             hero: Self.heroContent(for: model.summary),
             showsReviewQueue: model.showsReviewQueue,
@@ -384,9 +388,11 @@ public final class ContributeViewController: UIViewController {
                 } else {
                     false
                 }
-            configuration.headerMode = Self.headerless.contains(section) || isNote || self?.mode == .yourSpots
+            configuration.headerMode = Self.headerless.contains(section) || isNote || section == .yourSpots
+                && self?.mode == .yourSpots
                 ? .none
                 : .supplementary
+            configuration.footerMode = section == .group(.inReview) && self?.typicalWait != nil ? .supplementary : .none
             configuration.headerTopPadding = 0
             configuration.showsSeparators = section == .ways
             configuration.backgroundColor = .systemBackground
@@ -429,7 +435,7 @@ public final class ContributeViewController: UIViewController {
             guard let self, let spot = spotsByID[id] else {
                 return
             }
-            cell.configure(with: spot)
+            cell.configure(with: spot, showsBadge: mode == .tab || YourSpotGroup.showsBadge(spot.badge))
             cell.onRetry = { [weak self] in self?.retry(id) }
             cell.onWayBack = { [weak self] action in self?.goBack(action) }
         }
@@ -517,6 +523,7 @@ public final class ContributeViewController: UIViewController {
                 case .nearYou: ContributeKitStrings.Contribute.NearYou.header
                 case .photoMatches, .photos: ContributeKitStrings.Contribute.FromYourPhotos.header
                 case .ways: ContributeKitStrings.Contribute.Ways.header
+                case .group(let group): group.title
                 default: ContributeKitStrings.Contribute.YourSpots.header
                 }
             content.textProperties.font = .preferredFont(forTextStyle: .title3, weight: .bold)
@@ -531,6 +538,16 @@ public final class ContributeViewController: UIViewController {
             }
             header.contentConfiguration = content
             header.accessories = self?.headerAccessories(for: section) ?? []
+        }
+        let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
+            elementKind: UICollectionView.elementKindSectionFooter
+        ) { [weak self] footer, _, _ in
+            var content = UIListContentConfiguration.footer()
+            content.text = self?.typicalWait
+            content.textProperties.font = .preferredFont(forTextStyle: .footnote)
+            content.textProperties.color = .secondaryLabel
+            content.axesPreservingSuperviewLayoutMargins = .horizontal
+            footer.contentConfiguration = content
         }
         let curatorCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
             guard let content = self?.extras.curatorCard else {
@@ -582,14 +599,17 @@ public final class ContributeViewController: UIViewController {
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
             }
         }
-        dataSource.supplementaryViewProvider = { view, _, indexPath in
-            view.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
+        dataSource.supplementaryViewProvider = { view, kind, indexPath in
+            kind == UICollectionView.elementKindSectionFooter
+                ? view.dequeueConfiguredReusableSupplementary(using: footer, for: indexPath)
+                : view.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
         }
         return dataSource
     }
 
     private func apply(extras: Extras,
                        _ allSpots: [YourSpot],
+                       typicalWait: String?,
                        nearYou: NearYou,
                        hero: ContributeHeroView.Content,
                        showsReviewQueue: Bool,
@@ -601,6 +621,8 @@ public final class ContributeViewController: UIViewController {
         let heroChanged = hero != self.hero
         let reviewChanged = reviewSubtitle != self.reviewSubtitle
         let seeAllChanged = (allSpots.count > spots.count) != hasMoreSpots
+        let waitChanged = typicalWait != self.typicalWait
+        self.typicalWait = typicalWait
         let previousPhotos = photosContent
         photosContent = photos
         spotsByID = Dictionary(spots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -635,8 +657,15 @@ public final class ContributeViewController: UIViewController {
                 snapshot.appendItems(ways)
             }
         }
-        snapshot.appendSections([.yourSpots])
-        snapshot.appendItems(spots.isEmpty ? [.noSpots] : spots.map { .spot($0.id) })
+        if mode == .yourSpots, !spots.isEmpty {
+            for (group, spots) in YourSpotGroup.grouping(spots) {
+                snapshot.appendSections([.group(group)])
+                snapshot.appendItems(spots.map { .spot($0.id) })
+            }
+        } else {
+            snapshot.appendSections([.yourSpots])
+            snapshot.appendItems(spots.isEmpty ? [.noSpots] : spots.map { .spot($0.id) })
+        }
         var changed = spots.filter { spot in previous[spot.id].map { $0 != spot } ?? false }.map { Item.spot($0.id) }
         changed += nearYou.spots
             .filter { spot in previousNearYou.spots.first { $0.id == spot.id }.map { $0 != spot } ?? false }
@@ -660,9 +689,9 @@ public final class ContributeViewController: UIViewController {
         let reloadsHeaders = nearYou.cityName != previousNearYou.cityName
             || nearYou.spots.isEmpty != previousNearYou.spots.isEmpty
             || seeAllChanged
-        if reloadsHeaders, let current = dataSource?.snapshot() {
+        if reloadsHeaders || waitChanged, let current = dataSource?.snapshot() {
             let kept = Set(current.sectionIdentifiers).intersection(snapshot.sectionIdentifiers)
-            snapshot.reloadSections([Section.nearYou, .yourSpots].filter(kept.contains))
+            snapshot.reloadSections([Section.nearYou, .yourSpots, .group(.inReview)].filter(kept.contains))
         }
         let isFirstApply = dataSource?.snapshot().numberOfItems == 0
         dataSource?.apply(snapshot, animatingDifferences: !isFirstApply)
