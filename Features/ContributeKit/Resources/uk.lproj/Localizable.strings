@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "Спот надіслано!";
 "spotSubmitted.message" = "Куратор перевіряє кожен спот, перш ніж він потрапить на мапу. Рішення ви побачите у вкладці «Внесок».";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld до рівня %2$ld, коли він з'явиться на мапі";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Рівень %ld, коли він з'явиться на мапі";
 "spotSubmitted.edit.title" = "Правку надіслано!";
 "spotSubmitted.edit.message" = "Кожну правку перевіряє той, хто додав спот, або куратор, перш ніж спот зміниться. Рішення ви побачите у вкладці «Внесок».";
 "spotSubmitted.directEdit.title" = "Правку збережено!";

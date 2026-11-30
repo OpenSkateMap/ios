@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "Pico enviado!";
 "spotSubmitted.message" = "Um curador confere cada pico antes de ele entrar no mapa. Você vê a decisão em Contribuir.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld para o nível %2$ld quando estiver no mapa";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Nível %ld quando estiver no mapa";
 "spotSubmitted.edit.title" = "Edição enviada!";
 "spotSubmitted.edit.message" = "Quem adicionou o pico, ou um curador, confere cada edição antes de ela mudar o pico. Você vê a decisão em Contribuir.";
 "spotSubmitted.directEdit.title" = "Edição salva!";

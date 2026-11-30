@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "Спот отправлен!";
 "spotSubmitted.message" = "Куратор проверяет каждый спот, прежде чем он попадёт на карту. Решение вы увидите во вкладке «Вклад».";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld до уровня %2$ld, когда он появится на карте";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Уровень %ld, когда он появится на карте";
 "spotSubmitted.edit.title" = "Правка отправлена!";
 "spotSubmitted.edit.message" = "Каждую правку, прежде чем спот изменится, проверяет тот, кто его добавил, или куратор. Решение вы увидите во вкладке «Вклад».";
 "spotSubmitted.directEdit.title" = "Правка сохранена!";

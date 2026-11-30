@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "スポットを送信しました！";
 "spotSubmitted.message" = "地図に載る前に、キュレーターがすべてのスポットをチェックします。判断は「投稿」で確認できます。";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "マップに載るとレベル%2$ldまであと%1$ld";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "マップに載るとレベル%ld";
 "spotSubmitted.edit.title" = "編集を送信しました！";
 "spotSubmitted.edit.message" = "スポットが変更される前に、そのスポットを追加した人かキュレーターがすべての編集をチェックします。判断は「投稿」で確認できます。";
 "spotSubmitted.directEdit.title" = "編集を保存しました！";

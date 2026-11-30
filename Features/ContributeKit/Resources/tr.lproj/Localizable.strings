@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "Spot gönderildi!";
 "spotSubmitted.message" = "Bir küratör her spotu haritaya girmeden önce kontrol eder. Kararı Katkı sekmesinde görürsün.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "Haritaya girince Seviye %2$ld için %1$ld kaldı";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Haritaya girince Seviye %ld";
 "spotSubmitted.edit.title" = "Düzenleme gönderildi!";
 "spotSubmitted.edit.message" = "Spot değişmeden önce her düzenlemeyi spotu ekleyen kişi ya da bir küratör kontrol eder. Kararı Katkı sekmesinde görürsün.";
 "spotSubmitted.directEdit.title" = "Düzenleme kaydedildi!";

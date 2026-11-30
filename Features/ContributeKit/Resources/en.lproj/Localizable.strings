@@ -310,6 +310,10 @@
 
 "spotSubmitted.title" = "Spot Submitted!";
 "spotSubmitted.message" = "A curator checks every spot before it goes on the map. You'll see their decision in Contribute.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld to Level %2$ld once it's on the map";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Level %ld once it's on the map";
 "spotSubmitted.edit.title" = "Edit Submitted!";
 "spotSubmitted.edit.message" = "The person who added the spot, or a curator, checks every edit before it changes the spot. You'll see the decision in Contribute.";
 "spotSubmitted.directEdit.title" = "Edit Saved!";

@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "تم إرسال السبوت!";
 "spotSubmitted.message" = "يراجع أحد المشرفين كل سبوت قبل ظهوره على الخريطة. سترى قراره في ساهم.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "%1$ld للوصول إلى المستوى %2$ld حين يظهر على الخريطة";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "المستوى %ld حين يظهر على الخريطة";
 "spotSubmitted.edit.title" = "تم إرسال التعديل!";
 "spotSubmitted.edit.message" = "يراجع الشخص الذي أضاف السبوت، أو أحد المشرفين، كل تعديل قبل أن يغيّر السبوت. سترى القرار في ساهم.";
 "spotSubmitted.directEdit.title" = "تم حفظ التعديل!";

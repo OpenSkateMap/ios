@@ -38,6 +38,7 @@ final class SpotSubmittedViewController: UIViewController {
     private let placeLabel = Label()
     private let mapView = SpotLocationMapView()
     private let messageLabel = Label()
+    private let progressLabel = Label()
     private var timelineView: ReviewTimelineView?
     /// The wait the timeline shows; nil while there's no timeline.
     private var timelineWait: String??
@@ -164,10 +165,16 @@ final class SpotSubmittedViewController: UIViewController {
             .width(width)
             .marginTop(16)
             .sizeToFit(.width)
-        var aboveNextSpots: UIView = messageLabel
+        progressLabel.pin
+            .below(of: messageLabel)
+            .start(sides)
+            .width(width)
+            .marginTop(progressLabel.isHidden ? 0 : 10)
+            .sizeToFit(.width)
+        var aboveNextSpots: UIView = progressLabel.isHidden ? messageLabel : progressLabel
         if let timelineView {
             timelineView.pin
-                .below(of: messageLabel)
+                .below(of: aboveNextSpots)
                 .start(sides)
                 .width(width)
                 .height(timelineView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
@@ -234,6 +241,8 @@ final class SpotSubmittedViewController: UIViewController {
         if !isSent {
             iconView.removeAllSymbolEffects()
         }
+        progressLabel.text = isSent ? model.progressLine : nil
+        progressLabel.isHidden = progressLabel.text == nil
         showTimeline(isSent && model.showsTimeline)
         showNextSpots(model.nextSpots)
         view.setNeedsLayout()
@@ -288,11 +297,26 @@ final class SpotSubmittedViewController: UIViewController {
         messageLabel.textColor = .secondaryLabel
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
+        progressLabel.font = .preferredFont(forTextStyle: .subheadline, weight: .semibold)
+        progressLabel.adjustsFontForContentSizeCategory = true
+        progressLabel.textColor = .label
+        progressLabel.textAlignment = .center
+        progressLabel.numberOfLines = 0
         anotherButton.isHidden = onAddAnother == nil
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.alwaysBounceVertical = false
         nextSpotsView.isHidden = true
-        for subview in [iconView, headlineLabel, nameLabel, separator, placeLabel, mapView, messageLabel, nextSpotsView] {
+        for subview in [
+            iconView,
+            headlineLabel,
+            nameLabel,
+            separator,
+            placeLabel,
+            mapView,
+            messageLabel,
+            progressLabel,
+            nextSpotsView,
+        ] {
             scrollView.addSubview(subview)
         }
         for subview in [background, scrollView, viewButton, anotherButton] {

@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "Spot envoyé !";
 "spotSubmitted.message" = "Un curateur vérifie chaque spot avant qu'il n'arrive sur la carte. Vous verrez sa décision dans Contribuer.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "Plus que %1$ld avant le niveau %2$ld une fois sur la carte";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Niveau %ld une fois sur la carte";
 "spotSubmitted.edit.title" = "Modification envoyée !";
 "spotSubmitted.edit.message" = "La personne qui a ajouté le spot, ou un curateur, vérifie chaque modification avant qu'elle ne change le spot. Vous verrez la décision dans Contribuer.";
 "spotSubmitted.directEdit.title" = "Modification enregistrée !";

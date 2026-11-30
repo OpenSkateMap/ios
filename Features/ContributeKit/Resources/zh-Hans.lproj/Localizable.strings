@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "场地已提交！";
 "spotSubmitted.message" = "场地上地图前，审核员都会逐一确认。你可以在“贡献”中查看他们的决定。";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "上地图后，距等级 %2$ld 还差 %1$ld";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "上地图后升到等级 %ld";
 "spotSubmitted.edit.title" = "修改已提交！";
 "spotSubmitted.edit.message" = "修改应用到场地前，添加该场地的人或审核员都会逐一确认。你可以在“贡献”中查看审核结果。";
 "spotSubmitted.directEdit.title" = "修改已保存！";

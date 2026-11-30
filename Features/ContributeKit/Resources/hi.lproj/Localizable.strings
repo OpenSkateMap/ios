@@ -304,6 +304,10 @@
 
 "spotSubmitted.title" = "स्पॉट जमा हो गया!";
 "spotSubmitted.message" = "मैप पर आने से पहले हर स्पॉट को क्यूरेटर जाँचता है। उनका फ़ैसला आपको योगदान में दिखेगा।";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "मैप पर आते ही लेवल %2$ld तक %1$ld बाकी";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "मैप पर आते ही लेवल %ld";
 "spotSubmitted.edit.title" = "बदलाव जमा हो गया!";
 "spotSubmitted.edit.message" = "स्पॉट बदलने से पहले हर बदलाव को स्पॉट जोड़ने वाला व्यक्ति या कोई क्यूरेटर जाँचता है। फ़ैसला आपको योगदान में दिखेगा।";
 "spotSubmitted.directEdit.title" = "बदलाव सहेजा गया!";
