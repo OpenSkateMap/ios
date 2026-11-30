@@ -1,4 +1,5 @@
 public import FactoryKit
+import ImageKit
 import SQLiteKit
 
 extension Container {
@@ -14,9 +15,26 @@ extension Container {
             .onPreview { .preview }
     }
 
+    public var spotPhotoImages: Factory<SpotPhotoImages> {
+        self { .live(urls: self.photoURLBuilder(), loader: self.imageLoader()) }
+            .singleton
+            .onPreview { .none }
+    }
+
+    /// Bound by the app to SpotsKit's detail fetcher.
+    public var spotDetailsLoader: Factory<SpotDetailsLoader> {
+        self { .none }
+    }
+
     public var libraryMatchEngine: Factory<LibraryMatchEngine> {
         self {
-            LibraryMatchEngine(database: self.database(), library: self.photoLibrary(), classifier: self.imageClassifier())
+            LibraryMatchEngine(
+                database: self.database(),
+                library: self.photoLibrary(),
+                classifier: self.imageClassifier(),
+                spotImages: self.spotPhotoImages(),
+                spotDetails: self.spotDetailsLoader(),
+            )
         }
         .singleton
     }

@@ -158,4 +158,51 @@ struct LibraryMatcherTests {
         )
         #expect(LibraryMatcher.digest(of: [Self.undercroft, Self.park]) != LibraryMatcher.digest(of: [Self.undercroft, moved]))
     }
+
+    @Test
+    func `a photo is on its spot within the measured distance, and its burst with it`() {
+        let spot = FeaturePrint(vector: [0, 0])
+        let scored = [
+            ("same", 0.0, FeaturePrint(vector: [0.35, 0.35])),
+            ("burst", 8.0, FeaturePrint(vector: [2, 2])),
+            ("later", 12.0, FeaturePrint(vector: [2, 2])),
+            ("close", 3600.0, FeaturePrint(vector: [0.36, 0.36])),
+        ].map { id, seconds, print in
+            (
+                LibraryMatcher
+                    .Scored(candidate: Self.candidate(Self.asset(id, takenAt: Self.now.addingTimeInterval(seconds))), score: 1),
+                print,
+            )
+        }
+
+        let kept = LibraryMatcher.withoutSpotPhotos(
+            scored.map(\.0),
+            prints: Dictionary(uniqueKeysWithValues: scored.map { ($0.0.candidate.asset.id, $0.1) }),
+            spotPrints: ["undercroft": [spot]],
+        )
+
+        expectNoDifference(kept.map(\.candidate.asset.id), ["later", "close"])
+    }
+
+    @Test
+    func `a photo without a print, or at a spot without photos, is never taken for one on the spot`() {
+        let scored = [LibraryMatcher.Scored(candidate: Self.candidate(Self.asset("a")), score: 1)]
+
+        expectNoDifference(
+            LibraryMatcher.withoutSpotPhotos(scored, prints: [:], spotPrints: ["undercroft": [FeaturePrint(vector: [0])]]),
+            scored,
+        )
+        expectNoDifference(
+            LibraryMatcher.withoutSpotPhotos(scored, prints: ["a": FeaturePrint(vector: [0])], spotPrints: [:]),
+            scored,
+        )
+    }
+
+    @Test
+    func `feature print distance is Vision's, the squared Euclidean distance`() {
+        expectNoDifference(FeaturePrint(vector: [1, 2]).distance(to: FeaturePrint(vector: [1.5, 2])), 0.25)
+        expectNoDifference(FeaturePrint(vector: [1, 2]).distance(to: FeaturePrint(vector: [1])), .infinity)
+        expectNoDifference(FeaturePrint(data: FeaturePrint(vector: [0.5, -1]).data), FeaturePrint(vector: [0.5, -1]))
+    }
+
 }

@@ -20,6 +20,15 @@ extension PhotoLibrary {
         }
         let assets = PHAsset.fetchAssets(with: .image, options: fetchOptions())
         return LibraryChanges(isComplete: true, assets: located(assets), deletedIDs: [], token: current)
+    } assets: { @concurrent from, to in
+        let options = fetchOptions()
+        options.predicate = NSPredicate(
+            format: "mediaType == %d AND creationDate >= %@ AND creationDate < %@",
+            PHAssetMediaType.image.rawValue,
+            from as NSDate,
+            to as NSDate,
+        )
+        return located(PHAsset.fetchAssets(with: options))
     } image: { @concurrent assetID, side, allowsNetwork in
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
             return nil

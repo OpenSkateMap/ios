@@ -63,6 +63,17 @@ nonisolated enum LibraryMatcher {
     // MARK: Static Properties
 
     static let radiusMeters = 50.0
+    /// The farthest a library photo's feature print is from a spot photo of the same shot. Measured on 41 photos
+    /// on the map, each printed as the 512 px library thumbnail. Against its 1080 px card variant, simulated without
+    /// production access (the app's 2048 px upload, resized and re-encoded as the CDN does): at most 0.07 as AVIF, 0.14 as
+    /// harsh JPEG. Against 23 real second exports of the same shot through another pipeline: at most 0.24. Different shots
+    /// came to at least 0.29 on other days and 0.36 at other spots, but one same-day pair of 86 came to 0.23: a frame that
+    /// close to the one on the spot is dropped with it, which costs a card, never a duplicate.
+    static let sameShot = 0.25
+    /// A burst, or frames of one try: at the same spot this close in time to a photo already on it, a library photo is a
+    /// near-duplicate of that photo however different its feature print (30 of the 42 measured frame pairs within 10 s
+    /// printed further apart than `sameShot`). A different trick a minute later is a different photo, worth offering.
+    static let sameMoment: TimeInterval = 10
 
     /// Below the shortest a degree of latitude gets (110.57 km at the equator), so the band never falls short.
     private static let metersPerDegreeLatitude = 110_000.0
@@ -141,8 +152,33 @@ nonisolated enum LibraryMatcher {
         return skate + street * 0.5 + recency * 0.3 + closeness * 0.1
     }
 
-    /// One per spot and day of shooting: the best score, then the newer, then the closer.
-    static func best(of scored: [Scored]) -> [LibraryMatch] {
+    /// Without the photos already on their spot: the same shot, or taken within `sameMoment` of one at the same spot.
+    /// `prints` are the library photos' by asset id, `spotPrints` the spots' photos' by spot id.
+    static func withoutSpotPhotos(_ scored: [Scored],
+                                  prints: [String: FeaturePrint],
+                                  spotPrints: [String: [FeaturePrint]]) -> [Scored] {
+        let onSpot = scored.filter { photo in
+            guard let print = prints[photo.candidate.asset.id] else {
+                return false
+            }
+            return spotPrints[photo.candidate.spot.id, default: []].contains { print.distance(to: $0) <= sameShot }
+        }
+        return scored.filter { photo in
+            !onSpot.contains { shot in
+                shot.candidate.spot.id == photo.candidate.spot.id
+                    && abs(shot.candidate.asset.takenAt.timeIntervalSince(photo.candidate.asset.takenAt)) <= sameMoment
+            }
+        }
+    }
+
+    /// The keys a match was checked against, in one string that changes when they do.
+    static func photosDigest(_ keys: some Sequence<String>) -> String {
+        keys.sorted().joined(separator: ",")
+    }
+
+    /// One per spot and day of shooting: the best score, then the newer, then the closer. `spotPhotos` is each spot's
+    /// `photosDigest`, kept with its match.
+    static func best(of scored: [Scored], spotPhotos: [String: String] = [:]) -> [LibraryMatch] {
         let grouped = Dictionary(grouping: scored) { LibraryMatch.id(spotID: $0.candidate.spot.id, day: $0.candidate.day) }
         return grouped.values
             .compactMap { group in group.min(by: isBetter) }
@@ -155,6 +191,7 @@ nonisolated enum LibraryMatcher {
                     takenAt: best.candidate.asset.takenAt,
                     distanceMeters: best.candidate.distanceMeters,
                     score: best.score,
+                    spotPhotos: spotPhotos[best.candidate.spot.id] ?? "",
                 )
             }
     }

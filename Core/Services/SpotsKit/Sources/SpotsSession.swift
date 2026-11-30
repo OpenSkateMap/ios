@@ -50,6 +50,11 @@ public final class SpotsSession {
         Task { await fetcher.show(ids) }
     }
 
+    /// Stores the details of spots nothing on screen shows, after those it does.
+    public func loadDetails(_ ids: [String]) async {
+        await fetcher.load(ids)
+    }
+
     public func refreshDetails() async {
         do {
             try await engine.expireDetails()

@@ -11,6 +11,8 @@ public struct PhotoLibrary: Sendable {
     public var requestAccess: @Sendable () async -> PhotoAccess
     /// Photos with a location: all of them without a token (or when it expired), else those added or changed since.
     public var changes: @Sendable (_ since: Data?) async -> LibraryChanges
+    /// Photos with a location taken in `from..<to`, to look at one day of shooting again.
+    public var assets: @Sendable (_ from: Date, _ to: Date) async -> [LibraryAsset]
     /// The asset's image about `side` pixels on its shorter edge; `allowsNetwork` lets an iCloud-only one download.
     public var image: @Sendable (_ assetID: String, _ side: CGFloat, _ allowsNetwork: Bool) async -> UIImage?
     /// The asset's original bytes, for the photo intake to prepare like a picked file.
@@ -19,11 +21,13 @@ public struct PhotoLibrary: Sendable {
     public init(access: @escaping @Sendable () -> PhotoAccess,
                 requestAccess: @escaping @Sendable () async -> PhotoAccess,
                 changes: @escaping @Sendable (_ since: Data?) async -> LibraryChanges,
+                assets: @escaping @Sendable (_ from: Date, _ to: Date) async -> [LibraryAsset],
                 image: @escaping @Sendable (_ assetID: String, _ side: CGFloat, _ allowsNetwork: Bool) async -> UIImage?,
                 imageData: @escaping @Sendable (_ assetID: String) async -> Data?) {
         self.access = access
         self.requestAccess = requestAccess
         self.changes = changes
+        self.assets = assets
         self.image = image
         self.imageData = imageData
     }
@@ -36,6 +40,8 @@ extension PhotoLibrary {
         .denied
     } changes: { _ in
         LibraryChanges(isComplete: true, assets: [], deletedIDs: [], token: nil)
+    } assets: { _, _ in
+        []
     } image: { _, _, _ in
         nil
     } imageData: { _ in

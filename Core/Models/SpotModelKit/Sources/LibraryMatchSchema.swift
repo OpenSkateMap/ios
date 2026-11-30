@@ -34,5 +34,17 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        migrator.registerMigration("Matches are checked against the spot's photos") { db in
+            try #sql(#"ALTER TABLE "library_match" ADD COLUMN "spotPhotos" TEXT NOT NULL DEFAULT ''"#).execute(db)
+            try #sql(
+                """
+                CREATE TABLE "library_feature_print" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "vector" BLOB NOT NULL
+                ) STRICT
+                """
+            )
+            .execute(db)
+        }
     }
 }
