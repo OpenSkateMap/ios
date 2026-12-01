@@ -279,8 +279,7 @@ public actor LibraryMatchEngine {
             onProgress(0)
             let (last, spots) = try await database.read { db in
                 let last = try LibraryScan.find(LibraryScan.rowID).fetchOne(db)
-                let spots = try SpotIndex
-                    .where { !$0.isPrivate && $0.condition.neq(SpotCondition.demolished) }
+                let spots = try SpotIndex.publicStanding
                     .select { ($0.id, $0.latitude, $0.longitude, $0.kind) }
                     .fetchAll(db)
                     .map { SpotPoint(id: $0, latitude: $1, longitude: $2, kind: $3) }
