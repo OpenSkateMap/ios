@@ -137,23 +137,6 @@
 			<string>%ld dinlenme haftası biriktirildi</string>
 		</dict>
 	</dict>
-	<!-- After "This week's still open": what keeps the run going. -->
-	<key>contribute.stats.openWeek.message</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Bir fotoğraf, bir kontrol ya da yeni bir spot %ld haftanı sürdürür.</string>
-			<key>other</key>
-			<string>Bir fotoğraf, bir kontrol ya da yeni bir spot %ld haftanı sürdürür.</string>
-		</dict>
-	</dict>
 	<!-- After "New week", when no run is going: the best run so far. -->
 	<key>contribute.stats.newWeek.best</key>
 	<dict>
@@ -169,23 +152,6 @@
 			<string>En iyi seri: %ld hafta.</string>
 			<key>other</key>
 			<string>En iyi seri: %ld hafta.</string>
-		</dict>
-	</dict>
-	<!-- After the best run: every week with something on the map. -->
-	<key>contribute.stats.newWeek.total</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Toplam %ld hafta haritada.</string>
-			<key>other</key>
-			<string>Toplam %ld hafta haritada.</string>
 		</dict>
 	</dict>
 	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->

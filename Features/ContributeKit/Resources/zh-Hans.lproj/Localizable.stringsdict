@@ -121,21 +121,6 @@
 			<string>已存 %ld 周休息</string>
 		</dict>
 	</dict>
-	<!-- After "This week's still open": what keeps the run going. -->
-	<key>contribute.stats.openWeek.message</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>other</key>
-			<string>一张照片、一次确认或一个新场地，就能让你的连续 %ld 周继续。</string>
-		</dict>
-	</dict>
 	<!-- After "New week", when no run is going: the best run so far. -->
 	<key>contribute.stats.newWeek.best</key>
 	<dict>
@@ -149,21 +134,6 @@
 			<string>ld</string>
 			<key>other</key>
 			<string>最长连续：%ld 周。</string>
-		</dict>
-	</dict>
-	<!-- After the best run: every week with something on the map. -->
-	<key>contribute.stats.newWeek.total</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>other</key>
-			<string>总共 %ld 周在地图上。</string>
 		</dict>
 	</dict>
 	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->

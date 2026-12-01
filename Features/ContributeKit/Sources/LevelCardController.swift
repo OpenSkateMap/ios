@@ -142,7 +142,7 @@ private final class LevelCardView: UIView {
         toNextLabel.adjustsFontForContentSizeCategory = true
         toNextLabel.textColor = .secondaryLabel
         toNextLabel.numberOfLines = 0
-        weeksLabel.text = summary.weeks.map(StatsExplainerView.weeksText)
+        weeksLabel.text = summary.weeks.map(Self.weeksText)
         weeksLabel.font = .preferredFont(forTextStyle: .body, weight: .semibold)
         weeksLabel.adjustsFontForContentSizeCategory = true
         weeksLabel.numberOfLines = 0
@@ -187,6 +187,13 @@ private final class LevelCardView: UIView {
     }
 
     // MARK: Static Functions
+
+    private static func weeksText(_ weeks: StatsSummary.Weeks) -> String {
+        switch weeks {
+        case .running(let count, _): ContributeKitStrings.Contribute.Stats.weeksRunning(count)
+        case .newWeek: ContributeKitStrings.Contribute.Stats.NewWeek.title
+        }
+    }
 
     /// The best run when it beats the one going, the rest weeks saved, and the way to curating a city.
     private static func notes(for summary: StatsSummary) -> [String] {

@@ -169,27 +169,6 @@
 			<string>%ld tygodnia przerwy w zapasie</string>
 		</dict>
 	</dict>
-	<!-- After "This week's still open": what keeps the run going. -->
-	<key>contribute.stats.openWeek.message</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Zdjęcie, sprawdzenie albo nowy spot podtrzyma twój %ld tydzień.</string>
-			<key>few</key>
-			<string>Zdjęcie, sprawdzenie albo nowy spot podtrzyma twoje %ld tygodnie.</string>
-			<key>many</key>
-			<string>Zdjęcie, sprawdzenie albo nowy spot podtrzyma twoich %ld tygodni.</string>
-			<key>other</key>
-			<string>Zdjęcie, sprawdzenie albo nowy spot podtrzyma twoje %ld tygodnia.</string>
-		</dict>
-	</dict>
 	<!-- After "New week", when no run is going: the best run so far. -->
 	<key>contribute.stats.newWeek.best</key>
 	<dict>
@@ -209,27 +188,6 @@
 			<string>Najlepsza seria: %ld tygodni.</string>
 			<key>other</key>
 			<string>Najlepsza seria: %ld tygodnia.</string>
-		</dict>
-	</dict>
-	<!-- After the best run: every week with something on the map. -->
-	<key>contribute.stats.newWeek.total</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Łącznie %ld tydzień na mapie.</string>
-			<key>few</key>
-			<string>Łącznie %ld tygodnie na mapie.</string>
-			<key>many</key>
-			<string>Łącznie %ld tygodni na mapie.</string>
-			<key>other</key>
-			<string>Łącznie %ld tygodnia na mapie.</string>
 		</dict>
 	</dict>
 	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->

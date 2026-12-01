@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "%1$ld para o nível %2$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%1$ld de %2$ld picos em %3$@";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "Esta semana ainda está aberta";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "Se pular, uma semana de descanso cobre você.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nova semana";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "nada enviado";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Mostra como funcionam pontos e semanas";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "Os pontos chegam quando um curador coloca no mapa o que você enviou. Os níveis são um registro; não liberam nada.";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "Como funcionam os pontos";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Os pontos chegam quando um curador coloca no mapa o que você enviou.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Entendi";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "Pico novo: 25";
-"contribute.stats.explainer.spot.message" = "Quando um curador coloca no mapa.";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "Foto ou clipe: 5";
-"contribute.stats.explainer.photo.message" = "Primeiras fotos de um pico +10. Valem até três por pico.";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "Link de vídeo: 10";
-"contribute.stats.explainer.video.message" = "Até dois por pico.";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "Correção: 5";
-"contribute.stats.explainer.fix.message" = "Mudanças num pico na mesma semana contam uma vez.";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "Conferida: 2";
-"contribute.stats.explainer.check.message" = "No pico, uma vez por semana por pico.";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "Sua semana conta";
-"contribute.stats.explainer.week.message" = "Quando você envia qualquer coisa. Quatro semanas seguidas guardam uma semana de descanso, até duas, usadas sozinhas.";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "Pico novo";
+"contribute.stats.explainer.firstPhotos" = "Primeiras fotos de um pico";
+"contribute.stats.explainer.photo" = "Foto ou clipe";
+"contribute.stats.explainer.video" = "Link de vídeo";
+"contribute.stats.explainer.fix" = "Correção";
+"contribute.stats.explainer.check" = "Conferida no pico";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "Por pico: até três fotos e dois vídeos, uma correção e uma conferida por semana.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "Uma semana conta quando você envia qualquer coisa. Quatro seguidas guardam uma semana de descanso.";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "Você está no mapa";

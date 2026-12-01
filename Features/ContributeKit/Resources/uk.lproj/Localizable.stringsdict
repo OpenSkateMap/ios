@@ -169,27 +169,6 @@
 			<string>%ld тижня відпочинку в запасі</string>
 		</dict>
 	</dict>
-	<!-- After "This week's still open": what keeps the run going. -->
-	<key>contribute.stats.openWeek.message</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Фото, перевірка чи новий спот продовжать ваш %ld тиждень.</string>
-			<key>few</key>
-			<string>Фото, перевірка чи новий спот продовжать ваші %ld тижні.</string>
-			<key>many</key>
-			<string>Фото, перевірка чи новий спот продовжать ваші %ld тижнів.</string>
-			<key>other</key>
-			<string>Фото, перевірка чи новий спот продовжать ваші %ld тижня.</string>
-		</dict>
-	</dict>
 	<!-- After "New week", when no run is going: the best run so far. -->
 	<key>contribute.stats.newWeek.best</key>
 	<dict>
@@ -209,27 +188,6 @@
 			<string>Найкраща серія: %ld тижнів.</string>
 			<key>other</key>
 			<string>Найкраща серія: %ld тижня.</string>
-		</dict>
-	</dict>
-	<!-- After the best run: every week with something on the map. -->
-	<key>contribute.stats.newWeek.total</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>Усього %ld тиждень на мапі.</string>
-			<key>few</key>
-			<string>Усього %ld тижні на мапі.</string>
-			<key>many</key>
-			<string>Усього %ld тижнів на мапі.</string>
-			<key>other</key>
-			<string>Усього %ld тижня на мапі.</string>
 		</dict>
 	</dict>
 	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->

@@ -149,9 +149,6 @@ final class NearYouCell: UICollectionViewCell {
         let hasPhoto = index.coverKey != nil
         showText(for: spot)
         askLabel.text = spot.ask?.title
-        // The spots that need a photo most get the strongest button.
-        addButton.configuration?.baseBackgroundColor = hasPhoto ? .tertiarySystemFill : .label
-        addButton.configuration?.baseForegroundColor = hasPhoto ? .label : .inverseLabel
         accessibilityLabel = index.title
         accessibilityValue = [detailLabel.text, spot.ask?.title].compactMap(\.self).joined(separator: ", ")
         accessibilityUserInputLabels = [index.title]

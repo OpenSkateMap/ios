@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "Seviye %2$ld için %1$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%3$@: %2$ld spottan %1$ld";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "Bu hafta hâlâ açık";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "Atlarsan bir dinlenme haftası seni korur.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Yeni hafta";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "bir şey gönderilmedi";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Puanların ve haftaların nasıl işlediğini gösterir";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "Puanlar, gönderdiğini bir küratör haritaya eklediğinde gelir. Seviyeler bir kayıttır, hiçbir şeyin kilidini açmaz.";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "Puanlar nasıl işler";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Puanlar, gönderdiğini bir küratör haritaya eklediğinde gelir.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Anladım";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "Yeni spot: 25";
-"contribute.stats.explainer.spot.message" = "Bir küratör haritaya eklediğinde.";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "Fotoğraf ya da klip: 5";
-"contribute.stats.explainer.photo.message" = "Bir spotun ilk fotoğrafları +10. Spot başına üçe kadar sayılır.";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "Video bağlantısı: 10";
-"contribute.stats.explainer.video.message" = "Spot başına ikiye kadar.";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "Düzeltme: 5";
-"contribute.stats.explainer.fix.message" = "Aynı hafta bir spottaki değişiklikler bir kez sayılır.";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "Kontrol: 2";
-"contribute.stats.explainer.check.message" = "Spotta, spot başına haftada bir.";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "Haftan sayılır";
-"contribute.stats.explainer.week.message" = "Herhangi bir şey gönderdiğinde. Art arda dört hafta bir dinlenme haftası kazandırır, en fazla iki, kendiliğinden kullanılır.";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "Yeni spot";
+"contribute.stats.explainer.firstPhotos" = "Bir spotun ilk fotoğrafları";
+"contribute.stats.explainer.photo" = "Fotoğraf ya da klip";
+"contribute.stats.explainer.video" = "Video bağlantısı";
+"contribute.stats.explainer.fix" = "Düzeltme";
+"contribute.stats.explainer.check" = "Spotta kontrol";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "Spot başına: en fazla üç fotoğraf ve iki video, haftada bir düzeltme ve bir kontrol.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "Herhangi bir şey gönderdiğinde haftan sayılır. Art arda dört hafta bir dinlenme haftası kazandırır.";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "Haritadasın";

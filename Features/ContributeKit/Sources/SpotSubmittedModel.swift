@@ -18,11 +18,6 @@ final class SpotSubmittedModel {
     private static let nextSpotsLimit = 2
     /// Farther than this from the spot just sent isn't "around here".
     private static let aroundHereMeters = 5000
-    /// The server's `RULES.points`, as the level sheet tells them.
-    private static let newSpotPoints = 25
-    private static let photoPoints = 5
-    private static let photosPerSpot = 3
-    private static let firstPhotosPoints = 10
 
     // MARK: Computed Properties
 
@@ -99,7 +94,8 @@ final class SpotSubmittedModel {
         guard let stats else {
             return nil
         }
-        let earned = newSpotPoints + min(photos, photosPerSpot) * photoPoints + (photos > 0 ? firstPhotosPoints : 0)
+        let points = ContributionPoints.self
+        let earned = points.newSpot + min(photos, points.photosPerSpot) * points.photo + (photos > 0 ? points.firstPhotos : 0)
         let left = stats.nextLevelPoints - stats.points - earned
         let strings = ContributeKitStrings.SpotSubmitted.Progress.self
         return left > 0 ? strings.toNext(left, stats.level + 1) : strings.levelUp(stats.level + 1)

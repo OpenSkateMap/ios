@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "%1$ld avant le niveau %2$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%1$ld spots sur %2$ld à %3$@";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "Cette semaine est encore ouverte";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "Si vous la sautez, une semaine de repos vous couvre.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Nouvelle semaine";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "rien d'envoyé";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Explique les points et les semaines";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "Les points arrivent quand un curateur met ce que vous avez envoyé sur la carte. Les niveaux sont un historique : ils ne débloquent rien.";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "Comment marchent les points";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Les points arrivent quand un curateur met ce que vous avez envoyé sur la carte.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Compris";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "Nouveau spot : 25";
-"contribute.stats.explainer.spot.message" = "Quand un curateur le met sur la carte.";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "Photo ou clip : 5";
-"contribute.stats.explainer.photo.message" = "Premières photos d'un spot +10. Jusqu'à trois par spot comptent.";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "Lien vidéo : 10";
-"contribute.stats.explainer.video.message" = "Jusqu'à deux par spot.";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "Correction : 5";
-"contribute.stats.explainer.fix.message" = "Les changements d'un même spot dans la semaine comptent une fois.";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "Vérification : 2";
-"contribute.stats.explainer.check.message" = "Sur place, une fois par semaine et par spot.";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "Votre semaine compte";
-"contribute.stats.explainer.week.message" = "Dès que vous envoyez quelque chose. Quatre semaines d'affilée vous valent une semaine de repos, jusqu'à deux, utilisées automatiquement.";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "Nouveau spot";
+"contribute.stats.explainer.firstPhotos" = "Premières photos d'un spot";
+"contribute.stats.explainer.photo" = "Photo ou clip";
+"contribute.stats.explainer.video" = "Lien vidéo";
+"contribute.stats.explainer.fix" = "Correction";
+"contribute.stats.explainer.check" = "Vérification sur place";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "Par spot : jusqu'à trois photos et deux vidéos, une correction et une vérification par semaine.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "Une semaine compte dès que vous envoyez quelque chose. Quatre d'affilée vous valent une semaine de repos.";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "Vous êtes sur la carte";

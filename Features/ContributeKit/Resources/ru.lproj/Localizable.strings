@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "%1$ld до уровня %2$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%1$ld из %2$ld спотов: %3$@";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "Эта неделя ещё открыта";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "Пропустите — выручит неделя отдыха.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "Новая неделя";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "ничего не отправлено";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Показывает, как работают очки и недели";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "Очки начисляются, когда куратор добавляет присланное вами на карту. Уровни — просто летопись, они ничего не открывают.";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "Как начисляются очки";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Очки начисляются, когда куратор добавляет присланное вами на карту.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Понятно";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "Новый спот: 25";
-"contribute.stats.explainer.spot.message" = "Когда куратор добавит его на карту.";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "Фото или клип: 5";
-"contribute.stats.explainer.photo.message" = "Первые фото спота +10. Засчитываются до трёх на спот.";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "Ссылка на видео: 10";
-"contribute.stats.explainer.video.message" = "До двух на спот.";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "Правка: 5";
-"contribute.stats.explainer.fix.message" = "Правки одного спота за неделю засчитываются один раз.";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "Проверка: 2";
-"contribute.stats.explainer.check.message" = "На месте, раз в неделю на спот.";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "Неделя засчитывается";
-"contribute.stats.explainer.week.message" = "Когда вы что-нибудь отправляете. Четыре недели подряд дают неделю отдыха, до двух, они тратятся сами.";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "Новый спот";
+"contribute.stats.explainer.firstPhotos" = "Первые фото спота";
+"contribute.stats.explainer.photo" = "Фото или клип";
+"contribute.stats.explainer.video" = "Ссылка на видео";
+"contribute.stats.explainer.fix" = "Правка";
+"contribute.stats.explainer.check" = "Проверка на месте";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "На спот: до трёх фото и двух видео, одна правка и одна проверка в неделю.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "Неделя засчитывается, когда вы что-нибудь отправляете. Четыре подряд дают неделю отдыха.";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "Вы на карте";

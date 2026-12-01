@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "लेवल %2$ld तक %1$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%3$@ में %2$ld में से %1$ld स्पॉट";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "यह हफ़्ता अभी खुला है";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "छोड़ दें तो एक आराम वाला हफ़्ता काम आएगा।";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "नया हफ़्ता";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "कुछ नहीं भेजा";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "दिखाता है कि पॉइंट और हफ़्ते कैसे काम करते हैं";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "पॉइंट तब मिलते हैं जब कोई क्यूरेटर आपकी भेजी चीज़ मैप पर डालता है। लेवल बस रिकॉर्ड हैं, इनसे कुछ अनलॉक नहीं होता।";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "पॉइंट कैसे मिलते हैं";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "पॉइंट तब मिलते हैं जब कोई क्यूरेटर आपकी भेजी चीज़ मैप पर डालता है।";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "समझ गया";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "नया स्पॉट: 25";
-"contribute.stats.explainer.spot.message" = "जब कोई क्यूरेटर इसे मैप पर डालता है।";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "फ़ोटो या क्लिप: 5";
-"contribute.stats.explainer.photo.message" = "किसी स्पॉट की पहली फ़ोटो +10। हर स्पॉट पर तीन तक गिनी जाती हैं।";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "वीडियो लिंक: 10";
-"contribute.stats.explainer.video.message" = "हर स्पॉट पर दो तक।";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "सुधार: 5";
-"contribute.stats.explainer.fix.message" = "एक ही हफ़्ते में एक स्पॉट के बदलाव एक बार गिने जाते हैं।";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "जाँच: 2";
-"contribute.stats.explainer.check.message" = "स्पॉट पर ही, हर स्पॉट के लिए हफ़्ते में एक बार।";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "आपका हफ़्ता गिना जाता है";
-"contribute.stats.explainer.week.message" = "जब आप कुछ भी भेजते हैं। लगातार चार हफ़्ते एक आराम वाला हफ़्ता बचाते हैं, दो तक, जो अपने आप काम आते हैं।";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "नया स्पॉट";
+"contribute.stats.explainer.firstPhotos" = "किसी स्पॉट की पहली फ़ोटो";
+"contribute.stats.explainer.photo" = "फ़ोटो या क्लिप";
+"contribute.stats.explainer.video" = "वीडियो लिंक";
+"contribute.stats.explainer.fix" = "सुधार";
+"contribute.stats.explainer.check" = "स्पॉट पर जाँच";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "हर स्पॉट पर: तीन फ़ोटो और दो वीडियो तक, हफ़्ते में एक सुधार और एक जाँच।";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "जब आप कुछ भी भेजते हैं, हफ़्ता गिना जाता है। लगातार चार हफ़्ते एक आराम वाला हफ़्ता बचाते हैं।";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "आप मैप पर हैं";

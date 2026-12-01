@@ -546,10 +546,6 @@
 "contribute.stats.toNextLevel" = "%1$ld to Level %2$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%1$ld of %2$ld %3$@ spots";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "This week's still open";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "Skip it and a rest week covers you.";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "New week";
 /* The level card's last row: opens how points and weeks work. */
@@ -566,28 +562,23 @@
 "contribute.stats.card.week.missed" = "nothing sent";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "Shows how points and weeks work";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "Points come once a curator puts what you sent on the map. Levels are a record; they unlock nothing.";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "How Points Work";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Points land once a curator puts it on the map.";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "Got It";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "New spot: 25";
-"contribute.stats.explainer.spot.message" = "Once a curator puts it on the map.";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "Photo or clip: 5";
-"contribute.stats.explainer.photo.message" = "First photos of a spot +10. Up to three per spot count.";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "Video link: 10";
-"contribute.stats.explainer.video.message" = "Up to two per spot.";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "Fix: 5";
-"contribute.stats.explainer.fix.message" = "Changes to one spot in the same week count once.";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "Check: 2";
-"contribute.stats.explainer.check.message" = "At the spot, once a week per spot.";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "Your week counts";
-"contribute.stats.explainer.week.message" = "When you send anything. Four weeks in a row saves a rest week, up to two, used automatically.";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "New spot";
+"contribute.stats.explainer.firstPhotos" = "First photos of a spot";
+"contribute.stats.explainer.photo" = "Photo or clip";
+"contribute.stats.explainer.video" = "Video link";
+"contribute.stats.explainer.fix" = "Fix";
+"contribute.stats.explainer.check" = "Check at the spot";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "Per spot: up to three photos and two videos, one fix and one check a week.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "A week counts when you send anything. Four in a row save a rest week.";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "You're on the map";

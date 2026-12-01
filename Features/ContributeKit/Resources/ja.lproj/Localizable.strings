@@ -538,10 +538,6 @@
 "contribute.stats.toNextLevel" = "レベル%2$ldまであと%1$ld";
 /* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
 "contribute.stats.curatorProgress" = "%3$@のスポット %1$ld/%2$ld";
-/* When nothing has counted this week yet but a run is alive. */
-"contribute.stats.openWeek.title" = "今週はまだこれから";
-/* After the open week's line, when a rest week is saved. */
-"contribute.stats.openWeek.rest" = "休んでも休息週がカバーします。";
 /* Instead of a broken streak, when no run is going: a fresh start. */
 "contribute.stats.newWeek.title" = "新しい週";
 /* The level card's last row: opens how points and weeks work. */
@@ -558,28 +554,23 @@
 "contribute.stats.card.week.missed" = "送信なし";
 /* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
 "contribute.stats.a11y.hint" = "ポイントと週の仕組みを表示";
-/* Under the level sheet's title ("Level 3"). */
-"contribute.stats.explainer.message" = "送ったものをキュレーターが地図に載せるとポイントが入ります。レベルは記録で、何かが解放されることはありません。";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "ポイントのしくみ";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "送ったものをキュレーターが地図に載せるとポイントが入ります。";
 /* The sheet's button: closes it. */
 "contribute.stats.explainer.confirm" = "OK";
-/* A row title: what a new spot earns, a bare number. */
-"contribute.stats.explainer.spot.title" = "新しいスポット：25";
-"contribute.stats.explainer.spot.message" = "キュレーターが地図に載せたら。";
-/* A row title: what a photo or clip earns. */
-"contribute.stats.explainer.photo.title" = "写真かクリップ：5";
-"contribute.stats.explainer.photo.message" = "スポット初の写真は+10。1スポットにつき3枚まで。";
-/* A row title: what a video link earns. */
-"contribute.stats.explainer.video.title" = "動画リンク：10";
-"contribute.stats.explainer.video.message" = "1スポットにつき2本まで。";
-/* A row title: what an edit that fixes a spot earns. */
-"contribute.stats.explainer.fix.title" = "修正：5";
-"contribute.stats.explainer.fix.message" = "同じ週の同じスポットへの変更は1回分。";
-/* A row title: what a check made at a spot earns. */
-"contribute.stats.explainer.check.title" = "チェック：2";
-"contribute.stats.explainer.check.message" = "スポットの現地で、1スポット週1回。";
-/* A row title: how a week counts for the run. */
-"contribute.stats.explainer.week.title" = "その週がカウントされる";
-"contribute.stats.explainer.week.message" = "何かを送れば。4週連続で休息週が1つ貯まり（最大2つ）、自動で使われます。";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "新しいスポット";
+"contribute.stats.explainer.firstPhotos" = "スポット初の写真";
+"contribute.stats.explainer.photo" = "写真かクリップ";
+"contribute.stats.explainer.video" = "動画リンク";
+"contribute.stats.explainer.fix" = "修正";
+"contribute.stats.explainer.check" = "現地でチェック";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "1スポットにつき、写真は3枚、動画は2本まで。修正とチェックは週1回ずつ。";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "何かを送ればその週はカウント。4週連続で休息週が1つ貯まります。";
 
 /* The headline when the person's first contribution goes on the map. */
 "celebration.firstApproval.title" = "地図に載りました";

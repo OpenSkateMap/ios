@@ -158,14 +158,13 @@ struct StatsSummaryTests {
     }
 
     @Test
-    func `a live run with nothing this week yet is an open week, and its notes say so with the rest week and the city`() {
+    func `a live run with nothing this week yet is an open week, with the way to curating its city`() {
         let summary = StatsSummary(
             stats: ContributorStats(id: "rider", points: 60, streakWeeks: 6, totalWeeks: 6, thisWeekCounted: false, restWeeks: 1),
             curatorProgress: CuratorProgress(city: CuratorCity(cityID: "lis", cityName: "Lisbon", spotsOnMap: 7), needed: 10),
         )
 
         #expect(summary?.isWeekOpen == true)
-        expectNoDifference(summary.map(StatsExplainerView.notes(for:))?.count, 3)
         expectNoDifference(summary?.curatorProgress?.city.spotsOnMap, 7)
     }
 }

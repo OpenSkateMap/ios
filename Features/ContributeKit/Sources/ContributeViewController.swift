@@ -854,14 +854,11 @@ public final class ContributeViewController: UIViewController {
     }
 
     private func showStatsExplainer() {
-        guard let summary = model.statsSummary else {
-            return
-        }
         let strings = ContributeKitStrings.Contribute.Stats.Explainer.self
         let sheet = OptionSheetViewController(
-            title: ContributeKitStrings.Contribute.Stats.level(summary.level.number),
+            title: strings.title,
             message: strings.message,
-            content: StatsExplainerView(summary: summary),
+            content: StatsExplainerView(),
             tint: nil,
             confirmTitle: strings.confirm,
         ) { }
