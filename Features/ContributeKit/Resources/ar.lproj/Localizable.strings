@@ -16,7 +16,7 @@
 "contribute.hero.summary.message" = "ليدج أو DIY أو بلازا غير موجودة على الخريطة بعد";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "من صورك";
-/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, one line where it fits: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
 "contribute.fromYourPhotos.findMyShots.subtitle" = "يطابق على هاتفك، ويطلب من خادمنا صور السبوتات القريبة";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "ابحث عن لقطاتي";
