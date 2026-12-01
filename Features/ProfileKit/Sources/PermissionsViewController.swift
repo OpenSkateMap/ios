@@ -31,15 +31,15 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
 
     // MARK: Properties
 
-    private let model = PermissionsModel()
+    private let model: PermissionsModel
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout()).softEdges()
     private lazy var dataSource = makeDataSource()
     private var shown: Shown?
-    private var watchingForeground: Task<Void, Never>?
 
     // MARK: Lifecycle
 
-    init() {
+    init(system: SystemAccess) {
+        model = PermissionsModel(system: system)
         super.init(nibName: nil, bundle: nil)
 
         title = ProfileKitStrings.Permissions.title
@@ -51,16 +51,11 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         fatalError("init(coder:) is not supported")
     }
 
-    isolated deinit {
-        watchingForeground?.cancel()
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
         setupViews()
         applySnapshot()
-        watchForeground()
         // The tiles are drawn at the text size and for the appearance (the Photos icon has a dark one), and the state
         // moves under the text at accessibility sizes.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) { (self: Self, _) in
@@ -182,6 +177,9 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         case .location:
             act(on: model.location, settings: UIApplication.openSettingsURLString) { await $0.askForLocation() }
 
+        case .photos where model.photos == .limited:
+            Task { [model] in await model.editSharedPhotos(from: self) }
+
         case .photos:
             act(on: model.photos, settings: UIApplication.openSettingsURLString) { await $0.askForPhotos() }
 
@@ -208,14 +206,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         snapshot.appendItems([.photos, .fromYourPhotos], toSection: .photos)
         snapshot.appendItems([.notifications], toSection: .notifications)
         dataSource.apply(snapshot, animatingDifferences: false)
-    }
-
-    private func watchForeground() {
-        watchingForeground = Task { [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
-                await self?.model.refresh()
-            }
-        }
     }
 
     /// iOS asks only once; after that, the choice is changed in Settings.
@@ -251,8 +241,14 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 traitCollection: cell.traitCollection,
             )
             cell.show(content, isOn: model.isLibraryEnabled)
-            cell.onChange = { [model] isOn in
-                Task { await model.setLibraryEnabled(isOn) }
+            cell.onChange = { [weak self, model] isOn in
+                Task {
+                    await model.setLibraryEnabled(isOn)
+                    // Turning it on waits for the last clearing; if that still fails, the switch goes back.
+                    if model.isLibraryEnabled != isOn {
+                        self?.reconfigure(.fromYourPhotos)
+                    }
+                }
             }
         }
         return UICollectionViewDiffableDataSource<Section, Item>(collectionView: collectionView) { view, indexPath, item in
@@ -294,25 +290,27 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         case .fromYourPhotos:
             return
         }
+        let accessories: [UICellAccessory]
         if cell.traitCollection.preferredContentSizeCategory.isAccessibilityCategory, let state = Self.title(of: access) {
             content.secondaryText = nil
             content.secondaryAttributedText = Self.stacked(detail: Self.detail(of: item), state: state, access: access)
-            cell.accessories = access == .notAsked ? [] : [.opensElsewhere()]
+            accessories = access == .notAsked ? [] : [.opensElsewhere()]
         } else {
-            cell.accessories = Self.accessories(for: access)
+            accessories = Self.accessories(for: access)
         }
-        cell.contentConfiguration = content
-        let attention = item == .photos && model.photosNeedAttention
-        if attention {
-            cell.accessories.insert(.attentionDot(), at: 0)
-        }
-        cell.accessibilityLabel = content.text
-        cell.accessibilityValue = [Self.value(of: access), attention ? ProfileKitStrings.Profile.Attention.photos : nil]
-            .compactMap(\.self)
-            .joined(separator: ", ")
-        cell.accessibilityHint = Self.detail(of: item)
-        cell.accessibilityTraits = .button
-        cell.accessibilityUserInputLabels = content.text.map { [$0] }
+        cell.applySettingsRow(
+            content,
+            accessories: accessories,
+            value: Self.value(of: access),
+            attention: item == .photos && model.photosNeedAttention ? ProfileKitStrings.Profile.Attention.photos : nil,
+            hint: Self.detail(of: item),
+        )
+    }
+
+    private func reconfigure(_ item: Item) {
+        var snapshot = dataSource.snapshot()
+        snapshot.reconfigureItems([item])
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
 }

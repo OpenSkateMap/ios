@@ -1,6 +1,5 @@
 import AccountKit
 import FactoryKit
-import LibraryMatchKit
 import NotificationsKit
 import Observation
 import PeopleKit
@@ -26,37 +25,34 @@ final class ProfileModel {
 
     /// iOS has them off; not asked yet isn't a problem.
     var notificationsNeedAttention: Bool {
-        notificationPermission == .denied
+        system.notifications == .denied
     }
 
     /// From Your Photos is on but iOS took photo access away.
     var permissionsNeedAttention: Bool {
-        librarySession.phase == .denied
+        system.lostPhotos
     }
 
     /// Off while iOS has them off, or while every kind last loaded is off.
     var notificationsAreOn: Bool {
-        notificationPermission == .allowed && anyTopicIsOn != false
+        system.notifications == .allowed && system.anyTopicIsOn != false
     }
 
     // MARK: Properties
 
     private(set) var isDeletingAccount = false
     private(set) var loadFailed = false
-    private(set) var notificationPermission: NotificationPermission?
-    /// Nil before the choices have ever loaded for this account.
-    private(set) var anyTopicIsOn: Bool?
 
     @ObservationIgnored @Fetch private var storedProfile: PublicProfile?
     @ObservationIgnored private var observedID: String?
     @ObservationIgnored @Injected(\.authSession) private var authSession
     @ObservationIgnored @Injected(\.profileSession) private var profileSession
-    @ObservationIgnored @Injected(\.notificationsManager) private var notifications
-    @ObservationIgnored @Injected(\.libraryMatchSession) private var librarySession
+    @ObservationIgnored private let system: SystemAccess
 
     // MARK: Lifecycle
 
-    init() {
+    init(system: SystemAccess) {
+        self.system = system
         let account = Container.shared.profileSession().accountID
         observedID = account
         _storedProfile = Fetch(wrappedValue: nil, ProfileRequest(personID: account ?? "", account: account))
@@ -86,8 +82,7 @@ final class ProfileModel {
     }
 
     func refreshSettings() async {
-        anyTopicIsOn = notifications.cachedTopics().map { $0.contains(where: \.isOn) }
-        notificationPermission = await notifications.permission()
+        await system.refresh()
     }
 
     func signOut() async {

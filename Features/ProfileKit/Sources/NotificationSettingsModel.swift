@@ -10,14 +10,20 @@ import Observation
 @Observable
 final class NotificationSettingsModel {
 
+    // MARK: Computed Properties
+
+    var permission: NotificationPermission? {
+        system.notifications
+    }
+
     // MARK: Properties
 
-    private(set) var permission: NotificationPermission?
     private(set) var topics: IdentifiedArrayOf<NotificationTopic>
     private(set) var loadFailed = false
     private(set) var saveFailed = false
 
     @ObservationIgnored @Injected(\.notificationsManager) private var notifications
+    @ObservationIgnored private let system: SystemAccess
     @ObservationIgnored private let isCurator: Bool
     @ObservationIgnored private var latestChange = [NotificationTopic.ID: Int]()
     @ObservationIgnored private var changeCount = 0
@@ -25,7 +31,8 @@ final class NotificationSettingsModel {
 
     // MARK: Lifecycle
 
-    init() {
+    init(system: SystemAccess) {
+        self.system = system
         if case .signedIn(let account) = Container.shared.authSession().phase {
             isCurator = account.role != .user
         } else {
@@ -43,7 +50,7 @@ final class NotificationSettingsModel {
     // MARK: Functions
 
     func load() async {
-        await refreshPermission()
+        await system.refresh()
         do {
             topics = visible(try await notifications.topics())
             isLoaded = true
@@ -53,12 +60,8 @@ final class NotificationSettingsModel {
         }
     }
 
-    func refreshPermission() async {
-        permission = await notifications.permission()
-    }
-
     func turnOn() async {
-        permission = await notifications.requestPermission()
+        await system.askForNotifications()
     }
 
     func set(_ id: NotificationTopic.ID, isOn: Bool) async {
