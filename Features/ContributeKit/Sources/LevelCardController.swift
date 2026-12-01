@@ -7,7 +7,7 @@ import UIKit
 
 /// What the level in the navigation bar opens: a small card anchored to it, a popover on iPhone too. The level and how
 /// far to the next, the last eight weeks as dots, the run, rest weeks and curator progress, then How It Works, which
-/// closes the card before the explainer opens.
+/// opens the points sheet over the card.
 final class LevelCardController: UIViewController {
 
     // MARK: Static Properties
@@ -26,8 +26,7 @@ final class LevelCardController: UIViewController {
 
     init(summary: StatsSummary,
          weeks: WeekDots?,
-         from source: any UIPopoverPresentationControllerSourceItem,
-         onHowItWorks: @escaping () -> Void) {
+         from source: any UIPopoverPresentationControllerSourceItem) {
         card = LevelCardView(summary: summary, weeks: weeks)
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .popover
@@ -35,8 +34,7 @@ final class LevelCardController: UIViewController {
         popoverPresentationController?.permittedArrowDirections = [.up]
         popoverPresentationController?.delegate = self
         card.onHowItWorks = { [weak self] in
-            // An animated close holds the explainer back until the popover's spring settles, 1.2 s measured.
-            self?.dismiss(animated: false, completion: onHowItWorks)
+            self?.showExplainer()
         }
     }
 
@@ -72,6 +70,19 @@ final class LevelCardController: UIViewController {
     }
 
     // MARK: Functions
+
+    /// Over the card: closing it first holds the sheet back until the popover's spring settles, 1.2 s measured.
+    private func showExplainer() {
+        let strings = ContributeKitStrings.Contribute.Stats.Explainer.self
+        let sheet = OptionSheetViewController(
+            title: strings.title,
+            message: strings.message,
+            content: StatsExplainerView(),
+            tint: nil,
+            confirmTitle: strings.confirm,
+        ) { }
+        present(sheet, animated: true)
+    }
 
     private func fitContent() {
         let height = card.sizeThatFits(CGSize(width: Self.width - Self.inset * 2, height: .greatestFiniteMagnitude)).height

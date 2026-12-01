@@ -836,10 +836,7 @@ public final class ContributeViewController: UIViewController {
         guard let summary = model.statsSummary, let item = navigationItem.rightBarButtonItem else {
             return
         }
-        let card = LevelCardController(summary: summary, weeks: model.weekDots, from: item) { [weak self] in
-            self?.showStatsExplainer()
-        }
-        present(card, animated: true)
+        present(LevelCardController(summary: summary, weeks: model.weekDots, from: item), animated: true)
     }
 
     private func showTimeline(of spot: YourSpot) {
@@ -849,18 +846,6 @@ public final class ContributeViewController: UIViewController {
             content: ReviewTimelineView(isEdit: spot.isEdit, typicalWait: typicalWait),
             tint: nil,
             confirmTitle: ContributeKitStrings.ReviewTimeline.close,
-        ) { }
-        present(sheet, animated: true)
-    }
-
-    private func showStatsExplainer() {
-        let strings = ContributeKitStrings.Contribute.Stats.Explainer.self
-        let sheet = OptionSheetViewController(
-            title: strings.title,
-            message: strings.message,
-            content: StatsExplainerView(),
-            tint: nil,
-            confirmTitle: strings.confirm,
         ) { }
         present(sheet, animated: true)
     }
