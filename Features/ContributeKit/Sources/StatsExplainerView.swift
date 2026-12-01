@@ -44,7 +44,7 @@ final class StatsExplainerView: UIView {
             let pointsLabel = Label()
             pointsLabel.text = points
             pointsLabel.font = UIFontMetrics(forTextStyle: .body).scaledFont(
-                for: .monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .semibold)
+                for: .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)
             )
             pointsLabel.adjustsFontForContentSizeCategory = true
             pointsLabel.isAccessibilityElement = false

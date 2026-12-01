@@ -40,6 +40,8 @@ final class NearYouCell: UICollectionViewCell {
     private let askLabel = Label()
     private let addButton = UIButton(configuration: NearYouCell.addPhotosConfiguration())
     private var loading: Task<Void, Never>?
+    /// The cover on screen or on its way, so a reconfigure with the same one doesn't flash the placeholder.
+    private var shownCover: (spotID: SpotIndex.ID, key: String?)?
 
     // MARK: Lifecycle
 
@@ -90,6 +92,7 @@ final class NearYouCell: UICollectionViewCell {
 
         loading?.cancel()
         loading = nil
+        shownCover = nil
         photoView.image = nil
         onAddPhotos = nil
     }
@@ -153,9 +156,14 @@ final class NearYouCell: UICollectionViewCell {
         accessibilityValue = [detailLabel.text, spot.ask?.title].compactMap(\.self).joined(separator: ", ")
         accessibilityUserInputLabels = [index.title]
         photoView.backgroundColor = index.kind.tint
-        photoView.image = nil
         artView.show(index.kind)
         artView.isHidden = hasPhoto
+        setNeedsLayout()
+        if let shownCover, shownCover.spotID == index.id, shownCover.key == index.coverKey {
+            return
+        }
+        shownCover = (index.id, index.coverKey)
+        photoView.image = nil
         loading?.cancel()
         let photoURL = index.coverKey.flatMap { urls.url(for: $0, size: .card, scale: traitCollection.displayScale) }
         loading = photoURL == nil
@@ -172,7 +180,6 @@ final class NearYouCell: UICollectionViewCell {
                 }
                 self?.showPhoto(photo)
             }
-        setNeedsLayout()
     }
 
     private func showText(for spot: NearYou.Spot) {

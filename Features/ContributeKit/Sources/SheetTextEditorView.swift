@@ -95,11 +95,11 @@ final class SheetTextEditorView: UIView, UITextViewDelegate {
 
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let current = textView.text as NSString
-        return current.replacingCharacters(in: range, with: text).count <= limit
+        return current.replacingCharacters(in: range, with: text).utf16.count <= limit
     }
 
     private func update() {
         placeholderLabel.isHidden = !text.isEmpty
-        countLabel.text = ContributeKitStrings.SheetTextEditor.count(text.count, limit)
+        countLabel.text = ContributeKitStrings.SheetTextEditor.count(text.utf16.count, limit)
     }
 }

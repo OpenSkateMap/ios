@@ -330,7 +330,7 @@ private final class WeekDotsView: UIView {
                 case .counted: ("circle.fill", .brand)
                 case .rested: ("circle.lefthalf.filled", .brand)
                 case .open: ("circle.dashed", .secondaryLabel)
-                case .missed: ("circle.fill", .quaternaryLabel)
+                case .missed: (UIAccessibility.shouldDifferentiateWithoutColor ? "circle" : "circle.fill", .quaternaryLabel)
                 }
             let view = UIImageView(image: UIImage(systemName: name, withConfiguration: configuration))
             view.tintColor = color

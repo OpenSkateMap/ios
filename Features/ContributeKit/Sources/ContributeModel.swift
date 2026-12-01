@@ -133,13 +133,11 @@ final class ContributeModel {
         guard let account = authSession.account, account.role == .user else {
             return nil
         }
-        if let invite = account.curatorInvite {
+        let sent = contributor.curatorApplication.flatMap { $0.sentAt.distance(to: Date()) < Self.applicationShown ? $0 : nil }
+        if let invite = account.curatorInvite, sent?.cityID != invite.cityID {
             return .invite(invite)
         }
-        guard let sent = contributor.curatorApplication, sent.sentAt.distance(to: Date()) < Self.applicationShown else {
-            return nil
-        }
-        return .sent(cityName: sent.cityName)
+        return sent.map { .sent(cityName: $0.cityName) }
     }
 
     /// What a celebration compares with what's been announced; nil until the stats have loaded once.

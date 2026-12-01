@@ -44,7 +44,7 @@ final class StarterView: UIView {
         rows = Step.allCases.map { step in
             var configuration = UIButton.Configuration.plain()
             configuration.title = step.title
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: Self.glyphColumn, bottom: 0, trailing: 24)
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 24)
             configuration.titleLineBreakMode = .byWordWrapping
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
                 var attributes = attributes
@@ -111,6 +111,7 @@ final class StarterView: UIView {
     }
 
     private func layout(width: CGFloat) -> CGFloat {
+        let column = UIFontMetrics(forTextStyle: .body).scaledValue(for: Self.glyphColumn, compatibleWith: traitCollection)
         titleLabel.pin
             .top()
             .start()
@@ -118,6 +119,9 @@ final class StarterView: UIView {
             .sizeToFit(.width)
         var top = titleLabel.frame.maxY + 4
         for row in rows {
+            if row.button.configuration?.contentInsets.leading != column {
+                row.button.configuration?.contentInsets.leading = column
+            }
             let height = max(Self.rowHeight, ceil(row.button.sizeThatFits(CGSize(width: width, height: 0)).height))
             row.button.pin
                 .top(top)
@@ -127,7 +131,7 @@ final class StarterView: UIView {
             row.glyph.pin
                 .top(top)
                 .start()
-                .width(Self.glyphColumn - 8)
+                .width(column - 8)
                 .height(height)
             row.chevron.pin
                 .top(top)

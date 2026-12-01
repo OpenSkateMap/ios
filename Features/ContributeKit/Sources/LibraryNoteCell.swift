@@ -74,16 +74,18 @@ final class LibraryNoteCell: UICollectionViewCell {
         let inner = max(width - margins.left - margins.right - Self.inset * 2, 0)
         messageLabel.pin
             .top(8)
-            .start(margins.left + Self.inset)
+            .start(margins)
             .width(inner)
+            .marginStart(Self.inset)
             .sizeToFit(.width)
         let fitted = button.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude))
         button.pin
             .below(of: messageLabel)
-            .start(margins.left + Self.inset)
+            .start(margins)
             .width(min(inner, ceil(fitted.width)))
             .height(max(32, ceil(fitted.height)))
             .marginTop(4)
+            .marginStart(Self.inset)
         return ceil(button.frame.maxY)
     }
 }

@@ -128,23 +128,24 @@ final class ReviewTimelineView: UIView {
     // MARK: Functions
 
     private func layout(width: CGFloat) -> CGFloat {
+        let column = UIFontMetrics(forTextStyle: .body).scaledValue(for: Self.markerColumn, compatibleWith: traitCollection)
         var top: CGFloat = 0
         for (index, row) in rows.enumerated() {
             row.title.pin
                 .top(top)
-                .start(Self.markerColumn)
-                .width(width - Self.markerColumn)
+                .start(column)
+                .width(width - column)
                 .sizeToFit(.width)
             let firstLine = ceil(row.title.font.lineHeight)
             row.marker.pin
                 .top(top)
                 .start()
-                .width(Self.markerColumn - 8)
+                .width(column - 8)
                 .height(firstLine)
             row.detail.pin
                 .below(of: row.title)
-                .start(Self.markerColumn)
-                .width(width - Self.markerColumn)
+                .start(column)
+                .width(width - column)
                 .marginTop(2)
                 .sizeToFit(.width)
             let bottom = row.detail.isHidden ? row.title.frame.maxY : row.detail.frame.maxY

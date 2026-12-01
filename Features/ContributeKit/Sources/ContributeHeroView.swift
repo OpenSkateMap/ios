@@ -157,7 +157,7 @@ final class ContributeHeroView: UIControl {
         self.content = content
         headlineLabel.text = content.headline
         messageLabel.text = content.message
-        accessibilityValue = [content.headline.capitalized, content.message].joined(separator: ", ")
+        accessibilityValue = [content.headline.localizedCapitalized, content.message].joined(separator: ", ")
         setNeedsLayout()
     }
 
