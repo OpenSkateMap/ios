@@ -65,6 +65,25 @@ struct ContributionsAPIManagerTests {
             try await api.save(Self.draft, [])
         }
     }
+
+    @Test
+    func `an older server's history without what an approval did reads as nothing done`() async throws {
+        let api = Self.api(.ok, """
+            {"ok":true,"data":{"submissions":[{"id":"s1","kind":"new_spot","status":"approved","title":"Ledge",\
+            "description":"","spotKind":"street","obstacles":[],"condition":"skateable","latitude":51.5,\
+            "longitude":-0.12,"cityId":null,"note":"","photos":[],"spotId":"spot-1","changedFields":[],\
+            "collectionId":null,"rejectReason":null,"removal":null,"createdAt":"2026-11-01T00:00:00.000Z",\
+            "updatedAt":"2026-11-02T00:00:00.000Z"}]}}
+            """)
+
+        let submission = try #require(try await api.mySubmissions().first)
+
+        #expect(submission.reviewNote == nil)
+        #expect(submission.photoCount == 0)
+        #expect(submission.photoKeys.isEmpty)
+        #expect(!submission.firstPhotos)
+        #expect(!submission.isCover)
+    }
 }
 
 // MARK: - StubTransport
