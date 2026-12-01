@@ -3,6 +3,7 @@ import os
 public import PhotoUploadKit
 public import SpotModelKit
 public import SQLiteData
+import Synchronization
 
 // MARK: - ContributionsOutbox
 
@@ -51,6 +52,9 @@ public actor ContributionsOutbox {
     /// Calls to `refreshHistory()`, and the last of them a finished pass started after.
     private var historyAsked = 0
     private var historyCovered = 0
+    /// `generation`, readable inside the history's write transaction: the actor's own check runs before its write is
+    /// queued, and a reset's clearing can be queued in between.
+    private let resets = Atomic(0)
 
     // MARK: Lifecycle
 
@@ -198,6 +202,7 @@ public actor ContributionsOutbox {
 
     public func reset() async {
         generation += 1
+        resets.add(1, ordering: .relaxed)
         draining?.cancel()
         draining = nil
         drainAgain = false
@@ -359,9 +364,9 @@ public actor ContributionsOutbox {
 
     private func startHistoryPass() -> Task<Bool, Never> {
         let covers = historyAsked
-        let generation = generation
+        let started = resets.load(ordering: .relaxed)
         let pass = Task {
-            let refreshed = await fetchHistory(generation)
+            let refreshed = await fetchHistory(started)
             historyCovered = max(historyCovered, covers)
             historyPass = nil
             return refreshed
@@ -370,16 +375,16 @@ public actor ContributionsOutbox {
         return pass
     }
 
-    private func fetchHistory(_ generation: Int) async -> Bool {
+    private func fetchHistory(_ started: Int) async -> Bool {
         do {
             let known = try await database.read { db in try MySubmission.select(\.id).fetchAll(db) }
             let rows = try await api.mySubmissions()
-            guard generation == self.generation else {
-                return false
-            }
             let listed = Set(rows.map(\.id))
             let gone = known.filter { !listed.contains($0) }
-            try await database.write { db in
+            return try await database.write { db in
+                guard resets.load(ordering: .relaxed) == started else {
+                    return false
+                }
                 if !gone.isEmpty {
                     try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
                 }
@@ -389,8 +394,8 @@ public actor ContributionsOutbox {
                 if !changed.isEmpty {
                     try MySubmission.upsert { changed }.execute(db)
                 }
+                return true
             }
-            return true
         } catch {
             // A refusal's message is the server's text, and a ClientError describes the request, its token included.
             let kind =
