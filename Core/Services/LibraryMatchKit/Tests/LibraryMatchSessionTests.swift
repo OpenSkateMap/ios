@@ -208,6 +208,30 @@ final class LibraryMatchSessionTests {
     }
 
     @Test
+    func `off, on and off again while the matches clear ends off, on this launch and the next`() async {
+        photos.setAccess(.full)
+        photos.holdNextRead(ignoringCancellation: true)
+        async let scanned: Void = session.refresh()
+        for await _ in photos.readHeld {
+            break
+        }
+
+        // Each tap runs up to its wait for the clearing, which waits for the held read.
+        let off = Task.immediate { await self.session.setEnabled(false) }
+        let on = Task.immediate { await self.session.setEnabled(true) }
+        let offAgain = Task.immediate { await self.session.setEnabled(false) }
+        photos.releaseReads()
+        await off.value
+        await on.value
+        await offAgain.value
+        await scanned
+
+        expectNoDifference(session.phase, .off)
+        let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults) { "skater" }
+        expectNoDifference(relaunched.isEnabled, false)
+    }
+
+    @Test
     func `before Contribute was visited, resolving access shows Find My Shots without asking or scanning`() async {
         await session.resolveAccess()
 

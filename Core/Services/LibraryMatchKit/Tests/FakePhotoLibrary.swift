@@ -33,6 +33,8 @@ final class FakePhotoLibrary: Sendable {
         var reads = [String]()
         var expiresTokens = false
         var holdsRead = false
+        /// The held read stays held when its scan is cancelled, until `releaseReads()`.
+        var holdIgnoresCancellation = false
         var heldReads = [UUID: CheckedContinuation<Void, Never>]()
         var cancelledReads = Set<UUID>()
 
@@ -77,12 +79,12 @@ final class FakePhotoLibrary: Sendable {
                 return state.access
             }
         } changes: { [self] token in
-            let holds = state.withLock { state in
+            let (holds, ignoresCancellation) = state.withLock { state in
                 defer { state.holdsRead = false }
-                return state.holdsRead
+                return (state.holdsRead, state.holdIgnoresCancellation)
             }
             if holds {
-                await hold()
+                await hold(ignoringCancellation: ignoresCancellation)
                 guard !Task.isCancelled else {
                     return LibraryChanges(isComplete: false, assets: [], deletedIDs: [], token: nil)
                 }
@@ -150,14 +152,18 @@ final class FakePhotoLibrary: Sendable {
     // MARK: Properties
 
     let readHeld: AsyncStream<Void>
+    /// A held read that ignores cancellation reports it here, still held.
+    let heldReadCancelled: AsyncStream<Void>
 
     private let state = Mutex(State())
     private let reportHeld: AsyncStream<Void>.Continuation
+    private let reportCancelled: AsyncStream<Void>.Continuation
 
     // MARK: Lifecycle
 
     init(access: PhotoAccess = .notDetermined) {
         (readHeld, reportHeld) = AsyncStream.makeStream()
+        (heldReadCancelled, reportCancelled) = AsyncStream.makeStream()
         state.withLock { $0.access = access }
     }
 
@@ -218,8 +224,11 @@ final class FakePhotoLibrary: Sendable {
         state.withLock { $0.expiresTokens = true }
     }
 
-    func holdNextRead() {
-        state.withLock { $0.holdsRead = true }
+    func holdNextRead(ignoringCancellation: Bool = false) {
+        state.withLock { state in
+            state.holdsRead = true
+            state.holdIgnoresCancellation = ignoringCancellation
+        }
     }
 
     func releaseReads() {
@@ -233,8 +242,8 @@ final class FakePhotoLibrary: Sendable {
     }
 
     /// Held first, then reported, so a release right after the report always finds it; cancelling the reader lets it go,
-    /// as a read that stops when its scan is cancelled.
-    private func hold() async {
+    /// as a read that stops when its scan is cancelled, unless it ignores cancellation.
+    private func hold(ignoringCancellation: Bool) async {
         let id = UUID()
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
@@ -252,6 +261,10 @@ final class FakePhotoLibrary: Sendable {
                 }
             }
         } onCancel: {
+            guard !ignoringCancellation else {
+                reportCancelled.yield()
+                return
+            }
             state.withLock { state in
                 state.cancelledReads.insert(id)
                 return state.heldReads.removeValue(forKey: id)

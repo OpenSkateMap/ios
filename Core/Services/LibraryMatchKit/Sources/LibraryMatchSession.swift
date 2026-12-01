@@ -91,6 +91,8 @@ public final class LibraryMatchSession {
     /// While access is given: a spot with a waiting match got new photos, so its match is checked against them.
     @ObservationIgnored private var watching: (account: String, task: Task<Void, Never>)?
     @ObservationIgnored private var clearing: Task<Bool, Never>?
+    /// The last of the person's on and off taps, which a turn-on waiting for a clearing gives way to.
+    @ObservationIgnored private var enableRequest = 0
 
     // MARK: Lifecycle
 
@@ -161,10 +163,12 @@ public final class LibraryMatchSession {
     }
 
     /// Off stops the scan and clears every match, kept as pending until that's done; on waits for that clearing and
-    /// looks at the library again when access allows, and stays off when it can't be cleared.
+    /// looks at the library again when access allows, and stays off when it can't be cleared. The last tap wins.
     public func setEnabled(_ isEnabled: Bool) async {
+        enableRequest += 1
+        let request = enableRequest
         if isEnabled {
-            guard phase == .off, await clear() else {
+            guard phase == .off, await clear(), request == enableRequest else {
                 return
             }
             store(.on)
