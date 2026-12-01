@@ -10,30 +10,32 @@ public enum LocationPermission: Equatable, Sendable {
 
 // MARK: - LocationManager
 
+/// Core Location answers over IPC, which can hold the main thread up: every call runs off the main actor.
 public struct LocationManager: Sendable {
-    public var currentLocation: @Sendable () async throws -> CLLocationCoordinate2D
     /// Reading it never asks for permission.
-    public var isAuthorized: @Sendable () -> Bool
-    /// Reading it never asks for permission.
-    public var permission: @Sendable () -> LocationPermission
-    /// The last fix the system has, possibly from an earlier launch, without waiting for a new one; nil unless allowed.
-    public var lastLocation: @Sendable () -> CLLocationCoordinate2D?
-    /// A fresh fix with its accuracy and time, for what has to know how good the fix is (a check at a spot).
+    public var permission: @Sendable () async -> LocationPermission
+    /// A fresh fix with its accuracy and time; asks for permission when it hasn't been asked yet.
     public var currentFix: @Sendable () async throws -> CLLocation
+    /// The last fix the system has, possibly from an earlier launch, without waiting for a new one; nil unless allowed.
+    public var lastLocation: @Sendable () async -> CLLocationCoordinate2D?
 
-    public init(currentLocation: @escaping @Sendable () async throws -> CLLocationCoordinate2D,
-                isAuthorized: @escaping @Sendable () -> Bool,
-                lastLocation: @escaping @Sendable () -> CLLocationCoordinate2D?,
-                currentFix: (@Sendable () async throws -> CLLocation)? = nil,
-                permission: (@Sendable () -> LocationPermission)? = nil) {
-        self.currentLocation = currentLocation
-        self.isAuthorized = isAuthorized
-        self.permission = permission ?? { isAuthorized() ? .allowed : .notAsked }
+    public init(permission: @escaping @Sendable () async -> LocationPermission,
+                currentFix: @escaping @Sendable () async throws -> CLLocation,
+                lastLocation: @escaping @Sendable () async -> CLLocationCoordinate2D?) {
+        self.permission = permission
+        self.currentFix = currentFix
         self.lastLocation = lastLocation
-        self.currentFix = currentFix ?? {
-            let coordinate = try await currentLocation()
-            return CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        }
+    }
+}
+
+extension LocationManager {
+    /// Reading it never asks for permission.
+    public func isAuthorized() async -> Bool {
+        await permission() == .allowed
+    }
+
+    public func currentLocation() async throws -> CLLocationCoordinate2D {
+        try await currentFix().coordinate
     }
 }
 
@@ -45,20 +47,16 @@ public enum LocationError: Error, Equatable, Sendable {
 }
 
 extension LocationManager {
-    public static let live = LocationManager {
-        try await liveFix().coordinate
-    } isAuthorized: {
-        [.authorizedWhenInUse, .authorizedAlways].contains(CLLocationManager().authorizationStatus)
-    } lastLocation: {
-        CLLocationManager().location?.coordinate
-    } currentFix: {
-        try await liveFix()
-    } permission: {
+    public static let live = LocationManager { @concurrent in
         switch CLLocationManager().authorizationStatus {
         case .notDetermined: .notAsked
         case .authorizedWhenInUse, .authorizedAlways: .allowed
         default: .denied
         }
+    } currentFix: { @concurrent in
+        try await liveFix()
+    } lastLocation: { @concurrent in
+        CLLocationManager().location?.coordinate
     }
 
     /// Updates keep coming without a location while there's no fix, so it gives up after `fixTimeout`, counted from
@@ -106,9 +104,9 @@ extension LocationManager {
     private static let fixTimeout = Duration.seconds(15)
 
     public static let preview = LocationManager {
-        CLLocationCoordinate2D(latitude: 51.5066, longitude: -0.1169)
-    } isAuthorized: {
-        true
+        .allowed
+    } currentFix: {
+        CLLocation(latitude: 51.5066, longitude: -0.1169)
     } lastLocation: {
         CLLocationCoordinate2D(latitude: 51.5066, longitude: -0.1169)
     }
