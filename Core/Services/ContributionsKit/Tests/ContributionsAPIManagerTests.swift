@@ -76,7 +76,7 @@ private struct StubTransport: ClientTransport {
     func send(_: HTTPRequest,
               body _: HTTPBody?,
               baseURL _: URL,
-              operationID _: String) async throws -> (HTTPResponse, HTTPBody?) {
+              operationID _: String) throws -> (HTTPResponse, HTTPBody?) {
         (HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(json))
     }
 }

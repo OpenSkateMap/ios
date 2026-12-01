@@ -367,7 +367,7 @@ extension AppleSignInManager {
 }
 
 @Sendable
-func unusedSignIn() async throws -> AppleCredential {
+func unusedSignIn() throws -> AppleCredential {
     Issue.record("Apple sign-in was not expected")
     throw AppleSignInError.canceled
 }
@@ -389,7 +389,7 @@ extension KeychainManager {
 }
 
 @Sendable
-func unexpected<Input, Output>(_: Input) async throws -> Output {
+func unexpected<Input, Output>(_: Input) throws -> Output {
     Issue.record("Unexpected API call")
     throw AuthAPIError.rejected
 }

@@ -9,7 +9,8 @@ public enum AppLink: Hashable, Sendable {
 
     public static let host = "openskatemap.app"
 
-    private static let site = URL(string: "https://\(host)")!
+    // swiftlint:disable:next force_unwrapping - an https URL of a literal host always parses
+    public static let site = URL(string: "https://\(host)")!
 
     // MARK: Computed Properties
 

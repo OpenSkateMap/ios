@@ -205,7 +205,7 @@ public final class OnboardingViewController: UIViewController {
 
     private func shareApp() {
         let share = UIActivityViewController(
-            activityItems: [URL(string: "https://\(AppLink.host)")!],
+            activityItems: [AppLink.site],
             applicationActivities: nil,
         )
         share.popoverPresentationController?.sourceView = shareButton
