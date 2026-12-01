@@ -181,6 +181,20 @@ final class ContributeModel {
     @ObservationIgnored @Injected(\.contributorSession) private var contributor
     @ObservationIgnored private var nearYouOrigin: NearYouRequest.Origin?
     @ObservationIgnored private var lastFreshFix: ContinuousClock.Instant?
+    @ObservationIgnored private var watchingRole: Task<Void, Never>?
+    @ObservationIgnored private lazy var celebrations = CelebrationQueue(sources: CelebrationQueue.Sources(
+        input: { [weak self] in self?.celebrationInput },
+        mark: { [weak self] in await self?.contributor.celebrationMark() },
+        saveMark: { [weak self] mark in await self?.contributor.saveCelebrationMark(mark) },
+        pullHistory: { [weak self] in await self?.pullHistory() ?? false },
+        refreshStats: { [weak self] in await self?.contributor.refresh() },
+    ))
+
+    // MARK: Lifecycle
+
+    isolated deinit {
+        watchingRole?.cancel()
+    }
 
     // MARK: Static Functions
 
@@ -212,8 +226,22 @@ final class ContributeModel {
         return refreshed
     }
 
+    /// Stats now and whenever the history changes; an application is answered once the account curates.
     func startStats() {
         contributor.start()
+        guard watchingRole == nil else {
+            return
+        }
+        watchingRole = Task { [weak self] in
+            for await curates in Observations({ [weak self] in self?.authSession.account.map { $0.role != .user } ?? false }) {
+                guard let self, !Task.isCancelled else {
+                    return
+                }
+                if curates {
+                    await contributor.forgetCuratorApplication()
+                }
+            }
+        }
     }
 
     /// The spot the person is at right now, from a fresh fix, among the ones Near You found; only when location is
@@ -247,21 +275,22 @@ final class ContributeModel {
         await authSession.refreshAccount()
     }
 
-    /// What's new since the last announcement, stored as announced at once, so nothing is celebrated twice.
-    /// An approval can land before the stats that pay for it, so stats are fetched once more before announcing one.
-    func celebrate(_ input: Celebration.Input) async -> Celebration? {
-        let mark = await contributor.celebrationMark()
-        var input = input
-        if let mark, input.approvals.contains(where: { !mark.approvedIDs.contains($0.id) }) {
-            await contributor.refresh()
-            input = celebrationInput ?? input
-        }
-        let (celebration, next) = Celebration.evaluate(input, since: mark)
-        await contributor.saveCelebrationMark(next)
-        if input.role != "user" {
-            await contributor.forgetCuratorApplication()
-        }
-        return celebration
+    /// The celebration to show next, if any: one waiting, else what the latest stats and history bring.
+    func nextCelebration() async -> (celebration: Celebration, bursts: Bool)? {
+        await celebrations.next()
+    }
+
+    /// Called as the tab starts showing it.
+    func celebrationDelivered(_ celebration: Celebration) {
+        celebrations.delivered(celebration)
+    }
+
+    func confettiBurst() {
+        celebrations.confettiBurst()
+    }
+
+    func startForegroundSession() {
+        celebrations.startForegroundSession()
     }
 
     /// Around the person's last fix once allowed (never asked for here), else the map's last camera; then, when allowed,
@@ -304,6 +333,20 @@ final class ContributeModel {
         } catch {
             Self.logger.error("Discard failed: \(String(describing: type(of: error)), privacy: .public)")
             return .failed
+        }
+    }
+
+    /// The history pulled and read back, so what's compared next is what the server has.
+    private func pullHistory() async -> Bool {
+        guard await session.pull() else {
+            return false
+        }
+        do {
+            try await $spots.load(YourSpotsRequest())
+            return true
+        } catch {
+            Self.logger.error("Your Spots couldn't load: \(String(describing: type(of: error)), privacy: .public)")
+            return false
         }
     }
 

@@ -13,52 +13,15 @@ public final class ContributeViewController: UIViewController {
 
     // MARK: Types
 
-    /// The tab, or all of Your Spots behind its See All.
-    enum Mode {
-        case tab
-        case yourSpots
-    }
+    private typealias Section = ContributeContent.Section
+    private typealias Item = ContributeContent.Item
 
-    private nonisolated enum Section: Hashable {
-        case check
-        case nearYou
-        case photoMatches
-        case photos
-        case hero
-        case starter
-        case curator
-        case ways
-        case yourSpots
-        /// Your Spots in full: the group picked at the top.
-        case group(YourSpotGroup)
-    }
-
-    private nonisolated enum Item: Hashable {
-        case check
-        case nearYou(SpotIndex.ID)
-        case libraryMatch(LibraryMatch.ID)
-        case photosNote
-        case noNearYou
-        case hero
-        case starter
-        case curatorInvite
-        case reviewQueue
-        case curatorApplications
-        case noSpots
-        case spot(YourSpot.ID)
-    }
-
-    private enum CelebrationState: Equatable {
-        case idle
-        case evaluating
-    }
-
-    /// The tab's rows beyond Near You and Your Spots, compared as one to reconfigure only what changed.
-    private struct Extras: Equatable {
-        var curatorCard: CuratorInviteView.Content?
-        var atSpot: ContributeModel.AtSpot?
-        var starterSteps: Set<StarterView.Step>?
-        var showsCuratorApplications = false
+    /// The sideways rows' card sizes, measured once per content, width and text size.
+    private struct CardSizes {
+        let containerWidth: CGFloat
+        let category: UIContentSizeCategory
+        let nearYou: CGSize
+        let matches: CGSize
     }
 
     // MARK: Static Properties
@@ -69,61 +32,81 @@ public final class ContributeViewController: UIViewController {
     /// Even, so a header's trailing accessory centres on its title; `sectionSpacing` makes the gaps.
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
     private static let sectionSpacing: CGFloat = 14
-    private static let latestSpots = 3
+    private static let cardSpacing: CGFloat = 10
+
+    // MARK: Computed Properties
+
+    /// On screen with nothing presented over it.
+    private var isUnobstructed: Bool {
+        guard let window = viewIfLoaded?.window else {
+            return false
+        }
+        return presentedViewController == nil && window.rootViewController?.presentedViewController == nil
+    }
+
+    /// A notice is seen: unobstructed, in an active scene.
+    private var canPresent: Bool {
+        isUnobstructed && view.window?.windowScene?.activationState == .foregroundActive
+    }
 
     // MARK: Properties
 
-    private let mode: Mode
     private let model = ContributeModel()
     private let photos = FromYourPhotosModel()
     @Injected(\.appLinkOpener) private var links
+    /// Lazy: the app binds it after the tabs are made.
+    @LazyInjected(\.spotEditOpener) private var openSpotEdit
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout()).softEdges()
     private lazy var refreshControl = PullToRefreshControl { [weak self] in
-        await self?.model.refresh() == false ? Self.showRefreshFailure : nil
+        await self?.model.refresh() == false ? YourSpotRows.showRefreshFailure : nil
     }
-
-    /// Your Spots in full: which group shows, in the navigation bar under the title.
-    private lazy var groupPalette = GroupPaletteView(actions: YourSpotGroup.allCases.map { group in
-        UIAction(title: group.title) { [weak self] _ in
-            self?.pickedGroup = group
-            self?.setNeedsUpdateProperties()
-        }
-    })
+    private lazy var spotRows = YourSpotRows(
+        model: model,
+        host: self,
+        showsBadge: { _ in true },
+        spot: { [weak self] id in
+            guard case .spot(let spot) = self?.content.rows[.spot(id)] else {
+                return nil
+            }
+            return spot
+        },
+    )
 
     private var dataSource: UICollectionViewDiffableDataSource<Section, Item>?
-    /// Nil until the person picks: the first group with spots shows.
-    private var pickedGroup: YourSpotGroup?
-    /// The group on screen while it has nothing in it.
-    private var emptyGroup: YourSpotGroup? {
-        didSet {
-            if emptyGroup != oldValue {
-                setNeedsUpdateContentUnavailableConfiguration()
-            }
-        }
-    }
-
-    private var spotsByID = [YourSpot.ID: YourSpot]()
-    private var nearYou = NearYou()
-    private var hasMoreSpots = false
-    private var typicalWait: String?
-    private var hero = ContributeHeroView.Content(headline: "", message: "")
-    private var reviewSubtitle = ""
-    private var photosContent = FromYourPhotosModel.Content.hidden
-    private var extras = Extras()
-    private var isOnScreen = false
-    private var celebration = CelebrationState.idle
-    /// One burst a foreground session, whatever earns it.
-    private var hasBurstConfetti = false
-    /// What the last comparison was made from, so an unchanged pass compares nothing.
-    private var lastCelebrated: Celebration.Input?
+    private var content = ContributeContent(
+        spots: [],
+        nearYou: NearYou(),
+        atSpot: nil,
+        starterSteps: nil,
+        curatorCard: nil,
+        isCurator: false,
+        isAdmin: false,
+        showsReviewQueue: false,
+        reviewWaiting: nil,
+        summary: ContributeModel.Summary(),
+        photos: .hidden,
+    )
+    private var cardSizes: CardSizes?
+    /// The refreshes each appearance starts; the next appearance replaces them.
+    private var appearing: Task<Void, Never>?
+    private var celebrating: Task<Void, Never>?
     private var watchingBackground: Task<Void, Never>?
+    private var watchingActive: Task<Void, Never>?
     /// The level in the navigation bar, once there's a summary to show.
     private var levelItem: LevelBarItemView?
 
     // MARK: Lifecycle
 
-    public convenience init() {
-        self.init(mode: .tab)
+    public init() {
+        super.init(nibName: nil, bundle: nil)
+
+        title = ContributeKitStrings.Contribute.title
+        navigationItem.largeTitleDisplayMode = .inline
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not supported")
     }
 
     override public func viewDidLoad() {
@@ -131,12 +114,15 @@ public final class ContributeViewController: UIViewController {
 
         setupViews()
         dataSource = makeDataSource()
-        if mode == .tab {
-            model.startStats()
-            watchingBackground = Task { [weak self] in
-                for await _ in NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification) {
-                    self?.hasBurstConfetti = false
-                }
+        model.startStats()
+        watchingBackground = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification) {
+                self?.model.startForegroundSession()
+            }
+        }
+        watchingActive = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
+                self?.showWhatWaited()
             }
         }
         // The row tiles are images drawn at the text size.
@@ -156,36 +142,28 @@ public final class ContributeViewController: UIViewController {
     override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        guard mode == .tab else {
-            return
-        }
-        Task { await model.loadReviewQueue() }
-        Task { [model] in
+        appearing?.cancel()
+        appearing = Task { [model, photos] in
+            async let queue: Void = model.loadReviewQueue()
+            async let matches: Void = photos.refresh()
             await model.loadNearYou()
             await model.findSpotHere()
+            await queue
+            await matches
         }
-        Task { await photos.refresh() }
     }
 
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
-        isOnScreen = true
-        showLevel(model.statsSummary)
-        celebrateIfNeeded()
+        showWhatWaited()
 
         #if DEBUG
-        if mode == .tab, ProcessInfo.processInfo.arguments.contains("-OSMConfetti") {
+        if ProcessInfo.processInfo.arguments.contains("-OSMConfetti") {
             let hero = dataSource?.indexPath(for: .hero).flatMap { collectionView.cellForItem(at: $0) as? ContributeHeroCell }
             ConfettiView.burst(from: hero?.hero ?? view)
         }
         #endif
-    }
-
-    override public func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-
-        isOnScreen = false
     }
 
     override public func viewDidLayoutSubviews() {
@@ -198,175 +176,30 @@ public final class ContributeViewController: UIViewController {
     override public func updateProperties() {
         super.updateProperties()
 
-        if mode == .tab {
-            navigationItem.subtitle = Self.summaryText(for: model.summary)
-            showLevel(model.statsSummary)
-            celebrateIfNeeded()
-        }
-        let extras = mode == .tab
-            ? Extras(
-                curatorCard: model.curatorCard,
-                atSpot: model.atSpot,
-                starterSteps: model.starterSteps,
-                showsCuratorApplications: model.isAdmin,
-            )
-            : Extras()
-        apply(
-            extras: extras,
-            model.spots,
-            typicalWait: YourSpotGroup.typicalWait(hours: model.typicalReviewHours),
-            nearYou: model.nearYou,
-            hero: Self.heroContent(for: model.summary),
-            showsReviewQueue: model.showsReviewQueue,
-            reviewSubtitle: Self.reviewSubtitle(waiting: model.reviewWaiting),
-            photos: mode == .tab ? photos.content : .hidden,
-        )
+        let content = ContributeContent(model: model, photos: photos)
+        navigationItem.subtitle = content.summaryText
+        showLevel(model.statsSummary)
+        apply(content)
+        celebrateIfNeeded()
     }
 
     isolated deinit {
+        appearing?.cancel()
+        celebrating?.cancel()
         watchingBackground?.cancel()
-    }
-
-    init(mode: Mode) {
-        self.mode = mode
-        super.init(nibName: nil, bundle: nil)
-
-        title =
-            switch mode {
-            case .tab: ContributeKitStrings.Contribute.title
-            case .yourSpots: ContributeKitStrings.Contribute.YourSpots.header
-            }
-        // `.inline` turns into `.always` once there's a back button, so Your Spots grew a large title on a pull.
-        navigationItem.largeTitleDisplayMode = mode == .tab ? .inline : .never
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) is not supported")
+        watchingActive?.cancel()
     }
 
     // MARK: Overrides
 
-    override public func updateContentUnavailableConfiguration(using _: UIContentUnavailableConfigurationState) {
-        guard let empty = emptyGroup?.emptyState else {
-            contentUnavailableConfiguration = nil
-            return
+    /// Whatever it presents, a celebration or a level change that waited for it to close shows once it does.
+    override public func present(_ viewController: UIViewController,
+                                 animated: Bool,
+                                 completion: (() -> Void)? = nil) {
+        super.present(viewController, animated: animated) { [weak self, weak viewController] in
+            viewController?.view.addSubview(DismissalSentinel { [weak self] in self?.showWhatWaited() })
+            completion?()
         }
-        var configuration = UIContentUnavailableConfiguration.empty()
-        configuration.image = UIImage(systemName: empty.symbol)
-        configuration.text = empty.title
-        configuration.secondaryText = empty.message
-        contentUnavailableConfiguration = configuration
-    }
-
-    // MARK: Static Functions
-
-    static func heroContent(for summary: ContributeModel.Summary) -> ContributeHeroView.Content {
-        guard summary.added > 0 else {
-            return ContributeHeroView.Content(
-                headline: ContributeKitStrings.Contribute.Hero.Empty.headline,
-                message: ContributeKitStrings.Contribute.Hero.Empty.message,
-            )
-        }
-        return ContributeHeroView.Content(
-            headline: ContributeKitStrings.Contribute.Hero.Summary.headline,
-            message: ContributeKitStrings.Contribute.Hero.Summary.message,
-        )
-    }
-
-    /// What yours add up to, under the title; nothing before the first spot.
-    static func summaryText(for summary: ContributeModel.Summary) -> String? {
-        guard summary.added > 0 else {
-            return nil
-        }
-        var parts = [ContributeKitStrings.Contribute.Hero.Summary.added(summary.added)]
-        if summary.onTheMap > 0 {
-            parts.append(ContributeKitStrings.Contribute.Hero.Summary.onTheMap(summary.onTheMap))
-        }
-        if summary.waiting > 0 {
-            parts.append(ContributeKitStrings.Contribute.Hero.Summary.waiting(summary.waiting))
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    static func reviewSubtitle(waiting: Int?) -> String {
-        switch waiting {
-        case nil: ContributeKitStrings.Contribute.ReviewQueue.subtitle
-        case 0: ContributeKitStrings.Contribute.ReviewQueue.nothingWaiting
-        case let count?: ContributeKitStrings.Contribute.ReviewQueue.waiting(count)
-        }
-    }
-
-    private static func showRefreshFailure() {
-        ToastView.showFailure(
-            ContributeKitStrings.Contribute.RefreshFailed.title,
-            subtitle: ContributeKitStrings.Contribute.RefreshFailed.message,
-        )
-    }
-
-    /// Cards widen with the text size and take the tallest one's measured height: a sideways row keeps estimates.
-    private static func railSection(_ environment: any NSCollectionLayoutEnvironment,
-                                    spots: [NearYou.Spot]) -> NSCollectionLayoutSection {
-        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(
-            for: NearYouCell.width,
-            compatibleWith: environment.traitCollection,
-        )
-        let width = min(scaled, environment.container.effectiveContentSize.width - 64)
-        let height = NearYouCell.height(fitting: spots, width: width, traits: environment.traitCollection)
-        let size = NSCollectionLayoutSize(widthDimension: .absolute(width), heightDimension: .absolute(height))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
-        let section = NSCollectionLayoutSection(group: group)
-        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
-        section.interGroupSpacing = 10
-        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
-        let header = NSCollectionLayoutBoundarySupplementaryItem(
-            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
-            elementKind: UICollectionView.elementKindSectionHeader,
-            alignment: .top,
-        )
-        section.boundarySupplementaryItems = [header]
-        return section
-    }
-
-    /// Matches as cards in a row like Near You's, wider for the photo.
-    private static func matchesSection(_ environment: any NSCollectionLayoutEnvironment,
-                                       content: FromYourPhotosModel.Content) -> NSCollectionLayoutSection {
-        guard case .matches(let cards, _) = content else {
-            return railSection(environment, spots: [])
-        }
-        let traits = environment.traitCollection
-        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(for: LibraryMatchCell.width, compatibleWith: traits)
-        let width = min(scaled, environment.container.effectiveContentSize.width - 64)
-        let height = LibraryMatchCell.height(fitting: cards, width: width, traits: traits)
-        let size = NSCollectionLayoutSize(widthDimension: .absolute(width), heightDimension: .absolute(height))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
-        let section = NSCollectionLayoutSection(group: group)
-        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
-        section.interGroupSpacing = 10
-        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
-        section.boundarySupplementaryItems = [
-            NSCollectionLayoutBoundarySupplementaryItem(
-                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
-                elementKind: UICollectionView.elementKindSectionHeader,
-                alignment: .top,
-            )
-        ]
-        return section
-    }
-
-    private static func changedPhotoItems(from old: FromYourPhotosModel.Content,
-                                          to new: FromYourPhotosModel.Content) -> [Item] {
-        var changed = [Item]()
-        if case .matches(let oldCards, _) = old, case .matches(let newCards, _) = new {
-            changed += newCards
-                .filter { card in oldCards.first { $0.id == card.id }.map { $0 != card } ?? false }
-                .map { .libraryMatch($0.id) }
-        }
-        return changed
-    }
-
-    private static func addToSpot(_ spotID: SpotIndex.ID, assetID: String) {
-        Container.shared.spotEditOpener()?(spotID, libraryPhotoIDs: [assetID])
     }
 
     // MARK: Functions
@@ -385,53 +218,27 @@ public final class ContributeViewController: UIViewController {
         view.addSubview(collectionView)
     }
 
-    private func retry(_ id: YourSpot.ID) {
-        Task { [model] in
-            if await !model.retry(id) {
-                ToastView.showFailure(ContributeKitStrings.Contribute.YourSpots.retryFailed)
-            }
-        }
-    }
-
-    private func discard(_ id: YourSpot.ID) {
-        Task { [model] in
-            switch await model.discard(id) {
-            case .done:
-                break
-
-            case .alreadySending:
-                ToastView.showFailure(
-                    ContributeKitStrings.Contribute.YourSpots.DiscardFailed.title,
-                    subtitle: ContributeKitStrings.Contribute.YourSpots.DiscardFailed.sending,
-                )
-
-            case .failed:
-                ToastView.showFailure(ContributeKitStrings.Contribute.YourSpots.DiscardFailed.title)
-            }
-        }
-    }
-
     private func makeLayout() -> UICollectionViewLayout {
         let configuration = UICollectionViewCompositionalLayoutConfiguration()
         configuration.interSectionSpacing = Self.sectionSpacing
         return UICollectionViewCompositionalLayout(sectionProvider: { [weak self] sectionIndex, environment in
             let section = self?.dataSource?.sectionIdentifier(for: sectionIndex) ?? .yourSpots
-            if section == .nearYou, let spots = self?.nearYou.spots, !spots.isEmpty {
-                return Self.railSection(environment, spots: spots)
+            if let self, section == .photoMatches {
+                return Self.cardRow(size: cardSizes(for: environment).matches)
             }
-            if section == .photoMatches {
-                return Self.matchesSection(environment, content: self?.photosContent ?? .hidden)
+            if let self, section == .nearYou, !content.nearYouSpots.isEmpty {
+                return Self.cardRow(size: cardSizes(for: environment).nearYou)
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            configuration.headerMode = Self.headerless.contains(section) || self?.mode == .yourSpots
-                ? .none
-                : .supplementary
-            configuration.footerMode = section == .group(.inReview) && self?.typicalWait != nil ? .supplementary : .none
+            configuration.headerMode = Self.headerless.contains(section) ? .none : .supplementary
             configuration.headerTopPadding = 0
             configuration.showsSeparators = section == .ways
             configuration.backgroundColor = .systemBackground
             configuration.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
-                self?.discardAction(at: indexPath)
+                guard case .spot(let id) = self?.dataSource?.itemIdentifier(for: indexPath) else {
+                    return nil
+                }
+                return self?.spotRows.swipeActions(for: id)
             }
             let layoutSection = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
             layoutSection.contentInsets.top = 0
@@ -440,53 +247,74 @@ public final class ContributeViewController: UIViewController {
         }, configuration: configuration)
     }
 
-    private func discardAction(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        guard case .spot(let id) = dataSource?.itemIdentifier(for: indexPath),
-              let spot = spotsByID[id],
-              spot.isUnsent,
-              spot.badge != .sending else {
-            return nil
+    /// Cards widen with the text size and take the tallest one's measured height: a sideways row keeps estimates.
+    private static func cardRow(size card: CGSize) -> NSCollectionLayoutSection {
+        let size = NSCollectionLayoutSize(widthDimension: .absolute(card.width), heightDimension: .absolute(card.height))
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
+        let section = NSCollectionLayoutSection(group: group)
+        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
+        section.interGroupSpacing = cardSpacing
+        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+        section.boundarySupplementaryItems = [
+            NSCollectionLayoutBoundarySupplementaryItem(
+                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
+                elementKind: UICollectionView.elementKindSectionHeader,
+                alignment: .top,
+            )
+        ]
+        return section
+    }
+
+    /// Measured again only when the cards, the width or the text size change.
+    private func cardSizes(for environment: any NSCollectionLayoutEnvironment) -> CardSizes {
+        let traits = environment.traitCollection
+        let containerWidth = environment.container.effectiveContentSize.width
+        if let cardSizes, cardSizes.containerWidth == containerWidth, cardSizes.category == traits.preferredContentSizeCategory {
+            return cardSizes
         }
-        let discard = UIContextualAction(
-            style: .destructive,
-            title: ContributeKitStrings.Contribute.YourSpots.discard,
-        ) { [weak self] _, _, done in
-            self?.discard(id)
-            done(true)
-        }
-        return UISwipeActionsConfiguration(actions: [discard])
+        let metrics = UIFontMetrics(forTextStyle: .body)
+        let nearYouWidth = min(metrics.scaledValue(for: NearYouCell.width, compatibleWith: traits), containerWidth - 64)
+        let matchWidth = min(metrics.scaledValue(for: LibraryMatchCell.width, compatibleWith: traits), containerWidth - 64)
+        let sizes = CardSizes(
+            containerWidth: containerWidth,
+            category: traits.preferredContentSizeCategory,
+            nearYou: CGSize(
+                width: nearYouWidth,
+                height: NearYouCell.height(fitting: content.nearYouSpots, width: nearYouWidth, traits: traits),
+            ),
+            matches: CGSize(
+                width: matchWidth,
+                height: LibraryMatchCell.height(fitting: content.matchCards, width: matchWidth, traits: traits),
+            ),
+        )
+        cardSizes = sizes
+        return sizes
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {
-        let heroCell = UICollectionView.CellRegistration<ContributeHeroCell, Item> { [weak self] cell, _, _ in
-            guard let self else {
+        let heroCell = UICollectionView.CellRegistration<ContributeHeroCell, Item> { [weak self] cell, _, item in
+            guard case .hero(let hero) = self?.content.rows[item] else {
                 return
             }
             cell.hero.show(hero)
-            cell.hero.onAddSpot = { [weak self] in self?.startNewSpot() }
+            cell.hero.onAddSpot = { [weak self] in self?.spotRows.startNewSpot() }
         }
-        let spotCell = UICollectionView.CellRegistration<YourSpotCell, YourSpot.ID> { [weak self] cell, _, id in
-            guard let self, let spot = spotsByID[id] else {
-                return
-            }
-            cell.configure(with: spot, showsBadge: mode == .tab || YourSpotGroup.showsBadge(spot.badge))
-            cell.onRetry = { [weak self] in self?.retry(id) }
-            cell.onWayBack = { [weak self] action in self?.goBack(action) }
-        }
-        let nearYouCell = UICollectionView.CellRegistration<NearYouCell, SpotIndex.ID> { [weak self] cell, _, id in
-            guard let self, let spot = nearYou.spots.first(where: { $0.id == id }) else {
+        let spotCell = spotRows.registration
+        let nearYouCell = UICollectionView.CellRegistration<NearYouCell, Item> { [weak self] cell, _, item in
+            guard case .nearYou(let spot) = self?.content.rows[item] else {
                 return
             }
             cell.configure(with: spot)
-            cell.onAddPhotos = { Container.shared.spotEditOpener()?(id) }
+            cell.onAddPhotos = { [weak self] in self?.openSpotEdit?(spot.id) }
         }
-        let matchCell = UICollectionView.CellRegistration<LibraryMatchCell, LibraryMatch.ID> { [weak self] cell, _, id in
-            guard let self, case .matches(let cards, _) = photosContent, let card = cards.first(where: { $0.id == id }) else {
+        let matchCell = UICollectionView.CellRegistration<LibraryMatchCell, Item> { [weak self] cell, _, item in
+            guard case .libraryMatch(let card) = self?.content.rows[item] else {
                 return
             }
+            let id = card.id
             cell.configure(with: card)
             cell.onPreview = { [weak self] assetID in self?.preview(id, assetID: assetID) }
-            cell.onAdd = { assetID in Self.addToSpot(card.match.spotID, assetID: assetID) }
+            cell.onAdd = { [weak self] assetID in self?.openSpotEdit?(card.match.spotID, libraryPhotoIDs: [assetID]) }
             cell.onSkip = { [weak self] assetID in Task { await self?.photos.skip(id, assetID: assetID) } }
         }
         let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
@@ -497,21 +325,16 @@ public final class ContributeViewController: UIViewController {
             }
         }
         let wayCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
-            guard let self else {
-                return
-            }
             var content = UIListContentConfiguration.subtitleCell()
-            switch item {
-            case .reviewQueue:
+            switch self?.content.rows[item] {
+            case .reviewQueue(let title, let subtitle):
                 content.image = .symbolTile(
                     systemName: "checkmark.seal.fill",
                     color: .systemGreen,
                     traitCollection: cell.traitCollection,
                 )
-                content.text = model.isCurator
-                    ? ContributeKitStrings.Contribute.ReviewQueue.title
-                    : ContributeKitStrings.ReviewQueue.ownerTitle
-                content.secondaryText = reviewSubtitle
+                content.text = title
+                content.secondaryText = subtitle
 
             case .curatorApplications:
                 content.image = .symbolTile(
@@ -551,7 +374,7 @@ public final class ContributeViewController: UIViewController {
             let section = self?.dataSource?.sectionIdentifier(for: indexPath.section)
             // These headers sit inside their section's insets, already on the margin.
             let isInset = section == .ways || section == .photoMatches
-                || (section == .nearYou && self?.nearYou.spots.isEmpty == false)
+                || (section == .nearYou && self?.content.nearYouSpots.isEmpty == false)
             var content = UIListContentConfiguration.header()
             content.text =
                 switch section {
@@ -573,34 +396,24 @@ public final class ContributeViewController: UIViewController {
             header.contentConfiguration = content
             header.accessories = self?.headerAccessories(for: section) ?? []
         }
-        let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
-            elementKind: UICollectionView.elementKindSectionFooter
-        ) { [weak self] footer, _, _ in
-            var content = UIListContentConfiguration.footer()
-            content.text = self?.typicalWait
-            content.textProperties.font = .preferredFont(forTextStyle: .footnote)
-            content.textProperties.color = .secondaryLabel
-            content.axesPreservingSuperviewLayoutMargins = .horizontal
-            footer.contentConfiguration = content
-        }
-        let curatorCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
-            guard let content = self?.extras.curatorCard else {
+        let curatorCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, item in
+            guard case .curatorInvite(let content) = self?.content.rows[item] else {
                 return
             }
             let invite = cell.content { CuratorInviteView() }
             invite.configure(with: content)
             invite.onApply = { [weak self] in self?.applyToCurate() }
         }
-        let starterCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
-            guard let done = self?.extras.starterSteps else {
+        let starterCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, item in
+            guard case .starter(let done) = self?.content.rows[item] else {
                 return
             }
             let starter = cell.content { StarterView() }
             starter.configure(done: done)
             starter.onStep = { [weak self] step in self?.start(step) }
         }
-        let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
-            guard let here = self?.extras.atSpot else {
+        let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, item in
+            guard case .check(let here) = self?.content.rows[item] else {
                 return
             }
             let check = cell.content { SpotCheckView() }
@@ -616,13 +429,13 @@ public final class ContributeViewController: UIViewController {
             Item,
         >(collectionView: collectionView) { view, indexPath, item in
             switch item {
-            case .nearYou(let id): view.dequeueConfiguredReusableCell(using: nearYouCell, for: indexPath, item: id)
+            case .nearYou: view.dequeueConfiguredReusableCell(using: nearYouCell, for: indexPath, item: item)
 
-            case .libraryMatch(let id): view.dequeueConfiguredReusableCell(using: matchCell, for: indexPath, item: id)
+            case .libraryMatch: view.dequeueConfiguredReusableCell(using: matchCell, for: indexPath, item: item)
 
             case .photosNote: view.dequeueConfiguredReusableCell(using: noteCell, for: indexPath, item: item)
 
-            case .noNearYou: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
+            case .noNearYou, .noSpots: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
 
             case .hero: view.dequeueConfiguredReusableCell(using: heroCell, for: indexPath, item: item)
 
@@ -638,140 +451,43 @@ public final class ContributeViewController: UIViewController {
 
             case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
 
-            case .noSpots: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
-
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
             }
         }
-        dataSource.supplementaryViewProvider = { view, kind, indexPath in
-            kind == UICollectionView.elementKindSectionFooter
-                ? view.dequeueConfiguredReusableSupplementary(using: footer, for: indexPath)
-                : view.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
+        dataSource.supplementaryViewProvider = { view, _, indexPath in
+            view.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
         }
         return dataSource
     }
 
-    private func apply(extras: Extras,
-                       _ allSpots: [YourSpot],
-                       typicalWait: String?,
-                       nearYou: NearYou,
-                       hero: ContributeHeroView.Content,
-                       showsReviewQueue: Bool,
-                       reviewSubtitle: String,
-                       photos: FromYourPhotosModel.Content) {
-        let spots = mode == .tab ? Array(allSpots.prefix(Self.latestSpots)) : allSpots
-        let previous = spotsByID
-        let previousNearYou = self.nearYou
-        let heroChanged = hero != self.hero
-        let reviewChanged = reviewSubtitle != self.reviewSubtitle
-        let seeAllChanged = (allSpots.count > spots.count) != hasMoreSpots
-        let waitChanged = typicalWait != self.typicalWait
-        self.typicalWait = typicalWait
-        let previousPhotos = photosContent
-        photosContent = photos
-        spotsByID = Dictionary(spots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        self.nearYou = nearYou
-        hasMoreSpots = allSpots.count > spots.count
-        self.hero = hero
-        self.reviewSubtitle = reviewSubtitle
-        let previousExtras = self.extras
-        self.extras = extras
+    private func apply(_ content: ContributeContent) {
+        guard content != self.content || dataSource?.snapshot().numberOfItems == 0 else {
+            return
+        }
+        let old = self.content
+        self.content = content
+        if content.nearYouSpots != old.nearYouSpots || content.matchCards != old.matchCards {
+            cardSizes = nil
+        }
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
-        if mode == .tab {
-            if extras.atSpot != nil {
-                snapshot.appendSections([.check])
-                snapshot.appendItems([.check])
-            }
-            if nearYou.hasOrigin {
-                snapshot.appendSections([.nearYou])
-                snapshot.appendItems(nearYou.spots.isEmpty ? [.noNearYou] : nearYou.spots.map { .nearYou($0.id) })
-            }
-            snapshot.appendSections([.hero])
-            snapshot.appendItems([.hero])
-            if extras.starterSteps != nil {
-                snapshot.appendSections([.starter])
-                snapshot.appendItems([.starter])
-            }
-            appendPhotos(photos, to: &snapshot)
-            if extras.curatorCard != nil {
-                snapshot.appendSections([.curator])
-                snapshot.appendItems([.curatorInvite])
-            }
-            let ways = (showsReviewQueue ? [Item.reviewQueue] : []) + (extras.showsCuratorApplications
-                ? [.curatorApplications]
-                : [])
-            if !ways.isEmpty {
-                snapshot.appendSections([.ways])
-                snapshot.appendItems(ways)
-            }
+        for block in content.sections {
+            snapshot.appendSections([block.section])
+            snapshot.appendItems(block.items)
         }
-        let groupChanged: Bool
-        if mode == .yourSpots, !spots.isEmpty {
-            let (group, spots) = YourSpotGroup.shown(picked: pickedGroup, in: spots)
-            snapshot.appendSections([.group(group)])
-            snapshot.appendItems(spots.map { .spot($0.id) })
-            emptyGroup = spots.isEmpty ? group : nil
-            groupPalette.control.selectedSegmentIndex = YourSpotGroup.allCases.firstIndex(of: group) ?? UISegmentedControl
-                .noSegment
-            groupChanged = dataSource?.snapshot().sectionIdentifiers.contains(.group(group)) == false
-        } else {
-            emptyGroup = nil
-            groupChanged = false
-            snapshot.appendSections([.yourSpots])
-            snapshot.appendItems(spots.isEmpty ? [.noSpots] : spots.map { .spot($0.id) })
-        }
-        var changed = spots.filter { spot in previous[spot.id].map { $0 != spot } ?? false }.map { Item.spot($0.id) }
-        changed += nearYou.spots
-            .filter { spot in previousNearYou.spots.first { $0.id == spot.id }.map { $0 != spot } ?? false }
-            .map { Item.nearYou($0.id) }
-        if heroChanged {
-            changed.append(.hero)
-        }
-        if reviewChanged, showsReviewQueue {
-            changed.append(.reviewQueue)
-        }
-        if extras.curatorCard != previousExtras.curatorCard {
-            changed.append(.curatorInvite)
-        }
-        if extras.atSpot != previousExtras.atSpot {
-            changed.append(.check)
-        }
-        if extras.starterSteps != previousExtras.starterSteps {
-            changed.append(.starter)
-        }
-        changed += Self.changedPhotoItems(from: previousPhotos, to: photos)
-        let shown = Set(snapshot.itemIdentifiers)
-        snapshot.reconfigureItems(changed.filter(shown.contains))
+        snapshot.reconfigureItems(content.changedItems(since: old, shown: Set(snapshot.itemIdentifiers)))
         // The empty state lays Near You out as a list, whose header keeps the margins a rail's insets gave it.
-        let reloadsHeaders = nearYou.cityName != previousNearYou.cityName
-            || nearYou.spots.isEmpty != previousNearYou.spots.isEmpty
-            || seeAllChanged
-        if reloadsHeaders || waitChanged, let current = dataSource?.snapshot() {
+        if content.headersChanged(since: old), let current = dataSource?.snapshot() {
             let kept = Set(current.sectionIdentifiers).intersection(snapshot.sectionIdentifiers)
-            snapshot.reloadSections([Section.nearYou, .yourSpots, .group(.inReview)].filter(kept.contains))
+            snapshot.reloadSections([Section.nearYou, .yourSpots].filter(kept.contains))
         }
         let isFirstApply = dataSource?.snapshot().numberOfItems == 0
-        dataSource?.apply(snapshot, animatingDifferences: !isFirstApply && !groupChanged)
-        guard mode == .yourSpots else {
-            return
-        }
-        showGroupPalette(!spots.isEmpty)
-        if groupChanged, !isFirstApply {
-            collectionView.setContentOffset(CGPoint(x: 0, y: -collectionView.adjustedContentInset.top), animated: false)
-        }
-    }
-
-    private func showGroupPalette(_ shows: Bool) {
-        guard shows != (groupPalette.superview != nil) else {
-            return
-        }
-        navigationItem.setBottomPalette(shows ? groupPalette : nil, height: GroupPaletteView.height)
+        dataSource?.apply(snapshot, animatingDifferences: !isFirstApply)
     }
 
     private func headerAccessories(for section: Section?) -> [UICellAccessory] {
         switch section {
         case .nearYou:
-            guard let city = nearYou.cityName else {
+            guard let city = content.cityName else {
                 return []
             }
             return [.label(
@@ -779,7 +495,7 @@ public final class ContributeViewController: UIViewController {
                 options: .init(tintColor: .secondaryLabel, font: .preferredFont(forTextStyle: .subheadline)),
             )]
 
-        case .yourSpots where mode == .tab && hasMoreSpots:
+        case .yourSpots where content.hasMoreSpots:
             var configuration = UIButton.Configuration.plain()
             configuration.title = ContributeKitStrings.Contribute.YourSpots.seeAll
             configuration.contentInsets = .zero
@@ -796,24 +512,8 @@ public final class ContributeViewController: UIViewController {
         }
     }
 
-    private func appendPhotos(_ photos: FromYourPhotosModel.Content,
-                              to snapshot: inout NSDiffableDataSourceSnapshot<Section, Item>) {
-        switch photos {
-        case .hidden:
-            break
-
-        case .matches(let cards, let isLimited):
-            snapshot.appendSections([.photoMatches])
-            snapshot.appendItems(cards.map { .libraryMatch($0.id) })
-            if isLimited {
-                snapshot.appendSections([.photos])
-                snapshot.appendItems([.photosNote])
-            }
-        }
-    }
-
     private func showAllSpots() {
-        navigationController?.pushViewController(ContributeViewController(mode: .yourSpots), animated: true)
+        navigationController?.pushViewController(YourSpotsViewController(model: model), animated: true)
     }
 
     /// A first step: add a spot; add a photo to the nearest spot without one; check the spot you're at, or open the
@@ -821,35 +521,30 @@ public final class ContributeViewController: UIViewController {
     private func start(_ step: StarterView.Step) {
         switch step {
         case .addSpot:
-            startNewSpot()
+            spotRows.startNewSpot()
 
         case .addPhoto:
-            if let spot = nearYou.spots.first {
-                Container.shared.spotEditOpener()?(spot.id)
+            if let spot = content.nearYouSpots.first {
+                openSpotEdit?(spot.id)
             }
 
         case .check:
             if let path = dataSource?.indexPath(for: .check) {
                 collectionView.scrollToItem(at: path, at: .top, animated: true)
-            } else if let spot = nearYou.spots.min(by: { ($0.distanceMeters ?? .max) < ($1.distanceMeters ?? .max) }) {
+            } else if let spot = content.nearYouSpots.min(by: { ($0.distanceMeters ?? .max) < ($1.distanceMeters ?? .max) }) {
                 links.open(.spot(id: spot.id))
             }
         }
     }
 
-    private func startNewSpot() {
-        present(NewSpotSheetController(), animated: true)
-    }
-
     /// The match's photo large, growing out of its card and landing back on it; its answers are the card's, for the
     /// asset previewed even if the card has moved on to another.
     private func preview(_ id: LibraryMatch.ID, assetID: String) {
-        guard case .matches(let cards, _) = photosContent,
-              let card = cards.first(where: { $0.id == id && $0.match.assetID == assetID }) else {
+        guard case .libraryMatch(let card) = content.rows[.libraryMatch(id)], card.match.assetID == assetID else {
             return
         }
         let preview = LibraryMatchPreviewController(card: card, placeholder: matchPhotoView(id, assetID: assetID)?.image)
-        preview.onAdd = { Self.addToSpot(card.match.spotID, assetID: assetID) }
+        preview.onAdd = { [weak self] in self?.openSpotEdit?(card.match.spotID, libraryPhotoIDs: [assetID]) }
         preview.onSkip = { [weak self] in
             self?.dismiss(animated: true) {
                 Task { await self?.photos.skip(id, assetID: assetID) }
@@ -868,12 +563,16 @@ public final class ContributeViewController: UIViewController {
         return cell.photoSourceView
     }
 
-    /// The level as a trailing bar item once there's a summary. A change made while the tab is away waits for it to
-    /// come back, so a level-up is seen filling the ring.
+    /// What waited for the tab to be seen: a level change and a celebration.
+    private func showWhatWaited() {
+        showLevel(model.statsSummary)
+        celebrateIfNeeded()
+    }
+
+    /// The level as a trailing bar item once there's a summary. A change made while the tab is away or covered waits
+    /// for it to be seen, so a level-up is seen filling the ring.
     private func showLevel(_ summary: StatsSummary?) {
-        guard mode == .tab else {
-            return
-        }
+        let isOnScreen = viewIfLoaded?.window != nil
         guard let summary else {
             levelItem = nil
             navigationItem.setRightBarButton(nil, animated: isOnScreen)
@@ -886,7 +585,7 @@ public final class ContributeViewController: UIViewController {
             navigationItem.setRightBarButton(UIBarButtonItem(customView: item), animated: isOnScreen)
             return
         }
-        if isOnScreen {
+        if isUnobstructed {
             levelItem.show(summary.level, animated: true)
         }
     }
@@ -898,19 +597,8 @@ public final class ContributeViewController: UIViewController {
         present(LevelCardController(summary: summary, weeks: model.weekDots, from: item), animated: true)
     }
 
-    private func showTimeline(of spot: YourSpot) {
-        let sheet = OptionSheetViewController(
-            title: spot.title,
-            message: nil,
-            content: ReviewTimelineView(isEdit: spot.isEdit, stage: .withReviewers, typicalWait: typicalWait),
-            tint: nil,
-            confirmTitle: ContributeKitStrings.ReviewTimeline.close,
-        ) { }
-        present(sheet, animated: true)
-    }
-
     private func applyToCurate() {
-        guard case .invite(let city) = extras.curatorCard else {
+        guard case .curatorInvite(.invite(let city)) = content.rows[.curatorInvite] else {
             return
         }
         let editor = SheetTextEditorView(
@@ -947,50 +635,47 @@ public final class ContributeViewController: UIViewController {
         }
     }
 
-    /// Compares the latest stats and history with what was announced, once the tab is on screen: one notice for
-    /// whatever landed together, and the confetti once a foreground session for the moments that earn it.
+    /// One notice for whatever landed together, and the confetti once a foreground session for the moments that earn
+    /// it. Shown only once the tab is seen; until then the model keeps it.
     private func celebrateIfNeeded() {
-        guard mode == .tab, isOnScreen, celebration == .idle, let input = model.celebrationInput, input != lastCelebrated else {
+        guard celebrating == nil else {
             return
         }
-        celebration = .evaluating
-        lastCelebrated = input
-        Task { [weak self, model] in
-            let found = await model.celebrate(input)
+        celebrating = Task { [weak self] in
+            guard let found = await self?.model.nextCelebration() else {
+                self?.celebrating = nil
+                return
+            }
             guard let self else {
                 return
             }
-            celebration = .idle
-            if let found {
-                announce(found)
+            celebrating = nil
+            guard canPresent else {
+                return
             }
-            if model.celebrationInput != input {
-                celebrateIfNeeded()
-            }
+            announce(found.celebration, bursts: found.bursts)
+            celebrateIfNeeded()
         }
     }
 
-    private func announce(_ celebration: Celebration) {
+    private func announce(_ celebration: Celebration, bursts: Bool) {
+        model.celebrationDelivered(celebration)
         let counts = model.onTheMap
         let notice = celebration.notice(spotsOnMap: counts.spots, photosOnMap: counts.photos)
         Task { await ToastView().show(
             .icon(predefinedIcon: .success, title: notice.title, subtitle: notice.line),
             for: .seconds(5),
         ) }
-        guard celebration.moments.first?.isConfetti == true, !hasBurstConfetti else {
+        guard bursts else {
             UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
             return
         }
-        hasBurstConfetti = true
         let level = levelItem.flatMap { $0.window == nil ? nil : $0 }
-        ConfettiView.burst(from: level ?? navigationController?.navigationBar ?? view)
-    }
-
-    private func goBack(_ action: YourSpot.WayBack.Action) {
-        switch action {
-        case .newSpot: startNewSpot()
-        case .suggestEdit(let spotID): Container.shared.spotEditOpener()?(spotID)
-        case .addPhotos(let spots): spots.first.map { Container.shared.spotEditOpener()?($0.id) }
+        let source = level ?? navigationController?.navigationBar ?? view
+        ConfettiView.burst(from: source)
+        // Until `burst` says whether it drew: without a window it can't.
+        if source.window != nil {
+            model.confettiBurst()
         }
     }
 }
@@ -1001,7 +686,7 @@ extension ContributeViewController: UICollectionViewDelegate {
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource?.itemIdentifier(for: indexPath) {
         case .nearYou, .reviewQueue, .curatorApplications: true
-        case .spot(let id): spotsByID[id].map { $0.spotID != nil || $0.badge == .pending } ?? false
+        case .spot(let id): spotRows.shouldSelect(id)
         default: false
         }
     }
@@ -1023,14 +708,7 @@ extension ContributeViewController: UICollectionViewDelegate {
             navigationController?.pushViewController(CuratorApplicationsViewController(), animated: true)
 
         case .spot(let id):
-            guard let spot = spotsByID[id] else {
-                break
-            }
-            if let spotID = spot.spotID {
-                links.open(.spot(id: spotID))
-            } else if spot.badge == .pending {
-                showTimeline(of: spot)
-            }
+            spotRows.select(id)
 
         default:
             break
@@ -1038,31 +716,17 @@ extension ContributeViewController: UICollectionViewDelegate {
     }
 }
 
-// MARK: - GroupPaletteView
+// MARK: - DismissalSentinel
 
-/// Your Spots' group control as the navigation bar's palette: on the page's margins, 8 pt clear of the list, a 40 pt
-/// strip with 15 pt titles like a chat list's folder tabs. It lays the control out itself, since in a bar the control
-/// asks for its own height.
-private final class GroupPaletteView: UIView {
+/// Rides in a presented controller's view and reports when that view leaves the window: the presentation closed.
+private final class DismissalSentinel: UIView {
+    private var onLeave: (() -> Void)?
 
-    // MARK: Static Properties
-
-    static let height = controlHeight + bottomInset
-
-    private static let controlHeight: CGFloat = 40
-    private static let bottomInset: CGFloat = 8
-
-    // MARK: Properties
-
-    let control: UISegmentedControl
-
-    // MARK: Lifecycle
-
-    init(actions: [UIAction]) {
-        control = UISegmentedControl(frame: .zero, actions: actions)
+    init(onLeave: @escaping () -> Void) {
+        self.onLeave = onLeave
         super.init(frame: .zero)
-        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 15, weight: .medium)], for: .normal)
-        addSubview(control)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
     }
 
     @available(*, unavailable)
@@ -1070,14 +734,14 @@ private final class GroupPaletteView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
-    // MARK: Overrides
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-
-        control.pin
-            .top()
-            .horizontally(16)
-            .height(Self.controlHeight)
+        guard window == nil, let onLeave else {
+            return
+        }
+        self.onLeave = nil
+        // A turn later: the presenter clears `presentedViewController` once the dismissal finishes.
+        Task { @MainActor in onLeave() }
     }
 }
