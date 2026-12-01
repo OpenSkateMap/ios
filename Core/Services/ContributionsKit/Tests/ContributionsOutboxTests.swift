@@ -421,6 +421,26 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `an edit whose alongside write fails leaves no entry, photo row or file`() async throws {
+        struct Refused: Error { }
+        let edit = SpotEditSuggestion(
+            spotID: "spot-9",
+            proposed: spot(photos: 0),
+            changedDetails: [],
+            photoEdit: SpotEditSuggestion.PhotoEdit(order: photos(2).map { .added($0) }, base: []),
+        )
+
+        await #expect(throws: Refused.self) {
+            try await outbox.add(edit) { _ in throw Refused() }
+        }
+
+        expectNoDifference(try entries(), [])
+        let photoRows = try await database.read { db in try DraftPhoto.fetchCount(db) }
+        expectNoDifference(photoRows, 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: files.directory.path(percentEncoded: false)).isEmpty)
+    }
+
+    @Test
     func `an edit's new photo sends its clip with it`() async throws {
         let edit = SpotEditSuggestion(
             spotID: "spot-9",
@@ -529,6 +549,8 @@ struct ContributionsOutboxTests {
         expectNoDifference(try history().map(\.status), [.approved])
         let requested = await server.historyRequestCount - before
         expectNoDifference(requested, 2)
+        let mostAtOnce = await server.mostHistoryInFlight
+        expectNoDifference(mostAtOnce, 1)
     }
 
     @Test

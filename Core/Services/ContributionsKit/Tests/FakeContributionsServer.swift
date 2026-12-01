@@ -70,6 +70,10 @@ actor FakeContributionsServer {
     private(set) var videoSaves = [String: Int]()
 
     private(set) var historyRequestCount = 0
+    /// The most history requests ever out at once.
+    private(set) var mostHistoryInFlight = 0
+
+    private var historyInFlight = 0
 
     private var storedPhotos = Set<String>()
     private var losesNextAnswer = false
@@ -272,6 +276,9 @@ actor FakeContributionsServer {
     private func history() async throws -> [MySubmission] {
         try checkReachable()
         historyRequestCount += 1
+        historyInFlight += 1
+        mostHistoryInFlight = max(mostHistoryInFlight, historyInFlight)
+        defer { historyInFlight -= 1 }
         let answer = submissions.values.sorted { $0.createdAt > $1.createdAt }
         if holdsHistory {
             holdsHistory = false
