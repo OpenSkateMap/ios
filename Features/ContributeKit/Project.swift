@@ -25,11 +25,7 @@ let project = moduleProject(
     buildableFolders: ["Sources", "Resources"],
     hasTests: true,
     testDependencies: [
-        .project(target: "CollectionsKit", path: "../../Core/Services/CollectionsKit"),
-        .project(target: "ContributionsKit", path: "../../Core/Services/ContributionsKit"),
-        .project(target: "PhotoUploadKit", path: "../../Core/Services/PhotoUploadKit"),
         .project(target: "SpotsKit", path: "../../Core/Services/SpotsKit"),
-        .project(target: "ImageKit", path: "../../Core/Services/ImageKit"),
         .external(name: "CustomDump"),
         .external(name: "SnapshotTesting"),
     ],

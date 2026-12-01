@@ -16,8 +16,6 @@ let project = moduleProject(
     buildableFolders: ["Sources", "Resources"],
     hasTests: true,
     testDependencies: [
-        .project(target: "PhotoUploadKit", path: "../PhotoUploadKit"),
-        .project(target: "LocationKit", path: "../LocationKit"),
         .external(name: "CustomDump"),
         .external(name: "HTTPTypes"),
     ],
