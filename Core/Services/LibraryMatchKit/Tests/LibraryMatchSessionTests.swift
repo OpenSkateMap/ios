@@ -10,20 +10,21 @@ import Testing
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct LibraryMatchSessionTests {
+final class LibraryMatchSessionTests {
 
     // MARK: Properties
 
     private let photos = FakePhotoLibrary()
     private let database: any DatabaseWriter
     private let engine: LibraryMatchEngine
-    // swiftlint:disable:next force_unwrapping - a fresh UUID suite name is always valid
-    private let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    private let suiteName = UUID().uuidString
+    private let defaults: UserDefaults
     private let session: LibraryMatchSession
 
     // MARK: Lifecycle
 
     init() throws {
+        defaults = try #require(UserDefaults(suiteName: suiteName))
         database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches])
         engine = LibraryMatchEngine(
             database: database,
@@ -32,7 +33,7 @@ struct LibraryMatchSessionTests {
             now: { LibraryMatcherTests.now },
             calendar: LibraryMatcherTests.london,
         )
-        session = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults)
+        session = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults) { "skater" }
         try database.write { db in
             let spot = LibraryMatcherTests.undercroft
             try SpotIndex.insert {
@@ -50,6 +51,10 @@ struct LibraryMatchSessionTests {
             .execute(db)
         }
         photos.add(LibraryMatcherTests.asset("trick", takenAt: LibraryMatcherTests.now.addingTimeInterval(-86400)))
+    }
+
+    isolated deinit {
+        defaults.removePersistentDomain(forName: suiteName)
     }
 
     // MARK: Functions
@@ -129,7 +134,7 @@ struct LibraryMatchSessionTests {
     }
 
     @Test
-    func `a scan the account's end cancels leaves the phase to the next refresh`() async {
+    func `a scan the account's end cancels leaves the phase to the next refresh`() async throws {
         photos.setAccess(.full)
         photos.holdNextRead()
         async let scanned: Void = session.refresh()
@@ -137,7 +142,7 @@ struct LibraryMatchSessionTests {
             break
         }
 
-        await engine.reset()
+        try await engine.reset()
         await scanned
 
         expectNoDifference(session.phase, .unknown)
@@ -168,7 +173,7 @@ struct LibraryMatchSessionTests {
         expectNoDifference(session.phase, .off)
         expectNoDifference(try matchCount(), 0)
         expectNoDifference(photos.reads, ["all"])
-        let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults)
+        let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults) { "skater" }
         await relaunched.refresh()
         expectNoDifference(relaunched.isEnabled, false)
         expectNoDifference(relaunched.phase, .off)
@@ -200,6 +205,78 @@ struct LibraryMatchSessionTests {
 
         expectNoDifference(session.phase, .ready)
         expectNoDifference(try matchCount(), 1)
+    }
+
+    @Test
+    func `before Contribute was visited, resolving access shows Find My Shots without asking or scanning`() async {
+        await session.resolveAccess()
+
+        expectNoDifference(session.access, .notDetermined)
+        expectNoDifference(session.phase, .notAsked)
+        expectNoDifference(photos.prompts, 0)
+        expectNoDifference(photos.reads, [])
+    }
+
+    @Test
+    func `access given elsewhere resolves without a scan`() async {
+        photos.setAccess(.full)
+
+        await session.resolveAccess()
+
+        expectNoDifference(session.access, .full)
+        expectNoDifference(session.phase, .unknown)
+        expectNoDifference(photos.reads, [])
+    }
+
+    @Test
+    func `access taken away while it's on needs attention`() async {
+        photos.setAccess(.denied)
+
+        await session.refresh()
+
+        expectNoDifference(session.lostAccess, true)
+        await session.setEnabled(false)
+        expectNoDifference(session.lostAccess, false)
+    }
+
+    @Test
+    func `narrowed to limited access, it ends limited on what's still shared`() async throws {
+        photos.setAccess(.full)
+        await session.refresh()
+
+        photos.setAccess(.limited)
+        photos.share([])
+        await session.refresh()
+
+        expectNoDifference(session.phase, .limited)
+        expectNoDifference(try matchCount(), 0)
+    }
+
+    @Test
+    func `turned off while clearing fails, it stays off and clears at the next launch`() async throws {
+        photos.setAccess(.full)
+        await session.refresh()
+        try await database.write { db in
+            try #sql(
+                """
+                CREATE TRIGGER "keep" BEFORE DELETE ON "library_match"
+                BEGIN SELECT RAISE(ABORT, 'kept'); END
+                """
+            )
+            .execute(db)
+        }
+
+        await session.setEnabled(false)
+        await session.setEnabled(true)
+
+        expectNoDifference(session.isEnabled, false)
+        expectNoDifference(try matchCount(), 1)
+        try await database.write { db in try #sql(#"DROP TRIGGER "keep""#).execute(db) }
+        let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults) { "skater" }
+        await relaunched.setEnabled(true)
+        expectNoDifference(relaunched.isEnabled, true)
+        // Cleared with the last scan's cursor, so the library is read whole again.
+        expectNoDifference(photos.reads, ["all", "all"])
     }
 
     private func matchCount() throws -> Int {

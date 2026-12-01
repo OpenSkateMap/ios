@@ -8,7 +8,8 @@ import UIKit
 // MARK: - LibraryMatchEngine
 
 /// Scans the photo library for shots taken at spots, off the main actor, and is the only writer of the match tables.
-/// One scan at a time: a new one replaces the one under way; `reset()` cancels and clears for an ended account.
+/// Every read and write names the account; one scan at a time: a new one waits for the one it replaces to stop, and
+/// `reset()` cancels and clears for an ended account.
 public actor LibraryMatchEngine {
 
     // MARK: Types
@@ -20,6 +21,12 @@ public actor LibraryMatchEngine {
         case failed
     }
 
+    /// A spot's photos as stored, read in one snapshot: whole when its details are as new as the index, or it has none.
+    struct Gallery: Equatable, Sendable {
+        var keys: [String]
+        var isWhole: Bool
+    }
+
     /// What a look at some candidates found: their matches, and the prints made on the way, kept with them.
     private struct Evaluation {
         var matches = [LibraryMatch]()
@@ -28,17 +35,27 @@ public actor LibraryMatchEngine {
 
     /// The photos of the spots a scan looks at, and the prints of those that could be loaded.
     private struct SpotPhotos {
-        var keys = [String: [String]]()
+        var galleries = [String: Gallery]()
         var prints = [String: FeaturePrint]()
         var made = [LibraryFeaturePrint]()
 
-        func prints(of spotID: String) -> [FeaturePrint] {
-            keys[spotID, default: []].compactMap { prints[$0] }
+        /// Nil while the gallery can't be compared whole: nothing is dropped against part of it.
+        func prints(of spotID: String) -> [FeaturePrint]? {
+            guard let gallery = galleries[spotID] else {
+                return []
+            }
+            let found = gallery.keys.compactMap { prints[$0] }
+            return gallery.isWhole && found.count == gallery.keys.count ? found : nil
         }
 
-        /// Only the keys compared: one that couldn't be loaded leaves the digest different, so it's tried again.
         func digest(of spotID: String) -> String {
-            LibraryMatcher.photosDigest(keys[spotID, default: []].filter { prints[$0] != nil })
+            prints(of: spotID) == nil
+                ? LibraryMatch.unchecked
+                : LibraryMatcher.photosDigest(galleries[spotID]?.keys ?? [])
+        }
+
+        func isStale(_ match: LibraryMatch) -> Bool {
+            match.spotPhotos == LibraryMatch.unchecked || match.spotPhotos != digest(of: match.spotID)
         }
 
         mutating func add(_ print: FeaturePrint?, for key: String) {
@@ -46,8 +63,19 @@ public actor LibraryMatchEngine {
                 return
             }
             prints[key] = print
-            made.append(LibraryFeaturePrint(id: LibraryFeaturePrint.id(photoKey: key), vector: print.data))
+            made.append(LibraryFeaturePrint(kind: .spotPhoto, key: key, vector: print.data))
         }
+    }
+
+    /// What one scan writes, in one transaction with the cursor it read up to.
+    private struct Result {
+        let account: String
+        let changes: LibraryChanges
+        /// The spot and day groups looked at again; nil when the whole library was read.
+        let affected: Set<LibraryMatch.ID>?
+        let found: Evaluation
+        let spotPrints: [LibraryFeaturePrint]
+        let scan: LibraryScan
     }
 
     // MARK: Static Properties
@@ -69,6 +97,8 @@ public actor LibraryMatchEngine {
     /// Moves on every `reset()`: a scan that began before it writes nothing.
     private var generation = 0
     private var running: Task<Outcome, Never>?
+    /// A scan waits for it: what a reset deletes is never written again by a scan that started after it.
+    private var resetting: Task<Void, any Error>?
 
     // MARK: Lifecycle
 
@@ -90,36 +120,63 @@ public actor LibraryMatchEngine {
 
     // MARK: Static Functions
 
-    /// The photo keys of the spots with waiting matches: the stored details' photos and the index's cover.
-    static func photoKeys(ofSpots spotIDs: [String], _ db: Database) throws -> [String: [String]] {
-        var keys = [String: Set<String>]()
-        let photos = try SpotPhoto.where { $0.spotID.in(spotIDs) }.select { ($0.spotID, $0.key) }.fetchAll(db)
-        for (spotID, key) in photos {
-            keys[spotID, default: []].insert(key)
+    /// One read, so a spot's index version, photo count and stored photos agree: a spot with no photos has none whatever
+    /// details are left, and details older than the index aren't its gallery yet.
+    static func galleries(ofSpots spotIDs: [String], _ db: Database) throws -> [String: Gallery] {
+        let index = try SpotIndex.where { $0.id.in(spotIDs) }
+            .select { ($0.id, $0.version, $0.photoCount, $0.coverKey) }
+            .fetchAll(db)
+        let details = try Dictionary(
+            SpotDetail.where { $0.id.in(spotIDs) }.select { ($0.id, $0.version) }.fetchAll(db),
+            uniquingKeysWith: { first, _ in first },
+        )
+        var photos = [String: Set<String>]()
+        let stored = try SpotPhoto.where { $0.spotID.in(spotIDs) }.select { ($0.spotID, $0.key) }.fetchAll(db)
+        for (spotID, key) in stored {
+            photos[spotID, default: []].insert(key)
         }
-        let covers = try SpotIndex.where { $0.id.in(spotIDs) }.select { ($0.id, $0.coverKey) }.fetchAll(db)
-        for (spotID, cover) in covers {
-            if let cover {
-                keys[spotID, default: []].insert(cover)
+        var galleries = [String: Gallery]()
+        for (id, version, photoCount, cover) in index {
+            guard photoCount > 0 else {
+                galleries[id] = Gallery(keys: [], isWhole: true)
+                continue
             }
+            let keys = photos[id, default: []].union(cover.map { [$0] } ?? [])
+            galleries[id] = Gallery(keys: keys.sorted(), isWhole: (details[id] ?? -1) >= version)
         }
-        return keys.mapValues { $0.sorted() }
+        return galleries
     }
 
-    private static func waitingSpotPhotos(_ db: Database) throws -> [String: [String]] {
-        let spotIDs = try LibraryMatch.where { $0.state.eq(LibraryMatchState.new) }.select(\.spotID).fetchAll(db)
-        return try photoKeys(ofSpots: Array(Set(spotIDs)), db)
+    private static func waitingGalleries(of account: String, _ db: Database) throws -> [String: Gallery] {
+        let spotIDs = try LibraryMatch.where { $0.account.eq(account) && $0.state.eq(LibraryMatchState.new) }
+            .select(\.spotID)
+            .fetchAll(db)
+        return try galleries(ofSpots: Array(Set(spotIDs)), db)
     }
 
     // MARK: Functions
 
-    /// Looks at what changed since the last scan (everything when access, or the spots, changed since), then at the
-    /// waiting matches whose spot's photos changed since they were checked; `onProgress` hears the share of candidate
-    /// photos looked at so far, from 0 to 1.
-    public func scan(isLimited: Bool, onProgress: @escaping @Sendable (Double) -> Void = { _ in }) async -> Outcome {
-        running?.cancel()
+    /// Looks at what changed since the account's last scan (everything when the account, access or the spots changed
+    /// since), with every spot and day it touches and every waiting match whose spot's photos changed looked at again
+    /// whole. With limited access, waiting matches the person no longer shares go first. `onProgress` hears 0 once that's
+    /// done, then the share of candidate photos looked at, up to 1.
+    public func scan(account: String,
+                     isLimited: Bool,
+                     onProgress: @escaping @Sendable (Double) -> Void = { _ in }) async -> Outcome {
+        while let resetting {
+            _ = try? await resetting.value
+            if self.resetting == resetting {
+                self.resetting = nil
+            }
+        }
+        let replaced = running
+        replaced?.cancel()
         let task = Task { [generation] in
-            await self.pass(isLimited: isLimited, generation: generation, onProgress: onProgress)
+            _ = await replaced?.value
+            guard !Task.isCancelled else {
+                return Outcome.cancelled
+            }
+            return await self.pass(account: account, isLimited: isLimited, generation: generation, onProgress: onProgress)
         }
         running = task
         let outcome = await withTaskCancellationHandler {
@@ -133,47 +190,72 @@ public actor LibraryMatchEngine {
         return outcome
     }
 
-    public func reset() async {
+    /// Cancels the scan, then clears every row, whichever account it's for; throws when they couldn't be deleted.
+    public func reset() async throws {
         generation += 1
         let scan = running
-        scan?.cancel()
-        _ = await scan?.value
-        do {
+        running = nil
+        let task = Task { [database] in
+            scan?.cancel()
+            _ = await scan?.value
             try await database.write { db in
                 try LibraryMatch.delete().execute(db)
                 try LibraryScan.delete().execute(db)
                 try LibraryFeaturePrint.delete().execute(db)
             }
+        }
+        resetting = task
+        defer {
+            if resetting == task {
+                resetting = nil
+            }
+        }
+        do {
+            try await task.value
         } catch {
             Self.logger.error("Clearing library matches failed: \(String(describing: type(of: error)), privacy: .public)")
+            throw error
         }
     }
 
-    public func setState(_ state: LibraryMatchState, ofMatch id: LibraryMatch.ID) async {
-        await write { db in
-            try LibraryMatch.find(id).update { $0.state = #bind(state) }.execute(db)
+    public func setState(_ state: LibraryMatchState, ofMatch id: LibraryMatch.ID, account: String) async {
+        do {
+            try await database.write { db in
+                try LibraryMatch.where { $0.id.eq(id) && $0.account.eq(account) }
+                    .update { $0.state = #bind(state) }
+                    .execute(db)
+            }
+        } catch {
+            Self.logger.error("A library match change failed: \(String(describing: type(of: error)), privacy: .public)")
         }
     }
 
-    /// The photos went out with an edit: their matches leave the tab for good.
-    public func markUsed(assetIDs: [String]) async {
-        guard !assetIDs.isEmpty else {
-            return
-        }
-        await write { db in
-            try LibraryMatch.where { $0.assetID.in(assetIDs) }.update { $0.state = #bind(LibraryMatchState.used) }.execute(db)
+    /// The account's matches of these photos, whatever their state.
+    public func matches(assetIDs: [String], account: String) async -> [LibraryMatch] {
+        do {
+            return try await database.read { db in
+                try LibraryMatch.where { $0.account.eq(account) && $0.assetID.in(assetIDs) }.fetchAll(db)
+            }
+        } catch {
+            Self.logger.error("Library matches couldn't be read: \(String(describing: type(of: error)), privacy: .public)")
+            return []
         }
     }
 
-    /// Yields the photos of the spots with waiting matches as first read, then each time they change (a sync, details
-    /// fetched).
-    public nonisolated func spotPhotoChanges() -> AsyncStream<Void> {
-        let observation = ValueObservation.tracking { db in try Self.waitingSpotPhotos(db) }.removeDuplicates()
+    /// Yields once they're first read, then each time the photos of a spot with one of the account's waiting matches
+    /// change (a sync, details fetched); not when the matches themselves do, which the scans write.
+    public nonisolated func spotPhotoChanges(account: String) -> AsyncStream<Void> {
+        let observation = ValueObservation.tracking { db in try Self.waitingGalleries(of: account, db) }.removeDuplicates()
         return AsyncStream { [database] continuation in
             let watching = Task {
                 do {
-                    for try await _ in observation.values(in: database) {
-                        continuation.yield()
+                    var previous: [String: Gallery]?
+                    for try await galleries in observation.values(in: database) {
+                        defer { previous = galleries }
+                        if galleries.contains(where: { id, gallery in previous?[id].map { $0 != gallery } ?? false })
+                            || previous == nil {
+                            continuation.yield()
+                        }
                     }
                 } catch {
                     Self.logger
@@ -186,8 +268,15 @@ public actor LibraryMatchEngine {
     }
 
     @concurrent
-    private nonisolated func pass(isLimited: Bool, generation: Int, onProgress: @Sendable (Double) -> Void) async -> Outcome {
+    private nonisolated func pass(account: String,
+                                  isLimited: Bool,
+                                  generation: Int,
+                                  onProgress: @Sendable (Double) -> Void) async -> Outcome {
         do {
+            if isLimited {
+                try await keepShared(account: account, generation: generation)
+            }
+            onProgress(0)
             let (last, spots) = try await database.read { db in
                 let last = try LibraryScan.find(LibraryScan.rowID).fetchOne(db)
                 let spots = try SpotIndex
@@ -198,21 +287,57 @@ public actor LibraryMatchEngine {
                 return (last, spots)
             }
             let digest = LibraryMatcher.digest(of: spots)
-            let since = last.flatMap { $0.isLimited == isLimited && $0.spotsDigest == digest ? $0.changeToken : nil }
+            let since = last.flatMap {
+                $0.account == account && $0.isLimited == isLimited && $0.spotsDigest == digest ? $0.changeToken : nil
+            }
             let changes = await library.changes(since)
             try Task.checkCancellation()
-            try await forgetPrints(of: changes)
             let locator = LibraryMatcher.Locator(spots)
-            let candidates = LibraryMatcher.candidates(among: changes.assets, near: locator, calendar: calendar)
-            let waiting = try await database.read { db in
-                try LibraryMatch.where { $0.state.eq(LibraryMatchState.new) }.fetchAll(db)
+            let (stored, decided) = try await database.read { db in
+                let rows = try LibraryMatch.where { $0.account.eq(account) }.fetchAll(db)
+                return (rows, Set(rows.filter { $0.state != .new }.map(\.id)))
             }
-            let spotPhotos = try await photos(ofSpots: Set(candidates.map(\.spot.id) + waiting.map(\.spotID)))
-            onProgress(0)
-            let found = try await evaluate(candidates, against: spotPhotos) { onProgress($0) }
-            let scan = LibraryScan(changeToken: changes.token, isLimited: isLimited, spotsDigest: digest, scannedAt: now())
-            try await save(found, spotPhotos: spotPhotos.made, from: changes, scan: scan, generation: generation)
-            try await recheck(waitingAfter: changes, against: spotPhotos, locator: locator, generation: generation)
+            let waiting = stored.filter { $0.state == .new }
+            let changed = Set(changes.assets.map(\.id)).union(changes.deletedIDs)
+            let delta = LibraryMatcher.candidates(among: changes.assets, near: locator, calendar: calendar)
+            let spotPhotos = try await photos(ofSpots: Set(delta.map(\.spot.id) + waiting.map(\.spotID)))
+            let affected: Set<LibraryMatch.ID>?
+            let candidates: [LibraryMatcher.Candidate]
+            if changes.isComplete {
+                affected = nil
+                candidates = delta
+            } else {
+                let pairs = Set(delta.map { LibraryMatch.id(spotID: $0.spot.id, day: $0.day) })
+                    .union(stored.filter { changed.contains($0.assetID) }.map(\.id))
+                    .union(waiting.filter(spotPhotos.isStale).map(\.id))
+                affected = pairs
+                candidates = try await wholeGroups(pairs, from: stored + delta.map(\.asLooseMatch), near: locator)
+            }
+            let found = try await evaluate(
+                candidates.filter { !decided.contains(LibraryMatch.id(spotID: $0.spot.id, day: $0.day)) },
+                account: account,
+                against: spotPhotos,
+                reprinting: changes.isComplete ? nil : changed,
+                onProgress: onProgress,
+            )
+            let scan = LibraryScan(
+                account: account,
+                changeToken: changes.token,
+                isLimited: isLimited,
+                spotsDigest: digest,
+                scannedAt: now(),
+            )
+            try await save(
+                Result(
+                    account: account,
+                    changes: changes,
+                    affected: affected,
+                    found: found,
+                    spotPrints: spotPhotos.made,
+                    scan: scan,
+                ),
+                generation: generation,
+            )
             return .scanned
         } catch is CancellationError {
             return .cancelled
@@ -222,19 +347,51 @@ public actor LibraryMatchEngine {
         }
     }
 
-    /// A photo read again may have been edited; one deleted is gone. A complete read can't say which, so it forgets all.
-    private nonisolated func forgetPrints(of changes: LibraryChanges) async throws {
-        let ids = (changes.assets.map(\.id) + changes.deletedIDs).map(LibraryFeaturePrint.id(assetID:))
-        try await database.write { db in
-            if changes.isComplete {
-                try LibraryFeaturePrint.where { $0.id.like("asset:%") }.delete().execute(db)
-            } else if !ids.isEmpty {
-                try LibraryFeaturePrint.where { $0.id.in(ids) }.delete().execute(db)
+    /// Every photo of those spots and days, changed or not, so each group's best is chosen from all of them again; each
+    /// day is read once.
+    private nonisolated func wholeGroups(_ pairs: Set<LibraryMatch.ID>,
+                                         from known: [LibraryMatch],
+                                         near locator: LibraryMatcher.Locator) async throws -> [LibraryMatcher.Candidate] {
+        var days = [String: Date]()
+        for match in known where pairs.contains(match.id) {
+            days[match.day] = match.takenAt
+        }
+        var found = [LibraryMatcher.Candidate]()
+        for (_, takenAt) in days.sorted(by: { $0.key < $1.key }) {
+            try Task.checkCancellation()
+            guard let day = calendar.dateInterval(of: .day, for: takenAt) else {
+                continue
             }
+            found += LibraryMatcher.candidates(among: await library.assets(day.start, day.end), near: locator, calendar: calendar)
+                .filter { pairs.contains(LibraryMatch.id(spotID: $0.spot.id, day: $0.day)) }
+        }
+        return found
+    }
+
+    /// With limited access: the waiting matches whose photo the person no longer shares go, and the next read is whole,
+    /// so one shared again comes back.
+    private func keepShared(account: String, generation: Int) async throws {
+        let assetIDs = try await database.read { db in
+            try LibraryMatch.where { $0.account.eq(account) && $0.state.eq(LibraryMatchState.new) }.select(\.assetID).fetchAll(db)
+        }
+        let unshared = Set(assetIDs).subtracting(await library.readable(assetIDs))
+        guard !unshared.isEmpty else {
+            return
+        }
+        try Task.checkCancellation()
+        guard generation == self.generation else {
+            throw CancellationError()
+        }
+        try await database.write { db in
+            try LibraryMatch
+                .where { $0.account.eq(account) && $0.state.eq(LibraryMatchState.new) && $0.assetID.in(Array(unshared)) }
+                .delete()
+                .execute(db)
+            try LibraryScan.delete().execute(db)
         }
     }
 
-    /// Their photo keys, after asking for the details of spots whose stored photos are missing or older than the index;
+    /// Their galleries, after asking for the details of spots whose stored photos are missing or older than the index;
     /// each photo printed once and kept (downloaded through the image pipeline, at most a few at a time).
     private nonisolated func photos(ofSpots spotIDs: Set<String>) async throws -> SpotPhotos {
         let ids = Array(spotIDs)
@@ -242,28 +399,21 @@ public actor LibraryMatchEngine {
             return SpotPhotos()
         }
         let outdated = try await database.read { db in
-            let stored = try Dictionary(
-                SpotDetail.where { $0.id.in(ids) }.select { ($0.id, $0.version) }.fetchAll(db),
-                uniquingKeysWith: { first, _ in first },
-            )
-            return try SpotIndex.where { $0.id.in(ids) && $0.photoCount.gt(0) }
-                .select { ($0.id, $0.version) }
-                .fetchAll(db)
-                .filter { id, version in (stored[id] ?? -1) < version }
-                .map(\.0)
+            try Self.galleries(ofSpots: ids, db).filter { !$0.value.isWhole }.map(\.key)
         }
         if !outdated.isEmpty {
-            await spotDetails.load(outdated)
+            await spotDetails.load(outdated.sorted())
             try Task.checkCancellation()
         }
         var photos = SpotPhotos()
-        photos.keys = try await database.read { db in try Self.photoKeys(ofSpots: ids, db) }
-        let keys = Set(photos.keys.values.joined())
+        photos.galleries = try await database.read { db in try Self.galleries(ofSpots: ids, db) }
+        let keys = Set(photos.galleries.values.filter(\.isWhole).flatMap(\.keys))
         let cached = try await database.read { db in
-            try LibraryFeaturePrint.where { $0.id.in(keys.map(LibraryFeaturePrint.id(photoKey:))) }.fetchAll(db)
+            try LibraryFeaturePrint.where { $0.id.kind.eq(LibraryFeaturePrint.Kind.spotPhoto) && $0.id.key.in(Array(keys)) }
+                .fetchAll(db)
         }
         for row in cached {
-            photos.prints[String(row.id.dropFirst("photo:".count))] = FeaturePrint(data: row.vector)
+            photos.prints[row.id.key] = FeaturePrint(data: row.vector)
         }
         let missing = keys.filter { photos.prints[$0] == nil }.sorted()
         try await withThrowingTaskGroup(of: (String, FeaturePrint?).self) { group in
@@ -285,19 +435,25 @@ public actor LibraryMatchEngine {
                 photos.add(print, for: done)
             }
         }
+        // A cancelled download reads as a photo that couldn't be loaded.
+        try Task.checkCancellation()
         return photos
     }
 
-    /// Scores the candidates, drops those already on their spot, and keeps the best per spot and day.
+    /// Scores the candidates, drops those already on their spot, and keeps the best per spot and day. A print kept for a
+    /// photo in `reprinting` (all of them when nil) is made again: the photo may have been edited.
     private nonisolated func evaluate(_ candidates: [LibraryMatcher.Candidate],
+                                      account: String,
                                       against spotPhotos: SpotPhotos,
-                                      onProgress: (Double) -> Void = { _ in }) async throws -> Evaluation {
-        let assetIDs = candidates.map { LibraryFeaturePrint.id(assetID: $0.asset.id) }
+                                      reprinting: Set<String>?,
+                                      onProgress: (Double) -> Void) async throws -> Evaluation {
+        let reusable = candidates.map(\.asset.id).filter { reprinting?.contains($0) == false }
         let cached = try await database.read { db in
-            try LibraryFeaturePrint.where { $0.id.in(assetIDs) }.fetchAll(db)
+            try LibraryFeaturePrint.where { $0.id.kind.eq(LibraryFeaturePrint.Kind.libraryPhoto) && $0.id.key.in(reusable) }
+                .fetchAll(db)
         }
         var prints = Dictionary(
-            cached.map { (String($0.id.dropFirst("asset:".count)), FeaturePrint(data: $0.vector)) },
+            cached.map { ($0.id.key, FeaturePrint(data: $0.vector)) },
             uniquingKeysWith: { first, _ in first },
         )
         var evaluation = Evaluation()
@@ -305,11 +461,11 @@ public actor LibraryMatchEngine {
         for (index, candidate) in candidates.enumerated() {
             try Task.checkCancellation()
             let assetID = candidate.asset.id
-            let needsPrint = prints[assetID] == nil && !spotPhotos.prints(of: candidate.spot.id).isEmpty
+            let needsPrint = prints[assetID] == nil && spotPhotos.prints(of: candidate.spot.id)?.isEmpty == false
             let (analysis, print) = await look(at: assetID, printing: needsPrint)
             if let print {
                 prints[assetID] = print
-                evaluation.prints.append(LibraryFeaturePrint(id: LibraryFeaturePrint.id(assetID: assetID), vector: print.data))
+                evaluation.prints.append(LibraryFeaturePrint(kind: .libraryPhoto, key: assetID, vector: print.data))
             }
             if let score = LibraryMatcher.score(analysis, for: candidate, now: now()) {
                 scored.append(LibraryMatcher.Scored(candidate: candidate, score: score))
@@ -320,10 +476,11 @@ public actor LibraryMatchEngine {
         let kept = LibraryMatcher.withoutSpotPhotos(
             scored,
             prints: prints,
-            spotPrints: Dictionary(uniqueKeysWithValues: spotIDs.map { ($0, spotPhotos.prints(of: $0)) }),
+            spotPrints: Dictionary(uniqueKeysWithValues: spotIDs.map { ($0, spotPhotos.prints(of: $0) ?? []) }),
         )
         evaluation.matches = LibraryMatcher.best(
             of: kept,
+            account: account,
             spotPhotos: Dictionary(uniqueKeysWithValues: spotIDs.map { ($0, spotPhotos.digest(of: $0)) }),
         )
         return evaluation
@@ -345,100 +502,60 @@ public actor LibraryMatchEngine {
         return (analysis, printing ? try? await classifier.featurePrint(image) : nil)
     }
 
-    /// Waiting matches whose spot's photos changed since they were checked: their day at that spot is looked at again,
-    /// so the next best photo of the day takes the place of one that's on the spot now, or the match goes.
-    private nonisolated func recheck(waitingAfter _: LibraryChanges,
-                                     against spotPhotos: SpotPhotos,
-                                     locator: LibraryMatcher.Locator,
-                                     generation: Int) async throws {
-        let stale = try await database.read { db in
-            try LibraryMatch.where { $0.state.eq(LibraryMatchState.new) }.fetchAll(db)
-        }
-        .filter { $0.spotPhotos != spotPhotos.digest(of: $0.spotID) }
-        guard !stale.isEmpty else {
-            return
-        }
-        var evaluation = Evaluation()
-        for match in stale {
-            try Task.checkCancellation()
-            guard let day = calendar.dateInterval(of: .day, for: match.takenAt) else {
-                continue
-            }
-            let candidates = LibraryMatcher.candidates(
-                among: await library.assets(day.start, day.end),
-                near: locator,
-                calendar: calendar,
-            )
-            .filter { $0.spot.id == match.spotID && $0.day == match.day }
-            let found = try await evaluate(candidates, against: spotPhotos)
-            evaluation.matches += found.matches
-            evaluation.prints += found.prints
-        }
-        try await replace(stale.map(\.id), with: evaluation, generation: generation)
-    }
-
-    /// A complete read replaces every waiting match; a partial one replaces those of the photos it read again or lost.
-    /// Skipped and used matches stay, and keep their spot and day from coming back.
-    private func save(_ found: Evaluation,
-                      spotPhotos: [LibraryFeaturePrint],
-                      from changes: LibraryChanges,
-                      scan: LibraryScan,
-                      generation: Int) async throws {
+    /// One transaction with the cursor: another account's rows go; the groups looked at again (every one, after a whole
+    /// read) lose their waiting matches to what was found; skipped and used groups stay as the person left them.
+    private func save(_ result: Result, generation: Int) async throws {
+        try Task.checkCancellation()
         guard generation == self.generation else {
-            return
+            throw CancellationError()
         }
-        let prints = found.prints + spotPhotos
+        let account = result.account
+        let changed = Array(Set(result.changes.assets.map(\.id)).union(result.changes.deletedIDs))
         try await database.write { db in
-            if changes.isComplete {
-                try LibraryMatch.where { $0.state.eq(LibraryMatchState.new) }.delete().execute(db)
+            try LibraryMatch.where { $0.account.neq(account) }.delete().execute(db)
+            if result.changes.isComplete {
+                try LibraryFeaturePrint.where { $0.id.kind.eq(LibraryFeaturePrint.Kind.libraryPhoto) }.delete().execute(db)
+            } else if !changed.isEmpty {
+                try LibraryFeaturePrint
+                    .where { $0.id.kind.eq(LibraryFeaturePrint.Kind.libraryPhoto) && $0.id.key.in(changed) }
+                    .delete()
+                    .execute(db)
+            }
+            let waiting = LibraryMatch.where { $0.account.eq(account) && $0.state.eq(LibraryMatchState.new) }
+            if let affected = result.affected {
+                try waiting.where { $0.id.in(Array(affected)) }.delete().execute(db)
             } else {
-                let gone = Array(changes.deletedIDs) + changes.assets.map(\.id)
-                if !gone.isEmpty {
-                    try LibraryMatch.where { $0.state.eq(LibraryMatchState.new) && $0.assetID.in(gone) }.delete().execute(db)
-                }
+                try waiting.delete().execute(db)
             }
-            let stored = try Dictionary(
-                LibraryMatch.where { $0.id.in(found.matches.map(\.id)) }.fetchAll(db).map { ($0.id, $0) },
-                uniquingKeysWith: { first, _ in first },
+            let decided = try Set(
+                LibraryMatch.where { $0.account.eq(account) && $0.state.neq(LibraryMatchState.new) }.select(\.id).fetchAll(db)
             )
-            let rows = found.matches.filter { match in
-                stored[match.id].map { $0.state == .new && $0.score < match.score } ?? true
-            }
+            let rows = result.found.matches.filter { !decided.contains($0.id) }
             if !rows.isEmpty {
                 try LibraryMatch.upsert { rows }.execute(db)
             }
+            let prints = result.found.prints + result.spotPrints
             if !prints.isEmpty {
                 try LibraryFeaturePrint.upsert { prints }.execute(db)
             }
-            try LibraryScan.upsert { scan }.execute(db)
+            try LibraryScan.upsert { result.scan }.execute(db)
         }
     }
+}
 
-    /// Only matches still waiting are replaced: one skipped or used meanwhile stays as the person left it.
-    private func replace(_ ids: [LibraryMatch.ID], with found: Evaluation, generation: Int) async throws {
-        guard generation == self.generation else {
-            return
-        }
-        try await database.write { db in
-            let decided = try Set(
-                LibraryMatch.where { $0.id.in(ids) && $0.state.neq(LibraryMatchState.new) }.select(\.id).fetchAll(db)
-            )
-            try LibraryMatch.where { $0.id.in(ids) && $0.state.eq(LibraryMatchState.new) }.delete().execute(db)
-            let rows = found.matches.filter { !decided.contains($0.id) }
-            if !rows.isEmpty {
-                try LibraryMatch.upsert { rows }.execute(db)
-            }
-            if !found.prints.isEmpty {
-                try LibraryFeaturePrint.upsert { found.prints }.execute(db)
-            }
-        }
-    }
+// MARK: - LibraryMatcher.Candidate + Loose Match
 
-    private func write(_ change: @escaping @Sendable (Database) throws -> Void) async {
-        do {
-            try await database.write(change)
-        } catch {
-            Self.logger.error("A library match change failed: \(String(describing: type(of: error)), privacy: .public)")
-        }
+extension LibraryMatcher.Candidate {
+    /// Enough of a match to name its spot and day.
+    fileprivate var asLooseMatch: LibraryMatch {
+        LibraryMatch(
+            account: "",
+            assetID: asset.id,
+            spotID: spot.id,
+            day: day,
+            takenAt: asset.takenAt,
+            distanceMeters: distanceMeters,
+            score: 0,
+        )
     }
 }

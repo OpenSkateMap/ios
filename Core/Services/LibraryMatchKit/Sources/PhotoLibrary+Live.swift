@@ -2,6 +2,7 @@ import CoreLocation
 import Foundation
 import os
 import Photos
+import Synchronization
 import UIKit
 
 extension PhotoLibrary {
@@ -49,8 +50,11 @@ extension PhotoLibrary {
         }
     } images: { assetID, side in
         AsyncStream { continuation in
+            let request = ImageRequest()
+            continuation.onTermination = { _ in request.end() }
             Task { @concurrent in
-                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
+                guard !request.isEnded,
+                      let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
                     continuation.finish()
                     return
                 }
@@ -58,7 +62,7 @@ extension PhotoLibrary {
                 options.deliveryMode = .opportunistic
                 options.resizeMode = .fast
                 options.isNetworkAccessAllowed = true
-                let request = PHImageManager.default().requestImage(
+                let id = PHImageManager.default().requestImage(
                     for: asset,
                     targetSize: targetSize(of: asset, side: side),
                     contentMode: .aspectFill,
@@ -72,7 +76,7 @@ extension PhotoLibrary {
                         continuation.finish()
                     }
                 }
-                continuation.onTermination = { _ in PHImageManager.default().cancelImageRequest(request) }
+                request.started(id)
             }
         }
     } imageData: { @concurrent assetID in
@@ -88,6 +92,12 @@ extension PhotoLibrary {
                 continuation.resume(returning: data)
             }
         }
+    } readable: { @concurrent assetIDs in
+        var readable = Set<String>()
+        PHAsset.fetchAssets(withLocalIdentifiers: assetIDs, options: nil).enumerateObjects { asset, _, _ in
+            readable.insert(asset.localIdentifier)
+        }
+        return readable
     }
 
     private static func targetSize(of asset: PHAsset, side: CGFloat) -> CGSize {
@@ -112,6 +122,8 @@ extension PhotoLibrary {
             let assets = changed.isEmpty
                 ? []
                 : located(PHAsset.fetchAssets(withLocalIdentifiers: Array(changed), options: fetchOptions(imagesOnly: true)))
+            // A photo changed out of what's read (its location removed) is gone as much as a deleted one.
+            deleted.formUnion(changed.subtracting(assets.map(\.id)))
             return LibraryChanges(isComplete: false, assets: assets, deletedIDs: deleted, token: newToken)
         } catch {
             // An expired token or missing history: the caller reads the whole library instead.
@@ -152,6 +164,63 @@ extension PhotoLibrary {
 
     private static func unarchive(_ data: Data) -> PHPersistentChangeToken? {
         try? NSKeyedUnarchiver.unarchivedObject(ofClass: PHPersistentChangeToken.self, from: data)
+    }
+}
+
+// MARK: - ImageRequest
+
+/// A PhotoKit image request a stream's reader may end before it starts: whichever comes second cancels it.
+private final class ImageRequest: Sendable {
+
+    // MARK: Types
+
+    private enum State {
+        case pending
+        case started(PHImageRequestID)
+        case ended
+    }
+
+    // MARK: Computed Properties
+
+    var isEnded: Bool {
+        state.withLock { state in
+            if case .ended = state {
+                return true
+            }
+            return false
+        }
+    }
+
+    // MARK: Properties
+
+    private let state = Mutex(State.pending)
+
+    // MARK: Functions
+
+    func started(_ id: PHImageRequestID) {
+        let ended = state.withLock { state in
+            guard case .pending = state else {
+                return true
+            }
+            state = .started(id)
+            return false
+        }
+        if ended {
+            PHImageManager.default().cancelImageRequest(id)
+        }
+    }
+
+    func end() {
+        let id = state.withLock { state -> PHImageRequestID? in
+            defer { state = .ended }
+            guard case .started(let id) = state else {
+                return nil
+            }
+            return id
+        }
+        if let id {
+            PHImageManager.default().cancelImageRequest(id)
+        }
     }
 }
 

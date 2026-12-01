@@ -37,8 +37,10 @@ struct FromYourPhotosTests {
     private static func match(_ spotID: String,
                               day: String,
                               score: Double,
-                              state: LibraryMatchState = .new) -> LibraryMatch {
+                              state: LibraryMatchState = .new,
+                              account: String = "skater") -> LibraryMatch {
         LibraryMatch(
+            account: account,
             assetID: "\(spotID)-\(day)",
             spotID: spotID,
             day: day,
@@ -92,12 +94,13 @@ struct FromYourPhotosTests {
                     Self.match("ledges", day: "2026-03-01", score: 5, state: .skipped),
                     Self.match("ledges", day: "2026-03-02", score: 5, state: .used),
                     Self.match("unindexed", day: "2026-03-01", score: 9),
+                    Self.match("undercroft", day: "2026-03-03", score: 9, account: "someone else"),
                 ]
             }
             .execute(db)
         }
 
-        let cards = try database.read { db in try LibraryMatchesRequest().fetch(db) }
+        let cards = try database.read { db in try LibraryMatchesRequest(account: "skater").fetch(db) }
 
         expectNoDifference(cards.map(\.id), ["undercroft/2026-03-02", "undercroft/2026-03-01"])
         expectNoDifference(cards.map(\.spotTitle), ["Undercroft", "Undercroft"])
@@ -126,20 +129,48 @@ struct FromYourPhotosTests {
             .execute(db)
         }
 
-        let cards = try database.read { db in try LibraryMatchesRequest().fetch(db) }
+        let cards = try database.read { db in try LibraryMatchesRequest(account: "skater").fetch(db) }
 
         expectNoDifference(cards.map(\.id), ["bank/2026-03-01", "ledges/2026-03-01"])
     }
 
     @Test
-    func `the section shows only once there are matches, with the note when only shared photos were looked at`() {
+    func `more excluded matches than the limit ahead of one that shows still leave it a card`() throws {
+        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
+        try database.write { db in
+            try SpotIndex.insert { [Self.spot("undercroft"), Self.spot("gone", condition: .demolished)] }.execute(db)
+            try LibraryMatch.insert {
+                (0..<70).map { Self.match("gone", day: "2026-01-\($0)", score: 9) }
+                    + [Self.match("undercroft", day: "2026-03-01", score: 1)]
+            }
+            .execute(db)
+        }
+
+        let cards = try database.read { db in try LibraryMatchesRequest(account: "skater").fetch(db) }
+
+        expectNoDifference(cards.map(\.id), ["undercroft/2026-03-01"])
+    }
+
+    @Test
+    func `the section shows only once there are matches whose photos can show, with the note for shared photos`() {
         let cards = [Self.card]
         let content = FromYourPhotosModel.content(for:matches:)
-        let phases: [LibraryMatchSession.Phase] = [.unknown, .off, .notAsked, .denied, .scanning(progress: 0.5), .ready, .limited]
+        let phases: [LibraryMatchSession.Phase] = [
+            .unknown,
+            .off,
+            .notAsked,
+            .denied,
+            .validating,
+            .scanning(progress: 0.5),
+            .ready,
+            .limited,
+        ]
 
         expectNoDifference(phases.map { content($0, []) }, Array(repeating: .hidden, count: phases.count))
-        expectNoDifference(content(.unknown, cards), .matches(cards, isLimited: false))
+        expectNoDifference(content(.unknown, cards), .hidden)
+        expectNoDifference(content(.notAsked, cards), .hidden)
         expectNoDifference(content(.denied, cards), .hidden)
+        expectNoDifference(content(.validating, cards), .hidden)
         expectNoDifference(content(.scanning(progress: 0.5), cards), .matches(cards, isLimited: false))
         expectNoDifference(content(.ready, cards), .matches(cards, isLimited: false))
         expectNoDifference(content(.limited, cards), .matches(cards, isLimited: true))

@@ -178,13 +178,14 @@ nonisolated enum LibraryMatcher {
 
     /// One per spot and day of shooting: the best score, then the newer, then the closer. `spotPhotos` is each spot's
     /// `photosDigest`, kept with its match.
-    static func best(of scored: [Scored], spotPhotos: [String: String] = [:]) -> [LibraryMatch] {
+    static func best(of scored: [Scored], account: String, spotPhotos: [String: String]) -> [LibraryMatch] {
         let grouped = Dictionary(grouping: scored) { LibraryMatch.id(spotID: $0.candidate.spot.id, day: $0.candidate.day) }
         return grouped.values
             .compactMap { group in group.min(by: isBetter) }
             .sorted(by: isBetter)
             .map { best in
                 LibraryMatch(
+                    account: account,
                     assetID: best.candidate.asset.id,
                     spotID: best.candidate.spot.id,
                     day: best.candidate.day,

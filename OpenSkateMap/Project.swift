@@ -28,6 +28,8 @@ let project = Project(
                 "NSLocationWhenInUseUsageDescription": "OpenSkateMap shows skate spots near you and centers the map on your location.",
                 "NSCameraUsageDescription": "OpenSkateMap uses the camera to take photos of the spots you add.",
                 "NSPhotoLibraryUsageDescription": "OpenSkateMap looks for photos you took at spots on the map. They stay on your iPhone; only a photo you choose to add to a spot is sent.",
+                // Widening a limited selection is offered where it's useful (From Your Photos' note, Permissions).
+                "PHPhotoLibraryPreventAutomaticLimitedAccessAlert": true,
                 "UILaunchScreen": [:],
                 // Without it Core Animation caps display links at 60 Hz on iPhone; the globe flights ask for 120.
                 "CADisableMinimumFrameDurationOnPhone": true,

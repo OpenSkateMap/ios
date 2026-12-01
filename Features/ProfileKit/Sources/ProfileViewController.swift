@@ -40,6 +40,16 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case deleteAccount
     }
 
+    /// What a row shows; a row is redrawn only when its state changes.
+    private enum RowState: Equatable {
+        case profile(PublicProfile?, showsFailure: Bool)
+        case account(Account?)
+        case appearance(ColorScheme)
+        case notifications(isOn: Bool, needsAttention: Bool)
+        case permissions(needsAttention: Bool)
+        case deleteAccount(isDeleting: Bool)
+    }
+
     // MARK: Static Properties
 
     private static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6822363864?action=write-review")!
@@ -47,7 +57,8 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
     // MARK: Properties
 
-    private let model = ProfileModel()
+    private let system = SystemAccess()
+    private lazy var model = ProfileModel(system: system)
     @Injected(\.tipJarManager) private var tipJar
     private var loadingTips: Task<Void, Never>?
     private var preparingFeedback: Task<Void, Never>?
@@ -59,15 +70,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         return nil
     }
 
-    private var displayedAccount: Account?
-    private var displayedProfile: PublicProfile?
-    private var displayedLoadFailed = false
-    private var displayedDeleting = false
-    private var displayedNotificationsOn: Bool?
-    private var displayedNotificationsAttention = false
-    private var displayedPermissionsAttention = false
-    private var displayedColorScheme: ColorScheme?
-    private var watchingForeground: Task<Void, Never>?
+    private var shown = [Item: RowState]()
     private var actionTask: Task<Void, Never>?
     private var loading: Task<Void, Never>?
 
@@ -89,7 +92,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     override public func viewDidLoad() {
         super.viewDidLoad()
 
-        watchForeground()
         collectionView.delegate = self
         collectionView.refreshControl = refreshControl
         view.addSubview(collectionView)
@@ -115,10 +117,8 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         super.viewWillAppear(animated)
 
         reload()
-        if displayedColorScheme != ColorScheme.current {
-            displayedColorScheme = ColorScheme.current
-            reconfigure(.appearance)
-        }
+        // The color scheme isn't observable: it's chosen a screen away, and read again on the way back.
+        applyRowStates()
         Task { [model] in await model.refreshSettings() }
     }
 
@@ -126,40 +126,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         super.updateProperties()
 
         navigationItem.rightBarButtonItem?.isEnabled = model.profile != nil
-        var snapshot = dataSource.snapshot()
-        var changed = [Item]()
-        if model.account != displayedAccount {
-            displayedAccount = model.account
-            changed.append(.account)
-        }
-        if model.isDeletingAccount != displayedDeleting {
-            displayedDeleting = model.isDeletingAccount
-            changed.append(.deleteAccount)
-        }
-        if model.notificationsAreOn != displayedNotificationsOn
-            || model.notificationsNeedAttention != displayedNotificationsAttention {
-            displayedNotificationsOn = model.notificationsAreOn
-            displayedNotificationsAttention = model.notificationsNeedAttention
-            changed.append(.notifications)
-        }
-        if model.permissionsNeedAttention != displayedPermissionsAttention {
-            displayedPermissionsAttention = model.permissionsNeedAttention
-            changed.append(.permissions)
-        }
-        if model.profile != displayedProfile {
-            displayedProfile = model.profile
-            changed.append(.profile)
-        }
-        let showsFailure = model.loadFailed && model.profile == nil
-        if showsFailure != displayedLoadFailed {
-            displayedLoadFailed = showsFailure
-            snapshot.reloadSections([.profile])
-        }
-        guard !changed.isEmpty || snapshot.reloadedSectionIdentifiers.contains(.profile) else {
-            return
-        }
-        snapshot.reconfigureItems(changed.filter { !snapshot.reloadedSectionIdentifiers.contains(section(of: $0)) })
-        dataSource.apply(snapshot, animatingDifferences: false)
+        applyRowStates()
     }
 
     override public func viewDidLayoutSubviews() {
@@ -169,13 +136,19 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             .all()
     }
 
-    isolated deinit {
-        watchingForeground?.cancel()
-    }
-
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
+    }
+
+    // MARK: Static Functions
+
+    private static func showsFailure(_ state: RowState?) -> Bool {
+        if case .profile(_, let showsFailure) = state {
+            showsFailure
+        } else {
+            false
+        }
     }
 
     // MARK: Functions
@@ -207,10 +180,10 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             navigationController?.pushViewController(AppearanceViewController(), animated: true)
 
         case .notifications:
-            navigationController?.pushViewController(NotificationSettingsViewController(), animated: true)
+            navigationController?.pushViewController(NotificationSettingsViewController(system: system), animated: true)
 
         case .permissions:
-            navigationController?.pushViewController(PermissionsViewController(), animated: true)
+            navigationController?.pushViewController(PermissionsViewController(system: system), animated: true)
 
         case .support:
             openSupport()
@@ -382,7 +355,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
     private func configure(_ cell: UICollectionViewListCell, for item: Item) {
         var content: UIListContentConfiguration
-        cell.accessories = []
+        var accessories = [UICellAccessory]()
         switch item {
         case .profile:
             return
@@ -404,13 +377,13 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 color: .systemOrange,
                 traitCollection: cell.traitCollection,
             )
-            cell.accessories = [.disclosureIndicator()]
+            accessories = [.disclosureIndicator()]
 
         case .privacy:
             content = .cell()
             content.text = ProfileKitStrings.Privacy.title
             content.image = .symbolTile(systemName: "hand.raised.fill", color: .systemBlue, traitCollection: cell.traitCollection)
-            cell.accessories = [.disclosureIndicator()]
+            accessories = [.disclosureIndicator()]
 
         case .appearance:
             content = .valueCell()
@@ -421,7 +394,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 color: .systemTeal,
                 traitCollection: cell.traitCollection,
             )
-            cell.accessories = [.disclosureIndicator()]
+            accessories = [.disclosureIndicator()]
 
         case .notifications:
             content = .valueCell()
@@ -430,9 +403,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 ? ProfileKitStrings.Profile.Value.on
                 : ProfileKitStrings.Profile.Value.off
             content.image = .symbolTile(systemName: "bell.badge.fill", color: .systemRed, traitCollection: cell.traitCollection)
-            cell.accessories = model.notificationsNeedAttention
-                ? [.attentionDot(), .disclosureIndicator()]
-                : [.disclosureIndicator()]
+            accessories = [.disclosureIndicator()]
 
         case .permissions:
             content = .cell()
@@ -442,29 +413,27 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 color: .systemGreen,
                 traitCollection: cell.traitCollection,
             )
-            cell.accessories = model.permissionsNeedAttention
-                ? [.attentionDot(), .disclosureIndicator()]
-                : [.disclosureIndicator()]
+            accessories = [.disclosureIndicator()]
 
         case .support:
             content = .cell()
             content.text = ProfileKitStrings.Support.title
             content.image = .symbolTile(systemName: "heart.fill", color: .systemPink, traitCollection: cell.traitCollection)
-            cell.accessories = loadingTips == nil ? [.disclosureIndicator()] : [.spinner()]
+            accessories = loadingTips == nil ? [.disclosureIndicator()] : [.spinner()]
 
         case .feedback:
             content = .cell()
             content.text = ProfileKitStrings.Profile.Feedback.title
             content.image = .symbolTile(systemName: "envelope.fill", color: .systemIndigo, traitCollection: cell.traitCollection)
             if preparingFeedback != nil {
-                cell.accessories = [.spinner()]
+                accessories = [.spinner()]
             }
 
         case .rate:
             content = .cell()
             content.text = ProfileKitStrings.Profile.Rate.title
             content.image = .symbolTile(systemName: "star.fill", color: .systemYellow, traitCollection: cell.traitCollection)
-            cell.accessories = [.opensElsewhere()]
+            accessories = [.opensElsewhere()]
 
         case .github:
             content = .cell()
@@ -475,7 +444,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 glyphScale: 0.6,
                 traitCollection: cell.traitCollection,
             )
-            cell.accessories = [.opensElsewhere()]
+            accessories = [.opensElsewhere()]
 
         case .signOut:
             content = .cell()
@@ -494,16 +463,15 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             content.image = .symbolTile(systemName: "trash.fill", color: .systemRed, traitCollection: cell.traitCollection)
             content.textProperties.color = model.isDeletingAccount ? .secondaryLabel : .systemRed
             if model.isDeletingAccount {
-                cell.accessories = [.spinner()]
+                accessories = [.spinner()]
             }
         }
-        cell.contentConfiguration = content
-        cell.accessibilityTraits = .button
-        cell.accessibilityUserInputLabels = content.text.map { [$0] }
-        let attention = attentionReason(for: item)
-        let hasValue = item == .appearance || item == .notifications || attention != nil
-        cell.accessibilityLabel = hasValue ? content.text : nil
-        cell.accessibilityValue = hasValue ? [content.secondaryText, attention].compactMap(\.self).joined(separator: ", ") : nil
+        cell.applySettingsRow(
+            content,
+            accessories: accessories,
+            value: item == .appearance || item == .notifications ? content.secondaryText : nil,
+            attention: attentionReason(for: item),
+        )
     }
 
     private func attentionReason(for item: Item) -> String? {
@@ -514,12 +482,32 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         }
     }
 
-    private func watchForeground() {
-        watchingForeground = Task { [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
-                await self?.model.refreshSettings()
-            }
+    private func rowStates() -> [Item: RowState] {
+        [
+            .profile: .profile(model.profile, showsFailure: model.loadFailed && model.profile == nil),
+            .account: .account(model.account),
+            .appearance: .appearance(ColorScheme.current),
+            .notifications: .notifications(isOn: model.notificationsAreOn, needsAttention: model.notificationsNeedAttention),
+            .permissions: .permissions(needsAttention: model.permissionsNeedAttention),
+            .deleteAccount: .deleteAccount(isDeleting: model.isDeletingAccount),
+        ]
+    }
+
+    /// Redraws the rows whose state changed; the profile's section reloads when its footer comes or goes.
+    private func applyRowStates() {
+        let states = rowStates()
+        let changed = states.keys.filter { shown[$0] != states[$0] }
+        guard !changed.isEmpty else {
+            return
         }
+        let footerChanged = Self.showsFailure(shown[.profile]) != Self.showsFailure(states[.profile])
+        shown = states
+        var snapshot = dataSource.snapshot()
+        if footerChanged {
+            snapshot.reloadSections([.profile])
+        }
+        snapshot.reconfigureItems(changed.filter { !snapshot.reloadedSectionIdentifiers.contains(section(of: $0)) })
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private func openAccountActions(at indexPath: IndexPath) {
@@ -621,7 +609,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
     private func footerText(for section: Section?) -> String? {
         switch section {
-        case .profile: displayedLoadFailed ? ProfileKitStrings.Profile.loadFailed : nil
+        case .profile: Self.showsFailure(shown[.profile]) ? ProfileKitStrings.Profile.loadFailed : nil
         case .app: hasTipped ? ProfileKitStrings.Profile.Support.thanks : nil
         case .account: ProfileKitStrings.Profile.Account.footer
         case .yours, .preferences, .resources, nil: nil

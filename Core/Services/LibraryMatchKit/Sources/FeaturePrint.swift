@@ -15,14 +15,14 @@ public struct FeaturePrint: Equatable, Sendable {
 
     public var vector: [Float]
 
-    // MARK: Lifecycle
-
-    public init(vector: [Float]) {
-        self.vector = vector
-    }
-
     public init(data: Data) {
         vector = data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+    }
+
+    // MARK: Lifecycle
+
+    init(vector: [Float]) {
+        self.vector = vector
     }
 
     // MARK: Functions

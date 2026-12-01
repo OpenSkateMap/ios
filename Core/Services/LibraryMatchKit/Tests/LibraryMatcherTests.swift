@@ -89,7 +89,7 @@ struct LibraryMatcherTests {
             ),
         ]
 
-        let best = LibraryMatcher.best(of: scored)
+        let best = LibraryMatcher.best(of: scored, account: "a", spotPhotos: [:])
 
         expectNoDifference(best.map(\.assetID), ["trick", "next day"])
         expectNoDifference(Set(best.map(\.id)).count, 2)
