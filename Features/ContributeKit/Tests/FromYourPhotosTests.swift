@@ -171,16 +171,44 @@ struct FromYourPhotosTests {
         cell.configure(with: Self.card)
         cell.layoutIfNeeded()
         var taps = [String]()
-        cell.onPreview = { taps.append("preview") }
-        cell.onSkip = { taps.append("skip") }
-        cell.onAdd = { taps.append("add") }
+        cell.onPreview = { taps.append("preview \($0)") }
+        cell.onSkip = { taps.append("skip \($0)") }
+        cell.onAdd = { taps.append("add \($0)") }
         let control = { (x: CGFloat, y: CGFloat) in cell.hitTest(CGPoint(x: x, y: y), with: nil) as? UIControl }
+        let asset = Self.card.match.assetID
 
         // What a finger lifting inside sends: a plain control only that, a button its primary action too.
         control(100, 100)?.sendActions(for: .touchUpInside)
-        control(176, 24)?.sendActions(for: .primaryActionTriggered)
+        // Just outside the 32 pt ✕, inside its 44 pt target.
+        control(196, 4)?.sendActions(for: .primaryActionTriggered)
+        control(100, 250)?.sendActions(for: .primaryActionTriggered)
+        cell.show(UIImage(), of: asset)
         control(100, 250)?.sendActions(for: .primaryActionTriggered)
 
-        expectNoDifference(taps, ["preview", "skip", "add"])
+        // Add waits for the card's photo: it adds what's shown.
+        expectNoDifference(taps, ["preview \(asset)", "skip \(asset)", "add \(asset)"])
+    }
+
+    @Test
+    func `a card whose photo changes under it adds nothing until the new photo is on it`() {
+        Container.shared.manager.push()
+        defer { Container.shared.manager.pop() }
+        Container.shared.photoLibrary.register { .preview }
+        let cell = LibraryMatchCell(frame: CGRect(x: 0, y: 0, width: 200, height: 280))
+        var moved = Self.card.match
+        moved.assetID = "another-asset"
+        cell.configure(with: Self.card)
+        cell.show(UIImage(), of: Self.card.match.assetID)
+        cell.configure(with: LibraryMatchCard(match: moved, spotTitle: Self.card.spotTitle))
+        cell.show(UIImage(), of: Self.card.match.assetID)
+        var added = [String]()
+        cell.onAdd = { added.append($0) }
+
+        #expect(!cell.accessibilityActivate())
+        #expect(cell.shownAssetID == nil)
+        #expect(cell.accessibilityCustomActions?.count == 2)
+        cell.show(UIImage(), of: "another-asset")
+        #expect(cell.accessibilityActivate())
+        expectNoDifference(added, ["another-asset"])
     }
 }

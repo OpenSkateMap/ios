@@ -5,6 +5,8 @@ import PinLayout
 import SpotModelKit
 import UIKit
 
+// MARK: - LibraryMatchCell
+
 /// A photo from the person's library taken at a spot: the photo, which opens large when tapped, a small ✕ in its corner
 /// that skips it, "Shot this at <spot> in <year>?" under it and Add to Spot at the card's foot.
 final class LibraryMatchCell: UICollectionViewCell {
@@ -27,20 +29,25 @@ final class LibraryMatchCell: UICollectionViewCell {
 
     // MARK: Properties
 
-    var onPreview: (() -> Void)?
-    var onAdd: (() -> Void)?
-    var onSkip: (() -> Void)?
+    /// Each gets the asset the card holds: Add only once that asset's photo is on the card.
+    var onPreview: ((_ assetID: String) -> Void)?
+    var onAdd: ((_ assetID: String) -> Void)?
+    var onSkip: ((_ assetID: String) -> Void)?
+
+    /// The asset whose photo is on the card; nil while the card's asset is still loading.
+    private(set) var shownAssetID: String?
 
     @Injected(\.photoLibrary) private var library
 
     private let photoView = UIImageView()
     private let previewControl = UIControl()
     private let questionLabel = Label()
-    private let skipButton = UIButton(configuration: .glass())
+    private let skipButton = HitTargetButton(configuration: .glass())
     private let addButton = UIButton(
         configuration: NearYouCell.cardCapsuleConfiguration(title: ContributeKitStrings.Contribute.FromYourPhotos.addToSpot)
     )
     private var loading: Task<Void, Never>?
+    private var assetID: String?
 
     // MARK: Lifecycle
 
@@ -65,33 +72,20 @@ final class LibraryMatchCell: UICollectionViewCell {
         )
         skipButton.configuration?.cornerStyle = .capsule
         skipButton.configuration?.contentInsets = .zero
-        previewControl.addAction(UIAction { [weak self] _ in self?.onPreview?() }, for: .touchUpInside)
+        previewControl.addAction(UIAction { [weak self] _ in self?.preview() }, for: .touchUpInside)
         previewControl.addAction(UIAction { [weak self] _ in self?.press(true) }, for: [.touchDown, .touchDragEnter])
         previewControl.addAction(
             UIAction { [weak self] _ in self?.press(false) },
             for: [.touchUpInside, .touchUpOutside, .touchDragExit, .touchCancel],
         )
-        skipButton.addAction(UIAction { [weak self] _ in self?.onSkip?() }, for: .primaryActionTriggered)
-        addButton.addAction(UIAction { [weak self] _ in self?.onAdd?() }, for: .primaryActionTriggered)
+        skipButton.addAction(UIAction { [weak self] _ in self?.skip() }, for: .primaryActionTriggered)
+        addButton.addAction(UIAction { [weak self] _ in self?.add() }, for: .primaryActionTriggered)
         for view in [photoView, previewControl, questionLabel, skipButton, addButton] {
             contentView.addSubview(view)
         }
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: ContributeKitStrings.Contribute.FromYourPhotos.viewPhoto) { [weak self] _ in
-                self?.onPreview?()
-                return true
-            },
-            UIAccessibilityCustomAction(name: ContributeKitStrings.Contribute.FromYourPhotos.addToSpot) { [weak self] _ in
-                self?.onAdd?()
-                return true
-            },
-            UIAccessibilityCustomAction(name: ContributeKitStrings.Contribute.FromYourPhotos.skip) { [weak self] _ in
-                self?.onSkip?()
-                return true
-            },
-        ]
+        showAddable()
     }
 
     @available(*, unavailable)
@@ -106,8 +100,11 @@ final class LibraryMatchCell: UICollectionViewCell {
 
         loading?.cancel()
         loading = nil
+        assetID = nil
+        shownAssetID = nil
         photoView.image = nil
         photoView.alpha = 1
+        showAddable()
         onPreview = nil
         onAdd = nil
         onSkip = nil
@@ -120,7 +117,10 @@ final class LibraryMatchCell: UICollectionViewCell {
     }
 
     override func accessibilityActivate() -> Bool {
-        onAdd?()
+        guard shownAssetID != nil else {
+            return false
+        }
+        add()
         return true
     }
 
@@ -152,15 +152,66 @@ final class LibraryMatchCell: UICollectionViewCell {
         questionLabel.text = Self.question(for: card)
         accessibilityLabel = questionLabel.text
         accessibilityUserInputLabels = [card.spotTitle]
+        setNeedsLayout()
+        let assetID = card.match.assetID
+        guard assetID != self.assetID else {
+            return
+        }
+        self.assetID = assetID
+        shownAssetID = nil
+        photoView.image = nil
+        showAddable()
         loading?.cancel()
         let side = Self.width * traitCollection.displayScale
-        let assetID = card.match.assetID
         loading = Task { [library, weak self] in
             for await image in library.images(assetID, side) where !Task.isCancelled {
-                self?.photoView.image = image
+                self?.show(image, of: assetID)
             }
         }
-        setNeedsLayout()
+    }
+
+    /// The photo of `assetID` on the card, once it's still the card's asset.
+    func show(_ image: UIImage, of assetID: String) {
+        guard assetID == self.assetID else {
+            return
+        }
+        photoView.image = image
+        if shownAssetID != assetID {
+            shownAssetID = assetID
+            showAddable()
+        }
+    }
+
+    private func preview() {
+        assetID.map { onPreview?($0) }
+    }
+
+    private func add() {
+        shownAssetID.map { onAdd?($0) }
+    }
+
+    private func skip() {
+        assetID.map { onSkip?($0) }
+    }
+
+    /// Add to Spot, as a button and for VoiceOver, only once the card shows the photo it would add.
+    private func showAddable() {
+        let canAdd = shownAssetID != nil
+        addButton.isEnabled = canAdd
+        let strings = ContributeKitStrings.Contribute.FromYourPhotos.self
+        let view = UIAccessibilityCustomAction(name: strings.viewPhoto) { [weak self] _ in
+            self?.preview()
+            return true
+        }
+        let add = UIAccessibilityCustomAction(name: strings.addToSpot) { [weak self] _ in
+            self?.add()
+            return true
+        }
+        let skip = UIAccessibilityCustomAction(name: strings.skip) { [weak self] _ in
+            self?.skip()
+            return true
+        }
+        accessibilityCustomActions = canAdd ? [view, add, skip] : [view, skip]
     }
 
     private func height(fitting width: CGFloat) -> CGFloat {
@@ -210,5 +261,23 @@ final class LibraryMatchCell: UICollectionViewCell {
             .start(inset)
             .width(inner)
             .height(buttonHeight)
+    }
+}
+
+// MARK: - HitTargetButton
+
+/// A small button that still takes a 44 pt tap.
+private final class HitTargetButton: UIButton {
+
+    // MARK: Static Properties
+
+    private static let minimumSide: CGFloat = 44
+
+    // MARK: Overrides
+
+    override func point(inside point: CGPoint, with _: UIEvent?) -> Bool {
+        let dx = min((bounds.width - Self.minimumSide) / 2, 0)
+        let dy = min((bounds.height - Self.minimumSide) / 2, 0)
+        return bounds.insetBy(dx: dx, dy: dy).contains(point)
     }
 }

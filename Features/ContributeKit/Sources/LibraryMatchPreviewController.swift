@@ -16,6 +16,12 @@ final class LibraryMatchPreviewController: UIViewController {
     private static let doubleTapZoomScale: CGFloat = 2.5
     private static let margin: CGFloat = 16
 
+    // MARK: Computed Properties
+
+    private var isZoomedIn: Bool {
+        scrollView.isZooming || scrollView.isZoomBouncing || scrollView.zoomScale > scrollView.minimumZoomScale + 0.01
+    }
+
     // MARK: Properties
 
     var onAdd: (() -> Void)?
@@ -35,6 +41,8 @@ final class LibraryMatchPreviewController: UIViewController {
     private var loading: Task<Void, Never>?
     /// The stage and photo the photo was last fitted to, so a layout pass with neither changed keeps the zoom.
     private var fitted: (stage: CGSize, photo: CGSize)?
+    /// A sharper photo arrived while zoomed: it's fitted once the zoom is back out.
+    private var refitsWhenZoomedOut = false
 
     // MARK: Lifecycle
 
@@ -168,6 +176,12 @@ final class LibraryMatchPreviewController: UIViewController {
         if let fitted, fitted.stage == stage, fitted.photo == shape {
             return
         }
+        // A sharper photo never moves a zoom or a pinch in progress; the image view keeps its frame meanwhile.
+        if let fitted, fitted.stage == stage, isZoomedIn {
+            refitsWhenZoomedOut = true
+            return
+        }
+        refitsWhenZoomedOut = false
         fitted = (stage, shape)
         let scale = min(stage.width / photo.width, stage.height / photo.height)
         scrollView.zoomScale = 1
@@ -213,5 +227,11 @@ extension LibraryMatchPreviewController: UIScrollViewDelegate {
 
     func scrollViewDidZoom(_: UIScrollView) {
         centerPhoto()
+    }
+
+    func scrollViewDidEndZooming(_: UIScrollView, with _: UIView?, atScale _: CGFloat) {
+        if refitsWhenZoomedOut, !isZoomedIn {
+            fitPhoto()
+        }
     }
 }

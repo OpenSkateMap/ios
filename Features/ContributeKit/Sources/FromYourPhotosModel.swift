@@ -50,7 +50,11 @@ final class FromYourPhotosModel {
         await session.refresh()
     }
 
-    func skip(_ id: LibraryMatch.ID) async {
+    /// Only while the card still holds the asset the person saw: a rescan can put another photo under the same card.
+    func skip(_ id: LibraryMatch.ID, assetID: String) async {
+        guard matches.contains(where: { $0.id == id && $0.match.assetID == assetID && $0.match.state == .new }) else {
+            return
+        }
         await session.skip(id)
     }
 }

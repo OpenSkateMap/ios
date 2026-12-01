@@ -365,8 +365,8 @@ public final class ContributeViewController: UIViewController {
         return changed
     }
 
-    private static func addToSpot(_ card: LibraryMatchCard) {
-        Container.shared.spotEditOpener()?(card.match.spotID, libraryPhotoIDs: [card.match.assetID])
+    private static func addToSpot(_ spotID: SpotIndex.ID, assetID: String) {
+        Container.shared.spotEditOpener()?(spotID, libraryPhotoIDs: [assetID])
     }
 
     // MARK: Functions
@@ -485,9 +485,9 @@ public final class ContributeViewController: UIViewController {
                 return
             }
             cell.configure(with: card)
-            cell.onPreview = { [weak self] in self?.preview(card) }
-            cell.onAdd = { Self.addToSpot(card) }
-            cell.onSkip = { [weak self] in Task { await self?.photos.skip(id) } }
+            cell.onPreview = { [weak self] assetID in self?.preview(id, assetID: assetID) }
+            cell.onAdd = { assetID in Self.addToSpot(card.match.spotID, assetID: assetID) }
+            cell.onSkip = { [weak self] assetID in Task { await self?.photos.skip(id, assetID: assetID) } }
         }
         let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
             cell.onChange = {
@@ -841,24 +841,31 @@ public final class ContributeViewController: UIViewController {
         present(NewSpotSheetController(), animated: true)
     }
 
-    /// The match's photo large, growing out of its card and landing back on it; its answers are the card's.
-    private func preview(_ card: LibraryMatchCard) {
-        let preview = LibraryMatchPreviewController(card: card, placeholder: matchPhotoView(card.id)?.image)
-        preview.onAdd = { Self.addToSpot(card) }
+    /// The match's photo large, growing out of its card and landing back on it; its answers are the card's, for the
+    /// asset previewed even if the card has moved on to another.
+    private func preview(_ id: LibraryMatch.ID, assetID: String) {
+        guard case .matches(let cards, _) = photosContent,
+              let card = cards.first(where: { $0.id == id && $0.match.assetID == assetID }) else {
+            return
+        }
+        let preview = LibraryMatchPreviewController(card: card, placeholder: matchPhotoView(id, assetID: assetID)?.image)
+        preview.onAdd = { Self.addToSpot(card.match.spotID, assetID: assetID) }
         preview.onSkip = { [weak self] in
             self?.dismiss(animated: true) {
-                Task { await self?.photos.skip(card.id) }
+                Task { await self?.photos.skip(id, assetID: assetID) }
             }
         }
-        preview.preferredTransition = .zoom { [weak self] _ in self?.matchPhotoView(card.id) }
+        preview.preferredTransition = .zoom { [weak self] _ in self?.matchPhotoView(id, assetID: assetID) }
         present(preview, animated: true)
     }
 
-    private func matchPhotoView(_ id: LibraryMatch.ID) -> UIImageView? {
-        guard let indexPath = dataSource?.indexPath(for: .libraryMatch(id)) else {
+    private func matchPhotoView(_ id: LibraryMatch.ID, assetID: String) -> UIImageView? {
+        guard let indexPath = dataSource?.indexPath(for: .libraryMatch(id)),
+              let cell = collectionView.cellForItem(at: indexPath) as? LibraryMatchCell,
+              cell.shownAssetID == assetID else {
             return nil
         }
-        return (collectionView.cellForItem(at: indexPath) as? LibraryMatchCell)?.photoSourceView
+        return cell.photoSourceView
     }
 
     /// The level as a trailing bar item once there's a summary. A change made while the tab is away waits for it to
