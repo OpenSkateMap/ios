@@ -8,18 +8,28 @@ public final class SpotSelection {
 
     /// Suggest an Edit, asked for with the spot.
     public struct EditRequest: Equatable, Sendable {
+        public var spotID: String
         /// Photos from the person's library the edit starts with, by PhotoKit local identifier.
         public var libraryPhotoIDs: [String]
 
-        public init(libraryPhotoIDs: [String] = []) {
+        public init(spotID: String, libraryPhotoIDs: [String] = []) {
+            self.spotID = spotID
             self.libraryPhotoIDs = libraryPhotoIDs
         }
     }
 
     // MARK: Properties
 
-    public var spotID: String?
-    /// The spot's sheet opens Suggest an Edit once the spot's page has loaded, then clears it.
+    /// Another spot drops an edit asked for this one.
+    public var spotID: String? {
+        didSet {
+            if let editRequest, editRequest.spotID != spotID {
+                self.editRequest = nil
+            }
+        }
+    }
+
+    /// The sheet opens it once that spot's page has loaded; every explicit open replaces it.
     public var editRequest: EditRequest?
 
     // MARK: Lifecycle

@@ -5,7 +5,7 @@ import ImageKit
 public import MapKit
 import PinLayout
 public import SpotModelKit
-public import SpotsKit
+import SpotsKit
 public import UIKit
 
 // MARK: - SpotsMapViewController
@@ -41,7 +41,10 @@ public final class SpotsMapViewController: UIViewController {
     private var chromeAnimator: UIViewPropertyAnimator?
     private lazy var discover: DiscoverSheetController = {
         let discover = DiscoverSheetController(model: model)
-        discover.onPickSpot = { [weak self] spot, source in self?.model.focus(on: spot, from: source) }
+        discover.onPickSpot = { [weak self] spot, source in
+            self?.model.selection.editRequest = nil
+            self?.model.focus(on: spot, from: source)
+        }
         discover.onPickPlace = { [weak self] region, mark in self?.model.focus(onPlace: region, mark: mark) }
         discover.onAdd = { [weak self] in self?.openNewSpot() }
         discover.onMove = { [weak self] animator in self?.followDiscover(animator) }
@@ -163,10 +166,16 @@ public final class SpotsMapViewController: UIViewController {
 
     // MARK: Functions
 
-    /// With `edit`, the spot's Suggest an Edit opens over its sheet once the page has loaded.
-    public func openSpot(id: String, editing edit: SpotSelection.EditRequest? = nil) {
-        discover.endSearch()
-        model.open(spotID: id, editing: edit)
+    /// A link or a tap elsewhere: only shows the spot, replacing an edit asked for before.
+    public func openSpot(id: String) {
+        model.selection.editRequest = nil
+        show(spotID: id)
+    }
+
+    /// The spot's Suggest an Edit opens over its sheet once the page has loaded.
+    public func openSpotEdit(id: String, libraryPhotoIDs: [String]) {
+        model.selection.editRequest = SpotSelection.EditRequest(spotID: id, libraryPhotoIDs: libraryPhotoIDs)
+        show(spotID: id)
     }
 
     public func showCollection(_ focus: CollectionFocus) {
@@ -181,6 +190,11 @@ public final class SpotsMapViewController: UIViewController {
             return completion()
         }
         sheet.presentingViewController?.dismiss(animated: true, completion: completion)
+    }
+
+    private func show(spotID id: String) {
+        discover.endSearch()
+        model.open(spotID: id)
     }
 
     private func setupMap() {
