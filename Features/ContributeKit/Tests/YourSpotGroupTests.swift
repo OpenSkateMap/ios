@@ -44,10 +44,19 @@ struct YourSpotGroupTests {
     }
 
     @Test
-    func `a group with nothing in it doesn't show`() {
-        let groups = YourSpotGroup.grouping([Self.spot("approved", .approved)])
+    func `the first group with spots shows until one is picked, and a picked group with nothing in it shows empty`() {
+        let spots = [Self.spot("approved", .approved), Self.spot("removed", .removed(reason: "Gone"))]
 
-        expectNoDifference(groups.map(\.group), [.onTheMap])
+        let unpicked = YourSpotGroup.shown(picked: nil, in: spots)
+        let picked = YourSpotGroup.shown(picked: .needsAnotherLook, in: spots)
+        let empty = YourSpotGroup.shown(picked: .inReview, in: spots)
+
+        #expect(unpicked.group == .onTheMap)
+        expectNoDifference(unpicked.spots.map(\.id), ["approved"])
+        #expect(picked.group == .needsAnotherLook)
+        expectNoDifference(picked.spots.map(\.id), ["removed"])
+        #expect(empty.group == .inReview)
+        #expect(empty.spots.isEmpty)
     }
 
     @Test

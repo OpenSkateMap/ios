@@ -2,9 +2,9 @@ import Foundation
 
 // MARK: - YourSpotGroup
 
-/// Your Spots in full, by where each one stands. What's still on its way (sending, waiting for network, failed) leads
-/// In Review, as it led the list; a private spot sits with what's on the map, a removed one with what needs another
-/// look.
+/// Your Spots in full, by where each one stands, one group on screen at a time. What's still on its way (sending,
+/// waiting for network, failed) leads In Review, as it led the list; a private spot sits with what's on the map, a
+/// removed one with what needs another look.
 nonisolated enum YourSpotGroup: Hashable, CaseIterable {
     case inReview
     case onTheMap
@@ -17,6 +17,15 @@ nonisolated enum YourSpotGroup: Hashable, CaseIterable {
         case .inReview: ContributeKitStrings.Contribute.YourSpots.Group.inReview
         case .onTheMap: ContributeKitStrings.Contribute.YourSpots.Group.onTheMap
         case .needsAnotherLook: ContributeKitStrings.Contribute.YourSpots.Group.needsAnotherLook
+        }
+    }
+
+    /// What the group says while nothing is in it.
+    var emptyText: String {
+        switch self {
+        case .inReview: ContributeKitStrings.Contribute.YourSpots.Nothing.inReview
+        case .onTheMap: ContributeKitStrings.Contribute.YourSpots.Nothing.onTheMap
+        case .needsAnotherLook: ContributeKitStrings.Contribute.YourSpots.Nothing.needsAnotherLook
         }
     }
 
@@ -37,6 +46,13 @@ nonisolated enum YourSpotGroup: Hashable, CaseIterable {
     static func grouping(_ spots: [YourSpot]) -> [(group: Self, spots: [YourSpot])] {
         let byGroup = Dictionary(grouping: spots) { Self($0.badge) }
         return allCases.compactMap { group in byGroup[group].map { (group, $0) } }
+    }
+
+    /// The group on screen and its spots: the one the person picked, else the first that has any.
+    static func shown(picked: Self?, in spots: [YourSpot]) -> (group: Self, spots: [YourSpot]) {
+        let groups = grouping(spots)
+        let group = picked ?? groups.first?.group ?? .inReview
+        return (group, groups.first { $0.group == group }?.spots ?? [])
     }
 
     /// In Review's footer: how long curators usually take, when the server knows.

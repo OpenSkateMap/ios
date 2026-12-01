@@ -525,12 +525,18 @@
 "contribute.starter.check" = "Revisar un spot donde estés";
 /* VoiceOver value on a first step that's done. */
 "contribute.starter.done" = "Hecho";
-/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "En revisión";
-/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "En el mapa";
-/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
 "contribute.yourSpots.group.needsAnotherLook" = "Necesita otro vistazo";
+/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
+"contribute.yourSpots.nothing.inReview" = "Lo que envíes espera aquí a un curador";
+/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap" = "Los spots que apruebe un curador aparecen aquí";
+/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.needsAnotherLook" = "Los spots que devuelva un curador aparecen aquí";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Nivel %ld";

@@ -525,12 +525,18 @@
 "contribute.starter.check" = "تحقق من سبوت أنت فيه";
 /* VoiceOver value on a first step that's done. */
 "contribute.starter.done" = "تم";
-/* Your Spots in full, a group's header: what curators haven't decided yet, and what's still on its way to them. */
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
 "contribute.yourSpots.group.inReview" = "قيد المراجعة";
-/* Your Spots in full, a group's header: what curators put on the map (and private spots). */
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "على الخريطة";
-/* Your Spots in full, a group's header: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
 "contribute.yourSpots.group.needsAnotherLook" = "يحتاج نظرة أخرى";
+/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
+"contribute.yourSpots.nothing.inReview" = "ما ترسله ينتظر هنا مراجعة المشرفين";
+/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap" = "السبوتات التي يوافق عليها المشرفون تظهر هنا";
+/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.needsAnotherLook" = "السبوتات التي يعيدها المشرفون تظهر هنا";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "المستوى %ld";

@@ -29,7 +29,7 @@ public final class ContributeViewController: UIViewController {
         case curator
         case ways
         case yourSpots
-        /// Your Spots in full, one section per group.
+        /// Your Spots in full: the group picked at the top.
         case group(YourSpotGroup)
     }
 
@@ -45,6 +45,7 @@ public final class ContributeViewController: UIViewController {
         case reviewQueue
         case curatorApplications
         case noSpots
+        case nothing(YourSpotGroup)
         case spot(YourSpot.ID)
     }
 
@@ -70,6 +71,7 @@ public final class ContributeViewController: UIViewController {
     private static let sectionHeaderMargins = (top: CGFloat(10), bottom: CGFloat(10))
     private static let sectionSpacing: CGFloat = 14
     private static let latestSpots = 3
+    private static let groupControlMargin: CGFloat = 8
 
     // MARK: Properties
 
@@ -82,7 +84,17 @@ public final class ContributeViewController: UIViewController {
         await self?.model.refresh() == false ? Self.showRefreshFailure : nil
     }
 
+    /// Your Spots in full: which group shows, pinned over the list's top edge.
+    private lazy var groupControl = UISegmentedControl(frame: .zero, actions: YourSpotGroup.allCases.map { group in
+        UIAction(title: group.title) { [weak self] _ in
+            self?.pickedGroup = group
+            self?.setNeedsUpdateProperties()
+        }
+    })
+
     private var dataSource: UICollectionViewDiffableDataSource<Section, Item>?
+    /// Nil until the person picks: the first group with spots shows.
+    private var pickedGroup: YourSpotGroup?
     private var spotsByID = [YourSpot.ID: YourSpot]()
     private var nearYou = NearYou()
     private var hasMoreSpots = false
@@ -174,6 +186,17 @@ public final class ContributeViewController: UIViewController {
 
         collectionView.pin
             .all()
+        guard mode == .yourSpots else {
+            return
+        }
+        let height = groupControl.isHidden ? 0 : groupControl.intrinsicContentSize.height + Self.groupControlMargin * 2
+        if additionalSafeAreaInsets.top != height {
+            additionalSafeAreaInsets.top = height
+        }
+        groupControl.pin
+            .top(view.safeAreaInsets.top - additionalSafeAreaInsets.top + Self.groupControlMargin)
+            .horizontally(view.pin.layoutMargins)
+            .sizeToFit(.width)
     }
 
     override public func updateProperties() {
@@ -349,6 +372,17 @@ public final class ContributeViewController: UIViewController {
         collectionView.alwaysBounceVertical = true
         collectionView.refreshControl = refreshControl
         view.addSubview(collectionView)
+        guard mode == .yourSpots else {
+            return
+        }
+        groupControl.isHidden = true
+        // The titles differ too much in length for equal segments ("In Review", "Needs Another Look").
+        groupControl.apportionsSegmentWidthsByContent = true
+        let edgeEffect = UIScrollEdgeElementContainerInteraction()
+        edgeEffect.scrollView = collectionView
+        edgeEffect.edge = .top
+        groupControl.addInteraction(edgeEffect)
+        view.addSubview(groupControl)
     }
 
     private func retry(_ id: YourSpot.ID) {
@@ -389,8 +423,7 @@ public final class ContributeViewController: UIViewController {
                 return Self.matchesSection(environment, content: self?.photosContent ?? .hidden)
             }
             var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            configuration.headerMode = Self.headerless.contains(section) || section == .yourSpots
-                && self?.mode == .yourSpots
+            configuration.headerMode = Self.headerless.contains(section) || self?.mode == .yourSpots
                 ? .none
                 : .supplementary
             configuration.footerMode = section == .group(.inReview) && self?.typicalWait != nil ? .supplementary : .none
@@ -504,9 +537,12 @@ public final class ContributeViewController: UIViewController {
         }
         let emptyCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { cell, _, item in
             var content = UIListContentConfiguration.cell()
-            content.text = item == .noNearYou
-                ? ContributeKitStrings.Contribute.NearYou.empty
-                : ContributeKitStrings.Contribute.YourSpots.empty
+            content.text =
+                switch item {
+                case .noNearYou: ContributeKitStrings.Contribute.NearYou.empty
+                case .nothing(let group): group.emptyText
+                default: ContributeKitStrings.Contribute.YourSpots.empty
+                }
             content.textProperties.color = .secondaryLabel
             content.textProperties.font = .preferredFont(forTextStyle: .subheadline)
             cell.contentConfiguration = content
@@ -525,7 +561,6 @@ public final class ContributeViewController: UIViewController {
                 case .nearYou: ContributeKitStrings.Contribute.NearYou.header
                 case .photoMatches: ContributeKitStrings.Contribute.FromYourPhotos.header
                 case .ways: ContributeKitStrings.Contribute.Ways.header
-                case .group(let group): group.title
                 default: ContributeKitStrings.Contribute.YourSpots.header
                 }
             content.textProperties.font = .preferredFont(forTextStyle: .title3, weight: .bold)
@@ -606,7 +641,8 @@ public final class ContributeViewController: UIViewController {
 
             case .curatorInvite: view.dequeueConfiguredReusableCell(using: curatorCell, for: indexPath, item: item)
 
-            case .noSpots: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
+            case .noSpots,
+                 .nothing: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: item)
 
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
             }
@@ -673,12 +709,15 @@ public final class ContributeViewController: UIViewController {
                 snapshot.appendItems(ways)
             }
         }
+        let groupChanged: Bool
         if mode == .yourSpots, !spots.isEmpty {
-            for (group, spots) in YourSpotGroup.grouping(spots) {
-                snapshot.appendSections([.group(group)])
-                snapshot.appendItems(spots.map { .spot($0.id) })
-            }
+            let (group, spots) = YourSpotGroup.shown(picked: pickedGroup, in: spots)
+            snapshot.appendSections([.group(group)])
+            snapshot.appendItems(spots.isEmpty ? [.nothing(group)] : spots.map { .spot($0.id) })
+            groupControl.selectedSegmentIndex = YourSpotGroup.allCases.firstIndex(of: group) ?? UISegmentedControl.noSegment
+            groupChanged = dataSource?.snapshot().sectionIdentifiers.contains(.group(group)) == false
         } else {
+            groupChanged = false
             snapshot.appendSections([.yourSpots])
             snapshot.appendItems(spots.isEmpty ? [.noSpots] : spots.map { .spot($0.id) })
         }
@@ -713,7 +752,17 @@ public final class ContributeViewController: UIViewController {
             snapshot.reloadSections([Section.nearYou, .yourSpots, .group(.inReview)].filter(kept.contains))
         }
         let isFirstApply = dataSource?.snapshot().numberOfItems == 0
-        dataSource?.apply(snapshot, animatingDifferences: !isFirstApply)
+        dataSource?.apply(snapshot, animatingDifferences: !isFirstApply && !groupChanged)
+        guard mode == .yourSpots else {
+            return
+        }
+        if groupControl.isHidden != spots.isEmpty {
+            groupControl.isHidden = spots.isEmpty
+            view.setNeedsLayout()
+        }
+        if groupChanged, !isFirstApply {
+            collectionView.setContentOffset(CGPoint(x: 0, y: -collectionView.adjustedContentInset.top), animated: false)
+        }
     }
 
     private func headerAccessories(for section: Section?) -> [UICellAccessory] {
