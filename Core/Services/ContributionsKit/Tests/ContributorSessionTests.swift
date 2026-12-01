@@ -86,7 +86,7 @@ struct ContributorSessionTests {
     }
 
     @Test
-    func `the prompt names the nearest public spot the person is at, only once location is allowed`() async {
+    func `the prompt names the nearest public, standing spot the person is at, only once location is allowed`() async {
         let session = session()
         let near = SpotIndex(
             id: "near",
@@ -100,12 +100,16 @@ struct ContributorSessionTests {
         )
         var hidden = Self.spot
         hidden.isPrivate = true
+        var gone = Self.spot
+        gone.condition = .demolished
         location.set(fix(metresNorth: 0, accuracy: 10))
 
         let nearest = await session.checkPrompt(among: [near, Self.spot])?.spotID
         expectNoDifference(nearest, "spot")
         let nearestPublic = await session.checkPrompt(among: [near, hidden])?.spotID
         expectNoDifference(nearestPublic, "near")
+        let nearestStanding = await session.checkPrompt(among: [near, gone])?.spotID
+        expectNoDifference(nearestStanding, "near")
         location.set(fix(metresNorth: 0, accuracy: 10), permission: .notAsked)
         let withoutPermission = await session.checkPrompt(among: [Self.spot])?.spotID
         expectNoDifference(withoutPermission, nil)

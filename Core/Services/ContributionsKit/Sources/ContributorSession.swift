@@ -171,9 +171,9 @@ public final class ContributorSession {
         return refreshed
     }
 
-    /// Only once location is allowed (never asking), at the nearest public spot, and not checked this week.
+    /// Only once location is allowed (never asking), at the nearest public, standing spot, and not checked this week.
     public func checkPrompt(among spots: [SpotIndex]) async -> SpotCheckPrompt? {
-        let candidates = spots.filter { !$0.isPrivate }
+        let candidates = spots.filter(\.isPublicStanding)
         guard !candidates.isEmpty, await location.isAuthorized(), let fix = try? await location.currentFix() else {
             return nil
         }
