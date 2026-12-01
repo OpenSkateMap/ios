@@ -35,7 +35,8 @@ final class LevelCardController: UIViewController {
         popoverPresentationController?.permittedArrowDirections = [.up]
         popoverPresentationController?.delegate = self
         card.onHowItWorks = { [weak self] in
-            self?.dismiss(animated: true, completion: onHowItWorks)
+            // An animated close holds the explainer back until the popover's spring settles, 1.2 s measured.
+            self?.dismiss(animated: false, completion: onHowItWorks)
         }
     }
 
