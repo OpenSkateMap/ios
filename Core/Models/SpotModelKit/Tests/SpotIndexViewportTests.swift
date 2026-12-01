@@ -1,3 +1,4 @@
+import CoreLocation
 import CustomDump
 import GRDB
 import SQLiteData
@@ -39,6 +40,63 @@ struct SpotIndexViewportTests {
         let ids = try database.read { db in try SpotIndex.inViewport(fiji).fetchAll(db).map(\.id) }
 
         expectNoDifference(ids, ["taveuni", "suva"])
+    }
+
+    @Test
+    func `a box around a point near the antimeridian wraps past it and finds spots on both sides`() throws {
+        let box = CoordinateBox(around: CLLocationCoordinate2D(latitude: -17.5, longitude: 179.9), radiusMeters: 200_000)
+
+        let ids = try database.read { db in try SpotIndex.inViewport(box).fetchAll(db).map(\.id) }
+
+        #expect(box.crossesAntimeridian)
+        #expect(box.west > 170 && box.east < -170)
+        expectNoDifference(ids, ["taveuni", "suva"])
+    }
+
+    @Test
+    func `a box around a point near a pole spans every longitude`() {
+        let box = CoordinateBox(around: CLLocationCoordinate2D(latitude: 89.9, longitude: 10), radiusMeters: 2_500_000)
+
+        expectNoDifference(box.west, -180)
+        expectNoDifference(box.east, 180)
+        expectNoDifference(box.north, 90)
+    }
+
+    @Test
+    func `public standing in SQL and in memory agree: no private spots, nothing demolished`() throws {
+        try database.write { db in
+            try SpotIndex.insert {
+                SpotIndex(
+                    id: "garage",
+                    title: "garage",
+                    kind: .diy,
+                    condition: .skateable,
+                    cityID: nil,
+                    latitude: 0,
+                    longitude: 0,
+                    version: 6,
+                    isPrivate: true,
+                )
+                SpotIndex(
+                    id: "gone",
+                    title: "gone",
+                    kind: .street,
+                    condition: .demolished,
+                    cityID: nil,
+                    latitude: 0,
+                    longitude: 0,
+                    version: 7,
+                )
+            }
+            .execute(db)
+        }
+
+        let (inSQL, all) = try database.read { db in
+            try (SpotIndex.publicStanding.select(\.id).fetchAll(db), SpotIndex.all.fetchAll(db))
+        }
+
+        expectNoDifference(Set(inSQL), Set(all.filter(\.isPublicStanding).map(\.id)))
+        #expect(!inSQL.contains("garage") && !inSQL.contains("gone"))
     }
 
     @Test
