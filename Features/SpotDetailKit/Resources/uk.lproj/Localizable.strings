@@ -34,6 +34,8 @@
 "spot.section.about" = "Опис";
 "spot.section.rating" = "Рейтинг";
 "spot.section.videos" = "Відео";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Інформація";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Завантаження…";

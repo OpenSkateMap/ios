@@ -34,6 +34,8 @@
 "spot.section.about" = "概要";
 "spot.section.rating" = "評価";
 "spot.section.videos" = "ビデオ";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "情報";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "詳細を読み込み中…";

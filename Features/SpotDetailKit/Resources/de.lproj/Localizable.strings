@@ -34,6 +34,8 @@
 "spot.section.about" = "Info";
 "spot.section.rating" = "Bewertung";
 "spot.section.videos" = "Videos";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Informationen";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Details werden geladen …";

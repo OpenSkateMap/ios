@@ -34,6 +34,8 @@
 "spot.section.about" = "Hakkında";
 "spot.section.rating" = "Puan";
 "spot.section.videos" = "Videolar";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Bilgiler";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Ayrıntılar yükleniyor…";

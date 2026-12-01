@@ -51,9 +51,9 @@ final class SpotPageView: UIView {
             (location, 28),
             (obstacles, 28),
             (about, 28),
-            (addedByButton, 24),
             (rating, 28),
             (videos, 28),
+            (information, 28),
             (detailsStatusButton, 28),
         ]
     }
@@ -127,6 +127,10 @@ final class SpotPageView: UIView {
     private lazy var rating = SpotPageSectionView(
         title: SpotDetailKitStrings.Spot.Section.rating,
         rows: [(ratingView, nil)],
+    )
+    private lazy var information = SpotPageSectionView(
+        title: SpotDetailKitStrings.Spot.Section.information,
+        rows: [(addedByButton, nil)],
     )
     private lazy var videos = SpotPageSectionView(
         title: SpotDetailKitStrings.Spot.Section.videos,
@@ -254,7 +258,7 @@ final class SpotPageView: UIView {
         videosSection.isHidden = detail == nil || spot.isPrivate
         hasDetails = detail != nil
         updateDetailsStatus()
-        for section in [location, obstacles, about, rating, videos] {
+        for section in [location, obstacles, about, rating, videos, information] {
             section.updateVisibility()
         }
         setNeedsLayout()

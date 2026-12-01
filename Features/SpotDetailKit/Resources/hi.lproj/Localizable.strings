@@ -34,6 +34,8 @@
 "spot.section.about" = "जानकारी";
 "spot.section.rating" = "रेटिंग";
 "spot.section.videos" = "वीडियो";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "जानकारी";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "जानकारी लोड हो रही है…";

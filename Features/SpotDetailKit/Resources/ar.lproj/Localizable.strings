@@ -34,6 +34,8 @@
 "spot.section.about" = "نبذة";
 "spot.section.rating" = "التقييم";
 "spot.section.videos" = "الفيديوهات";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "معلومات";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "جارٍ تحميل التفاصيل…";

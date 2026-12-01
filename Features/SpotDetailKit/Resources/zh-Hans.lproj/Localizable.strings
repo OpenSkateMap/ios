@@ -34,6 +34,8 @@
 "spot.section.about" = "简介";
 "spot.section.rating" = "评分";
 "spot.section.videos" = "视频";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "信息";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "正在载入详情…";

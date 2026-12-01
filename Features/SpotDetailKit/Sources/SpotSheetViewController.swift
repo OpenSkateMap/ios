@@ -196,6 +196,7 @@ public final class SpotSheetViewController: UIViewController {
             controller.applyTint()
         }
         scrollView.alwaysBounceVertical = true
+        scrollView.showsVerticalScrollIndicator = false
         scrollView.delegate = self
         scrollView.topEdgeEffect.isHidden = true
         view.addSubview(scrollView)

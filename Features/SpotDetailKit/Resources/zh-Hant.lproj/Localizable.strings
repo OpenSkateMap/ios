@@ -34,6 +34,8 @@
 "spot.section.about" = "簡介";
 "spot.section.rating" = "評分";
 "spot.section.videos" = "影片";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "資訊";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "正在載入詳細資訊…";
