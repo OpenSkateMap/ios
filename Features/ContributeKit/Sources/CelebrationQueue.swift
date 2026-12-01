@@ -8,7 +8,7 @@ import SpotModelKit
 @MainActor
 final class CelebrationQueue {
 
-    // MARK: Nested Types
+    // MARK: Types
 
     struct Sources {
         /// What the latest stats and history say; nil until the stats have loaded once.

@@ -21,7 +21,7 @@ struct CelebrationQueueTests {
         var markFails = false
     }
 
-    private struct MarkUnreadable: Error {}
+    private struct MarkUnreadable: Error { }
 
     // MARK: Static Functions
 
@@ -50,7 +50,7 @@ struct CelebrationQueueTests {
                 store.historyPulls += 1
                 return store.historyComesBack
             },
-            refreshStats: {},
+            refreshStats: { },
         ))
     }
 
@@ -59,7 +59,10 @@ struct CelebrationQueueTests {
     @Test
     func `with no mark and a history that didn't come back, nothing is announced and no baseline is taken`() async {
         let store = Store()
-        store.input = Self.input(points: 40, approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)])
+        store.input = Self.input(
+            points: 40,
+            approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)],
+        )
         store.historyComesBack = false
 
         let found = await Self.queue(store).next()
@@ -85,7 +88,10 @@ struct CelebrationQueueTests {
     func `a celebration found while the tab is away waits until it's shown`() async throws {
         let store = Store()
         store.mark = CelebrationMark(id: "rider", approvedIDs: [], level: 1, streakWeeks: 1, points: 0)
-        store.input = Self.input(points: 25, approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)])
+        store.input = Self.input(
+            points: 25,
+            approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)],
+        )
         let queue = Self.queue(store)
 
         let found = await queue.next()
@@ -103,7 +109,10 @@ struct CelebrationQueueTests {
     func `the confetti bursts once a foreground session`() async {
         let store = Store()
         store.mark = CelebrationMark(id: "rider", approvedIDs: [], level: 1, streakWeeks: 1, points: 0)
-        store.input = Self.input(points: 25, approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)])
+        store.input = Self.input(
+            points: 25,
+            approvals: [Celebration.Approval(id: "a", title: "Bercy", isNewSpot: true, photoCount: 1)],
+        )
         let queue = Self.queue(store)
 
         let first = await queue.next()

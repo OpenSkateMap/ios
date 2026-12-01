@@ -69,7 +69,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             var signedInID: Account.ID?
             var isFirst = true
             for await phase in Observations({ authSession.phase }) {
-                let id: Account.ID? = if case .signedIn(let account) = phase { account.id } else { nil }
+                let id: Account.ID? =
+                    if case .signedIn(let account) = phase {
+                        account.id
+                    } else {
+                        nil
+                    }
                 if !isFirst, let id, id != signedInID {
                     self?.refreshAccountData()
                 }

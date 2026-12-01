@@ -59,7 +59,10 @@ struct ContributeContentTests {
     @Test
     func `the review row says what's waiting once the queue is known`() {
         expectNoDifference(ContributeContent.reviewSubtitle(waiting: nil), ContributeKitStrings.Contribute.ReviewQueue.subtitle)
-        expectNoDifference(ContributeContent.reviewSubtitle(waiting: 0), ContributeKitStrings.Contribute.ReviewQueue.nothingWaiting)
+        expectNoDifference(
+            ContributeContent.reviewSubtitle(waiting: 0),
+            ContributeKitStrings.Contribute.ReviewQueue.nothingWaiting,
+        )
         expectNoDifference(ContributeContent.reviewSubtitle(waiting: 4), ContributeKitStrings.Contribute.ReviewQueue.waiting(4))
     }
 

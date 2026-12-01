@@ -60,6 +60,7 @@ public final class ContributeViewController: UIViewController {
     private lazy var refreshControl = PullToRefreshControl { [weak self] in
         await self?.model.refresh() == false ? YourSpotRows.showRefreshFailure : nil
     }
+
     private lazy var spotRows = YourSpotRows(
         model: model,
         host: self,
@@ -102,11 +103,6 @@ public final class ContributeViewController: UIViewController {
 
         title = ContributeKitStrings.Contribute.title
         navigationItem.largeTitleDisplayMode = .inline
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) is not supported")
     }
 
     override public func viewDidLoad() {
@@ -183,6 +179,11 @@ public final class ContributeViewController: UIViewController {
         celebrateIfNeeded()
     }
 
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
     isolated deinit {
         appearing?.cancel()
         celebrating?.cancel()
@@ -200,6 +201,26 @@ public final class ContributeViewController: UIViewController {
             viewController?.view.addSubview(DismissalSentinel { [weak self] in self?.showWhatWaited() })
             completion?()
         }
+    }
+
+    // MARK: Static Functions
+
+    /// Cards widen with the text size and take the tallest one's measured height: a sideways row keeps estimates.
+    private static func cardRow(size card: CGSize) -> NSCollectionLayoutSection {
+        let size = NSCollectionLayoutSize(widthDimension: .absolute(card.width), heightDimension: .absolute(card.height))
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
+        let section = NSCollectionLayoutSection(group: group)
+        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
+        section.interGroupSpacing = cardSpacing
+        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+        section.boundarySupplementaryItems = [
+            NSCollectionLayoutBoundarySupplementaryItem(
+                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
+                elementKind: UICollectionView.elementKindSectionHeader,
+                alignment: .top,
+            )
+        ]
+        return section
     }
 
     // MARK: Functions
@@ -245,24 +266,6 @@ public final class ContributeViewController: UIViewController {
             layoutSection.contentInsets.bottom = 0
             return layoutSection
         }, configuration: configuration)
-    }
-
-    /// Cards widen with the text size and take the tallest one's measured height: a sideways row keeps estimates.
-    private static func cardRow(size card: CGSize) -> NSCollectionLayoutSection {
-        let size = NSCollectionLayoutSize(widthDimension: .absolute(card.width), heightDimension: .absolute(card.height))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
-        let section = NSCollectionLayoutSection(group: group)
-        section.orthogonalScrollingBehavior = .continuousGroupLeadingBoundary
-        section.interGroupSpacing = cardSpacing
-        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
-        section.boundarySupplementaryItems = [
-            NSCollectionLayoutBoundarySupplementaryItem(
-                layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
-                elementKind: UICollectionView.elementKindSectionHeader,
-                alignment: .top,
-            )
-        ]
-        return section
     }
 
     /// Measured again only when the cards, the width or the text size change.
@@ -699,7 +702,12 @@ extension ContributeViewController: UICollectionViewDelegate {
 
 /// Rides in a presented controller's view and reports when that view leaves the window: the presentation closed.
 private final class DismissalSentinel: UIView {
+
+    // MARK: Properties
+
     private var onLeave: (() -> Void)?
+
+    // MARK: Lifecycle
 
     init(onLeave: @escaping () -> Void) {
         self.onLeave = onLeave
@@ -712,6 +720,8 @@ private final class DismissalSentinel: UIView {
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
+
+    // MARK: Overrides
 
     override func didMoveToWindow() {
         super.didMoveToWindow()

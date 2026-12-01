@@ -101,9 +101,12 @@ struct ContributeContent: Equatable {
             append(.check, [(.check, .check(atSpot))])
         }
         if nearYou.hasOrigin {
-            append(.nearYou, nearYou.spots.isEmpty
-                ? [(.noNearYou, .noNearYou)]
-                : nearYou.spots.map { (.nearYou($0.id), .nearYou($0)) })
+            append(
+                .nearYou,
+                nearYou.spots.isEmpty
+                    ? [(.noNearYou, .noNearYou)]
+                    : nearYou.spots.map { (.nearYou($0.id), .nearYou($0)) },
+            )
         }
         append(.hero, [(.hero, .hero(Self.heroContent(for: summary)))])
         if let starterSteps {
@@ -193,7 +196,7 @@ struct ContributeContent: Equatable {
     /// Rows on screen in both whose content differs: the ones to reconfigure.
     func changedItems(since old: ContributeContent, shown: Set<Item>) -> [Item] {
         rows.compactMap { item, row in
-            shown.contains(item) && old.rows[item].map({ $0 != row }) == true ? item : nil
+            shown.contains(item) && old.rows[item].map { $0 != row } == true ? item : nil
         }
     }
 

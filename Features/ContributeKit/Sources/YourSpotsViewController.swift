@@ -35,6 +35,7 @@ final class YourSpotsViewController: UIViewController {
     private lazy var refreshControl = PullToRefreshControl { [weak self] in
         await self?.model.refresh() == false ? YourSpotRows.showRefreshFailure : nil
     }
+
     private lazy var palette = GroupPaletteView(actions: YourSpotGroup.allCases.map { group in
         UIAction(title: group.title) { [weak self] _ in
             self?.pickedGroup = group
@@ -162,7 +163,10 @@ final class YourSpotsViewController: UIViewController {
             content.axesPreservingSuperviewLayoutMargins = .horizontal
             footer.contentConfiguration = content
         }
-        let dataSource = UICollectionViewDiffableDataSource<YourSpotGroup?, Row>(collectionView: collectionView) { view, indexPath, row in
+        let dataSource = UICollectionViewDiffableDataSource<
+            YourSpotGroup?,
+            Row,
+        >(collectionView: collectionView) { view, indexPath, row in
             switch row {
             case .spot(let id): view.dequeueConfiguredReusableCell(using: spotCell, for: indexPath, item: id)
             case .none: view.dequeueConfiguredReusableCell(using: emptyCell, for: indexPath, item: row)
