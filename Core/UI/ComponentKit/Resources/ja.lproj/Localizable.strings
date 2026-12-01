@@ -83,5 +83,7 @@
 "spotCheck.sentToCurators" = "キュレーターに届きました。";
 /* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
 "spotCheck.applied" = "スポットに反映されました。";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "お知らせありがとうございます。";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "送信できませんでした";

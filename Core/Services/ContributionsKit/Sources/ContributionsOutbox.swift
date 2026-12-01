@@ -47,6 +47,10 @@ public actor ContributionsOutbox {
     /// Photos and clips sent again this pass because the server said it hadn't got them.
     private var reuploaded = Set<String>()
     private var shown: ShownProgress?
+    private var historyPass: Task<Bool, Never>?
+    /// Calls to `refreshHistory()`, and the last of them a finished pass started after.
+    private var historyAsked = 0
+    private var historyCovered = 0
 
     // MARK: Lifecycle
 
@@ -168,39 +172,16 @@ public actor ContributionsOutbox {
         kick(showingProgress: false)
     }
 
+    /// One fetch and commit at a time, each call answered by a pass started after it: an older answer never wins.
     @discardableResult
     public func refreshHistory() async -> Bool {
-        let generation = generation
-        do {
-            let known = try await database.read { db in try MySubmission.select(\.id).fetchAll(db) }
-            let rows = try await api.mySubmissions()
-            guard generation == self.generation else {
-                return false
+        historyAsked += 1
+        let asked = historyAsked
+        while true {
+            let refreshed = await (historyPass ?? startHistoryPass()).value
+            if historyCovered >= asked {
+                return refreshed
             }
-            let listed = Set(rows.map(\.id))
-            let gone = known.filter { !listed.contains($0) }
-            try await database.write { db in
-                if !gone.isEmpty {
-                    try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
-                }
-                // Only what changed, so an unchanged history doesn't wake Contribute's list.
-                let stored = try MySubmission.where { $0.id.in(rows.map(\.id)) }.fetchAll(db)
-                let changed = rows.filter { !stored.contains($0) }
-                if !changed.isEmpty {
-                    try MySubmission.upsert { changed }.execute(db)
-                }
-            }
-            return true
-        } catch {
-            // A refusal's message is the server's text, and a ClientError describes the request, its token included.
-            let kind =
-                switch error {
-                case ContributionsAPIError.rejected: "rejected"
-                case let error as ContributionsAPIError: String(describing: error)
-                default: String(describing: type(of: error))
-                }
-            Self.logger.notice("Submission history not refreshed: \(kind, privacy: .public)")
-            return false
         }
     }
 
@@ -369,6 +350,53 @@ public actor ContributionsOutbox {
             durationMs: clip.durationMs,
             bytes: clip.bytes,
         )
+    }
+
+    private func startHistoryPass() -> Task<Bool, Never> {
+        let covers = historyAsked
+        let generation = generation
+        let pass = Task {
+            let refreshed = await fetchHistory(generation)
+            historyCovered = max(historyCovered, covers)
+            historyPass = nil
+            return refreshed
+        }
+        historyPass = pass
+        return pass
+    }
+
+    private func fetchHistory(_ generation: Int) async -> Bool {
+        do {
+            let known = try await database.read { db in try MySubmission.select(\.id).fetchAll(db) }
+            let rows = try await api.mySubmissions()
+            guard generation == self.generation else {
+                return false
+            }
+            let listed = Set(rows.map(\.id))
+            let gone = known.filter { !listed.contains($0) }
+            try await database.write { db in
+                if !gone.isEmpty {
+                    try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
+                }
+                // Only what changed, so an unchanged history doesn't wake Contribute's list.
+                let stored = try MySubmission.where { $0.id.in(rows.map(\.id)) }.fetchAll(db)
+                let changed = rows.filter { !stored.contains($0) }
+                if !changed.isEmpty {
+                    try MySubmission.upsert { changed }.execute(db)
+                }
+            }
+            return true
+        } catch {
+            // A refusal's message is the server's text, and a ClientError describes the request, its token included.
+            let kind =
+                switch error {
+                case ContributionsAPIError.rejected: "rejected"
+                case let error as ContributionsAPIError: String(describing: error)
+                default: String(describing: type(of: error))
+                }
+            Self.logger.notice("Submission history not refreshed: \(kind, privacy: .public)")
+            return false
+        }
     }
 
     private func drainLoop(_ generation: Int, progress: BackgroundProgress?) async {

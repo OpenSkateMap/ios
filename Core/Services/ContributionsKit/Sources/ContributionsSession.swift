@@ -11,7 +11,6 @@ public final class ContributionsSession {
 
     @ObservationIgnored private let outbox: ContributionsOutbox
     @ObservationIgnored private let photos: PhotoUploadManager
-    @ObservationIgnored private var refreshing: Task<Bool, Never>?
 
     // MARK: Lifecycle
 
@@ -65,17 +64,8 @@ public final class ContributionsSession {
     /// The same refresh, saying whether the submission history came back: a pull the person started reports a failure.
     @discardableResult
     public func pull() async -> Bool {
-        if let refreshing {
-            return await refreshing.value
-        }
-        let task = Task { [outbox] in
-            await outbox.start()
-            return await outbox.refreshHistory()
-        }
-        refreshing = task
-        let refreshed = await task.value
-        refreshing = nil
-        return refreshed
+        await outbox.start()
+        return await outbox.refreshHistory()
     }
 
     public func nearbySpots(latitude: Double, longitude: Double) async -> [NearbySpot] {

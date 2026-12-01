@@ -152,14 +152,18 @@ public actor SpotSyncEngine {
         }
         try await database.write { db in
             let stored = try Dictionary(
-                SpotIndex.where { $0.isPrivate.eq(true) }.select { ($0.id, $0.version) }.fetchAll(db),
+                SpotIndex.where { $0.isPrivate.eq(true) }.select { ($0.id, $0.version, $0.photoCount) }.fetchAll(db)
+                    .map { ($0, (version: $1, photoCount: $2)) },
                 uniquingKeysWith: { first, _ in first },
             )
             var rows = spots
             for index in rows.indices {
                 rows[index].isPrivate = true
             }
-            let changed = rows.filter { stored[$0.id] != $0.version }
+            // The photo count too: rows stored before it existed keep their version but count no photos.
+            let changed = rows.filter { row in
+                stored[row.id].map { $0.version != row.version || $0.photoCount != row.photoCount } ?? true
+            }
             if !changed.isEmpty {
                 try SpotIndex.upsert { changed }.execute(db)
                 try SpotSearchText.replace(for: changed, db)

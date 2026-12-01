@@ -600,16 +600,12 @@ public final class ContributeViewController: UIViewController {
             starter.onStep = { [weak self] step in self?.start(step) }
         }
         let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, _ in
-            guard let here = self?.extras.atSpot else {
+            guard let self, let here = extras.atSpot else {
                 return
             }
             let check = cell.content { SpotCheckView() }
             check.setTitle(ContributeKitStrings.Contribute.Check.title(here.spot.title))
-            check.isSending = false
-            check.onAnswer = { [weak self, weak check] answer in
-                check?.isSending = true
-                self?.check(answer, at: here)
-            }
+            check.send = { [model] answer in try await model.check(answer, at: here) }
         }
         let dataSource = UICollectionViewDiffableDataSource<
             Section,
@@ -922,22 +918,6 @@ public final class ContributeViewController: UIViewController {
             try await model.applyToCurate(city, note: editor.text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         present(sheet, animated: true)
-    }
-
-    private func check(_ answer: SpotCheckAnswer, at here: ContributeModel.AtSpot) {
-        Task { [model] in
-            do {
-                _ = try await model.check(answer, at: here)
-                await SpotCheckView.confirm(answer, appliedAtOnce: model.isAdmin, from: view)
-            } catch {
-                SpotCheckView.showFailure()
-                setNeedsUpdateProperties()
-                if let path = dataSource?.indexPath(for: .check),
-                   let check = (collectionView.cellForItem(at: path) as? ContributeCardCell)?.content as? SpotCheckView {
-                    check.isSending = false
-                }
-            }
-        }
     }
 
     /// Compares the latest stats and history with what was announced, once the tab is on screen: one notice for

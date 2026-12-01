@@ -57,12 +57,7 @@ extension CuratorApplicationsAPIManager {
                             makeClient: @escaping @Sendable ([any ClientMiddleware]) -> Client) -> CuratorApplicationsAPIManager {
         CuratorApplicationsAPIManager(
             list: {
-                try await credentials.authorized(
-                    makeClient,
-                    signedOut: ReviewAPIError.unauthorized,
-                    offline: ReviewAPIError.offline,
-                    failure: ReviewAPIError.init,
-                ) { try await $0.getCuratorApplications().ok.body.json.data }
+                try await authorized(credentials, makeClient) { try await $0.getCuratorApplications().ok.body.json.data }
                     .applications.map {
                         CuratorApplication(
                             id: $0.id,
@@ -77,20 +72,14 @@ extension CuratorApplicationsAPIManager {
                     }
             },
             approve: { id in
-                _ = try await credentials.authorized(
-                    makeClient,
-                    signedOut: ReviewAPIError.unauthorized,
-                    offline: ReviewAPIError.offline,
-                    failure: ReviewAPIError.init,
-                ) { try await $0.approveCuratorApplication(path: .init(applicationId: id)).ok }
+                _ = try await authorized(credentials, makeClient) {
+                    try await $0.approveCuratorApplication(path: .init(applicationId: id)).ok
+                }
             },
             decline: { id in
-                _ = try await credentials.authorized(
-                    makeClient,
-                    signedOut: ReviewAPIError.unauthorized,
-                    offline: ReviewAPIError.offline,
-                    failure: ReviewAPIError.init,
-                ) { try await $0.declineCuratorApplication(path: .init(applicationId: id)).ok }
+                _ = try await authorized(credentials, makeClient) {
+                    try await $0.declineCuratorApplication(path: .init(applicationId: id)).ok
+                }
             },
         )
     }

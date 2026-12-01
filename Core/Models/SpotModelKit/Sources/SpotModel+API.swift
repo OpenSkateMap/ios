@@ -68,3 +68,14 @@ extension SpotClip {
         self.init(key: clip.key, width: clip.width, height: clip.height, durationMs: clip.durationMs)
     }
 }
+
+extension Components.Schemas.SpotCheckAnswer {
+    public init(_ answer: SpotCheckAnswer) {
+        switch answer {
+        case .skateable: self = .skateable
+        case .visited: self = .visited
+        case .knobbed: self = .knobbed
+        case .gone: self = .gone
+        }
+    }
+}

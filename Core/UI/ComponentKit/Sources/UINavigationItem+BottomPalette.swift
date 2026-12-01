@@ -2,9 +2,9 @@ import ObjectiveC
 import SwiftMacros
 public import UIKit
 
-/// A view pinned under the navigation bar's title across its full width, part of the bar (it scrolls with nothing and
-/// the bar's edge effect covers it), through UIKit private API (iOS 26 and 27). Each call's type encoding is checked
-/// first; on a mismatch it returns false and the caller shows the view its own way.
+/// A view under the navigation bar's title across its full width, part of the bar: the list scrolls under it, it
+/// compacts as the list scrolls and moves with pushes. UIKit private API (iOS 26 and 27); each call's type encoding is
+/// checked first, and on a mismatch it returns false and the caller shows the view its own way.
 extension UINavigationItem {
 
     // MARK: Static Properties

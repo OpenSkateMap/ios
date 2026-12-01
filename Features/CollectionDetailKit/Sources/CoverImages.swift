@@ -25,11 +25,18 @@ struct CoverImages {
         if color == nil, spot.coverKey == nil {
             return SpotArtView.image(spot.kind, size: size, scale: traits.displayScale)
         }
-        let fill = (color ?? spot.kind.tint).resolvedColor(with: traits)
-        return UIGraphicsImageRenderer(size: size).image { _ in
-            fill.setFill()
-            UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10).fill()
+        let fill = color ?? spot.kind.tint
+        // Drawn for both appearances, so a row kept across a switch to dark mode follows it.
+        let asset = UIImageAsset()
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let styled = traits.modifyingTraits { $0.userInterfaceStyle = style }
+            let image = UIGraphicsImageRenderer(size: size, format: UIGraphicsImageRendererFormat(for: styled)).image { _ in
+                fill.resolvedColor(with: styled).setFill()
+                UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10).fill()
+            }
+            asset.register(image, with: UITraitCollection(userInterfaceStyle: style))
         }
+        return asset.image(with: traits)
     }
 
     static func tile(for face: CollectionFace, side: CGFloat = side, traits: UITraitCollection) -> UIImage {

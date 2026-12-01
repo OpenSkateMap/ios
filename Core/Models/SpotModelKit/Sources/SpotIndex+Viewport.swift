@@ -4,6 +4,16 @@ public import SQLiteData
 extension SpotIndex {
     public static let viewportLimit = 2000
 
+    /// Public spots still standing: what asks for checks, photos and edits (not a private spot, not demolished).
+    public static var publicStanding: Where<SpotIndex> {
+        SpotIndex.where { !$0.isPrivate && $0.condition.neq(SpotCondition.demolished) }
+    }
+
+    /// `publicStanding` in memory, for rows already fetched.
+    public var isPublicStanding: Bool {
+        !isPrivate && condition != .demolished
+    }
+
     public static func inViewport(_ box: CoordinateBox, matching filter: SpotFilter = SpotFilter()) -> SelectOf<SpotIndex> {
         within(box).matching(filter).order { $0.version.desc() }.limit(viewportLimit)
     }

@@ -25,7 +25,7 @@ public actor DetailFetcher {
 
     private var selected: String?
     private var visible = [String]()
-    /// Spots nothing shows that want stored photos (library matches), asked for after the selected and visible ones.
+    /// Ids a running `load(_:)` waits on (library matches), after the selected and visible ones.
     private var wanted = [String]()
     private var inFlight = Set<String>()
     private var restingUntil = [String: Date]()
@@ -102,10 +102,13 @@ public actor DetailFetcher {
         return failed.contains(id)
     }
 
-    /// Replaces what was wanted before; returns once these spots' details are fetched or failed.
+    /// A one-off: returns once these are fetched or failed, and later passes don't ask for them again.
     public func load(_ ids: [String]) async {
         wanted = ids
         await flush()
+        if wanted == ids {
+            wanted = []
+        }
     }
 
     public func refresh() async {
