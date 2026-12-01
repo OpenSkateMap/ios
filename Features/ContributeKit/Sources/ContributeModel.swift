@@ -266,6 +266,8 @@ final class ContributeModel {
     func check(_ answer: SpotCheckAnswer, at here: AtSpot) async throws -> SpotCheckResult {
         findingSpot?.cancel()
         let result = try await contributor.check(here.prompt, answer: answer)
+        // A look started while the answer was out would bring the answered card back.
+        findingSpot?.cancel()
         atSpot = nil
         return result
     }
