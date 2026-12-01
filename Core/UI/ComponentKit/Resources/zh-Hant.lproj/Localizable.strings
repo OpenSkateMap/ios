@@ -83,5 +83,7 @@
 "spotCheck.sentToCurators" = "已交給審核員。";
 /* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
 "spotCheck.applied" = "場地資訊已更新。";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "感謝告知。";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "無法傳送";

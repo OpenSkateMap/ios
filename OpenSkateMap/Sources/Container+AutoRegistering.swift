@@ -74,11 +74,13 @@ extension Container: @retroactive AutoRegistering {
                     // this device must never be served them.
                     URLCache.shared.removeAllCachedResponses()
                     Container.shared.imageCaches().removeAll()
+                    // Taken before the account scope resets: the ended account's writes still on the way are fenced off.
+                    let contributor = Container.shared.contributorSession()
                     Task {
                         await Container.shared.clipCache().removeAll()
                         await Container.shared.syncEngine().reset()
                         await Container.shared.contributionsOutbox().reset()
-                        await ContributorSession.reset(Container.shared.database())
+                        await contributor.reset()
                         await Container.shared.collectionsSync().reset()
                         await Container.shared.peopleStore().reset()
                         await Container.shared.reviewQueueStore().clear()

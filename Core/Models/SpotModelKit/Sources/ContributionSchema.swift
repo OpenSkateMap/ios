@@ -185,5 +185,9 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        // Checks from before carry no account: they're forgotten, so a spot may ask once more.
+        migrator.registerMigration("Spot checks name their account") { db in
+            try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
+        }
     }
 }

@@ -18,22 +18,6 @@ public struct SpotCheckLocation: Equatable, Sendable {
     }
 }
 
-// MARK: - SpotCheckResult
-
-public struct SpotCheckResult: Equatable, Sendable {
-    /// Made within 150 m of the spot with a fix accurate to 100 m: only these count.
-    public var atSpot: Bool
-    public var counted: Bool
-    /// The edit a knobbed or gone report sent to curators.
-    public var editID: String?
-
-    public init(atSpot: Bool, counted: Bool, editID: String?) {
-        self.atSpot = atSpot
-        self.counted = counted
-        self.editID = editID
-    }
-}
-
 // MARK: - ContributorAPIManager
 
 /// Points and weeks, spot checks and curator applications: what the account does beyond sending.
@@ -69,14 +53,19 @@ extension ContributorAPIManager {
                     try await $0.saveSpotCheck(
                         path: .init(spotId: spotID),
                         body: .json(.init(
-                            answer: Components.Schemas.SpotCheckAnswer(rawValue: answer.rawValue) ?? .skateable,
+                            answer: Components.Schemas.SpotCheckAnswer(answer),
                             latitude: location?.latitude,
                             longitude: location?.longitude,
                             accuracy: location?.accuracy,
                         )),
                     ).ok.body.json.data
                 }
-                return SpotCheckResult(atSpot: check.atSpot, counted: check.counted, editID: check.editId)
+                return SpotCheckResult(
+                    atSpot: check.atSpot,
+                    counted: check.counted,
+                    editID: check.editId,
+                    editStatus: check.editStatus.flatMap(SubmissionStatus.init),
+                )
             },
             applyToCurate: { cityID, note in
                 _ = try await authorized(credentials, makeClient) {
@@ -100,7 +89,7 @@ extension ContributorAPIManager {
                 thisWeekCounted: true,
             )
         },
-        check: { _, _, _ in SpotCheckResult(atSpot: true, counted: true, editID: nil) },
+        check: { _, _, _ in SpotCheckResult(atSpot: true, counted: true) },
         applyToCurate: { _, _ in },
     )
 }
@@ -122,5 +111,16 @@ extension ContributorStats {
             restWeeks: stats.restWeeks,
             typicalReviewHours: stats.typicalReviewHours.map { Int($0.rounded()) },
         )
+    }
+}
+
+extension SubmissionStatus {
+    init?(_ status: Components.Schemas.SpotCheck.EditStatusPayload) {
+        switch status {
+        case .pending: self = .pending
+        case .approved: self = .approved
+        case .rejected: self = .rejected
+        case ._empty_: return nil
+        }
     }
 }

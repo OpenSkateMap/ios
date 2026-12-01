@@ -1,5 +1,6 @@
 import APIClientKit
 public import FactoryKit
+import LocationKit
 import PhotoUploadKit
 import SQLiteKit
 
@@ -63,6 +64,7 @@ extension Container {
                 api: self.contributorAPIManager(),
                 database: self.database(),
                 accountID: self.sessionCredentials().accountID(),
+                location: self.locationManager(),
             ) { _ = await outbox.refreshHistory() }
         }
         .scope(.account)

@@ -83,5 +83,7 @@
 "spotCheck.sentToCurators" = "إنه لدى المشرفين.";
 /* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
 "spotCheck.applied" = "السبوت يقول ذلك الآن.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "شكرًا لإخبارنا.";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "تعذّر إرسال التحقق";

@@ -1,5 +1,8 @@
+import AccountKit
 import Foundation
 import SpotModelKit
+
+// MARK: - Celebration
 
 /// What a new stats or history answer brings to announce, against what was already announced (`CelebrationMark`).
 /// Everything that lands together is one moment: the headline goes by priority, the rest are lines under it.
@@ -31,7 +34,7 @@ nonisolated struct Celebration: Equatable {
         let stats: ContributorStats
         /// Approved, public and still on the map, newest first.
         let approvals: [Approval]
-        let role: String
+        let role: Account.Role
         let invitedCityName: String?
     }
 
@@ -60,7 +63,7 @@ nonisolated struct Celebration: Equatable {
             level: stats.level,
             streakWeeks: stats.streakWeeks,
             points: stats.points,
-            role: input.role,
+            role: CelebrationMark.Role(input.role),
             invitedCityName: input.invitedCityName,
         )
         guard let mark else {
@@ -69,7 +72,7 @@ nonisolated struct Celebration: Equatable {
         let announced = Set(mark.approvedIDs)
         let new = input.approvals.filter { !announced.contains($0.id) }
         var moments = [Moment]()
-        if mark.role == "user", input.role == "editor" {
+        if mark.role == .user, input.role != .user {
             moments.append(.curator(city: mark.invitedCityName ?? input.invitedCityName))
         }
         if stats.level > mark.level {
@@ -85,7 +88,7 @@ nonisolated struct Celebration: Equatable {
         var next = baseline
         next.approvedIDs = mark.approvedIDs + new.map(\.id)
         next.level = max(mark.level, stats.level)
-        next.invitedCityName = input.invitedCityName ?? (input.role == mark.role ? mark.invitedCityName : nil)
+        next.invitedCityName = input.invitedCityName ?? (baseline.role == mark.role ? mark.invitedCityName : nil)
         let quiet = new.filter { $0.id != named?.id }
         guard !moments.isEmpty || !quiet.isEmpty else {
             return (nil, next)
@@ -100,5 +103,15 @@ nonisolated struct Celebration: Equatable {
         }
         let years = stride(from: weeksInYear, through: new, by: weeksInYear)
         return (streakMilestones + years).last { $0 > old && $0 <= new }
+    }
+}
+
+extension CelebrationMark.Role {
+    nonisolated init(_ role: Account.Role) {
+        switch role {
+        case .user: self = .user
+        case .editor: self = .editor
+        case .admin: self = .admin
+        }
     }
 }

@@ -4,10 +4,8 @@ import AppLinkKit
 import CollectionsKit
 import ComponentKit
 import ContributionsKit
-import CoreLocation
 import FactoryKit
 import ImageKit
-import LocationKit
 import os
 import PinLayout
 import SpotModelKit
@@ -71,7 +69,6 @@ public final class SpotSheetViewController: UIViewController {
     @Injected(\.analyticsManager) private var analytics
     @Injected(\.collectionsSession) private var collections
     @Injected(\.contributorSession) private var contributor
-    @Injected(\.locationManager) private var locationManager
 
     private let tint = CAGradientLayer()
     private let scrollView = UIScrollView().softEdges()
@@ -85,9 +82,9 @@ public final class SpotSheetViewController: UIViewController {
     private var toastedDetailsFailure = false
     private var showsTitleBar = false
     private var isAppeared = false
-    /// The spot the check row was decided for, and the fix that put the person there.
+    /// The spot the check row was decided for, and the one task deciding it, replaced when the spot changes.
     private var checkSpotID: String?
-    private var checkFix: CLLocation?
+    private var decidingCheck: Task<Void, Never>?
     /// A sheet of ours over this one, which hides it (sheet levels).
     private weak var sheetAbove: UIViewController?
 
@@ -228,7 +225,6 @@ public final class SpotSheetViewController: UIViewController {
     }
 
     private func setupActions() {
-        pageView.checkView.onAnswer = { [weak self] answer in self?.sendCheck(answer) }
         let tiles = pageView.tiles
         tiles.directions.showsMenuAsPrimaryAction = true
         tiles.directions.accessibilityHint = SpotDetailKitStrings.Spot.Actions.A11y.directionsHint
@@ -301,52 +297,38 @@ public final class SpotSheetViewController: UIViewController {
             return
         }
         checkSpotID = spot.id
-        checkFix = nil
-        showCheck(false)
-        guard !spot.isPrivate, locationManager.isAuthorized() else {
-            return
-        }
-        Task { [weak self, contributor, locationManager] in
-            guard let fix = try? await locationManager.currentFix(),
-                  await contributor.shouldAskForCheck(spot.id, latitude: spot.latitude, longitude: spot.longitude, fix: fix),
-                  let self, checkSpotID == spot.id else {
+        decidingCheck?.cancel()
+        showCheck(nil)
+        decidingCheck = Task { [weak self, contributor] in
+            let prompt = await contributor.checkPrompt(among: [spot])
+            guard let self, !Task.isCancelled else {
                 return
             }
-            checkFix = fix
-            showCheck(true)
+            showCheck(prompt)
         }
     }
 
-    private func showCheck(_ shows: Bool) {
+    private func showCheck(_ prompt: SpotCheckPrompt?) {
+        pageView.checkView.send = prompt.map { prompt in
+            { [weak self, contributor] answer in
+                let result = try await contributor.check(prompt, answer: answer)
+                // Hidden, not cleared: clearing would drop the confirmation the view is about to show.
+                if self?.checkSpotID == prompt.spotID {
+                    self?.setCheckShown(false)
+                }
+                return result
+            }
+        }
+        setCheckShown(prompt != nil)
+    }
+
+    private func setCheckShown(_ shows: Bool) {
         guard pageView.checkView.isHidden == shows else {
             return
         }
         pageView.checkView.isHidden = !shows
-        pageView.checkView.isSending = false
         pageView.setNeedsLayout()
         view.setNeedsLayout()
-    }
-
-    private func sendCheck(_ answer: SpotCheckAnswer) {
-        guard let spotID = checkSpotID, let fix = checkFix else {
-            return
-        }
-        pageView.checkView.isSending = true
-        Task { [weak self, contributor] in
-            do {
-                _ = try await contributor.check(spotID, answer: answer, at: fix)
-                guard let self else {
-                    return
-                }
-                if checkSpotID == spotID {
-                    showCheck(false)
-                }
-                await SpotCheckView.confirm(answer, appliedAtOnce: isAdmin, from: view)
-            } catch {
-                self?.pageView.checkView.isSending = false
-                SpotCheckView.showFailure()
-            }
-        }
     }
 
     private func applyTint() {
@@ -568,12 +550,12 @@ public final class SpotSheetViewController: UIViewController {
         cover.isOnScreen = isAppeared && sheetAbove == nil && !isScrolledAway
     }
 
-    /// Asked for with the spot (Contribute's Add Photos and library matches): opens once the sheet is up and the
-    /// details are in.
+    /// Opens once the sheet is up and details as new as the index row are in: older ones may lack photos.
     private func openSuggestEditIfAsked() {
         // The page still holds the last spot until the asked one loads: build the edit only from the asked one.
-        guard let request = selection.editRequest, isAppeared, sheetAbove == nil, selection.spotID == model.spotID,
-              model.page.spot?.id == model.spotID, model.page.detail != nil else {
+        guard let request = selection.editRequest, request.spotID == model.spotID, isAppeared, sheetAbove == nil,
+              selection.spotID == model.spotID, let spot = model.page.spot, spot.id == model.spotID,
+              let detail = model.page.detail, detail.version >= spot.version else {
             return
         }
         selection.editRequest = nil

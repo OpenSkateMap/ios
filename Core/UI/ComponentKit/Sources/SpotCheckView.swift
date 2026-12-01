@@ -5,8 +5,8 @@ public import UIKit
 // MARK: - SpotCheckView
 
 /// "Still skateable?" at a spot: a line and two answers, Yes in one tap and Not Anymore with Knobbed or Gone in its
-/// menu, sharing a row or, at accessibility sizes, one under another, and the toast once one went through. The spot
-/// sheet and Contribute's card both show it.
+/// menu, sharing a row or, at accessibility sizes, one under another. It sends through `send` and says how that went.
+/// The spot sheet and Contribute's card both show it.
 public final class SpotCheckView: UIView {
 
     // MARK: Static Properties
@@ -16,12 +16,29 @@ public final class SpotCheckView: UIView {
     private static let spacing: CGFloat = 8
     private static let buttonHeight: CGFloat = 40
 
+    // MARK: Computed Properties
+
+    public var yesButton: UIButton {
+        buttons[0]
+    }
+
+    public var notAnymoreButton: UIButton {
+        buttons[1]
+    }
+
     // MARK: Properties
 
-    public var onAnswer: ((SpotCheckAnswer) -> Void)?
+    /// Sends an answer; set anew for each spot shown, which drops what the last one had on its way.
+    public var send: ((SpotCheckAnswer) async throws -> SpotCheckResult)? {
+        didSet {
+            sending?.cancel()
+            sending = nil
+            isSending = false
+        }
+    }
 
     /// While one is on its way the answers wait.
-    public var isSending = false {
+    public private(set) var isSending = false {
         didSet {
             for button in buttons {
                 button.isEnabled = !isSending
@@ -29,6 +46,7 @@ public final class SpotCheckView: UIView {
         }
     }
 
+    private var sending: Task<Void, Never>?
     private let titleLabel = Label()
     private let buttons: [UIButton]
 
@@ -54,11 +72,11 @@ public final class SpotCheckView: UIView {
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 0
         addSubview(titleLabel)
-        buttons[0].addAction(UIAction { [weak self] _ in self?.onAnswer?(.skateable) }, for: .primaryActionTriggered)
-        buttons[1].menu = UIMenu(children: Self.notAnymore.map { answer in
-            UIAction(title: answer.title) { [weak self] _ in self?.onAnswer?(answer) }
+        yesButton.addAction(UIAction { [weak self] _ in self?.answer(.skateable) }, for: .primaryActionTriggered)
+        notAnymoreButton.menu = UIMenu(children: Self.notAnymore.map { answer in
+            UIAction(title: answer.title) { [weak self] _ in self?.answer(answer) }
         })
-        buttons[1].showsMenuAsPrimaryAction = true
+        notAnymoreButton.showsMenuAsPrimaryAction = true
         for button in buttons {
             addSubview(button)
         }
@@ -83,20 +101,16 @@ public final class SpotCheckView: UIView {
 
     // MARK: Static Functions
 
-    /// A quiet success; a knobbed or gone answer says where it went: to the curators, or onto the spot at once.
-    public static func confirm(_ answer: SpotCheckAnswer, appliedAtOnce: Bool, from view: UIView) async {
-        let line: String? =
-            if answer.goesToCurators {
-                appliedAtOnce ? ComponentKitStrings.SpotCheck.applied : ComponentKitStrings.SpotCheck.sentToCurators
-            } else {
-                nil
-            }
-        UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
-        await ToastView().show(.icon(predefinedIcon: .success, title: ComponentKitStrings.SpotCheck.done, subtitle: line))
-    }
-
-    public static func showFailure() {
-        ToastView.showFailure(ComponentKitStrings.SpotCheck.failed)
+    /// A confirmation always; a knobbed or gone answer also says what the server did with it.
+    static func confirmation(for answer: SpotCheckAnswer, result: SpotCheckResult) -> String? {
+        guard answer.goesToCurators else {
+            return nil
+        }
+        return switch result.editStatus {
+        case .approved: ComponentKitStrings.SpotCheck.applied
+        case .pending: ComponentKitStrings.SpotCheck.sentToCurators
+        case .rejected, nil: ComponentKitStrings.SpotCheck.noted
+        }
     }
 
     // MARK: Functions
@@ -104,6 +118,41 @@ public final class SpotCheckView: UIView {
     public func setTitle(_ title: String) {
         titleLabel.text = title
         setNeedsLayout()
+    }
+
+    private func answer(_ answer: SpotCheckAnswer) {
+        guard let send, !isSending else {
+            return
+        }
+        isSending = true
+        sending = Task { [weak self] in
+            let sent: Result<SpotCheckResult, any Error>
+            do {
+                sent = try await .success(send(answer))
+            } catch {
+                sent = .failure(error)
+            }
+            // A send replaced by the next spot's says nothing.
+            guard let self, !Task.isCancelled else {
+                return
+            }
+            isSending = false
+            switch sent {
+            case .success(let result):
+                UINotificationFeedbackGenerator(view: self).notificationOccurred(.success)
+                await ToastView().show(.icon(
+                    predefinedIcon: .success,
+                    title: ComponentKitStrings.SpotCheck.done,
+                    subtitle: Self.confirmation(for: answer, result: result),
+                ))
+
+            case .failure(let error) where error is CancellationError:
+                break
+
+            case .failure:
+                ToastView.showFailure(ComponentKitStrings.SpotCheck.failed)
+            }
+        }
     }
 
     private func layout(width: CGFloat) -> CGFloat {

@@ -1,9 +1,28 @@
 public import CoreLocation
 public import Foundation
+public import LocationKit
 public import Observation
 import os
 public import SpotModelKit
 public import SQLiteData
+import Synchronization
+
+// MARK: - SpotCheckPrompt
+
+/// "Still skateable?" for one spot: the person is at it now, by `fix`, and hasn't checked it this week.
+public struct SpotCheckPrompt: Equatable, Sendable {
+    public let spotID: String
+    public let latitude: Double
+    public let longitude: Double
+    public let fix: CLLocation
+
+    public init(spotID: String, latitude: Double, longitude: Double, fix: CLLocation) {
+        self.spotID = spotID
+        self.latitude = latitude
+        self.longitude = longitude
+        self.fix = fix
+    }
+}
 
 // MARK: - ContributorSession
 
@@ -21,6 +40,8 @@ public final class ContributorSession {
     /// The server's "at the spot": within 150 m, with a fix accurate to 100 m.
     public nonisolated static let checkRadius: CLLocationDistance = 150
     public nonisolated static let checkAccuracy: CLLocationAccuracy = 100
+    /// Older than this at send time, the fix is taken again: the person may have walked off.
+    public nonisolated static let fixLifetime: TimeInterval = 2 * 60
 
     private nonisolated static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "contributor")
 
@@ -42,11 +63,16 @@ public final class ContributorSession {
     @ObservationIgnored private let api: ContributorAPIManager
     @ObservationIgnored private let database: any DatabaseWriter
     @ObservationIgnored private let accountID: String?
+    @ObservationIgnored private let location: LocationManager
     @ObservationIgnored private let timeZone: @Sendable () -> TimeZone
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let refreshHistory: @MainActor () async -> Void
+    @ObservationIgnored private let fence = AccountFence()
     @ObservationIgnored private var refreshing: Task<Bool, Never>?
+    /// Set by an acknowledged check: the running refresh may have asked before it, so another one follows.
+    @ObservationIgnored private var statsStale = false
     @ObservationIgnored private var watchingHistory: Task<Void, Never>?
+    @ObservationIgnored private var afterCheck: Task<Void, Never>?
 
     // MARK: Lifecycle
 
@@ -54,24 +80,34 @@ public final class ContributorSession {
     public init(api: ContributorAPIManager,
                 database: any DatabaseWriter,
                 accountID: String?,
+                location: LocationManager,
                 timeZone: @escaping @Sendable () -> TimeZone = { .current },
                 now: @escaping @Sendable () -> Date = { Date() },
                 refreshHistory: @escaping @MainActor () async -> Void) {
         self.api = api
         self.database = database
         self.accountID = accountID
+        self.location = location
         self.timeZone = timeZone
         self.now = now
         self.refreshHistory = refreshHistory
-        let id = accountID ?? ""
-        _storedStats = FetchOne(wrappedValue: nil, ContributorStats.where { $0.id.eq(id) }, database: database)
-        _storedApplication = FetchOne(wrappedValue: nil, CuratorApplicationSent.where { $0.id.eq(id) }, database: database)
+        _storedStats = FetchOne(
+            wrappedValue: nil,
+            accountID.map { ContributorStats.find($0) } ?? ContributorStats.none,
+            database: database,
+        )
+        _storedApplication = FetchOne(
+            wrappedValue: nil,
+            accountID.map { CuratorApplicationSent.find($0) } ?? CuratorApplicationSent.none,
+            database: database,
+        )
         _historyStamp = FetchOne(wrappedValue: nil, HistoryStamp.request, database: database)
     }
 
     isolated deinit {
         watchingHistory?.cancel()
         refreshing?.cancel()
+        afterCheck?.cancel()
     }
 
     // MARK: Static Functions
@@ -80,20 +116,6 @@ public final class ContributorSession {
         fix.horizontalAccuracy >= 0
             && fix.horizontalAccuracy <= checkAccuracy
             && fix.distance(from: CLLocation(latitude: latitude, longitude: longitude)) <= checkRadius
-    }
-
-    /// For an ended account: the next one on this device starts with nothing.
-    public nonisolated static func reset(_ database: any DatabaseWriter) async {
-        do {
-            try await database.write { db in
-                try ContributorStats.delete().execute(db)
-                try CelebrationMark.delete().execute(db)
-                try MySpotCheck.delete().execute(db)
-                try CuratorApplicationSent.delete().execute(db)
-            }
-        } catch {
-            logger.error("Contributor data wasn't cleared: \(String(describing: type(of: error)), privacy: .public)")
-        }
     }
 
     // MARK: Functions
@@ -113,7 +135,7 @@ public final class ContributorSession {
         }
     }
 
-    /// Joins a refresh already running; false when the answer didn't come back (the stored one stays).
+    /// Joins one running, which runs again when a check landed meanwhile; false keeps the stored answer.
     @discardableResult
     public func refresh() async -> Bool {
         if let refreshing {
@@ -122,17 +144,26 @@ public final class ContributorSession {
         guard let accountID else {
             return false
         }
-        let task = Task { [api, database, timeZone] in
-            do {
-                let stats = try await api.stats(accountID, timeZone().identifier)
-                try await database.write { db in
-                    try ContributorStats.upsert { stats }.execute(db)
+        let task = Task { [api, database, timeZone, fence] in
+            var refreshed = false
+            repeat {
+                statsStale = false
+                let started = fence.generation
+                do {
+                    let stats = try await api.stats(accountID, timeZone().identifier)
+                    try await database.write { db in
+                        guard fence.generation == started else {
+                            return
+                        }
+                        try ContributorStats.upsert { stats }.execute(db)
+                    }
+                    refreshed = true
+                } catch {
+                    Self.logger.notice("Stats didn't load: \(String(describing: type(of: error)), privacy: .public)")
+                    refreshed = false
                 }
-                return true
-            } catch {
-                Self.logger.notice("Stats didn't load: \(String(describing: type(of: error)), privacy: .public)")
-                return false
-            }
+            } while statsStale && !Task.isCancelled
+            return refreshed
         }
         refreshing = task
         let refreshed = await task.value
@@ -140,44 +171,68 @@ public final class ContributorSession {
         return refreshed
     }
 
-    /// Ask "Still skateable?" only at the spot, and not again within a week of your own last check of it.
-    public func shouldAskForCheck(_ spotID: String, latitude: Double, longitude: Double, fix: CLLocation) async -> Bool {
-        guard Self.isAtSpot(fix, latitude: latitude, longitude: longitude) else {
-            return false
+    /// Only once location is allowed (never asking), at the nearest public spot, and not checked this week.
+    public func checkPrompt(among spots: [SpotIndex]) async -> SpotCheckPrompt? {
+        let candidates = spots.filter { !$0.isPrivate }
+        guard !candidates.isEmpty, await location.isAuthorized(), let fix = try? await location.currentFix() else {
+            return nil
         }
-        return await !hasCheckedRecently(spotID)
+        let distance = { (spot: SpotIndex) in fix.distance(from: CLLocation(latitude: spot.latitude, longitude: spot.longitude)) }
+        guard let nearest = candidates.min(by: { distance($0) < distance($1) }),
+              Self.isAtSpot(fix, latitude: nearest.latitude, longitude: nearest.longitude),
+              await !hasCheckedRecently(nearest.id) else {
+            return nil
+        }
+        return SpotCheckPrompt(spotID: nearest.id, latitude: nearest.latitude, longitude: nearest.longitude, fix: fix)
     }
 
-    /// Whether the person checked `spotID` within the last week, on this device.
+    /// Whether this account checked `spotID` within the last week, on this device.
     public func hasCheckedRecently(_ spotID: String) async -> Bool {
+        guard let accountID else {
+            return false
+        }
         let since = now().addingTimeInterval(-Self.checkInterval)
         do {
             return try await database.read { db in
-                try MySpotCheck.where { $0.spotID.eq(spotID) && $0.checkedAt.gt(since) }.fetchCount(db) > 0
+                try MySpotCheck
+                    .where { $0.spotID.eq(spotID) && $0.accountID.eq(accountID) && $0.checkedAt.gt(since) }
+                    .fetchCount(db) > 0
             }
         } catch {
+            Self.logger.notice("Checks didn't read: \(String(describing: type(of: error)), privacy: .public)")
             return false
         }
     }
 
-    /// Sends a check with the fix it was made at and remembers it; a knobbed or gone report's edit lands in the history.
-    public func check(_ spotID: String, answer: SpotCheckAnswer, at fix: CLLocation?) async throws -> SpotCheckResult {
-        let location = fix.map {
-            SpotCheckLocation(
-                latitude: $0.coordinate.latitude,
-                longitude: $0.coordinate.longitude,
-                accuracy: $0.horizontalAccuracy,
-            )
+    /// Once the server has it, a local write failing is only logged, so a retry never sends it twice.
+    public func check(_ prompt: SpotCheckPrompt, answer: SpotCheckAnswer) async throws -> SpotCheckResult {
+        guard let accountID else {
+            throw CancellationError()
         }
-        let result = try await api.check(spotID, answer, location)
-        let check = MySpotCheck(spotID: spotID, answer: answer.rawValue, checkedAt: now())
-        try await database.write { db in
-            try MySpotCheck.upsert { check }.execute(db)
+        let started = fence.generation
+        let result = try await api.check(prompt.spotID, answer, await onSiteLocation(for: prompt))
+        let check = MySpotCheck(spotID: prompt.spotID, accountID: accountID, answer: answer, checkedAt: now())
+        do {
+            try await database.write { [fence] db in
+                guard fence.generation == started else {
+                    return
+                }
+                try MySpotCheck.upsert { check }.execute(db)
+            }
+        } catch {
+            Self.logger.error("A sent check wasn't remembered: \(String(describing: type(of: error)), privacy: .public)")
         }
-        if result.editID != nil {
-            await refreshHistory()
+        guard fence.generation == started else {
+            return result
         }
-        await refresh()
+        statsStale = true
+        afterCheck = Task { [weak self, refreshHistory, previous = afterCheck] in
+            await previous?.value
+            if result.editID != nil {
+                await refreshHistory()
+            }
+            await self?.refresh()
+        }
         return result
     }
 
@@ -185,24 +240,36 @@ public final class ContributorSession {
         guard let accountID else {
             return
         }
+        let started = fence.generation
         try await api.applyToCurate(cityID, note)
         let sent = CuratorApplicationSent(id: accountID, cityID: cityID, cityName: cityName, sentAt: now())
-        try await database.write { db in
-            try CuratorApplicationSent.upsert { sent }.execute(db)
+        do {
+            try await database.write { [fence] db in
+                guard fence.generation == started else {
+                    return
+                }
+                try CuratorApplicationSent.upsert { sent }.execute(db)
+            }
+        } catch {
+            Self.logger.error("A sent application wasn't remembered: \(String(describing: type(of: error)), privacy: .public)")
         }
     }
 
-    /// What's been announced to this account; nil before anything was.
-    public func celebrationMark() async -> CelebrationMark? {
+    /// Throws when it can't read, so a read error is never taken for a first look.
+    public func celebrationMark() async throws -> CelebrationMark? {
         guard let accountID else {
             return nil
         }
-        return try? await database.read { db in try CelebrationMark.find(accountID).fetchOne(db) }
+        return try await database.read { db in try CelebrationMark.find(accountID).fetchOne(db) }
     }
 
     public func saveCelebrationMark(_ mark: CelebrationMark) async {
+        let started = fence.generation
         do {
-            try await database.write { db in
+            try await database.write { [fence] db in
+                guard fence.generation == started else {
+                    return
+                }
                 try CelebrationMark.upsert { mark }.execute(db)
             }
         } catch {
@@ -215,9 +282,69 @@ public final class ContributorSession {
         guard let accountID else {
             return
         }
-        try? await database.write { db in
-            try CuratorApplicationSent.find(accountID).delete().execute(db)
+        do {
+            try await database.write { db in
+                try CuratorApplicationSent.find(accountID).delete().execute(db)
+            }
+        } catch {
+            Self.logger.error("The application wasn't forgotten: \(String(describing: type(of: error)), privacy: .public)")
         }
+    }
+
+    /// For an ended account: what it still had on the way lands nowhere.
+    public func reset() async {
+        watchingHistory?.cancel()
+        refreshing?.cancel()
+        afterCheck?.cancel()
+        do {
+            try await database.write { [fence] db in
+                fence.end()
+                try ContributorStats.delete().execute(db)
+                try CelebrationMark.delete().execute(db)
+                try MySpotCheck.delete().execute(db)
+                try CuratorApplicationSent.delete().execute(db)
+            }
+        } catch {
+            fence.end()
+            Self.logger.error("Contributor data wasn't cleared: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
+
+    private func onSiteLocation(for prompt: SpotCheckPrompt) async -> SpotCheckLocation? {
+        var fix: CLLocation? = prompt.fix
+        if now().timeIntervalSince(prompt.fix.timestamp) > Self.fixLifetime {
+            fix = try? await location.currentFix()
+        }
+        guard let fix, Self.isAtSpot(fix, latitude: prompt.latitude, longitude: prompt.longitude) else {
+            return nil
+        }
+        return SpotCheckLocation(
+            latitude: fix.coordinate.latitude,
+            longitude: fix.coordinate.longitude,
+            accuracy: fix.horizontalAccuracy,
+        )
+    }
+}
+
+// MARK: - AccountFence
+
+/// Moves on `reset()`; every write reads it inside its transaction, so nothing an ended account began lands after.
+private final class AccountFence: Sendable {
+
+    // MARK: Computed Properties
+
+    var generation: Int {
+        value.load(ordering: .relaxed)
+    }
+
+    // MARK: Properties
+
+    private let value = Atomic(0)
+
+    // MARK: Functions
+
+    func end() {
+        value.add(1, ordering: .relaxed)
     }
 }
 

@@ -1,7 +1,9 @@
+public import SQLiteData
+
 // MARK: - SpotCheckAnswer
 
 /// What someone at a spot says about it: still skateable, a visit, knobbed or gone.
-public enum SpotCheckAnswer: String, CaseIterable, Sendable {
+public enum SpotCheckAnswer: String, CaseIterable, Sendable, QueryBindable {
     case skateable
     case visited
     case knobbed
