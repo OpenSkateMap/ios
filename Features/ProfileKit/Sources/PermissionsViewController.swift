@@ -29,6 +29,10 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         var photosNeedAttention: Bool
     }
 
+    // MARK: Static Properties
+
+    private static let photosBundleIdentifier = "com.apple.mobileslideshow"
+
     // MARK: Properties
 
     private let model = PermissionsModel()
@@ -61,8 +65,9 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         setupViews()
         applySnapshot()
         watchForeground()
-        // The tiles are drawn at the text size, and the state moves under the text at accessibility sizes.
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+        // The tiles are drawn at the text size and for the appearance (the Photos icon has a dark one), and the state
+        // moves under the text at accessibility sizes.
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) { (self: Self, _) in
             var snapshot = self.dataSource.snapshot()
             snapshot.reconfigureItems(snapshot.itemIdentifiers)
             self.dataSource.apply(snapshot, animatingDifferences: false)
@@ -279,7 +284,9 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 title: ProfileKitStrings.Permissions.Photos.title,
                 detail: Self.detail(of: item),
             )
-            content.image = .symbolTile(systemName: "photo.fill", color: .systemYellow, traitCollection: cell.traitCollection)
+            // The screen's traits: a cell still has the old appearance when the change redraws it.
+            content.image = .appIcon(bundleIdentifier: Self.photosBundleIdentifier, traitCollection: traitCollection)
+                ?? .symbolTile(systemName: "photo.fill", color: .systemYellow, traitCollection: cell.traitCollection)
 
         case .notifications:
             access = model.notifications

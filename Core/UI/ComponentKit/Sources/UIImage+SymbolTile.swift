@@ -18,7 +18,7 @@ extension UIImage {
                             glyphScale: CGFloat = 0.6,
                             tintsGlyph: Bool = true,
                             traitCollection: UITraitCollection = .current) -> UIImage {
-        let side = side ?? defaultSide(for: traitCollection)
+        let side = side ?? defaultTileSide(for: traitCollection)
         let format = UIGraphicsImageRendererFormat(for: traitCollection)
         let bounds = CGRect(x: 0, y: 0, width: side, height: side)
         let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
@@ -74,7 +74,7 @@ extension UIImage {
                                   color: UIColor,
                                   side: CGFloat? = nil,
                                   traitCollection: UITraitCollection = .current) -> UIImage {
-        let side = side ?? defaultSide(for: traitCollection)
+        let side = side ?? defaultTileSide(for: traitCollection)
         let symbol = UIImage(
             systemName: systemName,
             withConfiguration: UIImage.SymbolConfiguration(pointSize: side * 0.55, weight: .semibold),
@@ -82,7 +82,7 @@ extension UIImage {
         return tile(glyph: symbol, fill: .color(color), side: side, traitCollection: traitCollection)
     }
 
-    private static func defaultSide(for traitCollection: UITraitCollection) -> CGFloat {
+    static func defaultTileSide(for traitCollection: UITraitCollection) -> CGFloat {
         UIFontMetrics(forTextStyle: .body).scaledValue(for: 29, compatibleWith: traitCollection).rounded()
     }
 }
