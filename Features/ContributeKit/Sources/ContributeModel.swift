@@ -32,7 +32,7 @@ final class ContributeModel {
     /// The person is at this spot now, with the fix that says so, and hasn't checked it this week.
     struct AtSpot: Equatable {
         let spot: SpotIndex
-        let fix: CLLocation
+        let prompt: SpotCheckPrompt
     }
 
     // MARK: Static Properties
@@ -150,7 +150,7 @@ final class ContributeModel {
             approvals: approvedSpots.map {
                 Celebration.Approval(id: $0.id, title: $0.title, isNewSpot: !$0.isEdit, photoCount: $0.photoCount)
             },
-            role: account.role.rawValue,
+            role: account.role,
             invitedCityName: account.curatorInvite?.cityName,
         )
     }
@@ -181,10 +181,11 @@ final class ContributeModel {
     @ObservationIgnored @Injected(\.contributorSession) private var contributor
     @ObservationIgnored private var nearYouOrigin: NearYouRequest.Origin?
     @ObservationIgnored private var lastFreshFix: ContinuousClock.Instant?
+    @ObservationIgnored private var findingSpot: Task<Void, Never>?
     @ObservationIgnored private var watchingRole: Task<Void, Never>?
     @ObservationIgnored private lazy var celebrations = CelebrationQueue(sources: CelebrationQueue.Sources(
         input: { [weak self] in self?.celebrationInput },
-        mark: { [weak self] in await self?.contributor.celebrationMark() },
+        mark: { [weak self] in try await self?.contributor.celebrationMark() },
         saveMark: { [weak self] mark in await self?.contributor.saveCelebrationMark(mark) },
         pullHistory: { [weak self] in await self?.pullHistory() ?? false },
         refreshStats: { [weak self] in await self?.contributor.refresh() },
@@ -194,6 +195,7 @@ final class ContributeModel {
 
     isolated deinit {
         watchingRole?.cancel()
+        findingSpot?.cancel()
     }
 
     // MARK: Static Functions
@@ -201,8 +203,8 @@ final class ContributeModel {
     /// Core Location answers these over IPC, which can hold the main thread up.
     @concurrent
     private nonisolated static func locationState(_ manager: LocationManager) async -> (Bool, CLLocationCoordinate2D?) {
-        let isAuthorized = manager.isAuthorized()
-        return (isAuthorized, isAuthorized ? manager.lastLocation() : nil)
+        let isAuthorized = await manager.isAuthorized()
+        return (isAuthorized, isAuthorized ? await manager.lastLocation() : nil)
     }
 
     /// A fresh fix reorders the cards someone may already be reading, so only a real move does.
@@ -246,26 +248,26 @@ final class ContributeModel {
 
     /// The spot the person is at right now, from a fresh fix, among the ones Near You found; only when location is
     /// already allowed.
+    /// The next call, or an answer, replaces one still looking, so a card that was answered never comes back.
     func findSpotHere() async {
-        guard locationManager.isAuthorized(), let fix = try? await locationManager.currentFix() else {
-            atSpot = nil
-            return
-        }
-        let nearest = nearYou.spots
-            .map(\.spot)
-            .min { fix.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude))
-                < fix.distance(from: CLLocation(latitude: $1.latitude, longitude: $1.longitude))
+        findingSpot?.cancel()
+        let spots = nearYou.spots.map(\.spot)
+        let task = Task { [weak self, contributor] in
+            let prompt = await contributor.checkPrompt(among: spots)
+            guard let self, !Task.isCancelled else {
+                return
             }
-        guard let nearest,
-              await contributor.shouldAskForCheck(nearest.id, latitude: nearest.latitude, longitude: nearest.longitude, fix: fix) else {
-            atSpot = nil
-            return
+            atSpot = prompt.flatMap { prompt in
+                spots.first { $0.id == prompt.spotID }.map { AtSpot(spot: $0, prompt: prompt) }
+            }
         }
-        atSpot = AtSpot(spot: nearest, fix: fix)
+        findingSpot = task
+        await task.value
     }
 
     func check(_ answer: SpotCheckAnswer, at here: AtSpot) async throws -> SpotCheckResult {
-        let result = try await contributor.check(here.spot.id, answer: answer, at: here.fix)
+        findingSpot?.cancel()
+        let result = try await contributor.check(here.prompt, answer: answer)
         atSpot = nil
         return result
     }

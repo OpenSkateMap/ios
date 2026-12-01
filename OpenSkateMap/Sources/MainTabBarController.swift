@@ -10,7 +10,6 @@ import OnboardingKit
 import os
 import ProfileKit
 import SpotDetailKit
-import SpotsKit
 import SpotsMapKit
 import UIKit
 
@@ -287,7 +286,7 @@ final class MainTabBarController: UITabBarController {
                 return
             }
             selectedTab = mapTab
-            map?.openSpot(id: id, editing: SpotSelection.EditRequest(libraryPhotoIDs: libraryPhotoIDs))
+            map?.openSpotEdit(id: id, libraryPhotoIDs: libraryPhotoIDs)
         }
     }
 

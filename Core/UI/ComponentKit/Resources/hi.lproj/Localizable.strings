@@ -83,5 +83,7 @@
 "spotCheck.sentToCurators" = "यह क्यूरेटर के पास है।";
 /* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
 "spotCheck.applied" = "स्पॉट पर अब यही दिखता है।";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "बताने के लिए शुक्रिया।";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "जाँच नहीं भेजी जा सकी";

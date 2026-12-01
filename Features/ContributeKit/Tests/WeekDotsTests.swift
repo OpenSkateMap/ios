@@ -15,51 +15,65 @@ struct WeekDotsTests {
 
     /// A Wednesday at noon.
     private static let now = Date(timeIntervalSince1970: 1_796_212_800)
+    private static let week: TimeInterval = 7 * 24 * 60 * 60
 
-    private static func weeksAgo(_ weeks: Int...) -> [Date] {
-        weeks.map { now.addingTimeInterval(-Double($0) * 7 * 24 * 60 * 60) }
+    /// The Monday `ago` weeks before this one, as the server writes it.
+    private static func monday(_ ago: Int) -> String {
+        let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        return thisWeek.addingTimeInterval(-Double(ago) * week)
+            .formatted(Date.ISO8601FormatStyle(timeZone: calendar.timeZone).year().month().day())
     }
 
-    private static func dots(streak: Int, thisWeek: Bool, activity: [Date]) -> WeekDots {
-        WeekDots(
-            stats: ContributorStats(id: "rider", streakWeeks: streak, thisWeekCounted: thisWeek),
-            activity: activity,
-            now: now,
-            calendar: calendar,
+    /// The server's weeks, oldest first, ending `endingAgo` weeks before this one.
+    private static func stats(_ states: [ContributorWeek.State], endingAgo: Int = 0) -> ContributorStats {
+        let weeks = states.enumerated().map { index, state in
+            ContributorWeek(start: monday(endingAgo + states.count - 1 - index), state: state)
+        }
+        return ContributorStats(id: "rider", weeks: weeks)
+    }
+
+    private static func dots(_ stats: ContributorStats, activity: [Date] = [], now: Date = now) -> WeekDots? {
+        WeekDots(stats: stats, activity: activity, now: now, calendar: calendar)
+    }
+
+    @Test
+    func `the weeks are the server's, this week last`() {
+        let dots = Self.dots(Self.stats([.counted, .counted, .counted, .counted, .rest, .counted, .missed, .open]))
+
+        expectNoDifference(dots?.weeks, [.counted, .counted, .counted, .counted, .rested, .counted, .missed, .open])
+    }
+
+    @Test
+    func `nothing shows before the server has sent its weeks`() {
+        #expect(Self.dots(ContributorStats(id: "rider", streakWeeks: 3, thisWeekCounted: true)) == nil)
+    }
+
+    @Test
+    func `offline into a new week, last week's open becomes missed and this week opens`() {
+        let dots = Self.dots(Self.stats(
+            [.counted, .counted, .counted, .counted, .counted, .counted, .counted, .open],
+            endingAgo: 1,
+        ))
+
+        expectNoDifference(dots?.weeks, [.counted, .counted, .counted, .counted, .counted, .counted, .missed, .open])
+    }
+
+    @Test
+    func `a week past what's stored counts when this device sent something in it`() {
+        let lastWeek = Self.now.addingTimeInterval(-Self.week)
+        let dots = Self.dots(
+            Self.stats([.counted, .counted, .counted, .counted, .counted, .counted, .open], endingAgo: 1),
+            activity: [lastWeek, Self.now],
         )
-    }
 
-    @Test
-    func `a week the history skipped inside the run is the rest week four in a row saved`() {
-        let dots = Self.dots(streak: 7, thisWeek: true, activity: Self.weeksAgo(7, 6, 5, 4, 2, 1, 0))
-
-        #expect(dots.isExact)
-        expectNoDifference(dots.weeks, [.counted, .counted, .counted, .counted, .rested, .counted, .counted, .counted])
-    }
-
-    @Test
-    func `a broken run shows its empty weeks as nothing sent, and this week as open until something counts`() {
-        let dots = Self.dots(streak: 3, thisWeek: false, activity: Self.weeksAgo(6, 3, 2, 1))
-
-        #expect(dots.isExact)
-        expectNoDifference(dots.weeks, [.missed, .counted, .missed, .missed, .counted, .counted, .counted, .open])
-    }
-
-    @Test
-    func `when the history doesn't add up to the server's run, the run's weeks count and none is a rest week`() {
-        let dots = Self.dots(streak: 3, thisWeek: true, activity: Self.weeksAgo(5, 1))
-
-        #expect(!dots.isExact)
-        expectNoDifference(dots.weeks, [.missed, .missed, .counted, .missed, .missed, .counted, .counted, .counted])
+        expectNoDifference(dots?.weeks, Array(repeating: .counted, count: WeekDots.shown))
     }
 
     @Test
     func `weeks run Monday to Sunday`() {
-        let sunday = Date(timeIntervalSince1970: 1_795_953_600)
-        let monday = Date(timeIntervalSince1970: 1_795_996_800)
-        let dots = Self.dots(streak: 2, thisWeek: true, activity: [sunday, monday])
+        let sunday = Self.now.addingTimeInterval(-3 * 24 * 60 * 60)
+        let dots = Self.dots(Self.stats([.open], endingAgo: 1), activity: [sunday])
 
-        expectNoDifference(Array(dots.weeks.suffix(2)), [.counted, .counted])
-        #expect(dots.isExact)
+        expectNoDifference(dots?.weeks.suffix(2), [.counted, .open])
     }
 }

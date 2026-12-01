@@ -33,7 +33,7 @@ final class SpotPageView: UIView {
     // MARK: Computed Properties
 
     var coverImage: UIImage? {
-        cover.image
+        cover.publishedImage
     }
 
     /// Where the title ends, in the page's coordinates.

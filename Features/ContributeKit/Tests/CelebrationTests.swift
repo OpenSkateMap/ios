@@ -24,7 +24,7 @@ struct CelebrationTests {
 
     private static func input(_ stats: ContributorStats,
                               _ approvals: [Celebration.Approval] = [],
-                              role: String = "user",
+                              role: Account.Role = .user,
                               invited: String? = nil) -> Celebration.Input {
         Celebration.Input(stats: stats, approvals: approvals, role: role, invitedCityName: invited)
     }
@@ -69,7 +69,7 @@ struct CelebrationTests {
             Self.input(
                 Self.stats(points: 345, level: 4, streak: 4),
                 [Self.spot("new", "Bercy"), Self.photos("p", of: "République", count: 2), Self.spot("old", "Nation")],
-                role: "editor",
+                role: .editor,
             ),
             since: mark,
         )
@@ -81,7 +81,7 @@ struct CelebrationTests {
         expectNoDifference(celebration?.quietApprovals, [Self.photos("p", of: "République", count: 2)])
         expectNoDifference(celebration?.points, 45)
         expectNoDifference(next.approvedIDs, ["old", "new", "p"])
-        expectNoDifference(next.role, "editor")
+        expectNoDifference(next.role, .editor)
     }
 
     @Test

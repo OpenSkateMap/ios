@@ -207,19 +207,10 @@ final class SpotsMapModel {
             return
         }
         started = true
-        // Only the locate button asks; once allowed, the map opens on the person, with the dot.
-        showsUserLocation = locationManager.isAuthorized()
-        if showsUserLocation, let coordinate = locationManager.lastLocation() {
-            hasCamera = true
-            camera = MapCamera(region: Self.region(around: coordinate), move: .jump)
-        } else if let region = Self.savedRegion() {
-            hasCamera = true
-            camera = MapCamera(region: region, move: .jump)
-        } else {
-            camera = MapCamera(planetAt: Double(TimeZone.current.secondsFromGMT()) / 3600 * 15)
-        }
-        if showsUserLocation {
-            moveToFirstFix()
+        firstFix = Task { [weak self, locationManager] in
+            let isAuthorized = await locationManager.isAuthorized()
+            let lastFix = isAuthorized ? await locationManager.lastLocation() : nil
+            self?.placeLaunchCamera(showingUser: isAuthorized, lastFix: lastFix)
         }
         emitting = Task { [weak self] in
             let rows = Observations { [weak self] in self?.viewport ?? [] }
@@ -325,13 +316,7 @@ final class SpotsMapModel {
     }
 
     /// `source` is `nil` for the app's own changes (closing, restoring).
-    func select(_ id: String?, from source: AnalyticsEvent.SpotSource? = nil, editing edit: SpotSelection.EditRequest? = nil) {
-        // The map selecting the opened spot's pin selects it again: only another spot drops the edit asked for.
-        if let edit {
-            selection.editRequest = id == nil ? nil : edit
-        } else if id != selection.spotID {
-            selection.editRequest = nil
-        }
+    func select(_ id: String?, from source: AnalyticsEvent.SpotSource? = nil) {
         selection.spotID = id
         if let id, let source {
             analytics.capture(.spotOpened(spotID: id, from: source))
@@ -352,7 +337,7 @@ final class SpotsMapModel {
         }
     }
 
-    func focus(on spot: SpotIndex, from source: AnalyticsEvent.SpotSource, editing edit: SpotSelection.EditRequest? = nil) {
+    func focus(on spot: SpotIndex, from source: AnalyticsEvent.SpotSource) {
         hasCamera = true
         let center = CLLocationCoordinate2D(latitude: spot.latitude, longitude: spot.longitude)
         camera = MapCamera(
@@ -361,10 +346,10 @@ final class SpotsMapModel {
         )
         focusedSpot = spot
         spots = withFocused(viewportRows)
-        select(spot.id, from: source, editing: edit)
+        select(spot.id, from: source)
     }
 
-    func open(spotID id: String, editing edit: SpotSelection.EditRequest? = nil) {
+    func open(spotID id: String) {
         opening?.cancel()
         isOpeningLink = false
         opening = Task { [weak self] in
@@ -392,7 +377,7 @@ final class SpotsMapModel {
                     return
                 }
                 if let spot {
-                    focus(on: spot, from: .link, editing: edit)
+                    focus(on: spot, from: .link)
                 } else {
                     notice = .spotNotFound
                 }
@@ -472,6 +457,27 @@ final class SpotsMapModel {
         syncing = Task { [weak self] in
             await self?.spotsSession.syncNow(joining: joining)
             await self?.frameBusiestCityIfNeeded()
+        }
+    }
+
+    /// Only the locate button asks; once allowed, the map opens on the person, with the dot.
+    private func placeLaunchCamera(showingUser: Bool, lastFix: CLLocationCoordinate2D?) {
+        showsUserLocation = showingUser
+        // The person, or a link, may have moved the map while Core Location answered.
+        guard !hasCamera else {
+            return
+        }
+        if showingUser, let lastFix {
+            hasCamera = true
+            camera = MapCamera(region: Self.region(around: lastFix), move: .jump)
+        } else if let region = Self.savedRegion() {
+            hasCamera = true
+            camera = MapCamera(region: region, move: .jump)
+        } else {
+            camera = MapCamera(planetAt: Double(TimeZone.current.secondsFromGMT()) / 3600 * 15)
+        }
+        if showingUser {
+            moveToFirstFix()
         }
     }
 

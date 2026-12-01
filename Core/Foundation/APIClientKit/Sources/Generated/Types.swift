@@ -130,7 +130,7 @@ public protocol APIProtocol: Sendable {
     func saveSpotEdit(_ input: Operations.SaveSpotEdit.Input) async throws -> Operations.SaveSpotEdit.Output
     /// Your submissions and videos, and what curators decided
     ///
-    /// Newest first, at most 200 of each. A decided submission whose spot an admin took down is left out. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
+    /// Newest first, at most 200 of each. A submission whose spot an admin took down stays, with `removal` saying why. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
     ///
     /// - Remark: HTTP `GET /v1/me/submissions`.
     /// - Remark: Generated from `#/paths//v1/me/submissions/get(getMySubmissions)`.
@@ -658,7 +658,7 @@ extension APIProtocol {
     }
     /// Your submissions and videos, and what curators decided
     ///
-    /// Newest first, at most 200 of each. A decided submission whose spot an admin took down is left out. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
+    /// Newest first, at most 200 of each. A submission whose spot an admin took down stays, with `removal` saying why. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
     ///
     /// - Remark: HTTP `GET /v1/me/submissions`.
     /// - Remark: Generated from `#/paths//v1/me/submissions/get(getMySubmissions)`.

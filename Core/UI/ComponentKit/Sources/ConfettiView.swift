@@ -57,7 +57,7 @@ public final class ConfettiView: UIView {
 
         /// The brand three, the main orange twice as often, and two neutrals that read on the appearance.
         static func colors(for style: UIUserInterfaceStyle) -> [(color: UIColor, weight: Float)] {
-            let neutrals = style == .dark ? [0xF2EFEA, 0x8C8C8C] : [0x1A1A1A, 0xD9D4CC]
+            let neutrals: [UInt32] = style == .dark ? [0xF2EFEA, 0x8C8C8C] : [0x1A1A1A, 0xD9D4CC]
             return [(.brand, 2), (UIColor(hex: 0xFF8A4C), 1), (UIColor(hex: 0xC23F06), 1)]
                 + neutrals.map { (UIColor(hex: $0), 1) }
         }
@@ -129,7 +129,9 @@ public final class ConfettiView: UIView {
     // MARK: Static Functions
 
     /// Bursts from the centre of `element` over its window, plays the success haptic and tells VoiceOver `headline`.
-    public static func burst(from element: UIView, announcing headline: String? = nil) {
+    /// False when nothing burst.
+    @discardableResult
+    public static func burst(from element: UIView, announcing headline: String? = nil) -> Bool {
         let haptic = UINotificationFeedbackGenerator(view: element)
         haptic.prepare()
         if let headline {
@@ -137,9 +139,10 @@ public final class ConfettiView: UIView {
         }
         defer { haptic.notificationOccurred(.success) }
         guard !UIAccessibility.isReduceMotionEnabled, let behaviors = Behaviors.available, let window = element.window else {
-            return
+            return false
         }
         let confetti = ConfettiView(frame: window.bounds)
+        confetti.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(confetti)
         confetti.start(
             at: element.convert(CGPoint(x: element.bounds.midX, y: element.bounds.midY), to: window),
@@ -147,6 +150,7 @@ public final class ConfettiView: UIView {
             scale: window.traitCollection.displayScale,
             behaviors: behaviors,
         )
+        return true
     }
 
     /// White, so each cell's `color` tints it.
@@ -289,16 +293,5 @@ public final class ConfettiView: UIView {
             gravity.duration = Tuning.gravity.duration
             emitter.add(gravity, forKey: "gravity.\(name)")
         }
-    }
-}
-
-extension UIColor {
-    fileprivate convenience init(hex: Int) {
-        self.init(
-            red: CGFloat((hex >> 16) & 0xFF) / 255,
-            green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255,
-            alpha: 1,
-        )
     }
 }

@@ -78,14 +78,14 @@ final class PermissionsModel {
     // MARK: Functions
 
     func refresh() async {
-        location = Self.access(locationManager.permission())
+        location = await Self.access(locationManager.permission())
         photos = await Self.access(Self.photoAccess(photoLibrary))
         notifications = await Self.access(notificationsManager.permission())
     }
 
     func askForLocation() async {
         _ = try? await locationManager.currentLocation()
-        location = Self.access(locationManager.permission())
+        location = await Self.access(locationManager.permission())
     }
 
     func askForPhotos() async {

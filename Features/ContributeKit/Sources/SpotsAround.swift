@@ -15,19 +15,13 @@ nonisolated enum SpotsAround {
 
     // MARK: Static Functions
 
-    /// The box `meters` around a point; east and west widen with the latitude.
-    static func box(latitude: Double, longitude: Double, meters: Double) -> CoordinateBox {
-        let reach = meters / metresPerDegree
-        let east = reach / max(cos(latitude * .pi / 180), 0.1)
-        return CoordinateBox(south: latitude - reach, west: longitude - east, north: latitude + reach, east: longitude + east)
-    }
-
     /// Public and not demolished, in the box `meters` around the point and within `meters` of it.
     static func publicStanding(latitude: Double, longitude: Double, meters: Double) -> Where<SpotIndex> {
+        let center = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
         let reach = meters / metresPerDegree
         return SpotIndex
-            .within(box(latitude: latitude, longitude: longitude, meters: meters))
-            .where { !$0.isPrivate && $0.condition.neq(SpotCondition.demolished) }
+            .within(CoordinateBox(around: center, radiusMeters: meters))
+            .and(SpotIndex.publicStanding)
             .where { squaredDistance($0, latitude: latitude, longitude: longitude).lte(reach * reach) }
     }
 

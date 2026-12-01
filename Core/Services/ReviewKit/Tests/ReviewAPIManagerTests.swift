@@ -139,6 +139,22 @@ struct ReviewAPIManagerTests {
     }
 
     @Test
+    func `an approval carries the curator's note`() async throws {
+        let sent = Mutex([String]())
+        let api = ReviewAPIManager.live(credentials: .constant("token")) {
+            Client.production(transport: StubTransport(status: .ok, json: Self.decidedJSON) { _, body in
+                sent.withLock { $0.append(body) }
+            }, middlewares: $0)
+        }
+
+        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), "Clean line, thanks")
+
+        expectNoDifference(sent.withLock { $0 }, [
+            #"{"note":"Clean line, thanks","seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#
+        ])
+    }
+
+    @Test
     func `a rejection sends the reason in the API's spelling`() async throws {
         let sent = Mutex([String]())
         let api = ReviewAPIManager.live(credentials: .constant("token")) {

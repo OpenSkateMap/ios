@@ -187,9 +187,9 @@ extension ReviewAPIManager {
 
 // MARK: - Calls
 
-private func authorized<Output>(_ credentials: SessionCredentials,
-                                _ makeClient: @Sendable ([any ClientMiddleware]) -> Client,
-                                _ call: (Client) async throws -> Output) async throws -> Output {
+func authorized<Output>(_ credentials: SessionCredentials,
+                        _ makeClient: @Sendable ([any ClientMiddleware]) -> Client,
+                        _ call: (Client) async throws -> Output) async throws -> Output {
     try await credentials.authorized(
         makeClient,
         signedOut: ReviewAPIError.unauthorized,

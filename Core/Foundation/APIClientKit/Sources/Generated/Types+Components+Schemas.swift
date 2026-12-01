@@ -562,6 +562,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ContributorStats/restWeeks`.
             public var restWeeks: Swift.Int
+            /// The last 8 weeks, oldest first, this week last, by the same rules as `streakWeeks` and `restWeeks`
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/weeks`.
+            public var weeks: [Components.Schemas.StatsWeek]?
             /// Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
             ///
             /// - Remark: Generated from `#/components/schemas/ContributorStats/typicalReviewHours`.
@@ -578,6 +582,7 @@ extension Components {
             ///   - totalWeeks: Every week that ever counted
             ///   - thisWeekCounted: Something sent this week (Monday to Sunday in `timeZone`)
             ///   - restWeeks: Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
+            ///   - weeks: The last 8 weeks, oldest first, this week last, by the same rules as `streakWeeks` and `restWeeks`
             ///   - typicalReviewHours: Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
             public init(
                 points: Swift.Int,
@@ -589,6 +594,7 @@ extension Components {
                 totalWeeks: Swift.Int,
                 thisWeekCounted: Swift.Bool,
                 restWeeks: Swift.Int,
+                weeks: [Components.Schemas.StatsWeek]? = nil,
                 typicalReviewHours: Swift.Double? = nil
             ) {
                 self.points = points
@@ -600,6 +606,7 @@ extension Components {
                 self.totalWeeks = totalWeeks
                 self.thisWeekCounted = thisWeekCounted
                 self.restWeeks = restWeeks
+                self.weeks = weeks
                 self.typicalReviewHours = typicalReviewHours
             }
             public enum CodingKeys: String, CodingKey {
@@ -612,8 +619,43 @@ extension Components {
                 case totalWeeks
                 case thisWeekCounted
                 case restWeeks
+                case weeks
                 case typicalReviewHours
             }
+        }
+        /// - Remark: Generated from `#/components/schemas/StatsWeek`.
+        public struct StatsWeek: Codable, Hashable, Sendable {
+            /// The week's Monday in `timeZone`
+            ///
+            /// - Remark: Generated from `#/components/schemas/StatsWeek/start`.
+            public var start: Swift.String
+            /// - Remark: Generated from `#/components/schemas/StatsWeek/state`.
+            public var state: Components.Schemas.StatsWeekState
+            /// Creates a new `StatsWeek`.
+            ///
+            /// - Parameters:
+            ///   - start: The week's Monday in `timeZone`
+            ///   - state:
+            public init(
+                start: Swift.String,
+                state: Components.Schemas.StatsWeekState
+            ) {
+                self.start = start
+                self.state = state
+            }
+            public enum CodingKeys: String, CodingKey {
+                case start
+                case state
+            }
+        }
+        /// counted: something sent, checked at a spot or decided; rest: missed, but a banked rest week kept the run; missed: neither; open: this week, nothing yet (it turns counted once something is sent)
+        ///
+        /// - Remark: Generated from `#/components/schemas/StatsWeekState`.
+        @frozen public enum StatsWeekState: String, Codable, Hashable, Sendable, CaseIterable {
+            case counted = "counted"
+            case rest = "rest"
+            case missed = "missed"
+            case open = "open"
         }
         /// - Remark: Generated from `#/components/schemas/ApplyToCurateResponse`.
         public struct ApplyToCurateResponse: Codable, Hashable, Sendable {

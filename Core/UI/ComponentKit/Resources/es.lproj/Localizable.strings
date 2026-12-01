@@ -83,5 +83,7 @@
 "spotCheck.sentToCurators" = "Lo revisarán los curadores.";
 /* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
 "spotCheck.applied" = "El spot ya lo indica.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "Gracias por avisar.";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "No se pudo enviar";

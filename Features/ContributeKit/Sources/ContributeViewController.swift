@@ -413,16 +413,12 @@ public final class ContributeViewController: UIViewController {
             starter.onStep = { [weak self] step in self?.start(step) }
         }
         let checkCell = UICollectionView.CellRegistration<ContributeCardCell, Item> { [weak self] cell, _, item in
-            guard case .check(let here) = self?.content.rows[item] else {
+            guard let self, case .check(let here) = content.rows[item] else {
                 return
             }
             let check = cell.content { SpotCheckView() }
             check.setTitle(ContributeKitStrings.Contribute.Check.title(here.spot.title))
-            check.isSending = false
-            check.onAnswer = { [weak self, weak check] answer in
-                check?.isSending = true
-                self?.check(answer, at: here)
-            }
+            check.send = { [model] answer in try await model.check(answer, at: here) }
         }
         let dataSource = UICollectionViewDiffableDataSource<
             Section,
@@ -617,22 +613,6 @@ public final class ContributeViewController: UIViewController {
             try await model.applyToCurate(city, note: editor.text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         present(sheet, animated: true)
-    }
-
-    private func check(_ answer: SpotCheckAnswer, at here: ContributeModel.AtSpot) {
-        Task { [model] in
-            do {
-                _ = try await model.check(answer, at: here)
-                await SpotCheckView.confirm(answer, appliedAtOnce: model.isAdmin, from: view)
-            } catch {
-                SpotCheckView.showFailure()
-                setNeedsUpdateProperties()
-                if let path = dataSource?.indexPath(for: .check),
-                   let check = (collectionView.cellForItem(at: path) as? ContributeCardCell)?.content as? SpotCheckView {
-                    check.isSending = false
-                }
-            }
-        }
     }
 
     /// One notice for whatever landed together, and the confetti once a foreground session for the moments that earn

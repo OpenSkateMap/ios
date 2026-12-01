@@ -1,3 +1,4 @@
+import os
 import SpotModelKit
 
 // MARK: - CelebrationQueue
@@ -12,12 +13,16 @@ final class CelebrationQueue {
     struct Sources {
         /// What the latest stats and history say; nil until the stats have loaded once.
         var input: @MainActor () -> Celebration.Input?
-        var mark: @MainActor () async -> CelebrationMark?
+        var mark: @MainActor () async throws -> CelebrationMark?
         var saveMark: @MainActor (CelebrationMark) async -> Void
         /// Pulls the submission history and reloads it; false when it didn't come back.
         var pullHistory: @MainActor () async -> Bool
         var refreshStats: @MainActor () async -> Void
     }
+
+    // MARK: Static Properties
+
+    private static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "contribute")
 
     // MARK: Properties
 
@@ -72,7 +77,14 @@ final class CelebrationQueue {
     /// pay for it, so stats are fetched once more before announcing one.
     private func evaluate(_ input: Celebration.Input) async -> Celebration? {
         var input = input
-        let mark = await sources.mark()
+        let mark: CelebrationMark?
+        do {
+            mark = try await sources.mark()
+        } catch {
+            // Without the mark, a new one would announce everything again.
+            Self.logger.error("The celebration mark didn't read: \(String(describing: type(of: error)), privacy: .public)")
+            return nil
+        }
         if let mark {
             if input.approvals.contains(where: { !mark.approvedIDs.contains($0.id) }) {
                 await sources.refreshStats()

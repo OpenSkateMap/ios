@@ -185,5 +185,12 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        migrator.registerMigration("Contributor stats carry the server's weeks") { db in
+            try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "weeks" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
+        }
+        // Checks from before carry no account: they're forgotten, so a spot may ask once more.
+        migrator.registerMigration("Spot checks name their account") { db in
+            try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
+        }
     }
 }

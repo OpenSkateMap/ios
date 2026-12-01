@@ -17,8 +17,8 @@ nonisolated struct LibraryMatchesRequest: FetchKeyRequest, Hashable {
             .fetchAll(db)
         let spotIDs = Array(Set(matches.map(\.spotID)))
         let titles = try Dictionary(
-            SpotIndex
-                .where { $0.id.in(spotIDs) && !$0.isPrivate && $0.condition.neq(SpotCondition.demolished) }
+            SpotIndex.publicStanding
+                .where { $0.id.in(spotIDs) }
                 .select { ($0.id, $0.title) }
                 .fetchAll(db),
             uniquingKeysWith: { first, _ in first },
