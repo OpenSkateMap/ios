@@ -132,6 +132,23 @@ struct DetailFetcherTests {
     }
 
     @Test
+    func `a cancelled load returns without waiting, and its spots aren't asked for`() async {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        let selecting = Task { _ = await fetcher.select("s3") }
+        await held.next()
+
+        let loading = Task { await fetcher.load(["s1"]) }
+        loading.cancel()
+        await loading.value
+        await server.release()
+        await selecting.value
+        await fetcher.flush()
+
+        #expect(await server.requests == [["s3"]])
+    }
+
+    @Test
     func `the open spot's failed fetch is reported, and Try Again asks before the pause ends`() async {
         await server.failNext()
         #expect(await fetcher.select("s1"))
@@ -158,6 +175,10 @@ actor FakeDetailServer {
         )
     }
 
+    nonisolated var held: AsyncStream<Void> {
+        reportHeld.stream
+    }
+
     // MARK: Properties
 
     private(set) var requests = [[String]]()
@@ -166,6 +187,9 @@ actor FakeDetailServer {
     private var missing = Set<String>()
     private var failsNext = false
     private var changedRows = [SpotIndex]()
+    private var holdsNext = false
+    private var heldRequest: CheckedContinuation<Void, Never>?
+    private let reportHeld = AsyncStream<Void>.makeStream()
 
     // MARK: Functions
 
@@ -202,8 +226,25 @@ actor FakeDetailServer {
         failsNext = true
     }
 
-    func details(_ ids: [String]) throws -> SpotDetailsPage {
+    /// The next details request waits for `release()`, reported on `held` once it does.
+    func holdNext() {
+        holdsNext = true
+    }
+
+    func release() {
+        heldRequest?.resume()
+        heldRequest = nil
+    }
+
+    func details(_ ids: [String]) async throws -> SpotDetailsPage {
         requests.append(ids)
+        if holdsNext {
+            holdsNext = false
+            await withCheckedContinuation { continuation in
+                heldRequest = continuation
+                reportHeld.continuation.yield()
+            }
+        }
         if failsNext {
             failsNext = false
             throw SpotsAPIError.offline

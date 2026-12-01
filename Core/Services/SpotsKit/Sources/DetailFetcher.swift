@@ -102,10 +102,20 @@ public actor DetailFetcher {
         return failed.contains(id)
     }
 
-    /// A one-off: returns once these are fetched or failed, and later passes don't ask for them again.
+    /// A one-off: returns once these are fetched or failed, and later passes don't ask for them again. Cancelled, it
+    /// returns at once and stops asking for them.
     public func load(_ ids: [String]) async {
+        guard !Task.isCancelled else {
+            return
+        }
         wanted = ids
-        await flush()
+        let (flushed, finish) = AsyncStream<Never>.makeStream()
+        Task {
+            await flush()
+            finish.finish()
+        }
+        // Ends when the flush does, or at once when this task is cancelled.
+        for await _ in flushed { }
         if wanted == ids {
             wanted = []
         }
