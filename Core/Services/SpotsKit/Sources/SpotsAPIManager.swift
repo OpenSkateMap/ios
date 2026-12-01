@@ -147,6 +147,8 @@ extension SpotIndex {
             coverHeight: row.cover?.height,
             coverThumbhash: row.cover?.thumbhash,
             obstacles: row.obstacles,
+            // An older server sends no count: a cover means at least one photo.
+            photoCount: row.photoCount ?? (row.cover == nil ? 0 : 1),
         )
     }
 }
@@ -192,6 +194,8 @@ extension RemoteSpotDetail {
                 )
             },
             votes: SpotVoteTotals(detail.votes),
+            lastCheckedAt: detail.lastCheckedAt,
+            checksLast30Days: detail.checksLast30Days ?? 0,
         )
     }
 }

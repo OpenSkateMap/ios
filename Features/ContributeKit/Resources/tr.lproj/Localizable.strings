@@ -12,6 +12,28 @@
 "contribute.hero.empty.message" = "Henüz burada olmayan bir ledge, DIY ya da plaza biliyor musun? Bir fotoğrafla ekle. Yerel küratörler kontrol eder, sonra senin adınla haritaya girer.";
 /* The card's headline once spots were added (the counts are in Localizable.stringsdict). Written in capitals on purpose. */
 "contribute.hero.summary.headline" = "BİR SPOT DAHA MI VAR?";
+/* Under the headline once spots were added. */
+"contribute.hero.summary.message" = "Henüz haritada olmayan bir ledge, DIY ya da plaza";
+/* A section header: photos in the person's library taken at spots on the map. */
+"contribute.fromYourPhotos.header" = "Fotoğraflarından";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Telefonda eşleştirir; yakın spot fotoğraflarını bizden alır";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "Çekimlerimi bul";
+/* With access to only some photos, under the cards. */
+"contribute.fromYourPhotos.limited.note" = "Yalnızca OpenSkateMap ile paylaştığın fotoğraflar kontrol edilir";
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
+"contribute.fromYourPhotos.limited.change" = "Seçili fotoğrafları düzenle";
+/* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
+"contribute.fromYourPhotos.question.year" = "Bunu %2$@ yılında %1$@ spotunda mı çektin?";
+/* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
+"contribute.fromYourPhotos.question.month" = "Bunu %2$@ ayında %1$@ spotunda mı çektin?";
+/* A card's VoiceOver action, as a tap on its photo: shows the photo large, with the same two answers. */
+"contribute.fromYourPhotos.viewPhoto" = "Fotoğrafı gör";
+/* A card's button, and the same answer under its photo shown large: opens the spot with Suggest an Edit, the photo already added. */
+"contribute.fromYourPhotos.addToSpot" = "Spota ekle";
+/* A card's VoiceOver action, as its ✕, and a button under its photo shown large: the photo isn't of that spot; the card goes and doesn't come back. */
+"contribute.fromYourPhotos.skip" = "Bu değil";
 /* A section header. */
 "contribute.ways.header" = "Nasıl yardım edebilirsin";
 /* A row under Ways to Help: for curators, and for anyone when someone suggested a change to a spot they added. */
@@ -42,6 +64,28 @@
 "contribute.yourSpots.badge.removed" = "Kaldırıldı";
 /* Under a private spot; the value is the collection's name. */
 "contribute.yourSpots.addedTo" = "%@ koleksiyonuna eklendi";
+/* Under a new spot waiting for review in Your Spots: who checks it and that every one is checked. Keep it to about one line. */
+"contribute.yourSpots.pending.spot" = "Küratörlerde. Her spota bakılıyor.";
+/* Under a suggested edit waiting for review in Your Spots: the person who added the spot, or a curator, checks it. Keep it to about one line. */
+"contribute.yourSpots.pending.edit" = "Spotu ekleyen kişide ya da bir küratörde";
+/* The button under a rejected spot or edit: opens New Spot, or the spot's Suggest an Edit, to send it again. */
+"contribute.yourSpots.tryAgain" = "Tekrar dene";
+/* Under a new spot rejected because it's already on the map: the way back. Its button opens the spot that's there, to add photos. */
+"contribute.yourSpots.wayBack.duplicate" = "Fotoğraflarını zaten olan spota ekle";
+/* Under a suggested edit rejected as a duplicate (what it adds is already on the spot): the way back. */
+"contribute.yourSpots.wayBack.duplicateEdit" = "Bu spotta henüz olmayan bir karen var mı?";
+/* Under a new spot rejected as not a skate spot: the way back, asking for a place with something to skate. */
+"contribute.yourSpots.wayBack.notASpot" = "Kayacak bir şeyi olan bir yer biliyor musun?";
+/* Under a suggested edit rejected because it doesn't show a skate spot: the way back. */
+"contribute.yourSpots.wayBack.notASpotEdit" = "Orada kayacak ne olduğunu gösteren bir karen var mı?";
+/* Under a spot or edit rejected because its pin was in the wrong place: the way back. */
+"contribute.yourSpots.wayBack.wrongLocation" = "Pini tam spotun üstüne koy ve tekrar dene";
+/* Under a spot rejected because it's on private property: the way back, asking for a spot where skating is allowed. */
+"contribute.yourSpots.wayBack.privateProperty" = "Kaymanın serbest olduğu bir spot biliyor musun?";
+/* Under a spot or edit rejected because the photo's rights were unclear: the way back. */
+"contribute.yourSpots.wayBack.photoRights" = "Kendi çektiğin ya da kimin çektiğini yazabileceğin bir fotoğraf var mı?";
+/* Under a spot or edit rejected without one of the usual reasons: the way back. */
+"contribute.yourSpots.wayBack.other" = "Başka bir açın var mı?";
 
 /* MARK: New Spot */
 
@@ -248,6 +292,10 @@
 
 "spotSubmitted.title" = "Spot gönderildi!";
 "spotSubmitted.message" = "Bir küratör her spotu haritaya girmeden önce kontrol eder. Kararı Katkı sekmesinde görürsün.";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "Haritaya girince Seviye %2$ld için %1$ld kaldı";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "Haritaya girince Seviye %ld";
 "spotSubmitted.edit.title" = "Düzenleme gönderildi!";
 "spotSubmitted.edit.message" = "Spot değişmeden önce her düzenlemeyi spotu ekleyen kişi ya da bir küratör kontrol eder. Kararı Katkı sekmesinde görürsün.";
 "spotSubmitted.directEdit.title" = "Düzenleme kaydedildi!";
@@ -268,6 +316,26 @@
 "spotSubmitted.failed.defaultReason" = "Bu spot gönderilemedi";
 "spotSubmitted.viewInContribute" = "Katkı'da gör";
 "spotSubmitted.addAnother" = "Bir tane daha ekle";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "Gönderildi";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "Küratörlerde";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "Spotu ekleyende ya da bir küratörde";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "Haritada";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "tamam";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "şu an";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "sonra";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "Anladım";
+/* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
+"spotSubmitted.nextSpots.one" = "Buralarda bir spotun daha fotoğrafı yok";
+/* On Spot Submitted, above two nearby spots that have no photo yet. */
+"spotSubmitted.nextSpots.two" = "Buralarda iki spotun daha fotoğrafı yok";
 
 /* MARK: Add Video */
 
@@ -432,3 +500,186 @@
 "reviewQueue.failed.offline" = "Çevrimdışısın. Bekleyenleri görmek için bağlan.";
 "reviewQueue.failed.unavailable" = "Sunucu yanıt vermiyor. Birazdan tekrar dene.";
 "reviewEdit.approving" = "Onaylanıyor";
+
+/* MARK: Near You */
+
+/* The section of nearby spots that photos would help. Its trailing text is the nearest spot's city. */
+"contribute.nearYou.header" = "Yakınında";
+/* The badge on a nearby spot's card when nobody has photographed it yet. Short; it can wrap onto two lines. */
+"contribute.nearYou.ask.noPhoto" = "Henüz kimse fotoğraflamadı";
+/* The badge on a nearby spot's card when it has photos but nobody has listed what's there to skate (its obstacles). */
+"contribute.nearYou.ask.noObstacles" = "Henüz engel eklenmedi";
+/* Near You when there are no spots around the person yet; the Add a Spot card sits right below it. */
+"contribute.nearYou.empty" = "Buralarda henüz spot yok";
+/* The button on a nearby spot's card: opens the spot on the map with Suggest an Edit, where photos are added. */
+"contribute.nearYou.addPhotos" = "Fotoğraf ekle";
+/* Your Spots' header button when the tab shows only the latest few. */
+"contribute.yourSpots.seeAll" = "Tümünü gör";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "İlk Adımlar";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "Spot Ekle";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "Bir Spota Fotoğraf Ekle";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "Bulunduğun Spotu Kontrol Et";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "Tamam";
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "İncelemede";
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "Haritada";
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.sentBack" = "Geri Gönderilen";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "Gönderdiklerin burada bir küratörü bekler";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "Bir küratörün onayladığı spotlar burada görünür";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "Bir küratörün geri gönderdiği spotlar burada görünür";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "İncelemede bir şey yok";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "Haritada henüz bir şey yok";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "Geri gönderilen yok";
+
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
+"contribute.stats.level" = "Seviye %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "Seviye %2$ld için %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@: %2$ld spottan %1$ld";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "Yeni hafta";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "Nasıl İşler";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "Son 8 hafta";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "sayıldı";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "dinlenme haftası";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "bu hafta, hâlâ açık";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "bir şey gönderilmedi";
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "Puanların ve haftaların nasıl işlediğini gösterir";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "Puanlar nasıl işler";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "Puanlar, gönderdiğini bir küratör haritaya eklediğinde gelir.";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "Anladım";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "Yeni spot";
+"contribute.stats.explainer.firstPhotos" = "Bir spotun ilk fotoğrafları";
+"contribute.stats.explainer.photo" = "Fotoğraf ya da klip";
+"contribute.stats.explainer.video" = "Video bağlantısı";
+"contribute.stats.explainer.fix" = "Düzeltme";
+"contribute.stats.explainer.check" = "Spotta kontrol";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "Spot başına: en fazla üç fotoğraf ve iki video, haftada bir düzeltme ve bir kontrol.";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "Herhangi bir şey gönderdiğinde haftan sayılır. Art arda dört hafta bir dinlenme haftası kazandırır.";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "Haritadasın";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ yayında, senin adınla.";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ haritada";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "Haritada";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "Seviye %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "Şimdiye kadar haritada %1$@ ve %2$@.";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "Şimdiye kadar haritada %@.";
+/* A streak headline. */
+"celebration.streak.four" = "Dört hafta üst üste";
+"celebration.streak.fourMessage" = "Bu ay her hafta haritada bir şey.";
+/* A streak headline. */
+"celebration.streak.eight" = "Sekiz hafta üst üste";
+/* A streak headline. */
+"celebration.streak.twelve" = "On iki hafta üst üste";
+"celebration.streak.twelveMessage" = "Bu bir sezon eder.";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "Yarım yıl üst üste";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "Bir yıl üst üste";
+"celebration.streak.yearMessage" = "52 hafta, her biri haritada.";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "Artık %@ küratörüsün";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ için yeni spotlar ve fotoğraflar kontrol için sana gelir.";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "Artık küratörsün";
+"celebration.curator.messageNoCity" = "Şehrindeki yeni spotlar ve fotoğraflar kontrol için sana gelir.";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@: %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@: %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "“%@” · bir küratör";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "“%@”";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "Bu spotun ilk fotoğrafları";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "Fotoğrafın galerinin başında";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "Şimdilik tek fotoğraf";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "%2$@ için haritaya %1$ld spot ekledin. Gelenleri kontrol etmeye yardım eder misin?";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "Başvur";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "%@ spotlarını kontrol etme başvurun yöneticilerde.";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "%@ kontrolüne yardım et";
+/* Under the level sheet's title ("Level 3"). */
+"contribute.curatorApply.message" = "Küratörler şehirlerindeki her yeni spotu, düzenlemeyi ve fotoğrafı haritaya girmeden önce inceler. Yöneticiler her başvuruyu okur.";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "Yöneticilerin bilmesi gerekenler (isteğe bağlı)";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "Başvuruyu gönder";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "Başvuru gönderilemedi";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "Küratör başvuruları";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "Bekleyen başvuru yok";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "Onayla";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "Reddet";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "Karar gönderilemedi";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "Başvurular yüklenemedi";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "Notla onayla";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "Harika açı";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "Sonunda bunun fotoğrafı";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "İyi buluş";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "Not yaz…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "Gönderene not";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "Onayınla birlikte “bir küratör” imzasıyla görür.";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "Kısa ve nazik";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "Onayla";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "%@ konumundasın. Hâlâ kayılabilir mi?";

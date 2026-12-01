@@ -34,6 +34,8 @@
 "spot.section.about" = "Hakkında";
 "spot.section.rating" = "Puan";
 "spot.section.videos" = "Videolar";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Bilgiler";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Ayrıntılar yükleniyor…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "Spot silinemedi";
 "spot.delete.question" = "Bu spot neden siliniyor?";
 "spot.delete.footer" = "Fotoğrafları ve videolarıyla birlikte herkesin haritasından kalkar. Ekleyen kişi seçtiğin nedeni görür.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Buradasın. Hâlâ kayılabilir mi?";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@ kontrol edildi";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Kontrol edilene kadar yalnızca sen görürsün";

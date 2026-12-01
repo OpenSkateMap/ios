@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "Não é um pico de skate";
 "spotRemoval.other.title" = "Outro";
 "spotRemoval.other.explanation" = "Os curadores tiraram do mapa";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "Sim";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "Não mais";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Com stoppers";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "Não existe mais";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Conferido";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "Está com os curadores.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "O pico já mostra isso.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "Obrigado pelo aviso.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Não foi possível enviar";

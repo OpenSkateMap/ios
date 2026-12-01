@@ -34,6 +34,8 @@
 "spot.section.about" = "简介";
 "spot.section.rating" = "评分";
 "spot.section.videos" = "视频";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "信息";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "正在载入详情…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "无法删除场地";
 "spot.delete.question" = "为什么删除这个场地？";
 "spot.delete.footer" = "它会连同照片和视频一起，从所有人的地图上移除。添加它的人会看到你选择的原因。";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "你就在这里。还能滑吗？";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@确认过";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "审核前只有你能看到";

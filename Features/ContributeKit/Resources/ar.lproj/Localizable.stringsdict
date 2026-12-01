@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The Contribute card's summary: how many spots the person added. Joined with the two below by " · ". -->
+	<!-- The summary under the Contribute title: how many spots the person added. Joined with the two below by " · ". -->
 	<key>contribute.hero.summary.added</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -27,7 +27,7 @@
 			<string>تمت إضافة %ld</string>
 		</dict>
 	</dict>
-	<!-- The Contribute card's summary: how many of the person's spots are published. -->
+	<!-- The summary under the Contribute title: how many of the person's spots are published. -->
 	<key>contribute.hero.summary.onTheMap</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -52,7 +52,7 @@
 			<string>%ld على الخريطة</string>
 		</dict>
 	</dict>
-	<!-- The Contribute card's summary: how many of the person's spots and edits a curator hasn't decided yet. -->
+	<!-- The summary under the Contribute title: how many of the person's spots and edits a curator hasn't decided yet. -->
 	<key>contribute.hero.summary.waiting</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -149,6 +149,306 @@
 			<string>يحذف %ld صورة</string>
 			<key>other</key>
 			<string>يحذف %ld صورة</string>
+		</dict>
+	</dict>
+	<!-- The run in the level sheet: weeks in a row with something sent. -->
+	<key>contribute.stats.weeksRunning</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>%ld أسبوع متتالٍ</string>
+			<key>one</key>
+			<string>أسبوع %ld متتالٍ</string>
+			<key>two</key>
+			<string>أسبوعان متتاليان</string>
+			<key>few</key>
+			<string>%ld أسابيع متتالية</string>
+			<key>many</key>
+			<string>%ld أسبوعًا متتاليًا</string>
+			<key>other</key>
+			<string>%ld أسبوع متتالٍ</string>
+		</dict>
+	</dict>
+	<!-- Next to the level: rest weeks banked, which cover a missed week by themselves. -->
+	<key>contribute.stats.restWeeks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا أسابيع راحة</string>
+			<key>one</key>
+			<string>أسبوع راحة واحد محفوظ</string>
+			<key>two</key>
+			<string>أسبوعا راحة محفوظان</string>
+			<key>few</key>
+			<string>%ld أسابيع راحة محفوظة</string>
+			<key>many</key>
+			<string>%ld أسبوع راحة محفوظًا</string>
+			<key>other</key>
+			<string>%ld أسبوع راحة محفوظ</string>
+		</dict>
+	</dict>
+	<!-- After "New week", when no run is going: the best run so far. -->
+	<key>contribute.stats.newWeek.best</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>أفضل تتابع: لا شيء.</string>
+			<key>one</key>
+			<string>أفضل تتابع: أسبوع واحد.</string>
+			<key>two</key>
+			<string>أفضل تتابع: أسبوعان.</string>
+			<key>few</key>
+			<string>أفضل تتابع: %ld أسابيع.</string>
+			<key>many</key>
+			<string>أفضل تتابع: %ld أسبوعًا.</string>
+			<key>other</key>
+			<string>أفضل تتابع: %ld أسبوع.</string>
+		</dict>
+	</dict>
+	<!-- Counted spots, inside "12 spots and 30 photos on the map so far". -->
+	<key>celebration.count.spots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا سبوتات</string>
+			<key>one</key>
+			<string>سبوت واحد</string>
+			<key>two</key>
+			<string>سبوتان</string>
+			<key>few</key>
+			<string>%ld سبوتات</string>
+			<key>many</key>
+			<string>%ld سبوتًا</string>
+			<key>other</key>
+			<string>%ld سبوت</string>
+		</dict>
+	</dict>
+	<!-- Counted photos, inside "12 spots and 30 photos" and "2 photos of Bercy". -->
+	<key>celebration.count.photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا صور</string>
+			<key>one</key>
+			<string>صورة واحدة</string>
+			<key>two</key>
+			<string>صورتان</string>
+			<key>few</key>
+			<string>%ld صور</string>
+			<key>many</key>
+			<string>%ld صورة</string>
+			<key>other</key>
+			<string>%ld صورة</string>
+		</dict>
+	</dict>
+	<!-- Counted fixes, inside "1 fix at République". -->
+	<key>celebration.count.fixes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا تصحيحات</string>
+			<key>one</key>
+			<string>تصحيح واحد</string>
+			<key>two</key>
+			<string>تصحيحان</string>
+			<key>few</key>
+			<string>%ld تصحيحات</string>
+			<key>many</key>
+			<string>%ld تصحيحًا</string>
+			<key>other</key>
+			<string>%ld تصحيح</string>
+		</dict>
+	</dict>
+	<!-- A streak headline for two years or more. -->
+	<key>celebration.streak.years</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا سنوات</string>
+			<key>one</key>
+			<string>سنة متتالية</string>
+			<key>two</key>
+			<string>سنتان متتاليتان</string>
+			<key>few</key>
+			<string>%ld سنوات متتالية</string>
+			<key>many</key>
+			<string>%ld سنة متتالية</string>
+			<key>other</key>
+			<string>%ld سنة متتالية</string>
+		</dict>
+	</dict>
+	<!-- Under an approved contribution: how many of its photos are on the spot now. -->
+	<key>contribute.yourSpots.photosOnMap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا صور على الخريطة</string>
+			<key>one</key>
+			<string>صورة واحدة على الخريطة</string>
+			<key>two</key>
+			<string>صورتان على الخريطة</string>
+			<key>few</key>
+			<string>%ld صور على الخريطة</string>
+			<key>many</key>
+			<string>%ld صورة على الخريطة</string>
+			<key>other</key>
+			<string>%ld صورة على الخريطة</string>
+		</dict>
+	</dict>
+	<!-- On an application: the applicant's spots on the map in that city. -->
+	<key>contribute.curatorApplications.spots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لا سبوتات على الخريطة</string>
+			<key>one</key>
+			<string>سبوت واحد على الخريطة</string>
+			<key>two</key>
+			<string>سبوتان على الخريطة</string>
+			<key>few</key>
+			<string>%ld سبوتات على الخريطة</string>
+			<key>many</key>
+			<string>%ld سبوتًا على الخريطة</string>
+			<key>other</key>
+			<string>%ld سبوت على الخريطة</string>
+		</dict>
+	</dict>
+	<!-- On an application: the applicant's contributions curators turned down in 90 days. -->
+	<key>contribute.curatorApplications.rejects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>لم يُرفض شيء خلال 90 يومًا</string>
+			<key>one</key>
+			<string>رُفض واحد خلال 90 يومًا</string>
+			<key>two</key>
+			<string>رُفض اثنان خلال 90 يومًا</string>
+			<key>few</key>
+			<string>رُفض %ld خلال 90 يومًا</string>
+			<key>many</key>
+			<string>رُفض %ld خلال 90 يومًا</string>
+			<key>other</key>
+			<string>رُفض %ld خلال 90 يومًا</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, under a day. -->
+	<key>contribute.yourSpots.typicalWait.hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>يرد المشرفون عادةً خلال ساعة.</string>
+			<key>one</key>
+			<string>يرد المشرفون عادةً خلال ساعة.</string>
+			<key>two</key>
+			<string>يرد المشرفون عادةً خلال ساعتين.</string>
+			<key>few</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعات.</string>
+			<key>many</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعة.</string>
+			<key>other</key>
+			<string>يرد المشرفون عادةً خلال %ld ساعة.</string>
+		</dict>
+	</dict>
+	<!-- Under In Review: how long curators usually take to decide, a day or more. -->
+	<key>contribute.yourSpots.typicalWait.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>يرد المشرفون عادةً خلال يوم.</string>
+			<key>one</key>
+			<string>يرد المشرفون عادةً خلال يوم.</string>
+			<key>two</key>
+			<string>يرد المشرفون عادةً خلال يومين.</string>
+			<key>few</key>
+			<string>يرد المشرفون عادةً خلال %ld أيام.</string>
+			<key>many</key>
+			<string>يرد المشرفون عادةً خلال %ld يومًا.</string>
+			<key>other</key>
+			<string>يرد المشرفون عادةً خلال %ld يوم.</string>
 		</dict>
 	</dict>
 </dict>

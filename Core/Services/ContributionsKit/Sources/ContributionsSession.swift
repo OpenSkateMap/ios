@@ -2,6 +2,7 @@ public import Foundation
 public import Observation
 public import PhotoUploadKit
 public import SpotModelKit
+public import SQLiteData
 
 @MainActor
 @Observable
@@ -11,7 +12,6 @@ public final class ContributionsSession {
 
     @ObservationIgnored private let outbox: ContributionsOutbox
     @ObservationIgnored private let photos: PhotoUploadManager
-    @ObservationIgnored private var refreshing: Task<Bool, Never>?
 
     // MARK: Lifecycle
 
@@ -31,9 +31,11 @@ public final class ContributionsSession {
         try await outbox.add(spot)
     }
 
+    /// `alongside` writes in the transaction that puts the edit in the outbox.
     @discardableResult
-    public func suggest(_ edit: SpotEditSuggestion) async throws -> String {
-        try await outbox.add(edit)
+    public func suggest(_ edit: SpotEditSuggestion,
+                        alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
+        try await outbox.add(edit, alongside: alongside)
     }
 
     public func addVideo(_ link: VideoLink, to spotID: String, caption: String) async throws {
@@ -65,17 +67,8 @@ public final class ContributionsSession {
     /// The same refresh, saying whether the submission history came back: a pull the person started reports a failure.
     @discardableResult
     public func pull() async -> Bool {
-        if let refreshing {
-            return await refreshing.value
-        }
-        let task = Task { [outbox] in
-            await outbox.start()
-            return await outbox.refreshHistory()
-        }
-        refreshing = task
-        let refreshed = await task.value
-        refreshing = nil
-        return refreshed
+        await outbox.start()
+        return await outbox.refreshHistory()
     }
 
     public func nearbySpots(latitude: Double, longitude: Double) async -> [NearbySpot] {

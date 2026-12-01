@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "スケートスポットではありません";
 "spotRemoval.other.title" = "その他";
 "spotRemoval.other.explanation" = "キュレーターが地図から外しました";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "はい";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "もう滑れない";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "ストッパー付き";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "なくなった";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "チェックしました";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "キュレーターに届きました。";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "スポットに反映されました。";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "お知らせありがとうございます。";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "送信できませんでした";

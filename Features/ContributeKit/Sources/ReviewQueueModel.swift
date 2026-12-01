@@ -68,8 +68,8 @@ final class ReviewQueueModel {
         await session.load()
     }
 
-    func approve(_ id: ReviewCard.ID) async {
-        await session.approve(id)
+    func approve(_ id: ReviewCard.ID, note: String? = nil) async {
+        await session.approve(id, note: note)
     }
 
     func reject(_ id: ReviewCard.ID, reason: RejectReason) {

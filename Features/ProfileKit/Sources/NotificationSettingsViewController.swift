@@ -10,7 +10,7 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
 
     nonisolated private enum Section: Hashable {
         case permission
-        case topics
+        case topics(NotificationTopic.Group)
     }
 
     nonisolated private enum Item: Hashable {
@@ -21,15 +21,17 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
 
     // MARK: Properties
 
-    private let model = NotificationSettingsModel()
+    private let model: NotificationSettingsModel
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout()).softEdges()
     private lazy var dataSource = makeDataSource()
     private var shown: (permission: NotificationPermission?, topics: IdentifiedArrayOf<NotificationTopic>, loadFailed: Bool)?
-    private var watchingForeground: Task<Void, Never>?
+    /// The last topics section, whose footer says the kinds couldn't load.
+    private var failureSection: Section?
 
     // MARK: Lifecycle
 
-    init() {
+    init(system: SystemAccess) {
+        model = NotificationSettingsModel(system: system)
         super.init(nibName: nil, bundle: nil)
 
         title = ProfileKitStrings.Notifications.title
@@ -41,15 +43,10 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
         fatalError("init(coder:) is not supported")
     }
 
-    isolated deinit {
-        watchingForeground?.cancel()
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
         setupViews()
-        watchForeground()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -90,11 +87,19 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
         case .allowed, nil:
             break
         }
-        snapshot.appendSections([.topics])
-        snapshot.appendItems(state.topics.map { .topic($0.id) })
+        for group in NotificationTopic.Group.allCases {
+            let topics = state.topics.filter { $0.group == group }
+            guard !topics.isEmpty else {
+                continue
+            }
+            snapshot.appendSections([.topics(group)])
+            snapshot.appendItems(topics.map { .topic($0.id) })
+        }
         snapshot.reconfigureItems(state.topics.map { .topic($0.id) })
-        if previous?.loadFailed != state.loadFailed {
-            snapshot.reloadSections([.topics])
+        let lastTopics = snapshot.sectionIdentifiers.last { $0 != .permission }
+        failureSection = state.loadFailed ? lastTopics : nil
+        if previous?.loadFailed != state.loadFailed, let lastTopics {
+            snapshot.reloadSections([lastTopics])
         }
         if previous?.permission != state.permission, snapshot.sectionIdentifiers.contains(.permission) {
             snapshot.reloadSections([.permission])
@@ -133,14 +138,6 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
         view.addSubview(collectionView)
     }
 
-    private func watchForeground() {
-        watchingForeground = Task { [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
-                await self?.model.refreshPermission()
-            }
-        }
-    }
-
     private func showSaveFailure() {
         model.dismissSaveFailure()
         ToastView.showFailure(
@@ -151,6 +148,7 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
 
     private func makeLayout() -> UICollectionViewLayout {
         var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
+        configuration.headerMode = .supplementary
         configuration.footerMode = .supplementary
         return UICollectionViewCompositionalLayout.list(using: configuration)
     }
@@ -194,6 +192,13 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
             content.text = self?.footerText(for: self?.dataSource.sectionIdentifier(for: indexPath.section))
             footer.contentConfiguration = content
         }
+        let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
+            elementKind: UICollectionView.elementKindSectionHeader
+        ) { [weak self] header, _, indexPath in
+            var content = UIListContentConfiguration.header()
+            content.text = self?.headerText(for: self?.dataSource.sectionIdentifier(for: indexPath.section))
+            header.contentConfiguration = content
+        }
         let dataSource = UICollectionViewDiffableDataSource<
             Section,
             Item,
@@ -203,8 +208,10 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
             }
             return collectionView.dequeueConfiguredReusableCell(using: action, for: indexPath, item: item)
         }
-        dataSource.supplementaryViewProvider = { collectionView, _, indexPath in
-            collectionView.dequeueConfiguredReusableSupplementary(using: footer, for: indexPath)
+        dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
+            kind == UICollectionView.elementKindSectionHeader
+                ? collectionView.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
+                : collectionView.dequeueConfiguredReusableSupplementary(using: footer, for: indexPath)
         }
         return dataSource
     }
@@ -217,10 +224,19 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
                 : ProfileKitStrings.Notifications.TurnOn.footer
 
         case .topics:
-            model.loadFailed ? ProfileKitStrings.Notifications.loadFailed : nil
+            section == failureSection ? ProfileKitStrings.Notifications.loadFailed : nil
 
         case nil:
             nil
+        }
+    }
+
+    private func headerText(for section: Section?) -> String? {
+        switch section {
+        case .topics(.yours): ProfileKitStrings.Notifications.Group.yours
+        case .topics(.aroundYou): ProfileKitStrings.Notifications.Group.aroundYou
+        case .topics(.curators): ProfileKitStrings.Notifications.Group.curators
+        case .permission, nil: nil
         }
     }
 }

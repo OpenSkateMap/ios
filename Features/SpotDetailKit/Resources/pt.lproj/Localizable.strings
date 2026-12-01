@@ -34,6 +34,8 @@
 "spot.section.about" = "Sobre";
 "spot.section.rating" = "Avaliação";
 "spot.section.videos" = "Vídeos";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Informações";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Carregando detalhes…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "Não foi possível apagar o pico";
 "spot.delete.question" = "Por que este pico vai ser apagado?";
 "spot.delete.footer" = "Ele sai do mapa para todos, com as fotos e os vídeos. Quem adicionou vê o motivo que você escolher.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Você está aqui. Ainda dá pra andar?";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "Conferido %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Só você vê até ser conferido";

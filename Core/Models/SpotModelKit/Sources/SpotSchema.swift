@@ -250,5 +250,18 @@ extension DatabaseSchema {
         migrator.registerMigration("Add city names") { db in
             try #sql(#"ALTER TABLE "city" ADD COLUMN "names" TEXT NOT NULL DEFAULT '{}'"#).execute(db)
         }
+        migrator.registerMigration("Add photo counts to the index, and checks to details") { db in
+            try #sql(#"ALTER TABLE "spot_index" ADD COLUMN "photoCount" INTEGER NOT NULL DEFAULT 0"#).execute(db)
+            try #sql(#"ALTER TABLE "spot_detail" ADD COLUMN "lastCheckedAt" TEXT"#).execute(db)
+            try #sql(#"ALTER TABLE "spot_detail" ADD COLUMN "checksLast30Days" INTEGER NOT NULL DEFAULT 0"#).execute(db)
+            try #sql(
+                #"""
+                UPDATE "sync_state" SET "resyncNeeded" = 1, "reindexEpoch" = "reindexEpoch" + 1, "reindexCursor" = 0
+                WHERE EXISTS (SELECT 1 FROM "spot_index")
+                """#
+            )
+            .execute(db)
+            try SpotDetail.update { $0.fetchedAt = #bind(Date.distantPast) }.execute(db)
+        }
     }
 }

@@ -207,3 +207,43 @@
 "appearance.appIcon.conical" = "コニカル";
 "appearance.appIcon.conical.detail" = "オールドスクールなウレタン";
 "appearance.appIcon.failed" = "Appアイコンを変更できませんでした";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "オン";
+"profile.value.off" = "オフ";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "アクセス許可";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "許可";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "許可";
+"permissions.state.limited" = "制限付き";
+"permissions.state.denied" = "オフ";
+"permissions.state.notAsked" = "未許可";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "位置情報";
+"permissions.location.detail" = "地図上の現在地、近くのスポット、確認に。確認で保存はされません";
+"permissions.photos.title" = "写真";
+"permissions.photos.detail" = "スポットの写真を本体で探します。送るのは追加した写真だけ";
+"permissions.notifications.detail" = "「通知」で選んだ種類だけ";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "写真から";
+"permissions.fromYourPhotos.detail" = "スポットの写真を「投稿」ですぐ追加";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "あなたの投稿";
+"notifications.group.aroundYou" = "あなたの周り";
+"notifications.group.curators" = "キュレーター向け";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "「設定」で通知がオフになっています";
+"profile.attention.photos" = "「写真から」はオンですが、写真へのアクセスがオフです";
+
+/* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
+"profile.rate.title" = "OpenSkateMapを評価";
+"profile.github.title" = "GitHubのOpenSkateMap";

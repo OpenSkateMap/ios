@@ -365,7 +365,7 @@ final class PhotoViewerController: UIViewController {
 
     private func showPage() {
         endSlowMotion()
-        shareButton.isHidden = photos[index].key == nil
+        shareButton.isHidden = !PhotoViewerShare.canShare(photos[index])
         counter.text = photos.count > 1 ? SpotDetailKitStrings.PhotoViewer.counter(index + 1, photos.count) : nil
         let photo = photos[index]
         titleView.show(

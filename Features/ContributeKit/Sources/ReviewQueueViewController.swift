@@ -153,18 +153,9 @@ final class ReviewQueueViewController: UIViewController {
     // MARK: Static Functions
 
     private static func rejectConfiguration() -> UIButton.Configuration {
-        var configuration = UIButton.Configuration.glass()
-        configuration.title = ContributeKitStrings.ReviewQueue.reject
+        var configuration = UIButton.Configuration.glassCapsule(title: ContributeKitStrings.ReviewQueue.reject)
         configuration.image = UIImage(systemName: "xmark")
         configuration.imagePadding = 8
-        configuration.cornerStyle = .capsule
-        configuration.baseForegroundColor = .label
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 24, bottom: 15, trailing: 24)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: .current)
-            return attributes
-        }
         return configuration
     }
 
@@ -189,6 +180,8 @@ final class ReviewQueueViewController: UIViewController {
     private func setupActions() {
         rejectButton.addAction(UIAction { [weak self] _ in self?.askRejectReason() }, for: .primaryActionTriggered)
         approveButton.addAction(UIAction { [weak self] _ in self?.approveTopCard() }, for: .primaryActionTriggered)
+        // A long press offers a note; a tap or a swipe approves without one.
+        approveButton.menu = noteMenu()
         toast.onUndo = { [weak self] in
             Task { [weak self] in
                 await self?.model.undo()
@@ -253,6 +246,10 @@ final class ReviewQueueViewController: UIViewController {
                 self?.approveTopCard()
                 return true
             },
+            UIAccessibilityCustomAction(name: ContributeKitStrings.ReviewQueue.Note.menu) { [weak self] _ in
+                self?.writeNote()
+                return true
+            },
             UIAccessibilityCustomAction(name: ContributeKitStrings.ReviewQueue.reject) { [weak self] _ in
                 self?.askRejectReason()
                 return true
@@ -294,14 +291,65 @@ final class ReviewQueueViewController: UIViewController {
         }
     }
 
-    private func approveTopCard() {
-        guard let id = topCard?.id, !model.isDeciding(id) else {
+    private func approveTopCard(note: String? = nil) {
+        if let id = topCard?.id {
+            approve(id, note: note)
+        }
+    }
+
+    /// Only while `id` is still on top: a note is for the card it was written over.
+    private func approve(_ id: ReviewCard.ID, note: String?) {
+        guard topCard?.id == id, !model.isDeciding(id) else {
             return
         }
         UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
         flyAway(id, toRight: true) { [model] in
-            Task { await model.approve(id) }
+            Task { await model.approve(id, note: note) }
         }
+    }
+
+    /// A few ready notes and one of your own; never required, and none unless chosen.
+    private func noteMenu() -> UIMenu {
+        let notes = [
+            ContributeKitStrings.ReviewQueue.Note.greatAngle,
+            ContributeKitStrings.ReviewQueue.Note.finally,
+            ContributeKitStrings.ReviewQueue.Note.goodFind,
+        ]
+        let ready = notes.map { note in
+            UIAction(title: note) { [weak self] _ in self?.approveTopCard(note: note) }
+        }
+        let custom = UIAction(
+            title: ContributeKitStrings.ReviewQueue.Note.custom,
+            image: UIImage(systemName: "square.and.pencil"),
+        ) {
+            [weak self] _ in self?.writeNote()
+        }
+        return UIMenu(
+            title: ContributeKitStrings.ReviewQueue.Note.menu,
+            children: [UIMenu(options: .displayInline, children: ready), custom],
+        )
+    }
+
+    private func writeNote() {
+        guard let id = topCard?.id else {
+            return
+        }
+        let editor = SheetTextEditorView(
+            text: "",
+            placeholder: ContributeKitStrings.ReviewQueue.Note.placeholder,
+            limit: ReviewNote.maxLength,
+        )
+        let sheet = OptionSheetViewController(
+            title: ContributeKitStrings.ReviewQueue.Note.sheetTitle,
+            message: ContributeKitStrings.ReviewQueue.Note.sheetMessage,
+            content: editor,
+            tint: nil,
+            confirmTitle: ContributeKitStrings.ReviewQueue.Note.confirm,
+        ) { [weak self, editor] in
+            let note = editor.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            self?.approve(id, note: note.isEmpty ? nil : note)
+        }
+        present(sheet, animated: true) { _ = editor.becomeFirstResponder() }
     }
 
     private func reject(_ id: ReviewCard.ID, reason: RejectReason) {

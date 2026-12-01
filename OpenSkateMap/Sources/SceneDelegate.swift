@@ -4,6 +4,8 @@ import CollectionsKit
 import ContributionsKit
 import FactoryKit
 import ImageKit
+import LibraryMatchKit
+import Observation
 import OnboardingKit
 import PeopleKit
 import ProfileKit
@@ -18,6 +20,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     @Injected(\.authSession) private var authSession
     @Injected(\.appLinks) private var appLinks
+    private var watchingSignIn: Task<Void, Never>?
+
+    // MARK: Lifecycle
+
+    isolated deinit {
+        watchingSignIn?.cancel()
+    }
 
     // MARK: Functions
 
@@ -39,6 +48,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
         sweepClips()
+        watchSignIn()
     }
 
     func scene(_: UIScene, continue userActivity: NSUserActivity) {
@@ -46,6 +56,35 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillEnterForeground(_: UIScene) {
+        refreshAccountData()
+    }
+
+    func sceneDidEnterBackground(_: UIScene) {
+        sweepClips()
+    }
+
+    /// A sign-in after launch brings the same refresh as coming back to the foreground, so the tabs aren't empty.
+    private func watchSignIn() {
+        watchingSignIn = Task { [weak self, authSession] in
+            var signedInID: Account.ID?
+            var isFirst = true
+            for await phase in Observations({ authSession.phase }) {
+                let id: Account.ID? =
+                    if case .signedIn(let account) = phase {
+                        account.id
+                    } else {
+                        nil
+                    }
+                if !isFirst, let id, id != signedInID {
+                    self?.refreshAccountData()
+                }
+                signedInID = id
+                isFirst = false
+            }
+        }
+    }
+
+    private func refreshAccountData() {
         Task {
             guard case .signedIn(let account) = authSession.phase else {
                 return
@@ -53,19 +92,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             // Alongside: the syncs don't need the refreshed account, and if it ends the session their answers go with it.
             async let refreshed: Void = authSession.refreshAccount()
             async let contributions: Void = Container.shared.contributionsSession().refresh()
+            async let stats = Container.shared.contributorSession().refresh()
             async let collections: Void = Container.shared.collectionsSession().syncNow(joining: true)
             // Warms Profile's cache for offline; the tab reports its own failures.
             async let profile = try? Container.shared.profileSession().load(account.id)
             await Container.shared.spotsSession().syncNow(joining: true)
+            // After the spots, so new ones are matched too; never asks for access.
+            async let libraryMatches: Void = Container.shared.libraryMatchSession().refresh()
             await refreshed
             await contributions
+            _ = await stats
             await collections
             _ = await profile
+            await libraryMatches
         }
-    }
-
-    func sceneDidEnterBackground(_: UIScene) {
-        sweepClips()
     }
 
     private func sweepClips() {

@@ -207,3 +207,43 @@
 "appearance.appIcon.conical" = "Cônica";
 "appearance.appIcon.conical.detail" = "Uretano old school";
 "appearance.appIcon.failed" = "Não foi possível mudar o ícone do app";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "Sim";
+"profile.value.off" = "Não";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "Permissões";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "Permitir";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "Permitido";
+"permissions.state.limited" = "Limitado";
+"permissions.state.denied" = "Desativado";
+"permissions.state.notAsked" = "Ainda não permitido";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "Localização";
+"permissions.location.detail" = "Você no mapa, Perto de você, verificações. Nunca é guardada";
+"permissions.photos.title" = "Fotos";
+"permissions.photos.detail" = "Encontra aqui suas fotos de spots. Só as adicionadas são enviadas";
+"permissions.notifications.detail" = "Só os tipos que você escolheu em Notificações";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "Das suas fotos";
+"permissions.fromYourPhotos.detail" = "Suas fotos de spots, prontas em Contribuir";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "Suas contribuições";
+"notifications.group.aroundYou" = "Ao seu redor";
+"notifications.group.curators" = "Para curadores";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "As notificações estão desativadas em Ajustes";
+"profile.attention.photos" = "“Das suas fotos” está ativado, mas o acesso às fotos não";
+
+/* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
+"profile.rate.title" = "Avalie o OpenSkateMap";
+"profile.github.title" = "OpenSkateMap no GitHub";

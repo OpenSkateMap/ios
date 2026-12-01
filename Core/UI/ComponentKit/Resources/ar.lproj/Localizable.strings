@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "ليس سبوت تزلج";
 "spotRemoval.other.title" = "أخرى";
 "spotRemoval.other.explanation" = "أزاله المشرفون من الخريطة";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "نعم";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "لم يعد";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "عليه مانعات";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "اختفى";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "تم التحقق";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "إنه لدى المشرفين.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "السبوت يقول ذلك الآن.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "شكرًا لإخبارنا.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "تعذّر إرسال التحقق";

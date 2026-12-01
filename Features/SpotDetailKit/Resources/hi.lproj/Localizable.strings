@@ -34,6 +34,8 @@
 "spot.section.about" = "जानकारी";
 "spot.section.rating" = "रेटिंग";
 "spot.section.videos" = "वीडियो";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "जानकारी";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "जानकारी लोड हो रही है…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "स्पॉट हटाया नहीं जा सका";
 "spot.delete.question" = "यह स्पॉट क्यों हटाया जा रहा है?";
 "spot.delete.footer" = "यह सबके लिए मैप से हट जाएगा, अपनी फ़ोटो और वीडियो के साथ। इसे जोड़ने वाले को आपका चुना हुआ कारण दिखेगा।";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "आप यहीं हैं। क्या अब भी स्केट करने लायक है?";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "%@ जाँचा गया";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "जाँच होने तक सिर्फ़ आपको दिखेगा";

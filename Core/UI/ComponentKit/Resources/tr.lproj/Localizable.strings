@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "Bir kaykay spotu değil";
 "spotRemoval.other.title" = "Diğer";
 "spotRemoval.other.explanation" = "Küratörler haritadan kaldırdı";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "Evet";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "Artık Değil";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Stopper'lı";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "Artık yok";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Kontrol edildi";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "Küratörlere gitti.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "Spot artık bunu gösteriyor.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "Haber verdiğin için teşekkürler.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Gönderilemedi";

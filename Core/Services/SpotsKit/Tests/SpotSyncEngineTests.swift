@@ -212,6 +212,28 @@ struct SyncEngineTests {
     }
 
     @Test
+    func `a private spot stored before photo counts gets its count from the next snapshot of the same version`() async throws {
+        let stored = SpotIndex(
+            id: "p",
+            title: "Garage",
+            kind: .diy,
+            condition: .skateable,
+            cityID: nil,
+            latitude: 1,
+            longitude: 1,
+            version: 9,
+        )
+        try await engine.replacePrivateSpots(with: [stored], requestedIn: engine.generation)
+        var snapshot = stored
+        snapshot.photoCount = 3
+
+        try await engine.replacePrivateSpots(with: [snapshot], requestedIn: engine.generation)
+
+        let count = try await database.read { db in try SpotIndex.find("p").fetchOne(db)?.photoCount }
+        expectNoDifference(count, 3)
+    }
+
+    @Test
     func `a pass stores obstacles and scores, and drops scores the server no longer sends`() async throws {
         await server.publish("a", obstacles: ["ledges", "stairs"])
         await server.publish("b")

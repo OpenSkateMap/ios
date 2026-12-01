@@ -1,5 +1,6 @@
 import AccountKit
 import FactoryKit
+import NotificationsKit
 import Observation
 import PeopleKit
 import SQLiteData
@@ -22,6 +23,21 @@ final class ProfileModel {
         storedProfile
     }
 
+    /// iOS has them off; not asked yet isn't a problem.
+    var notificationsNeedAttention: Bool {
+        system.notifications == .denied
+    }
+
+    /// From Your Photos is on but iOS took photo access away.
+    var permissionsNeedAttention: Bool {
+        system.lostPhotos
+    }
+
+    /// Off while iOS has them off, or while every kind last loaded is off.
+    var notificationsAreOn: Bool {
+        system.notifications == .allowed && system.anyTopicIsOn != false
+    }
+
     // MARK: Properties
 
     private(set) var isDeletingAccount = false
@@ -31,10 +47,12 @@ final class ProfileModel {
     @ObservationIgnored private var observedID: String?
     @ObservationIgnored @Injected(\.authSession) private var authSession
     @ObservationIgnored @Injected(\.profileSession) private var profileSession
+    @ObservationIgnored private let system: SystemAccess
 
     // MARK: Lifecycle
 
-    init() {
+    init(system: SystemAccess) {
+        self.system = system
         let account = Container.shared.profileSession().accountID
         observedID = account
         _storedProfile = Fetch(wrappedValue: nil, ProfileRequest(personID: account ?? "", account: account))
@@ -61,6 +79,10 @@ final class ProfileModel {
             loadFailed = true
             throw error
         }
+    }
+
+    func refreshSettings() async {
+        await system.refresh()
     }
 
     func signOut() async {

@@ -12,6 +12,28 @@
 "contribute.hero.empty.message" = "知道地圖上還沒有的台階、DIY 或廣場嗎？配上照片新增進來吧。在地審核員確認後，它就會帶著你的名字出現在地圖上。";
 /* The card's headline once spots were added (the counts are in Localizable.stringsdict). Written in capitals on purpose. */
 "contribute.hero.summary.headline" = "還有別的場地嗎？";
+/* Under the headline once spots were added. */
+"contribute.hero.summary.message" = "地圖上還沒有的台階、DIY 或廣場";
+/* A section header: photos in the person's library taken at spots on the map. */
+"contribute.fromYourPhotos.header" = "來自你的照片";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "在手機上比對；會向我們的伺服器取得附近場地的照片";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "找出我的照片";
+/* With access to only some photos, under the cards. */
+"contribute.fromYourPhotos.limited.note" = "只查看你與 OpenSkateMap 分享的照片";
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
+"contribute.fromYourPhotos.limited.change" = "編輯所選照片";
+/* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
+"contribute.fromYourPhotos.question.year" = "這是你%2$@在%1$@拍的嗎？";
+/* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
+"contribute.fromYourPhotos.question.month" = "這是你%2$@在%1$@拍的嗎？";
+/* A card's VoiceOver action, as a tap on its photo: shows the photo large, with the same two answers. */
+"contribute.fromYourPhotos.viewPhoto" = "查看照片";
+/* A card's button, and the same answer under its photo shown large: opens the spot with Suggest an Edit, the photo already added. */
+"contribute.fromYourPhotos.addToSpot" = "加入場地";
+/* A card's VoiceOver action, as its ✕, and a button under its photo shown large: the photo isn't of that spot; the card goes and doesn't come back. */
+"contribute.fromYourPhotos.skip" = "不是這張";
 /* A section header. */
 "contribute.ways.header" = "參與方式";
 /* A row under Ways to Help: for curators, and for anyone when someone suggested a change to a spot they added. */
@@ -42,6 +64,28 @@
 "contribute.yourSpots.badge.removed" = "已移除";
 /* Under a private spot; the value is the collection's name. */
 "contribute.yourSpots.addedTo" = "已加入「%@」";
+/* Under a new spot waiting for review in Your Spots: who checks it and that every one is checked. Keep it to about one line. */
+"contribute.yourSpots.pending.spot" = "審核員正在看。每個場地都會經過審核。";
+/* Under a suggested edit waiting for review in Your Spots: the person who added the spot, or a curator, checks it. Keep it to about one line. */
+"contribute.yourSpots.pending.edit" = "等待場地新增者或審核員確認";
+/* The button under a rejected spot or edit: opens New Spot, or the spot's Suggest an Edit, to send it again. */
+"contribute.yourSpots.tryAgain" = "再試一次";
+/* Under a new spot rejected because it's already on the map: the way back. Its button opens the spot that's there, to add photos. */
+"contribute.yourSpots.wayBack.duplicate" = "把你的照片加到已有的場地上";
+/* Under a suggested edit rejected as a duplicate (what it adds is already on the spot): the way back. */
+"contribute.yourSpots.wayBack.duplicateEdit" = "有這個場地還沒有的照片嗎？";
+/* Under a new spot rejected as not a skate spot: the way back, asking for a place with something to skate. */
+"contribute.yourSpots.wayBack.notASpot" = "知道有東西可以滑的地方嗎？";
+/* Under a suggested edit rejected because it doesn't show a skate spot: the way back. */
+"contribute.yourSpots.wayBack.notASpotEdit" = "有能看出這裡可以滑什麼的照片嗎？";
+/* Under a spot or edit rejected because its pin was in the wrong place: the way back. */
+"contribute.yourSpots.wayBack.wrongLocation" = "把標記放在場地正上方，再試一次";
+/* Under a spot rejected because it's on private property: the way back, asking for a spot where skating is allowed. */
+"contribute.yourSpots.wayBack.privateProperty" = "知道可以隨意滑的場地嗎？";
+/* Under a spot or edit rejected because the photo's rights were unclear: the way back. */
+"contribute.yourSpots.wayBack.photoRights" = "有你自己拍的，或能註明作者的照片嗎？";
+/* Under a spot or edit rejected without one of the usual reasons: the way back. */
+"contribute.yourSpots.wayBack.other" = "有別的角度嗎？";
 
 /* MARK: New Spot */
 
@@ -248,6 +292,10 @@
 
 "spotSubmitted.title" = "場地已提交！";
 "spotSubmitted.message" = "場地上地圖前，審核員都會逐一確認。你可以在「貢獻」中查看他們的決定。";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "上地圖後，距等級 %2$ld 還差 %1$ld";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "上地圖後升到等級 %ld";
 "spotSubmitted.edit.title" = "修改已提交！";
 "spotSubmitted.edit.message" = "修改套用到場地前，新增該場地的人或審核員都會逐一確認。你可以在「貢獻」中查看審核結果。";
 "spotSubmitted.directEdit.title" = "修改已儲存！";
@@ -268,6 +316,26 @@
 "spotSubmitted.failed.defaultReason" = "無法傳送這個場地";
 "spotSubmitted.viewInContribute" = "在「貢獻」中查看";
 "spotSubmitted.addAnother" = "再新增一個";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "已傳送";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "審核員審核中";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "場地新增者或審核員審核中";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "上地圖";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "已完成";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "目前";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "下一步";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "知道了";
+/* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
+"spotSubmitted.nextSpots.one" = "附近還有 1 個場地沒有照片";
+/* On Spot Submitted, above two nearby spots that have no photo yet. */
+"spotSubmitted.nextSpots.two" = "附近還有 2 個場地沒有照片";
 
 /* MARK: Add Video */
 
@@ -432,3 +500,186 @@
 "reviewQueue.failed.offline" = "你已離線。連線後即可查看待處理內容。";
 "reviewQueue.failed.unavailable" = "伺服器沒有回應。請稍後再試。";
 "reviewEdit.approving" = "正在通過";
+
+/* MARK: Near You */
+
+/* The section of nearby spots that photos would help. Its trailing text is the nearest spot's city. */
+"contribute.nearYou.header" = "附近";
+/* The badge on a nearby spot's card when nobody has photographed it yet. Short; it can wrap onto two lines. */
+"contribute.nearYou.ask.noPhoto" = "還沒人拍過這裡";
+/* The badge on a nearby spot's card when it has photos but nobody has listed what's there to skate (its obstacles). */
+"contribute.nearYou.ask.noObstacles" = "還沒列出地形";
+/* Near You when there are no spots around the person yet; the Add a Spot card sits right below it. */
+"contribute.nearYou.empty" = "附近還沒有場地";
+/* The button on a nearby spot's card: opens the spot on the map with Suggest an Edit, where photos are added. */
+"contribute.nearYou.addPhotos" = "新增照片";
+/* Your Spots' header button when the tab shows only the latest few. */
+"contribute.yourSpots.seeAll" = "顯示全部";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "第一步";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "新增場地";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "為場地新增照片";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "確認你所在的場地";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "已完成";
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "審核中";
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "已上地圖";
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.sentBack" = "已退回";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "你傳送的內容在這裡等待審核員";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "審核員通過的場地會顯示在這裡";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "審核員退回的場地會顯示在這裡";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "沒有審核中的內容";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "地圖上還沒有";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "沒有退回的內容";
+
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
+"contribute.stats.level" = "等級 %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "距等級 %2$ld 還差 %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@ 的場地 %1$ld/%2$ld";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "新的一週";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "規則說明";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "最近 8 週";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "已算數";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "休息週";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "本週，還沒結束";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "沒有傳送";
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "說明積分和週數的規則";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "積分規則";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "審核員把你提交的內容放上地圖後才會得到積分。";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "知道了";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "新場地";
+"contribute.stats.explainer.firstPhotos" = "場地的首批照片";
+"contribute.stats.explainer.photo" = "照片或片段";
+"contribute.stats.explainer.video" = "影片連結";
+"contribute.stats.explainer.fix" = "修正";
+"contribute.stats.explainer.check" = "在現場確認";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "每個場地：最多 3 張照片和 2 個影片，每週 1 次修正和 1 次確認。";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "只要提交任何內容，這一週就算數。連續四週可存一週休息。";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "你上地圖了";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ 已上線，署著你的名字。";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ 上地圖了";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "已上地圖";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "等級 %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "目前已有 %1$@和 %2$@上地圖。";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "目前已有 %@上地圖。";
+/* A streak headline. */
+"celebration.streak.four" = "連續四週";
+"celebration.streak.fourMessage" = "這個月每週都有東西上地圖。";
+/* A streak headline. */
+"celebration.streak.eight" = "連續八週";
+/* A streak headline. */
+"celebration.streak.twelve" = "連續十二週";
+"celebration.streak.twelveMessage" = "整整一季。";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "連續半年";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "連續一年";
+"celebration.streak.yearMessage" = "52 週，每週都在地圖上。";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "你成為 %@ 的審核員了";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ 的新場地和照片會交給你審核。";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "你成為審核員了";
+"celebration.curator.messageNoCity" = "你所在城市的新場地和照片會交給你審核。";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@ 的 %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@ 的 %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "「%@」· 審核員";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "「%@」";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "這個場地的第一批照片";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "你的照片是封面";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "目前只有一張照片";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "你已經把 %2$@ 的 %1$ld 個場地放上地圖。想幫忙審核新提交的內容嗎？";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "申請";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "你審核 %@ 場地的申請正在等待管理員處理。";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "幫忙審核 %@";
+/* Under the level sheet's title ("Level 3"). */
+"contribute.curatorApply.message" = "審核員會在新場地、修改和照片上地圖前逐一查看。管理員會閱讀每份申請。";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "想告訴管理員的話（可選）";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "傳送申請";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "無法傳送申請";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "審核員申請";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "沒有待處理的申請";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "核准";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "拒絕";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "無法提交決定";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "無法載入申請";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "核准並留言";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "角度很棒";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "終於有這裡的照片了";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "好發現";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "寫留言…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "給提交者的留言";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "對方會在核准通知裡看到，署名「審核員」。";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "簡短友善";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "核准";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "你在 %@。還能滑嗎？";

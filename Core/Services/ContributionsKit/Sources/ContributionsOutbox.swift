@@ -3,6 +3,7 @@ import os
 public import PhotoUploadKit
 public import SpotModelKit
 public import SQLiteData
+import Synchronization
 
 // MARK: - ContributionsOutbox
 
@@ -47,6 +48,13 @@ public actor ContributionsOutbox {
     /// Photos and clips sent again this pass because the server said it hadn't got them.
     private var reuploaded = Set<String>()
     private var shown: ShownProgress?
+    private var historyPass: Task<Bool, Never>?
+    /// Calls to `refreshHistory()`, and the last of them a finished pass started after.
+    private var historyAsked = 0
+    private var historyCovered = 0
+    /// `generation`, readable inside the history's write transaction: the actor's own check runs before its write is
+    /// queued, and a reset's clearing can be queued in between.
+    private let resets = Atomic(0)
 
     // MARK: Lifecycle
 
@@ -84,14 +92,17 @@ public actor ContributionsOutbox {
         try await insert(spot, editing: nil, changedFields: [], photos: spot.photos.map { .added($0) }, base: nil)
     }
 
+    /// `alongside` writes in the transaction that stores the edit, so what it records holds exactly when the edit will go.
     @discardableResult
-    public func add(_ edit: SpotEditSuggestion) async throws -> String {
+    public func add(_ edit: SpotEditSuggestion,
+                    alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
         try await insert(
             edit.proposed,
             editing: edit.spotID,
             changedFields: edit.changedFields,
             photos: edit.photoEdit?.order ?? [],
             base: edit.photoEdit?.base,
+            alongside: alongside,
         )
     }
 
@@ -168,39 +179,16 @@ public actor ContributionsOutbox {
         kick(showingProgress: false)
     }
 
+    /// One fetch and commit at a time, each call answered by a pass started after it: an older answer never wins.
     @discardableResult
     public func refreshHistory() async -> Bool {
-        let generation = generation
-        do {
-            let known = try await database.read { db in try MySubmission.select(\.id).fetchAll(db) }
-            let rows = try await api.mySubmissions()
-            guard generation == self.generation else {
-                return false
+        historyAsked += 1
+        let asked = historyAsked
+        while true {
+            let refreshed = await (historyPass ?? startHistoryPass()).value
+            if historyCovered >= asked {
+                return refreshed
             }
-            let listed = Set(rows.map(\.id))
-            let gone = known.filter { !listed.contains($0) }
-            try await database.write { db in
-                if !gone.isEmpty {
-                    try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
-                }
-                // Only what changed, so an unchanged history doesn't wake Contribute's list.
-                let stored = try MySubmission.where { $0.id.in(rows.map(\.id)) }.fetchAll(db)
-                let changed = rows.filter { !stored.contains($0) }
-                if !changed.isEmpty {
-                    try MySubmission.upsert { changed }.execute(db)
-                }
-            }
-            return true
-        } catch {
-            // A refusal's message is the server's text, and a ClientError describes the request, its token included.
-            let kind =
-                switch error {
-                case ContributionsAPIError.rejected: "rejected"
-                case let error as ContributionsAPIError: String(describing: error)
-                default: String(describing: type(of: error))
-                }
-            Self.logger.notice("Submission history not refreshed: \(kind, privacy: .public)")
-            return false
         }
     }
 
@@ -214,6 +202,7 @@ public actor ContributionsOutbox {
 
     public func reset() async {
         generation += 1
+        resets.add(1, ordering: .relaxed)
         draining?.cancel()
         draining = nil
         drainAgain = false
@@ -277,7 +266,8 @@ public actor ContributionsOutbox {
                         editing spotID: String?,
                         changedFields: [SpotEditField],
                         photos: [SpotEditSuggestion.PhotoEdit.Slot],
-                        base: [String]?) async throws -> String {
+                        base: [String]?,
+                        alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
         let id = UUID().uuidString.lowercased()
         let createdAt = now()
         var rows = [DraftPhoto]()
@@ -317,6 +307,7 @@ public actor ContributionsOutbox {
                 if !photoRows.isEmpty {
                     try DraftPhoto.insert { photoRows }.execute(db)
                 }
+                try alongside(db)
             }
         } catch {
             files.remove(rows.flatMap(\.fileNames))
@@ -369,6 +360,53 @@ public actor ContributionsOutbox {
             durationMs: clip.durationMs,
             bytes: clip.bytes,
         )
+    }
+
+    private func startHistoryPass() -> Task<Bool, Never> {
+        let covers = historyAsked
+        let started = resets.load(ordering: .relaxed)
+        let pass = Task {
+            let refreshed = await fetchHistory(started)
+            historyCovered = max(historyCovered, covers)
+            historyPass = nil
+            return refreshed
+        }
+        historyPass = pass
+        return pass
+    }
+
+    private func fetchHistory(_ started: Int) async -> Bool {
+        do {
+            let known = try await database.read { db in try MySubmission.select(\.id).fetchAll(db) }
+            let rows = try await api.mySubmissions()
+            let listed = Set(rows.map(\.id))
+            let gone = known.filter { !listed.contains($0) }
+            return try await database.write { db in
+                guard resets.load(ordering: .relaxed) == started else {
+                    return false
+                }
+                if !gone.isEmpty {
+                    try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
+                }
+                // Only what changed, so an unchanged history doesn't wake Contribute's list.
+                let stored = try MySubmission.where { $0.id.in(rows.map(\.id)) }.fetchAll(db)
+                let changed = rows.filter { !stored.contains($0) }
+                if !changed.isEmpty {
+                    try MySubmission.upsert { changed }.execute(db)
+                }
+                return true
+            }
+        } catch {
+            // A refusal's message is the server's text, and a ClientError describes the request, its token included.
+            let kind =
+                switch error {
+                case ContributionsAPIError.rejected: "rejected"
+                case let error as ContributionsAPIError: String(describing: error)
+                default: String(describing: type(of: error))
+                }
+            Self.logger.notice("Submission history not refreshed: \(kind, privacy: .public)")
+            return false
+        }
     }
 
     private func drainLoop(_ generation: Int, progress: BackgroundProgress?) async {

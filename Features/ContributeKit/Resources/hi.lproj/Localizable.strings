@@ -12,6 +12,28 @@
 "contribute.hero.empty.message" = "कोई लेज, DIY या प्लाज़ा जानते हैं जो यहाँ अभी नहीं है? फ़ोटो के साथ जोड़ें। स्थानीय क्यूरेटर इसे जाँचते हैं, फिर यह आपके नाम के साथ मैप पर आ जाता है।";
 /* The card's headline once spots were added (the counts are in Localizable.stringsdict). Written in capitals on purpose. */
 "contribute.hero.summary.headline" = "एक और स्पॉट है?";
+/* Under the headline once spots were added. */
+"contribute.hero.summary.message" = "कोई लेज, DIY या प्लाज़ा जो अभी मैप पर नहीं है";
+/* A section header: photos in the person's library taken at spots on the map. */
+"contribute.fromYourPhotos.header" = "आपकी फ़ोटो से";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "फ़ोन पर मिलान; पास के स्पॉट की फ़ोटो हमसे लेता है";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "मेरे शॉट ढूँढें";
+/* With access to only some photos, under the cards. */
+"contribute.fromYourPhotos.limited.note" = "सिर्फ़ वही फ़ोटो देखी जाती हैं जो आपने OpenSkateMap के साथ शेयर की हैं";
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
+"contribute.fromYourPhotos.limited.change" = "चुनी गई फ़ोटो बदलें";
+/* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
+"contribute.fromYourPhotos.question.year" = "क्या यह %2$@ में %1$@ पर लिया था?";
+/* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
+"contribute.fromYourPhotos.question.month" = "क्या यह %2$@ में %1$@ पर लिया था?";
+/* A card's VoiceOver action, as a tap on its photo: shows the photo large, with the same two answers. */
+"contribute.fromYourPhotos.viewPhoto" = "फ़ोटो देखें";
+/* A card's button, and the same answer under its photo shown large: opens the spot with Suggest an Edit, the photo already added. */
+"contribute.fromYourPhotos.addToSpot" = "स्पॉट में जोड़ें";
+/* A card's VoiceOver action, as its ✕, and a button under its photo shown large: the photo isn't of that spot; the card goes and doesn't come back. */
+"contribute.fromYourPhotos.skip" = "यह नहीं";
 /* A section header. */
 "contribute.ways.header" = "मदद के तरीके";
 /* A row under Ways to Help: for curators, and for anyone when someone suggested a change to a spot they added. */
@@ -42,6 +64,28 @@
 "contribute.yourSpots.badge.removed" = "हटाया गया";
 /* Under a private spot; the value is the collection's name. */
 "contribute.yourSpots.addedTo" = "%@ में जोड़ा गया";
+/* Under a new spot waiting for review in Your Spots: who checks it and that every one is checked. Keep it to about one line. */
+"contribute.yourSpots.pending.spot" = "क्यूरेटर के पास है। हर स्पॉट जाँचा जाता है।";
+/* Under a suggested edit waiting for review in Your Spots: the person who added the spot, or a curator, checks it. Keep it to about one line. */
+"contribute.yourSpots.pending.edit" = "स्पॉट जोड़ने वाले या किसी क्यूरेटर के पास जाँच के लिए";
+/* The button under a rejected spot or edit: opens New Spot, or the spot's Suggest an Edit, to send it again. */
+"contribute.yourSpots.tryAgain" = "फिर से कोशिश करें";
+/* Under a new spot rejected because it's already on the map: the way back. Its button opens the spot that's there, to add photos. */
+"contribute.yourSpots.wayBack.duplicate" = "अपनी फ़ोटो पहले से मौजूद स्पॉट में जोड़ें";
+/* Under a suggested edit rejected as a duplicate (what it adds is already on the spot): the way back. */
+"contribute.yourSpots.wayBack.duplicateEdit" = "कोई ऐसी फ़ोटो है जो इस स्पॉट में अभी नहीं है?";
+/* Under a new spot rejected as not a skate spot: the way back, asking for a place with something to skate. */
+"contribute.yourSpots.wayBack.notASpot" = "कोई ऐसा स्पॉट पता है जहाँ स्केट करने को कुछ हो?";
+/* Under a suggested edit rejected because it doesn't show a skate spot: the way back. */
+"contribute.yourSpots.wayBack.notASpotEdit" = "कोई फ़ोटो है जो दिखाए कि यहाँ स्केट करने को क्या है?";
+/* Under a spot or edit rejected because its pin was in the wrong place: the way back. */
+"contribute.yourSpots.wayBack.wrongLocation" = "पिन ठीक स्पॉट पर लगाएँ और फिर कोशिश करें";
+/* Under a spot rejected because it's on private property: the way back, asking for a spot where skating is allowed. */
+"contribute.yourSpots.wayBack.privateProperty" = "कोई ऐसा स्पॉट पता है जहाँ स्केट करने की छूट हो?";
+/* Under a spot or edit rejected because the photo's rights were unclear: the way back. */
+"contribute.yourSpots.wayBack.photoRights" = "आपकी खींची फ़ोटो है, या ऐसी जिसका श्रेय आप दे सकें?";
+/* Under a spot or edit rejected without one of the usual reasons: the way back. */
+"contribute.yourSpots.wayBack.other" = "कोई और एंगल है?";
 
 /* MARK: New Spot */
 
@@ -248,6 +292,10 @@
 
 "spotSubmitted.title" = "स्पॉट जमा हो गया!";
 "spotSubmitted.message" = "मैप पर आने से पहले हर स्पॉट को क्यूरेटर जाँचता है। उनका फ़ैसला आपको योगदान में दिखेगा।";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "मैप पर आते ही लेवल %2$ld तक %1$ld बाकी";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "मैप पर आते ही लेवल %ld";
 "spotSubmitted.edit.title" = "बदलाव जमा हो गया!";
 "spotSubmitted.edit.message" = "स्पॉट बदलने से पहले हर बदलाव को स्पॉट जोड़ने वाला व्यक्ति या कोई क्यूरेटर जाँचता है। फ़ैसला आपको योगदान में दिखेगा।";
 "spotSubmitted.directEdit.title" = "बदलाव सहेजा गया!";
@@ -268,6 +316,26 @@
 "spotSubmitted.failed.defaultReason" = "यह स्पॉट भेजा नहीं जा सका";
 "spotSubmitted.viewInContribute" = "योगदान में देखें";
 "spotSubmitted.addAnother" = "एक और जोड़ें";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "भेजा गया";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "क्यूरेटर के पास";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "स्पॉट जोड़ने वाले या किसी क्यूरेटर के पास";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "मैप पर";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "हो गया";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "अभी";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "आगे";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "समझ गया";
+/* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
+"spotSubmitted.nextSpots.one" = "यहाँ आसपास एक और स्पॉट की अभी कोई फ़ोटो नहीं है";
+/* On Spot Submitted, above two nearby spots that have no photo yet. */
+"spotSubmitted.nextSpots.two" = "यहाँ आसपास दो और स्पॉट की अभी कोई फ़ोटो नहीं है";
 
 /* MARK: Add Video */
 
@@ -432,3 +500,186 @@
 "reviewQueue.failed.offline" = "आप ऑफ़लाइन हैं। जो इंतज़ार में है उसे देखने के लिए कनेक्ट करें।";
 "reviewQueue.failed.unavailable" = "सर्वर जवाब नहीं दे रहा है। थोड़ी देर में फिर कोशिश करें।";
 "reviewEdit.approving" = "मंज़ूर किया जा रहा है";
+
+/* MARK: Near You */
+
+/* The section of nearby spots that photos would help. Its trailing text is the nearest spot's city. */
+"contribute.nearYou.header" = "आपके पास";
+/* The badge on a nearby spot's card when nobody has photographed it yet. Short; it can wrap onto two lines. */
+"contribute.nearYou.ask.noPhoto" = "अभी तक किसी ने इसकी फ़ोटो नहीं ली";
+/* The badge on a nearby spot's card when it has photos but nobody has listed what's there to skate (its obstacles). */
+"contribute.nearYou.ask.noObstacles" = "अभी कोई ऑब्स्टैकल नहीं जोड़ा गया";
+/* Near You when there are no spots around the person yet; the Add a Spot card sits right below it. */
+"contribute.nearYou.empty" = "यहाँ आसपास अभी कोई स्पॉट नहीं";
+/* The button on a nearby spot's card: opens the spot on the map with Suggest an Edit, where photos are added. */
+"contribute.nearYou.addPhotos" = "फ़ोटो जोड़ें";
+/* Your Spots' header button when the tab shows only the latest few. */
+"contribute.yourSpots.seeAll" = "सभी देखें";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "पहले कदम";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "स्पॉट जोड़ें";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "किसी स्पॉट में फ़ोटो जोड़ें";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "जहाँ आप हैं, उस स्पॉट को जाँचें";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "हो गया";
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "समीक्षा में";
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "मैप पर";
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.sentBack" = "लौटाए गए";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "आप जो भेजते हैं, वह यहाँ क्यूरेटर का इंतज़ार करता है";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "क्यूरेटर के मंज़ूर किए स्पॉट यहाँ दिखते हैं";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "क्यूरेटर के लौटाए स्पॉट यहाँ दिखते हैं";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "समीक्षा में कुछ नहीं";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "मैप पर अभी कुछ नहीं";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "कुछ लौटाया नहीं गया";
+
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
+"contribute.stats.level" = "लेवल %ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "लेवल %2$ld तक %1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@ में %2$ld में से %1$ld स्पॉट";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "नया हफ़्ता";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "यह कैसे काम करता है";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "पिछले 8 हफ़्ते";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "गिना गया";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "आराम वाला हफ़्ता";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "यह हफ़्ता, अभी खुला है";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "कुछ नहीं भेजा";
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "दिखाता है कि पॉइंट और हफ़्ते कैसे काम करते हैं";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "पॉइंट कैसे मिलते हैं";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "पॉइंट तब मिलते हैं जब कोई क्यूरेटर आपकी भेजी चीज़ मैप पर डालता है।";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "समझ गया";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "नया स्पॉट";
+"contribute.stats.explainer.firstPhotos" = "किसी स्पॉट की पहली फ़ोटो";
+"contribute.stats.explainer.photo" = "फ़ोटो या क्लिप";
+"contribute.stats.explainer.video" = "वीडियो लिंक";
+"contribute.stats.explainer.fix" = "सुधार";
+"contribute.stats.explainer.check" = "स्पॉट पर जाँच";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "हर स्पॉट पर: तीन फ़ोटो और दो वीडियो तक, हफ़्ते में एक सुधार और एक जाँच।";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "जब आप कुछ भी भेजते हैं, हफ़्ता गिना जाता है। लगातार चार हफ़्ते एक आराम वाला हफ़्ता बचाते हैं।";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "आप मैप पर हैं";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@ अब लाइव है, आपके नाम के साथ।";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@ मैप पर है";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "मैप पर";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "लेवल %ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "अब तक %1$@ और %2$@ मैप पर।";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "अब तक %@ मैप पर।";
+/* A streak headline. */
+"celebration.streak.four" = "लगातार चार हफ़्ते";
+"celebration.streak.fourMessage" = "इस महीने हर हफ़्ते मैप पर कुछ न कुछ।";
+/* A streak headline. */
+"celebration.streak.eight" = "लगातार आठ हफ़्ते";
+/* A streak headline. */
+"celebration.streak.twelve" = "लगातार बारह हफ़्ते";
+"celebration.streak.twelveMessage" = "यह एक पूरा सीज़न है।";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "लगातार आधा साल";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "लगातार एक साल";
+"celebration.streak.yearMessage" = "52 हफ़्ते, हर एक मैप पर।";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "आप %@ के क्यूरेटर हैं";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@ के नए स्पॉट और फ़ोटो जाँच के लिए आपके पास आएँगे।";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "आप क्यूरेटर हैं";
+"celebration.curator.messageNoCity" = "आपके शहर के नए स्पॉट और फ़ोटो जाँच के लिए आपके पास आएँगे।";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@ की %1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@ पर %1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "“%@” · एक क्यूरेटर";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "“%@”";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "इस स्पॉट की पहली फ़ोटो";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "आपकी फ़ोटो गैलरी में सबसे आगे है";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "अभी तक बस एक फ़ोटो";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "आपने %2$@ के %1$ld स्पॉट मैप पर डाले हैं। जो आता है उसे जाँचने में मदद करेंगे?";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "आवेदन करें";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "%@ के स्पॉट जाँचने का आपका आवेदन एडमिन के पास है।";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "%@ जाँचने में मदद करें";
+/* Under the level sheet's title ("Level 3"). */
+"contribute.curatorApply.message" = "क्यूरेटर अपने शहर का हर नया स्पॉट, बदलाव और फ़ोटो मैप पर जाने से पहले देखते हैं। एडमिन हर आवेदन पढ़ते हैं।";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "एडमिन को कुछ बताना हो तो (वैकल्पिक)";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "आवेदन भेजें";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "आवेदन नहीं भेजा जा सका";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "क्यूरेटर आवेदन";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "कोई आवेदन बाकी नहीं";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "मंज़ूर करें";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "अस्वीकार करें";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "फ़ैसला नहीं भेजा जा सका";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "आवेदन लोड नहीं हो सके";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "नोट के साथ मंज़ूर करें";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "बढ़िया एंगल";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "आख़िरकार इसकी फ़ोटो";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "अच्छी खोज";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "नोट लिखें…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "भेजने वाले के लिए नोट";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "उन्हें यह आपकी मंज़ूरी के साथ दिखेगा, “एक क्यूरेटर” के नाम से।";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "छोटा और प्यारा";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "मंज़ूर करें";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "आप %@ पर हैं। क्या अब भी स्केट करने लायक है?";

@@ -49,7 +49,7 @@ final class FakeReviewServer: Sendable {
                 }
                 return answer
             },
-            approve: { [self] id, edits, seen in
+            approve: { [self] id, edits, seen, _ in
                 try decide(id, call: "approve \(id) seen=\(Self.stamp(seen)) edits=\(Self.describe(edits))", status: .approved)
             },
             reject: { [self] id, reason, seen in

@@ -12,6 +12,28 @@
 "contribute.hero.empty.message" = "まだ載っていないレッジやDIY、プラザを知っていますか？写真付きで追加しましょう。地元のキュレーターがチェックすると、あなたの名前入りで地図に載ります。";
 /* The card's headline once spots were added (the counts are in Localizable.stringsdict). Written in capitals on purpose. */
 "contribute.hero.summary.headline" = "他にもスポットがある？";
+/* Under the headline once spots were added. */
+"contribute.hero.summary.message" = "まだマップにないレッジ、DIY、プラザ";
+/* A section header: photos in the person's library taken at spots on the map. */
+"contribute.fromYourPhotos.header" = "写真から";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "照合はスマホ内で行い、近くのスポットの写真をサーバーに問い合わせます";
+/* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
+"contribute.fromYourPhotos.findMyShots.title" = "写真を探す";
+/* With access to only some photos, under the cards. */
+"contribute.fromYourPhotos.limited.note" = "OpenSkateMapと共有した写真だけを確認しています";
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
+"contribute.fromYourPhotos.limited.change" = "選択した写真を編集";
+/* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
+"contribute.fromYourPhotos.question.year" = "%2$@に%1$@で撮りましたか？";
+/* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */
+"contribute.fromYourPhotos.question.month" = "%2$@に%1$@で撮りましたか？";
+/* A card's VoiceOver action, as a tap on its photo: shows the photo large, with the same two answers. */
+"contribute.fromYourPhotos.viewPhoto" = "写真を見る";
+/* A card's button, and the same answer under its photo shown large: opens the spot with Suggest an Edit, the photo already added. */
+"contribute.fromYourPhotos.addToSpot" = "スポットに追加";
+/* A card's VoiceOver action, as its ✕, and a button under its photo shown large: the photo isn't of that spot; the card goes and doesn't come back. */
+"contribute.fromYourPhotos.skip" = "これじゃない";
 /* A section header. */
 "contribute.ways.header" = "協力する方法";
 /* A row under Ways to Help: for curators, and for anyone when someone suggested a change to a spot they added. */
@@ -42,6 +64,28 @@
 "contribute.yourSpots.badge.removed" = "削除済み";
 /* Under a private spot; the value is the collection's name. */
 "contribute.yourSpots.addedTo" = "%@に追加済み";
+/* Under a new spot waiting for review in Your Spots: who checks it and that every one is checked. Keep it to about one line. */
+"contribute.yourSpots.pending.spot" = "キュレーターが確認中。すべてのスポットをチェックします。";
+/* Under a suggested edit waiting for review in Your Spots: the person who added the spot, or a curator, checks it. Keep it to about one line. */
+"contribute.yourSpots.pending.edit" = "スポットを追加した人かキュレーターが確認中";
+/* The button under a rejected spot or edit: opens New Spot, or the spot's Suggest an Edit, to send it again. */
+"contribute.yourSpots.tryAgain" = "もう一度試す";
+/* Under a new spot rejected because it's already on the map: the way back. Its button opens the spot that's there, to add photos. */
+"contribute.yourSpots.wayBack.duplicate" = "写真はすでにあるスポットに追加しよう";
+/* Under a suggested edit rejected as a duplicate (what it adds is already on the spot): the way back. */
+"contribute.yourSpots.wayBack.duplicateEdit" = "このスポットにまだない写真はある？";
+/* Under a new spot rejected as not a skate spot: the way back, asking for a place with something to skate. */
+"contribute.yourSpots.wayBack.notASpot" = "滑れるものがあるスポットを知ってる？";
+/* Under a suggested edit rejected because it doesn't show a skate spot: the way back. */
+"contribute.yourSpots.wayBack.notASpotEdit" = "滑れるものが写った写真はある？";
+/* Under a spot or edit rejected because its pin was in the wrong place: the way back. */
+"contribute.yourSpots.wayBack.wrongLocation" = "ピンをスポットの真上に置いて、もう一度";
+/* Under a spot rejected because it's on private property: the way back, asking for a spot where skating is allowed. */
+"contribute.yourSpots.wayBack.privateProperty" = "自由に滑れるスポットを知ってる？";
+/* Under a spot or edit rejected because the photo's rights were unclear: the way back. */
+"contribute.yourSpots.wayBack.photoRights" = "自分で撮った写真か、撮影者を書ける写真はある？";
+/* Under a spot or edit rejected without one of the usual reasons: the way back. */
+"contribute.yourSpots.wayBack.other" = "別アングルはある？";
 
 /* MARK: New Spot */
 
@@ -248,6 +292,10 @@
 
 "spotSubmitted.title" = "スポットを送信しました！";
 "spotSubmitted.message" = "地図に載る前に、キュレーターがすべてのスポットをチェックします。判断は「投稿」で確認できます。";
+/* Under Spot Submitted's message: how far to the next level once this spot is on the map, counting what it earns then ("25 to Level 3 once it's on the map"). */
+"spotSubmitted.progress.toNext" = "マップに載るとレベル%2$ldまであと%1$ld";
+/* Under Spot Submitted's message, when this spot alone reaches the next level once it's on the map. */
+"spotSubmitted.progress.levelUp" = "マップに載るとレベル%ld";
 "spotSubmitted.edit.title" = "編集を送信しました！";
 "spotSubmitted.edit.message" = "スポットが変更される前に、そのスポットを追加した人かキュレーターがすべての編集をチェックします。判断は「投稿」で確認できます。";
 "spotSubmitted.directEdit.title" = "編集を保存しました！";
@@ -268,6 +316,26 @@
 "spotSubmitted.failed.defaultReason" = "このスポットを送信できませんでした";
 "spotSubmitted.viewInContribute" = "「投稿」で見る";
 "spotSubmitted.addAnother" = "もう1つ追加";
+/* Review timeline, first step: what you sent is on its way. */
+"reviewTimeline.sent" = "送信済み";
+/* Review timeline, second step for a new spot: curators are looking at it. */
+"reviewTimeline.withCurators" = "キュレーターが確認中";
+/* Review timeline, second step for an edit: the spot's owner or a curator looks at it. */
+"reviewTimeline.withOwner" = "スポットの登録者かキュレーターが確認中";
+/* Review timeline, last step: it's on the map once approved. */
+"reviewTimeline.onTheMap" = "マップに掲載";
+/* VoiceOver value of a review step that's behind you. */
+"reviewTimeline.state.done" = "完了";
+/* VoiceOver value of the review step it's at now. */
+"reviewTimeline.state.current" = "現在";
+/* VoiceOver value of a review step still ahead. */
+"reviewTimeline.state.upcoming" = "次";
+/* Closes a pending row's timeline sheet. */
+"reviewTimeline.close" = "OK";
+/* On Spot Submitted, above one nearby spot that has no photo yet, offered as the next one to shoot. */
+"spotSubmitted.nextSpots.one" = "このあたりに、まだ写真のないスポットがもう1つ";
+/* On Spot Submitted, above two nearby spots that have no photo yet. */
+"spotSubmitted.nextSpots.two" = "このあたりに、まだ写真のないスポットがあと2つ";
 
 /* MARK: Add Video */
 
@@ -432,3 +500,186 @@
 "reviewQueue.failed.offline" = "オフラインです。接続すると待っている項目が表示されます。";
 "reviewQueue.failed.unavailable" = "サーバーが応答していません。しばらくしてからもう一度お試しください。";
 "reviewEdit.approving" = "承認中";
+
+/* MARK: Near You */
+
+/* The section of nearby spots that photos would help. Its trailing text is the nearest spot's city. */
+"contribute.nearYou.header" = "近くのスポット";
+/* The badge on a nearby spot's card when nobody has photographed it yet. Short; it can wrap onto two lines. */
+"contribute.nearYou.ask.noPhoto" = "まだ誰も撮っていない";
+/* The badge on a nearby spot's card when it has photos but nobody has listed what's there to skate (its obstacles). */
+"contribute.nearYou.ask.noObstacles" = "セクションはまだ未登録";
+/* Near You when there are no spots around the person yet; the Add a Spot card sits right below it. */
+"contribute.nearYou.empty" = "このあたりにはまだスポットがない";
+/* The button on a nearby spot's card: opens the spot on the map with Suggest an Edit, where photos are added. */
+"contribute.nearYou.addPhotos" = "写真を追加";
+/* Your Spots' header button when the tab shows only the latest few. */
+"contribute.yourSpots.seeAll" = "すべて表示";
+/* The starter card's title, until Level 2: three first steps. */
+"contribute.starter.title" = "はじめの一歩";
+/* A first step: opens New Spot. */
+"contribute.starter.addSpot" = "スポットを追加";
+/* A first step: opens the nearest spot without a photo, to add one. */
+"contribute.starter.addPhoto" = "スポットに写真を追加";
+/* A first step: say whether the spot you're standing at is still skateable. */
+"contribute.starter.check" = "いるスポットをチェック";
+/* VoiceOver value on a first step that's done. */
+"contribute.starter.done" = "完了";
+/* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */
+"contribute.yourSpots.group.inReview" = "審査中";
+/* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
+"contribute.yourSpots.group.onTheMap" = "マップに掲載";
+/* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
+"contribute.yourSpots.group.sentBack" = "差し戻し";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "送信した内容は、ここでキュレーターの確認を待ちます";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "キュレーターが承認したスポットがここに表示されます";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "キュレーターが差し戻したスポットがここに表示されます";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "審査待ちはありません";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "まだマップに掲載はありません";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "差し戻しはありません";
+
+/* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
+"contribute.stats.level" = "レベル%ld";
+/* Under the progress bar: how far to the next level, with no unit ("40 to Level 4"). */
+"contribute.stats.toNextLevel" = "レベル%2$ldまであと%1$ld";
+/* Progress towards curating a city: their spots on the map there, of how many it takes ("7 of 10 Lisbon spots"). */
+"contribute.stats.curatorProgress" = "%3$@のスポット %1$ld/%2$ld";
+/* Instead of a broken streak, when no run is going: a fresh start. */
+"contribute.stats.newWeek.title" = "新しい週";
+/* The level card's last row: opens how points and weeks work. */
+"contribute.stats.card.howItWorks" = "仕組み";
+/* VoiceOver label of the level card's dots: one per week, the oldest first. */
+"contribute.stats.card.weeks" = "過去8週間";
+/* VoiceOver, one dot: a week where something counted. */
+"contribute.stats.card.week.counted" = "カウント済み";
+/* VoiceOver, one dot: a week a saved rest week covered. */
+"contribute.stats.card.week.rested" = "休息週";
+/* VoiceOver, the last dot: this week, with nothing counted yet. */
+"contribute.stats.card.week.open" = "今週、まだこれから";
+/* VoiceOver, one dot: a week with nothing sent; said plainly, never as a broken streak. */
+"contribute.stats.card.week.missed" = "送信なし";
+/* VoiceOver hint on the level in the navigation bar: it opens how points and weeks work. */
+"contribute.stats.a11y.hint" = "ポイントと週の仕組みを表示";
+/* The title of the sheet that says how points and weeks work, opened from the level card's How It Works. */
+"contribute.stats.explainer.title" = "ポイントのしくみ";
+/* Under that title: when points arrive. */
+"contribute.stats.explainer.message" = "送ったものをキュレーターが地図に載せるとポイントが入ります。";
+/* The sheet's button: closes it. */
+"contribute.stats.explainer.confirm" = "OK";
+/* The sheet's rows: what earns points, each with its number on the trailing side (25, +10, 5, 10, 5, 2). A short name, no number, no full stop. */
+"contribute.stats.explainer.spot" = "新しいスポット";
+"contribute.stats.explainer.firstPhotos" = "スポット初の写真";
+"contribute.stats.explainer.photo" = "写真かクリップ";
+"contribute.stats.explainer.video" = "動画リンク";
+"contribute.stats.explainer.fix" = "修正";
+"contribute.stats.explainer.check" = "現地でチェック";
+/* Under the rows, one line: how much of each counts per spot. */
+"contribute.stats.explainer.limits" = "1スポットにつき、写真は3枚、動画は2本まで。修正とチェックは週1回ずつ。";
+/* The sheet's last line: when a week counts for the run, and what four in a row bring. */
+"contribute.stats.explainer.week" = "何かを送ればその週はカウント。4週連続で休息週が1つ貯まります。";
+
+/* The headline when the person's first contribution goes on the map. */
+"celebration.firstApproval.title" = "地図に載りました";
+/* Under it; the value is the spot's name. */
+"celebration.firstApproval.message" = "%@が公開されました。あなたの名前付きで。";
+/* The headline when a new spot the person added goes on the map; the value is its name. */
+"celebration.newSpot.title" = "%@が地図に載りました";
+/* The quiet notice when photos or fixes the person sent went on the map. */
+"celebration.approved.title" = "地図に載りました";
+/* The headline when the person reaches a new level. */
+"celebration.level.title" = "レベル%ld";
+/* Under it: their spots and photos on the map, each counted ("12 spots and 30 photos"). */
+"celebration.level.message" = "これまでに%1$@と%2$@が地図に。";
+/* Under a level headline when the person has only spots, or only photos, on the map ("12 spots on the map so far"). */
+"celebration.level.messageOneKind" = "これまでに%@が地図に。";
+/* A streak headline. */
+"celebration.streak.four" = "4週連続";
+"celebration.streak.fourMessage" = "今月は毎週なにかを地図に。";
+/* A streak headline. */
+"celebration.streak.eight" = "8週連続";
+/* A streak headline. */
+"celebration.streak.twelve" = "12週連続";
+"celebration.streak.twelveMessage" = "ひとシーズン分です。";
+/* A streak headline: 26 weeks. */
+"celebration.streak.halfYear" = "半年連続";
+/* A streak headline: 52 weeks. */
+"celebration.streak.year" = "1年連続";
+"celebration.streak.yearMessage" = "52週、毎週地図に。";
+/* The headline when the person becomes a city's curator; the value is the city. */
+"celebration.curator.title" = "%@のキュレーターになりました";
+/* Under it; the value is the city. */
+"celebration.curator.message" = "%@の新しいスポットと写真が確認のために届きます。";
+/* The same headline when the city isn't known. */
+"celebration.curator.titleNoCity" = "キュレーターになりました";
+"celebration.curator.messageNoCity" = "あなたの街の新しいスポットと写真が確認のために届きます。";
+/* In the quiet notice: photos of one spot that went on the map ("2 photos of Bercy"); %1$@ is the counted photos, %2$@ the spot. */
+"celebration.item.photos" = "%2$@の%1$@";
+/* In the quiet notice: fixes to one spot that went on the map ("1 fix at République"); %1$@ is the counted fixes, %2$@ the spot. */
+"celebration.item.fixes" = "%2$@の%1$@";
+/* The points a notice brought, with no unit ("+25"). */
+"celebration.points" = "+%ld";
+/* Under an approved spot: the curator's note to the person, in quotes, signed "a curator". */
+"contribute.yourSpots.note.fromCurator" = "「%@」・キュレーター";
+/* Under an approved edit: the note of whoever approved it (a curator or the spot's owner), in quotes. */
+"contribute.yourSpots.note.quoted" = "「%@」";
+/* Under an approved edit whose photos were the spot's first. */
+"contribute.yourSpots.firstPhotos" = "このスポット初の写真";
+/* Under an approved contribution when one of its photos is the spot's cover now. */
+"contribute.yourSpots.leadsGallery" = "あなたの写真がトップに";
+/* The badge on a nearby spot's card when it has a single photo. */
+"contribute.nearYou.ask.onePhoto" = "写真はまだ1枚だけ";
+
+/* A card in Contribute when the person may apply to curate a city: %1$ld is their spots on the map there, %2$@ the city. */
+"contribute.curatorInvite.message" = "%2$@のスポットを%1$ld件地図に載せました。届くものの確認を手伝いませんか？";
+/* The card's button: opens the application. */
+"contribute.curatorInvite.apply" = "応募する";
+/* The same card once the person applied; the value is the city. */
+"contribute.curatorInvite.sent" = "%@のスポット確認への応募は管理者が確認中です。";
+/* The application sheet's title; the value is the city. */
+"contribute.curatorApply.title" = "%@の確認を手伝う";
+/* Under the level sheet's title ("Level 3"). */
+"contribute.curatorApply.message" = "キュレーターは街の新しいスポット、修正、写真をすべて地図に載る前に確認します。応募はすべて管理者が読みます。";
+/* The note field's placeholder. */
+"contribute.curatorApply.placeholder" = "管理者に伝えたいこと（任意）";
+/* The sheet's button: sends the application. */
+"contribute.curatorApply.confirm" = "応募を送信";
+/* A failure toast when the application didn't go through. */
+"contribute.curatorApply.failed" = "応募を送信できませんでした";
+/* A row under Ways to Help for admins, and the list it opens. */
+"contribute.curatorApplications.title" = "キュレーター応募";
+/* The list when nothing waits. */
+"contribute.curatorApplications.empty" = "保留中の応募はありません";
+/* A button on an application: makes them the city's curator. */
+"contribute.curatorApplications.approve" = "承認";
+/* A button on an application: turns it down, unannounced. */
+"contribute.curatorApplications.decline" = "見送る";
+/* A failure toast when a decision didn't go through. */
+"contribute.curatorApplications.failed" = "決定できませんでした";
+/* A failure toast when the list didn't load. */
+"contribute.curatorApplications.loadFailed" = "応募を読み込めませんでした";
+/* The menu on Approve (a long press) and the VoiceOver action: approve and add a short note for the sender. */
+"reviewQueue.note.menu" = "メモ付きで承認";
+/* A ready note a curator can send with an approval. */
+"reviewQueue.note.greatAngle" = "いいアングル";
+/* A ready note: the spot finally has a photo. */
+"reviewQueue.note.finally" = "やっとこのスポットの写真が";
+/* A ready note: a good spot to have found. */
+"reviewQueue.note.goodFind" = "いい発見";
+/* A menu item: write your own note. */
+"reviewQueue.note.custom" = "メモを書く…";
+/* The sheet for a note of your own. */
+"reviewQueue.note.sheetTitle" = "送り主へのメモ";
+/* Under it: who sees the note and how it's signed. */
+"reviewQueue.note.sheetMessage" = "承認と一緒に「キュレーター」の署名で届きます。";
+/* The note field's placeholder. */
+"reviewQueue.note.placeholder" = "短く、やさしく";
+/* The note sheet's button: approves with the note. */
+"reviewQueue.note.confirm" = "承認";
+/* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
+"contribute.check.title" = "%@にいます。まだ滑れる？";

@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "यह स्केट स्पॉट नहीं है";
 "spotRemoval.other.title" = "अन्य";
 "spotRemoval.other.explanation" = "क्यूरेटर्स ने इसे मैप से हटा दिया";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "हाँ";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "अब नहीं";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "नॉब लगे हैं";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "अब नहीं रहा";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "जाँच दिया";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "यह क्यूरेटर के पास है।";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "स्पॉट पर अब यही दिखता है।";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "बताने के लिए शुक्रिया।";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "जाँच नहीं भेजी जा सकी";

@@ -70,6 +70,8 @@ public struct RemoteSpotDetail: Equatable, Sendable {
     public var photos: [Photo]
     public var videos: [Video]
     public var votes: SpotVoteTotals
+    public var lastCheckedAt: Date?
+    public var checksLast30Days: Int
 
     public init(id: String,
                 about: String,
@@ -80,7 +82,9 @@ public struct RemoteSpotDetail: Equatable, Sendable {
                 version: Int,
                 photos: [Photo],
                 videos: [Video] = [],
-                votes: SpotVoteTotals = SpotVoteTotals()) {
+                votes: SpotVoteTotals = SpotVoteTotals(),
+                lastCheckedAt: Date? = nil,
+                checksLast30Days: Int = 0) {
         self.id = id
         self.about = about
         self.obstacles = obstacles
@@ -91,6 +95,8 @@ public struct RemoteSpotDetail: Equatable, Sendable {
         self.photos = photos
         self.videos = videos
         self.votes = votes
+        self.lastCheckedAt = lastCheckedAt
+        self.checksLast30Days = checksLast30Days
     }
 
     func row(fetchedAt: Date) -> SpotDetail {
@@ -106,6 +112,8 @@ public struct RemoteSpotDetail: Equatable, Sendable {
             upvotes: votes.up,
             downvotes: votes.down,
             myVote: votes.mine,
+            lastCheckedAt: lastCheckedAt,
+            checksLast30Days: checksLast30Days,
         )
     }
 

@@ -114,5 +114,83 @@ extension DatabaseSchema {
             try #sql(#"UPDATE "submission_draft" SET "problem" = NULL"#).execute(db)
             try #sql(#"UPDATE "video_draft" SET "problem" = NULL"#).execute(db)
         }
+        migrator.registerMigration("The submission history keeps its cover's key") { db in
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "coverKey" TEXT"#).execute(db)
+        }
+        migrator.registerMigration("The submission history says what each one did") { db in
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "reviewNote" TEXT"#).execute(db)
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "photoCount" INTEGER NOT NULL DEFAULT 0"#).execute(db)
+            try #sql(#"ALTER TABLE "my_submission" ADD COLUMN "photoKeys" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
+            try #sql(
+                #"ALTER TABLE "my_submission" ADD COLUMN "firstPhotos" INTEGER NOT NULL DEFAULT 0 CHECK ("firstPhotos" IN (0, 1))"#
+            )
+            .execute(db)
+            try #sql(
+                #"ALTER TABLE "my_submission" ADD COLUMN "isCover" INTEGER NOT NULL DEFAULT 0 CHECK ("isCover" IN (0, 1))"#
+            )
+            .execute(db)
+        }
+        migrator.registerMigration("Contributor stats, celebrations and spot checks") { db in
+            try #sql(
+                """
+                CREATE TABLE "contributor_stats" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "points" INTEGER NOT NULL,
+                  "level" INTEGER NOT NULL,
+                  "levelPoints" INTEGER NOT NULL,
+                  "nextLevelPoints" INTEGER NOT NULL,
+                  "streakWeeks" INTEGER NOT NULL,
+                  "bestStreakWeeks" INTEGER NOT NULL,
+                  "totalWeeks" INTEGER NOT NULL,
+                  "thisWeekCounted" INTEGER NOT NULL CHECK ("thisWeekCounted" IN (0, 1)),
+                  "restWeeks" INTEGER NOT NULL,
+                  "typicalReviewHours" INTEGER
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "celebration_mark" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "approvedIDs" TEXT NOT NULL,
+                  "level" INTEGER NOT NULL,
+                  "streakWeeks" INTEGER NOT NULL,
+                  "points" INTEGER NOT NULL,
+                  "role" TEXT NOT NULL,
+                  "invitedCityName" TEXT
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "my_spot_check" (
+                  "spotID" TEXT PRIMARY KEY NOT NULL,
+                  "answer" TEXT NOT NULL,
+                  "checkedAt" TEXT NOT NULL
+                ) STRICT
+                """
+            )
+            .execute(db)
+            try #sql(
+                """
+                CREATE TABLE "curator_application_sent" (
+                  "id" TEXT PRIMARY KEY NOT NULL,
+                  "cityID" TEXT NOT NULL,
+                  "cityName" TEXT NOT NULL,
+                  "sentAt" TEXT NOT NULL
+                ) STRICT
+                """
+            )
+            .execute(db)
+        }
+        migrator.registerMigration("Contributor stats carry the server's weeks") { db in
+            try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "weeks" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
+        }
+        // Checks from before carry no account: they're forgotten, so a spot may ask once more.
+        migrator.registerMigration("Spot checks name their account") { db in
+            try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
+        }
     }
 }

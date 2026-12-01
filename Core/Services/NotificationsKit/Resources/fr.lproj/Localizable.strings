@@ -1,11 +1,11 @@
-/* Notifications settings (Profile → Notifications): one row per kind, its title and a line under it. */
+/* Notifications settings (Profile → Notifications): one row per kind, its title and a line under it saying when it comes (one short line). */
 "topic.reviewResults.title" = "Vos envois";
-"topic.reviewResults.detail" = "Quand un spot, une modification ou une vidéo que vous avez envoyé est approuvé ou refusé";
+"topic.reviewResults.detail" = "Dès que les curateurs décident";
 "topic.reviewQueue.title" = "File de validation";
-"topic.reviewQueue.detail" = "Nouveaux spots, modifications et vidéos en attente dans vos villes";
+"topic.reviewQueue.detail" = "Ce qui attend dans vos villes";
 "topic.collectionInvites.title" = "Collections partagées";
-"topic.collectionInvites.detail" = "Invitations à des collections et demandes pour rejoindre les vôtres";
+"topic.collectionInvites.detail" = "Invitations et demandes";
 "topic.spotChanges.title" = "Modifications de vos spots";
-"topic.spotChanges.detail" = "Quand quelqu'un suggère une modification ou ajoute une vidéo à un spot que vous avez ajouté";
+"topic.spotChanges.detail" = "Modifs et clips sur vos spots";
 "topic.newSpots.title" = "Nouveaux spots près de vous";
-"topic.newSpots.detail" = "Une fois par semaine, les spots ajoutés là où se trouve votre carte";
+"topic.newSpots.detail" = "Un récap hebdo là où vous skatez";

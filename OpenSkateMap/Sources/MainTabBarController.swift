@@ -46,6 +46,9 @@ final class MainTabBarController: UITabBarController {
         Container.shared.contributeTabOpener.register { [weak self] in
             { self?.showContribute() }
         }
+        Container.shared.spotEditOpener.register { [weak self] in
+            SpotEditOpener { id, libraryPhotoIDs in self?.openSpotEdit(id, libraryPhotoIDs: libraryPhotoIDs) }
+        }
     }
 
     @available(*, unavailable)
@@ -274,6 +277,16 @@ final class MainTabBarController: UITabBarController {
 
         case .collectionMap(let id):
             showCollectionOnMap(id)
+        }
+    }
+
+    private func openSpotEdit(_ id: String, libraryPhotoIDs: [String]) {
+        closePresented { [weak self] in
+            guard let self else {
+                return
+            }
+            selectedTab = mapTab
+            map?.openSpotEdit(id: id, libraryPhotoIDs: libraryPhotoIDs)
         }
     }
 

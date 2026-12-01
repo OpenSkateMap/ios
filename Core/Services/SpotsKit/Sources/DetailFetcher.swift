@@ -25,6 +25,8 @@ public actor DetailFetcher {
 
     private var selected: String?
     private var visible = [String]()
+    /// Ids a running `load(_:)` waits on (library matches), after the selected and visible ones.
+    private var wanted = [String]()
     private var inFlight = Set<String>()
     private var restingUntil = [String: Date]()
     private var failed = Set<String>()
@@ -100,6 +102,25 @@ public actor DetailFetcher {
         return failed.contains(id)
     }
 
+    /// A one-off: returns once these are fetched or failed, and later passes don't ask for them again. Cancelled, it
+    /// returns at once and stops asking for them.
+    public func load(_ ids: [String]) async {
+        guard !Task.isCancelled else {
+            return
+        }
+        wanted = ids
+        let (flushed, finish) = AsyncStream<Never>.makeStream()
+        Task {
+            await flush()
+            finish.finish()
+        }
+        // Ends when the flush does, or at once when this task is cancelled.
+        for await _ in flushed { }
+        if wanted == ids {
+            wanted = []
+        }
+    }
+
     public func refresh() async {
         await flush()
     }
@@ -125,7 +146,7 @@ public actor DetailFetcher {
         let now = now()
         var demand = [String]()
         var seen = Set<String>()
-        for id in [selected].compactMap(\.self) + visible where seen.insert(id).inserted {
+        for id in [selected].compactMap(\.self) + visible + wanted where seen.insert(id).inserted {
             if !inFlight.contains(id), (restingUntil[id] ?? .distantPast) <= now {
                 demand.append(id)
             }

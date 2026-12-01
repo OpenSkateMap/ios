@@ -421,6 +421,26 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `an edit whose alongside write fails leaves no entry, photo row or file`() async throws {
+        struct Refused: Error { }
+        let edit = SpotEditSuggestion(
+            spotID: "spot-9",
+            proposed: spot(photos: 0),
+            changedDetails: [],
+            photoEdit: SpotEditSuggestion.PhotoEdit(order: photos(2).map { .added($0) }, base: []),
+        )
+
+        await #expect(throws: Refused.self) {
+            try await outbox.add(edit) { _ in throw Refused() }
+        }
+
+        expectNoDifference(try entries(), [])
+        let photoRows = try await database.read { db in try DraftPhoto.fetchCount(db) }
+        expectNoDifference(photoRows, 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: files.directory.path(percentEncoded: false)).isEmpty)
+    }
+
+    @Test
     func `an edit's new photo sends its clip with it`() async throws {
         let edit = SpotEditSuggestion(
             spotID: "spot-9",
@@ -500,11 +520,37 @@ struct ContributionsOutboxTests {
         let refresh = Task { await outbox.refreshHistory() }
         _ = await requests.next()
         let second = try await outbox.add(spot(photos: 1))
-        await outbox.idle()
+        for await id in server.saved where id == second {
+            break
+        }
         await server.releaseHistory()
+        await outbox.idle()
         #expect(await refresh.value)
 
         expectNoDifference(Set(try history().map(\.id)), [first, second])
+    }
+
+    @Test
+    func `a refresh asked for while an older one is out commits after it, with what the server says now`() async throws {
+        let id = try await outbox.add(spot(photos: 0))
+        await outbox.idle()
+        let before = await server.historyRequestCount
+        await server.holdNextHistory()
+        var requests = server.historyHeld.makeAsyncIterator()
+        let older = Task { await outbox.refreshHistory() }
+        _ = await requests.next()
+
+        await server.decide(id, .approved)
+        let newer = Task { await outbox.refreshHistory() }
+        await server.releaseHistory()
+
+        #expect(await older.value)
+        #expect(await newer.value)
+        expectNoDifference(try history().map(\.status), [.approved])
+        let requested = await server.historyRequestCount - before
+        expectNoDifference(requested, 2)
+        let mostAtOnce = await server.mostHistoryInFlight
+        expectNoDifference(mostAtOnce, 1)
     }
 
     @Test

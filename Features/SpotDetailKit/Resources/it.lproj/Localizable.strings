@@ -34,6 +34,8 @@
 "spot.section.about" = "Info";
 "spot.section.rating" = "Valutazione";
 "spot.section.videos" = "Video";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Informazioni";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Caricamento dei dettagli…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "Impossibile eliminare lo spot";
 "spot.delete.question" = "Perché questo spot viene eliminato?";
 "spot.delete.footer" = "Sparirà dalla mappa per tutti, con le sue foto e i suoi video. Chi l'ha aggiunto vedrà il motivo che scegli.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Sei qui. È ancora skateabile?";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "Controllato %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Lo vedi solo tu finché non viene controllato";

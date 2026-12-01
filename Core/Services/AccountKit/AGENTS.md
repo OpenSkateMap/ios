@@ -11,7 +11,7 @@
 - `AuthAPIManager` — `POST /v1/auth/apple`, `GET /v1/me`, `POST /v1/auth/logout`, `DELETE /v1/me`, each mapped to `AuthAPIError`. `.live(makeClient:)`, `.preview`.
 - `KeychainManager` — generic-password items, after-first-unlock, this device only. `.live(service:)`, `.inMemory(_:)`, `.preview(signedInAs:)`.
 - `Nonce` — random nonce and its SHA-256 hex (Apple gets the hash, the API the raw value).
-- `Account`, `SignedInAccount`, `SignedOutNotice`, `AppleCredential`.
+- `Account`, `SignedInAccount`, `SignedOutNotice`, `AppleCredential`. From `/v1/me`, an account that isn't a curator may carry `curatorInvite` (a `CuratorCity` it may apply to curate: id, name, its spots on the map there) or `curatorProgress` (on the way there: the city and how many spots it takes); stored with the account, so Contribute shows them after a kill.
 
 **Ownership map:**
 - Session token + account + the Apple user id it signed in with → one Keychain item (`auth.session`), owned by `AuthSession`. Nothing else stores them.

@@ -48,6 +48,11 @@ actor FakeContributionsServer {
         uploadRequests.stream
     }
 
+    /// Each submission the server keeps, by id, as it keeps it.
+    nonisolated var saved: AsyncStream<String> {
+        savedSubmissions.stream
+    }
+
     // MARK: Properties
 
     var reachability = Reachability.online
@@ -64,6 +69,12 @@ actor FakeContributionsServer {
     private(set) var videos = [String: VideoDraft]()
     private(set) var videoSaves = [String: Int]()
 
+    private(set) var historyRequestCount = 0
+    /// The most history requests ever out at once.
+    private(set) var mostHistoryInFlight = 0
+
+    private var historyInFlight = 0
+
     private var storedPhotos = Set<String>()
     private var losesNextAnswer = false
     private var forgetsPhoto: String?
@@ -79,6 +90,7 @@ actor FakeContributionsServer {
     private var holdsUpload = false
     private var heldUpload: CheckedContinuation<Void, any Error>?
     private let uploadRequests = AsyncStream<Void>.makeStream()
+    private let savedSubmissions = AsyncStream<String>.makeStream()
 
     // MARK: Functions
 
@@ -119,6 +131,11 @@ actor FakeContributionsServer {
 
     func garbleNextVideo() {
         garblesNextVideo = true
+    }
+
+    /// A curator's decision: the next history answer says so.
+    func decide(_ id: String, _ status: SubmissionStatus) {
+        submissions[id]?.status = status
     }
 
     func holdNextHistory() {
@@ -234,6 +251,7 @@ actor FakeContributionsServer {
             updatedAt: draft.createdAt,
         )
         submissions[draft.id] = saved
+        savedSubmissions.continuation.yield(draft.id)
         if losesNextAnswer {
             losesNextAnswer = false
             throw ContributionsAPIError.offline
@@ -257,6 +275,10 @@ actor FakeContributionsServer {
 
     private func history() async throws -> [MySubmission] {
         try checkReachable()
+        historyRequestCount += 1
+        historyInFlight += 1
+        mostHistoryInFlight = max(mostHistoryInFlight, historyInFlight)
+        defer { historyInFlight -= 1 }
         let answer = submissions.values.sorted { $0.createdAt > $1.createdAt }
         if holdsHistory {
             holdsHistory = false

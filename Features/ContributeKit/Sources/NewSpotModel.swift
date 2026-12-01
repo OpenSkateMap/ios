@@ -4,6 +4,7 @@ import ContributionsKit
 import FactoryKit
 import Foundation
 import IdentifiedCollections
+import LibraryMatchKit
 import Observation
 import os
 import PhotoUploadKit
@@ -65,6 +66,20 @@ final class NewSpotModel {
         form.canSubmit && !isSubmitting && !isCreatingCollection
     }
 
+    /// Suggest an Edit offers Find My Shots among Add Photos' sources until the photo library was asked about: the one
+    /// place the app asks for it.
+    var offersFindMyShots: Bool {
+        guard case .edit = form.mode else {
+            return false
+        }
+        return libraryMatches.isEnabled && libraryMatches.access == .notDetermined
+    }
+
+    /// The tiles of the library photos the edit was opened with.
+    var libraryPhotoTiles: [UUID] {
+        form.photos.filter { $0.added?.libraryAssetID != nil }.map(\.id)
+    }
+
     private var looksUpNearby: Bool {
         switch form.mode {
         case .new: true
@@ -95,13 +110,19 @@ final class NewSpotModel {
     @ObservationIgnored @LazyInjected(\.collectionsSession) private var collections
     @ObservationIgnored @LazyInjected(\.reviewSession) private var reviews
     @ObservationIgnored @LazyInjected(\.clipPreparer) private var clips
+    @ObservationIgnored @LazyInjected(\.photoLibrary) private var photoLibrary
+    @ObservationIgnored @LazyInjected(\.libraryMatchSession) private var libraryMatches
     @ObservationIgnored private var preparing = [UUID: Task<Void, any Error>]()
     @ObservationIgnored private var loadingNearby: Task<Void, Never>?
+    /// The matches of the library photos the edit was opened with, as they were then.
+    @ObservationIgnored private var libraryUse: Task<LibraryMatchUse, Never>?
 
     // MARK: Lifecycle
 
-    init(editing spot: SpotEditTarget? = nil) {
+    /// `libraryPhotoIDs` start as preparing tiles, each loading off the main actor into the same intake as a picked file.
+    init(editing spot: SpotEditTarget? = nil, libraryPhotoIDs: [String] = []) {
         form = spot.map(NewSpotForm.init(editing:)) ?? NewSpotForm()
+        addLibraryPhotos(libraryPhotoIDs)
     }
 
     init(reviewing card: ReviewCard) {
@@ -124,6 +145,16 @@ final class NewSpotModel {
     }
 
     // MARK: Functions
+
+    /// The system asks for access, then the library is scanned; matches land in Contribute's From Your Photos.
+    func findMyShots() async {
+        await libraryMatches.findMyShots()
+    }
+
+    /// Whether Find My Shots has anything to ask, read without asking or scanning.
+    func resolveFindMyShots() async {
+        await libraryMatches.resolveAccess()
+    }
 
     func edit(_ change: (inout NewSpotForm) -> Void) {
         change(&form)
@@ -258,7 +289,9 @@ final class NewSpotModel {
                 guard let edit = form.suggestion() else {
                     return .failed
                 }
-                return try await .saved(id: session.suggest(edit))
+                let use = await libraryUse?.value.sending(form.photos.compactMap(\.added?.libraryAssetID))
+                let id = try await session.suggest(edit) { db in try use?.write(db) }
+                return .saved(id: id)
 
             case .review(let card):
                 guard let edits = form.approval() else {
@@ -289,6 +322,26 @@ final class NewSpotModel {
         removeClipFiles()
         form = NewSpotForm()
         nearby = []
+    }
+
+    private func addLibraryPhotos(_ assetIDs: [String]) {
+        guard !assetIDs.isEmpty else {
+            return
+        }
+        libraryUse = Task { [libraryMatches] in await libraryMatches.use(ofPhotos: assetIDs) }
+        for assetID in assetIDs {
+            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(libraryAssetID: assetID))
+            guard form.append(photo) else {
+                break
+            }
+            preparing[photo.id] = Task<Void, any Error> { [photoLibrary] in
+                let data = await photoLibrary.imageData(assetID)
+                guard !Task.isCancelled else {
+                    return
+                }
+                self.fillPhoto(photo.id, with: data)
+            }
+        }
     }
 
     /// The form's clips are its own until the outbox moves them into its files on submit.

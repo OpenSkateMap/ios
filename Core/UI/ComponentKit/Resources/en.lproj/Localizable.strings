@@ -69,3 +69,22 @@
 "spotRemoval.notASpot.explanation" = "It isn't a skate spot";
 "spotRemoval.other.title" = "Other";
 "spotRemoval.other.explanation" = "Curators took it off the map";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "Yes";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "Not Anymore";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "Knobbed";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "Gone";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "Checked";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "It's with the curators.";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "The spot says so now.";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "Thanks for letting us know.";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "Couldn't Send Your Check";

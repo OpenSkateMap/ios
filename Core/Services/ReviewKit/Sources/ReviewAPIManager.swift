@@ -80,7 +80,9 @@ public struct ReviewDecided: Equatable, Sendable {
 
 public struct ReviewAPIManager: Sendable {
     public var queue: @Sendable (_ cityID: String?, _ limit: Int) async throws -> ReviewQueue
-    public var approve: @Sendable (_ id: String, _ edits: SpotEdits, _ seenUpdatedAt: Date) async throws -> ReviewDecided
+    /// `note` is a short word to the submitter, at most `ReviewNote.maxLength` characters.
+    public var approve: @Sendable (_ id: String, _ edits: SpotEdits, _ seenUpdatedAt: Date, _ note: String?) async throws
+        -> ReviewDecided
     public var reject: @Sendable (_ id: String, _ reason: RejectReason, _ seenUpdatedAt: Date) async throws -> ReviewDecided
     public var undo: @Sendable (_ id: String) async throws -> ReviewDecided
     public var approveVideo: @Sendable (_ id: String, _ seenUpdatedAt: Date) async throws -> VideoDecided
@@ -89,8 +91,10 @@ public struct ReviewAPIManager: Sendable {
     public var undoVideo: @Sendable (_ id: String) async throws -> VideoDecided
 
     public init(queue: @escaping @Sendable (_ cityID: String?, _ limit: Int) async throws -> ReviewQueue,
-                approve: @escaping @Sendable (_ id: String, _ edits: SpotEdits, _ seenUpdatedAt: Date) async throws
-                    -> ReviewDecided,
+                approve: @escaping @Sendable (_ id: String,
+                                              _ edits: SpotEdits,
+                                              _ seenUpdatedAt: Date,
+                                              _ note: String?) async throws -> ReviewDecided,
                 reject: @escaping @Sendable (_ id: String, _ reason: RejectReason, _ seenUpdatedAt: Date) async throws
                     -> ReviewDecided,
                 undo: @escaping @Sendable (_ id: String) async throws -> ReviewDecided,
@@ -123,11 +127,12 @@ extension ReviewAPIManager {
                     cities: queue.cities.map { ReviewCity(id: $0.id, name: $0.name, names: $0.names.additionalProperties) },
                 )
             },
-            approve: { id, edits, seenUpdatedAt in
+            approve: { id, edits, seenUpdatedAt, note in
                 let body = Operations.ApproveSubmission.Input.Body.JsonPayload(
                     edits: edits.isEmpty ? nil : Components.Schemas.SpotEdits(edits),
                     seenUpdatedAt: seenUpdatedAt,
                     wholePhotoList: true,
+                    note: note,
                 )
                 return try await ReviewDecided(authorized(credentials, makeClient) {
                     try await $0.approveSubmission(path: .init(submissionId: id), body: .json(body)).ok.body.json.data
@@ -171,7 +176,7 @@ extension ReviewAPIManager {
 
     public static let preview = ReviewAPIManager(
         queue: { _, _ in ReviewQueue(cityIDs: nil, cards: []) },
-        approve: { id, _, seen in ReviewDecided(id: id, status: .approved, spotID: "preview-spot", updatedAt: seen) },
+        approve: { id, _, seen, _ in ReviewDecided(id: id, status: .approved, spotID: "preview-spot", updatedAt: seen) },
         reject: { id, _, seen in ReviewDecided(id: id, status: .rejected, spotID: nil, updatedAt: seen) },
         undo: { id in ReviewDecided(id: id, status: .pending, spotID: nil, updatedAt: .now) },
         approveVideo: { id, seen in VideoDecided(id: id, updatedAt: seen) },
@@ -182,9 +187,9 @@ extension ReviewAPIManager {
 
 // MARK: - Calls
 
-private func authorized<Output>(_ credentials: SessionCredentials,
-                                _ makeClient: @Sendable ([any ClientMiddleware]) -> Client,
-                                _ call: (Client) async throws -> Output) async throws -> Output {
+func authorized<Output>(_ credentials: SessionCredentials,
+                        _ makeClient: @Sendable ([any ClientMiddleware]) -> Client,
+                        _ call: (Client) async throws -> Output) async throws -> Output {
     try await credentials.authorized(
         makeClient,
         signedOut: ReviewAPIError.unauthorized,

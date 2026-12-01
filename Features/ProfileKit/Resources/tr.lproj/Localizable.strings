@@ -207,3 +207,43 @@
 "appearance.appIcon.conical" = "Konik";
 "appearance.appIcon.conical.detail" = "Eski usul üretan";
 "appearance.appIcon.failed" = "Uygulama simgesi değiştirilemedi";
+
+/* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
+"profile.value.on" = "Açık";
+"profile.value.off" = "Kapalı";
+
+/* Profile → Permissions: the screen and row title (what iOS lets the app use: location, photos, notifications). */
+"permissions.title" = "İzinler";
+
+/* Permissions: tinted text on a row's trailing side; tapping the row shows iOS's prompt. A button, short. */
+"permissions.allow" = "İzin Ver";
+
+/* Permissions: what iOS allows, on a row's trailing side (not asked is read only by VoiceOver). Short. */
+"permissions.state.allowed" = "İzin Verildi";
+"permissions.state.limited" = "Sınırlı";
+"permissions.state.denied" = "Kapalı";
+"permissions.state.notAsked" = "Henüz izin verilmedi";
+
+/* Permissions: each row's title and the one line under it saying what the app uses it for. */
+"permissions.location.title" = "Konum";
+"permissions.location.detail" = "Haritada sen, Yakınında, spot kontrolleri. Kontroller saklamaz";
+"permissions.photos.title" = "Fotoğraflar";
+"permissions.photos.detail" = "Spot fotoğraflarını burada bulur. Yalnızca eklediklerin gönderilir";
+"permissions.notifications.detail" = "Yalnızca Bildirimler’de seçtiğin türler";
+
+/* Permissions: a switch for Contribute's From Your Photos (the same name as that section) and the line under it. */
+"permissions.fromYourPhotos.title" = "Fotoğraflarından";
+"permissions.fromYourPhotos.detail" = "Spot fotoğrafların, Katkı’da hazır";
+
+/* Notifications settings: short headers over the kinds. Your contributions: about what you sent and added; around you: spots and people near you; for curators: editors and admins only. */
+"notifications.group.yours" = "Katkıların";
+"notifications.group.aroundYou" = "Çevrende";
+"notifications.group.curators" = "Küratörler için";
+
+/* VoiceOver only: why a settings row carries a small red dot, read after the row's value. */
+"profile.attention.notifications" = "Bildirimler Ayarlar’da kapalı";
+"profile.attention.photos" = "“Fotoğraflarından” açık ama fotoğraf erişimi kapalı";
+
+/* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
+"profile.rate.title" = "OpenSkateMap’i Değerlendir";
+"profile.github.title" = "GitHub’da OpenSkateMap";

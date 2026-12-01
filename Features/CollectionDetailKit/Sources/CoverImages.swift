@@ -18,21 +18,25 @@ struct CoverImages {
 
     // MARK: Static Functions
 
-    static func placeholder(thumbhash: String?,
-                            symbol: String = "rectangle.stack.fill",
-                            fallback: UIColor = .systemOrange) -> UIImage {
-        let color = thumbhash.flatMap { ThumbHashRenderer.averageColor(base64: $0) } ?? fallback
-        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
-            color.setFill()
-            UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: side, height: side), cornerRadius: 10).fill()
-            guard thumbhash == nil, let glyph = UIImage(
-                systemName: symbol,
-                withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold),
-            )?.withTintColor(.white, renderingMode: .alwaysOriginal) else {
-                return
-            }
-            glyph.draw(at: CGPoint(x: (side - glyph.size.width) / 2, y: (side - glyph.size.height) / 2))
+    /// A spot's row until its cover loads: the cover's ThumbHash colour, or the spot's art when it has no photo.
+    static func placeholder(for spot: SpotIndex, traits: UITraitCollection) -> UIImage {
+        let size = CGSize(width: side, height: side)
+        let color = spot.coverThumbhash.flatMap { ThumbHashRenderer.averageColor(base64: $0) }
+        if color == nil, spot.coverKey == nil {
+            return SpotArtView.image(spot.kind, size: size, scale: traits.displayScale)
         }
+        let fill = color ?? spot.kind.tint
+        // Drawn for both appearances, so a row kept across a switch to dark mode follows it.
+        let asset = UIImageAsset()
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let styled = traits.modifyingTraits { $0.userInterfaceStyle = style }
+            let image = UIGraphicsImageRenderer(size: size, format: UIGraphicsImageRendererFormat(for: styled)).image { _ in
+                fill.resolvedColor(with: styled).setFill()
+                UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10).fill()
+            }
+            asset.register(image, with: UITraitCollection(userInterfaceStyle: style))
+        }
+        return asset.image(with: traits)
     }
 
     static func tile(for face: CollectionFace, side: CGFloat = side, traits: UITraitCollection) -> UIImage {

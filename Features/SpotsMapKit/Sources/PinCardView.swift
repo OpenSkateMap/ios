@@ -19,7 +19,7 @@ final class PinCardView: UIView {
 
     private let frameView = UIImageView()
     private let photoView = UIImageView()
-    private let glyphView = UIImageView()
+    private let artView = SpotArtView()
     private var shown: (key: String?, thumbhash: String?, kind: SpotKind)?
     private let loader = PhotoLoader()
 
@@ -33,10 +33,8 @@ final class PinCardView: UIView {
         photoView.clipsToBounds = true
         photoView.layer.cornerRadius = PinArt.cornerRadius - PinArt.border
         photoView.layer.cornerCurve = .continuous
-        glyphView.contentMode = .scaleAspectFit
-        glyphView.tintColor = .white
-        glyphView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
-        for subview in [frameView, photoView, glyphView] {
+        photoView.addSubview(artView)
+        for subview in [frameView, photoView] {
             addSubview(subview)
         }
         frameView.image = PinArt.frame(selected: false, scale: traitCollection.displayScale)
@@ -56,9 +54,8 @@ final class PinCardView: UIView {
             .all(-PinArt.shadowInset)
         photoView.pin
             .all(PinArt.border)
-        glyphView.pin
-            .center()
-            .size(24)
+        artView.pin
+            .all()
     }
 
     // MARK: Functions
@@ -71,7 +68,8 @@ final class PinCardView: UIView {
         shown = (spot.coverKey, spot.coverThumbhash, spot.kind)
         photoView.backgroundColor = spot.kind.tint
         guard spot.coverKey != nil || spot.coverThumbhash != nil else {
-            glyphView.image = UIImage(systemName: spot.kind.symbolName)
+            artView.show(spot.kind)
+            artView.isHidden = false
             return
         }
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 3
@@ -82,6 +80,6 @@ final class PinCardView: UIView {
         loader.cancel()
         shown = nil
         photoView.image = nil
-        glyphView.image = nil
+        artView.isHidden = true
     }
 }

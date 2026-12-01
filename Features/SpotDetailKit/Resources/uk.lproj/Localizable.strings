@@ -34,6 +34,8 @@
 "spot.section.about" = "Опис";
 "spot.section.rating" = "Рейтинг";
 "spot.section.videos" = "Відео";
+/* The section with who added the spot, the page's last. */
+"spot.section.information" = "Інформація";
 
 /* Shown on the page until the spot's details load. */
 "spot.loading" = "Завантаження…";
@@ -110,3 +112,10 @@
 "spot.delete.failed" = "Не вдалося видалити спот";
 "spot.delete.question" = "Чому цей спот видаляється?";
 "spot.delete.footer" = "Він зникне з мапи для всіх разом із фото та відео. Той, хто його додав, побачить обрану причину.";
+
+/* Above three answers on the spot page, shown only when the person is at the spot. */
+"spot.check.title" = "Ви на місці. Ще можна кататися?";
+/* On the spot page's details line: when someone last confirmed it; the value is a relative date such as "3 days ago". */
+"spot.checked" = "Перевірено %@";
+/* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
+"spot.cover.pending" = "Видно лише вам, доки не перевірять";

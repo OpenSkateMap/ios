@@ -21,7 +21,7 @@ struct ReviewAPIManagerTests {
         {"photoId":"p0","key":"photos/a.jpg","width":640,"height":480,"thumbhash":"1QcS","credit":\
         {"takenBy":"submitter"},"position":0,"existing":false,"clip":{"key":"clips/a.mp4","width":720,\
         "height":1280,"durationMs":4200}}],"spotId":null,"changedFields":[],\
-        "rejectReason":null,\
+        "rejectReason":null,"photoCount":2,"photoKeys":[],"firstPhotos":false,"isCover":false,\
         "createdAt":"2026-10-09T18:20:00.000Z","updatedAt":"2026-10-09T18:26:02.273Z",\
         "submitter":{"id":"u1","name":"Rider"},"reviewAs":"curator","current":null,"nearby":[{"id":"s1","title":"Southbank","kind":"plaza",\
         "latitude":51.5066,"longitude":-0.1169,"distanceMeters":3}]}],"cities":[{"id":"london","name":"London","names":{"ru":"Лондон"}}],"videos":[{"id":"vid-1","spotId":"s1",\
@@ -36,7 +36,8 @@ struct ReviewAPIManagerTests {
         {"ok":true,"data":{"id":"sub-1","kind":"new_spot","status":"approved","title":"Undercroft",\
         "description":"","spotKind":"street","obstacles":["ledges"],"condition":"skateable","latitude":51.5066,\
         "longitude":-0.1169,"cityId":"london","note":"","photos":[],"spotId":"spot-9","changedFields":[],\
-        "rejectReason":null,"createdAt":"2026-10-09T18:20:00.000Z","updatedAt":"2026-10-09T18:30:00.500Z"}}
+        "rejectReason":null,"photoCount":0,"photoKeys":[],"firstPhotos":false,"isCover":false,\
+        "createdAt":"2026-10-09T18:20:00.000Z","updatedAt":"2026-10-09T18:30:00.500Z"}}
         """
 
     private static let editQueueJSON = """
@@ -46,7 +47,8 @@ struct ReviewAPIManagerTests {
         {"photoId":"n1","key":"photos/n.jpg","width":640,"height":480,"thumbhash":"3QcS","credit":{"takenBy":"submitter"},\
         "position":0,"existing":false},{"photoId":"s2","key":"photos/s.jpg","width":640,"height":480,"thumbhash":"4QcS",\
         "credit":{"takenBy":"submitter"},"position":1,"existing":true}],\
-        "spotId":"spot-1","changedFields":["condition","photos"],"rejectReason":null,\
+        "spotId":"spot-1","changedFields":["condition","photos"],"rejectReason":null,"photoCount":1,"photoKeys":[],\
+        "firstPhotos":false,"isCover":false,\
         "createdAt":"2026-10-10T18:20:00.000Z","updatedAt":"2026-10-10T18:20:00.000Z",\
         "submitter":{"id":"u1","name":"Rider"},"reviewAs":"curator","nearby":[],"current":{"title":"Well Ledges",\
         "description":"Marble ledges","spotKind":"plaza","obstacles":["ledges"],"condition":"skateable",\
@@ -114,7 +116,7 @@ struct ReviewAPIManagerTests {
             }, middlewares: $0)
         }
 
-        let decided = try await api.approve(card.id, SpotEdits(title: "Undercroft"), card.updatedAt)
+        let decided = try await api.approve(card.id, SpotEdits(title: "Undercroft"), card.updatedAt, nil)
 
         expectNoDifference(decided.spotID, "spot-9")
         expectNoDifference(sent.withLock { $0 }, [
@@ -131,9 +133,25 @@ struct ReviewAPIManagerTests {
             }, middlewares: $0)
         }
 
-        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400))
+        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), nil)
 
         expectNoDifference(sent.withLock { $0 }, [#"{"seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#])
+    }
+
+    @Test
+    func `an approval carries the curator's note`() async throws {
+        let sent = Mutex([String]())
+        let api = ReviewAPIManager.live(credentials: .constant("token")) {
+            Client.production(transport: StubTransport(status: .ok, json: Self.decidedJSON) { _, body in
+                sent.withLock { $0.append(body) }
+            }, middlewares: $0)
+        }
+
+        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), "Clean line, thanks")
+
+        expectNoDifference(sent.withLock { $0 }, [
+            #"{"note":"Clean line, thanks","seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#
+        ])
     }
 
     @Test
@@ -166,7 +184,7 @@ struct ReviewAPIManagerTests {
         }
 
         await #expect(throws: ReviewAPIError.conflict("changed")) {
-            _ = try await conflict.approve("sub-1", .none, .now)
+            _ = try await conflict.approve("sub-1", .none, .now, nil)
         }
         await #expect(throws: ReviewAPIError.forbidden("not yours")) {
             _ = try await forbidden.undo("sub-1")

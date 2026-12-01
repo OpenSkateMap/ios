@@ -68,3 +68,22 @@
 "spotRemoval.notASpot.explanation" = "这不是滑板场地";
 "spotRemoval.other.title" = "其他";
 "spotRemoval.other.explanation" = "管理员已将它从地图移除";
+
+/* "Still skateable?" at a spot: yes, it's still there and still skateable. */
+"spotCheck.yes" = "是";
+/* "Still skateable?" at a spot: no, and its menu says how (Knobbed or Gone). */
+"spotCheck.notAnymore" = "不能了";
+/* In Not Anymore's menu at a spot: someone put skatestoppers on it (the same word as the Knobbed condition). */
+"spotCheck.knobbed" = "装了防滑块";
+/* In Not Anymore's menu at a spot: it isn't there any more. */
+"spotCheck.gone" = "已经没了";
+/* A toast after the person checked a spot. */
+"spotCheck.done" = "已确认";
+/* Under the toast when a Knobbed or Gone answer went to the curators to decide. */
+"spotCheck.sentToCurators" = "已交给审核员。";
+/* Under the toast when an admin's Knobbed or Gone answer changed the spot at once. */
+"spotCheck.applied" = "场地信息已更新。";
+/* Under the toast when a Knobbed or Gone answer changed nothing: the spot already says so, or a report is waiting. */
+"spotCheck.noted" = "感谢告知。";
+/* A failure toast when a check didn't go through. */
+"spotCheck.failed" = "无法发送";

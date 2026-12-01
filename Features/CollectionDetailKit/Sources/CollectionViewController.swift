@@ -531,12 +531,9 @@ final class CollectionViewController: UIViewController {
         content.secondaryTextProperties.color = .secondaryLabel
         content.directionalLayoutMargins.leading = Self.rowInset
         content.directionalLayoutMargins.trailing = Self.rowInset
-        content.image = CoverImages.placeholder(
-            thumbhash: spot.coverThumbhash,
-            symbol: spot.kind.symbolName,
-            fallback: spot.kind.tint,
-        )
+        content.image = CoverImages.placeholder(for: spot, traits: traitCollection)
         content.imageProperties.maximumSize = CGSize(width: CoverImages.side, height: CoverImages.side)
+        content.imageProperties.cornerRadius = 10
         content.imageToTextPadding = 14
         cell.contentConfiguration = content
         cell.accessories = model.removing.contains(spot.id) ? [.spinner()] : []

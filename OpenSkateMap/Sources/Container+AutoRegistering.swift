@@ -9,6 +9,7 @@ import ContributionsKit
 public import FactoryKit
 import Foundation
 import ImageKit
+import LibraryMatchKit
 import NotificationsKit
 import PeopleKit
 import ProfileKit
@@ -27,7 +28,7 @@ extension Container: @retroactive AutoRegistering {
             userProfileScreen.register { ProfileScreens.publicProfile(userID: $0) }
             spotReportScreen.register { ProfileScreens.reportSpot(id: $0) }
             addVideoScreen.register { AddVideoSheet.make(spotID: $0.spotID, spotTitle: $0.spotTitle) }
-            suggestEditScreen.register { NewSpotSheetController(editing: $0) }
+            suggestEditScreen.register { NewSpotSheetController(editing: $0.spot, libraryPhotoIDs: $0.libraryPhotoIDs) }
             addSpotScreen.register { NewSpotSheetController() }
             collectionPickerScreen.register { CollectionScreens.picker(spotID: $0) }
             collectionsListScreen.register { CollectionScreens.list() }
@@ -45,10 +46,14 @@ extension Container: @retroactive AutoRegistering {
                 }
             }
             backgroundTime.register { .application }
+            spotDetailsLoader.register {
+                SpotDetailsLoader { ids in await Container.shared.spotsSession().loadDetails(ids) }
+            }
             blocksChangedHandler.register {
                 BlocksChangedHandler { await Container.shared.spotsSession().refreshDetails() }
             }
-            databaseSchemas.register { [.spots, .contributions, .people, .review] }
+            databaseSchemas.register { [.spots, .contributions, .people, .review, .libraryMatches] }
+            libraryMatchAccount.register { { Container.shared.sessionCredentials().accountID() } }
             sessionCredentials.register {
                 SessionCredentials(
                     token: { await MainActor.run { Container.shared.authSession().sessionToken } },
@@ -70,13 +75,18 @@ extension Container: @retroactive AutoRegistering {
                     // this device must never be served them.
                     URLCache.shared.removeAllCachedResponses()
                     Container.shared.imageCaches().removeAll()
+                    // Taken before the account scope resets: the ended account's writes still on the way are fenced off.
+                    let contributor = Container.shared.contributorSession()
                     Task {
                         await Container.shared.clipCache().removeAll()
                         await Container.shared.syncEngine().reset()
                         await Container.shared.contributionsOutbox().reset()
+                        await contributor.reset()
                         await Container.shared.collectionsSync().reset()
                         await Container.shared.peopleStore().reset()
                         await Container.shared.reviewQueueStore().clear()
+                        // A failure leaves rows no other account reads, and the next scan deletes them.
+                        try? await Container.shared.libraryMatchEngine().reset()
                     }
                 }
             }

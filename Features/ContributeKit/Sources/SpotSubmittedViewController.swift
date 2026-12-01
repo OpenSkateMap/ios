@@ -1,8 +1,25 @@
+import AppLinkKit
 import ComponentKit
+import FactoryKit
 import PinLayout
 import UIKit
 
 final class SpotSubmittedViewController: UIViewController {
+
+    // MARK: Types
+
+    /// The check draws itself in once, as the page lands; with Reduce Motion it's simply there.
+    private enum Success {
+        case notShown
+        case drawnOff
+        case shown
+    }
+
+    // MARK: Computed Properties
+
+    private var isSent: Bool {
+        model.status.isOnItsWay
+    }
 
     // MARK: Properties
 
@@ -18,8 +35,17 @@ final class SpotSubmittedViewController: UIViewController {
     private let placeLabel = Label()
     private let mapView = SpotLocationMapView()
     private let messageLabel = Label()
+    private let progressLabel = Label()
+    private var timelineView: ReviewTimelineView?
+    /// What the timeline shows; nil while there's no timeline.
+    private var timelineShown: (stage: ReviewTimelineView.Stage, wait: String?)?
+    private let nextSpotsView = NextSpotsView()
     private let viewButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.SpotSubmitted.viewInContribute))
     private let anotherButton = UIButton(configuration: .secondaryCapsule(title: ContributeKitStrings.SpotSubmitted.addAnother))
+    @Injected(\.appLinkOpener) private var links
+    /// Lazy: the app binds it after the tabs are made.
+    @LazyInjected(\.spotEditOpener) private var openSpotEdit
+    private var success = Success.notShown
 
     // MARK: Lifecycle
 
@@ -45,6 +71,26 @@ final class SpotSubmittedViewController: UIViewController {
 
         setupViews()
         setupActions()
+        Task { [model] in await model.loadNextSpots() }
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+
+        guard success == .notShown, isSent, !UIAccessibility.isReduceMotionEnabled else {
+            return
+        }
+        iconView.addSymbolEffect(.drawOff, animated: false)
+        success = .drawnOff
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+
+        if success == .drawnOff {
+            iconView.addSymbolEffect(.drawOn)
+        }
+        success = .shown
     }
 
     override func viewDidLayoutSubviews() {
@@ -118,7 +164,30 @@ final class SpotSubmittedViewController: UIViewController {
             .width(width)
             .marginTop(16)
             .sizeToFit(.width)
-        scrollView.contentSize = CGSize(width: view.bounds.width, height: messageLabel.frame.maxY + 16)
+        progressLabel.pin
+            .below(of: messageLabel)
+            .start(sides)
+            .width(width)
+            .marginTop(progressLabel.isHidden ? 0 : 10)
+            .sizeToFit(.width)
+        var aboveNextSpots: UIView = progressLabel.isHidden ? messageLabel : progressLabel
+        if let timelineView {
+            timelineView.pin
+                .below(of: aboveNextSpots)
+                .start(sides)
+                .width(width)
+                .height(timelineView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+                .marginTop(24)
+            aboveNextSpots = timelineView
+        }
+        nextSpotsView.pin
+            .below(of: aboveNextSpots)
+            .start(sides)
+            .width(width)
+            .height(nextSpotsView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+            .marginTop(28)
+        let contentBottom = nextSpotsView.isHidden ? aboveNextSpots.frame.maxY : nextSpotsView.frame.maxY
+        scrollView.contentSize = CGSize(width: view.bounds.width, height: contentBottom + 16)
     }
 
     override func updateProperties() {
@@ -127,7 +196,7 @@ final class SpotSubmittedViewController: UIViewController {
         let symbol: String
         let color: UIColor
         switch model.status {
-        case .sending, .sent:
+        case .sending, .pending, .approved, .rejected:
             symbol = "checkmark.circle.fill"
             color = .systemGreen
             if let collection = model.collection {
@@ -168,6 +237,13 @@ final class SpotSubmittedViewController: UIViewController {
         iconView.image = UIImage(systemName: symbol)?
             .withConfiguration(UIImage.SymbolConfiguration(pointSize: 72, weight: .regular))
             .withTintColor(color, renderingMode: .alwaysOriginal)
+        if !isSent {
+            iconView.removeAllSymbolEffects()
+        }
+        progressLabel.text = model.status.isUndecided ? model.progressLine : nil
+        progressLabel.isHidden = progressLabel.text == nil
+        showTimeline(model.showsTimeline ? model.status.timelineStage : nil)
+        showNextSpots(model.nextSpots)
         view.setNeedsLayout()
     }
 
@@ -220,10 +296,26 @@ final class SpotSubmittedViewController: UIViewController {
         messageLabel.textColor = .secondaryLabel
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
+        progressLabel.font = .preferredFont(forTextStyle: .subheadline, weight: .semibold)
+        progressLabel.adjustsFontForContentSizeCategory = true
+        progressLabel.textColor = .label
+        progressLabel.textAlignment = .center
+        progressLabel.numberOfLines = 0
         anotherButton.isHidden = onAddAnother == nil
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.alwaysBounceVertical = false
-        for subview in [iconView, headlineLabel, nameLabel, separator, placeLabel, mapView, messageLabel] {
+        nextSpotsView.isHidden = true
+        for subview in [
+            iconView,
+            headlineLabel,
+            nameLabel,
+            separator,
+            placeLabel,
+            mapView,
+            messageLabel,
+            progressLabel,
+            nextSpotsView,
+        ] {
             scrollView.addSubview(subview)
         }
         for subview in [background, scrollView, viewButton, anotherButton] {
@@ -234,6 +326,36 @@ final class SpotSubmittedViewController: UIViewController {
     private func setupActions() {
         viewButton.addAction(UIAction { [weak self] _ in self?.onViewInContribute() }, for: .primaryActionTriggered)
         anotherButton.addAction(UIAction { [weak self] _ in self?.onAddAnother?() }, for: .primaryActionTriggered)
+        nextSpotsView.onOpen = { [weak self] id in self?.links.open(.spot(id: id)) }
+        nextSpotsView.onAddPhotos = { [weak self] id in self?.openSpotEdit?(id) }
+    }
+
+    /// Made again when the stage moves or the typical wait arrives, so its line is in the step.
+    private func showTimeline(_ stage: ReviewTimelineView.Stage?) {
+        let wanted = stage.map { ($0, model.typicalWait) }
+        guard wanted?.0 != timelineShown?.stage || wanted?.1 != timelineShown?.wait else {
+            return
+        }
+        timelineShown = wanted
+        timelineView?.removeFromSuperview()
+        timelineView = stage.map { ReviewTimelineView(isEdit: model.isEdit, stage: $0, typicalWait: model.typicalWait) }
+        if let timelineView {
+            scrollView.addSubview(timelineView)
+        }
+    }
+
+    /// Spots that arrive once the page is up fade in rather than pop; none hides the section.
+    private func showNextSpots(_ spots: [NearYou.Spot]) {
+        nextSpotsView.show(spots)
+        let wasHidden = nextSpotsView.isHidden
+        nextSpotsView.isHidden = spots.isEmpty
+        guard wasHidden, !spots.isEmpty, success == .shown else {
+            return
+        }
+        nextSpotsView.alpha = 0
+        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseOut) {
+            self.nextSpotsView.alpha = 1
+        }
     }
 
 }
