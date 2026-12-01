@@ -18,6 +18,10 @@ final class FakePhotoLibrary: Sendable {
         var prompts = 0
         var version = 0
         var assets = [String: (asset: LibraryAsset, version: Int)]()
+        /// Changed photos that no longer count (their location removed), by the version that changed them.
+        var unlocated = [String: Int]()
+        /// With limited access, the photos the person shares; nil shares them all.
+        var shared: Set<String>?
         var deleted = [String: Int]()
         var analyses = [String: ImageAnalysis]()
         /// By the image's owner: an asset id, or `photo:<key>` for a spot's photo.
@@ -31,6 +35,10 @@ final class FakePhotoLibrary: Sendable {
         var holdsRead = false
         var heldReads = [UUID: CheckedContinuation<Void, Never>]()
         var cancelledReads = Set<UUID>()
+
+        func isShared(_ asset: LibraryAsset) -> Bool {
+            shared?.contains(asset.id) != false
+        }
     }
 
     // MARK: Computed Properties
@@ -86,7 +94,7 @@ final class FakePhotoLibrary: Sendable {
                     state.reads.append("all")
                     return LibraryChanges(
                         isComplete: true,
-                        assets: state.assets.values.map(\.asset).sorted { $0.id < $1.id },
+                        assets: state.assets.values.map(\.asset).filter(state.isShared).sorted { $0.id < $1.id },
                         deletedIDs: [],
                         token: newToken,
                     )
@@ -94,14 +102,17 @@ final class FakePhotoLibrary: Sendable {
                 state.reads.append("since \(since)")
                 return LibraryChanges(
                     isComplete: false,
-                    assets: state.assets.values.filter { $0.version > since }.map(\.asset).sorted { $0.id < $1.id },
-                    deletedIDs: Set(state.deleted.filter { $0.value > since }.keys),
+                    assets: state.assets.values.filter { $0.version > since }.map(\.asset).filter(state.isShared)
+                        .sorted { $0.id < $1.id },
+                    deletedIDs: Set(state.deleted.filter { $0.value > since }.keys)
+                        .union(state.unlocated.filter { $0.value > since }.keys),
                     token: newToken,
                 )
             }
         } assets: { [self] from, to in
             state.withLock { state in
-                state.assets.values.map(\.asset).filter { $0.takenAt >= from && $0.takenAt < to }.sorted { $0.id < $1.id }
+                state.assets.values.map(\.asset).filter { $0.takenAt >= from && $0.takenAt < to && state.isShared($0) }
+                    .sorted { $0.id < $1.id }
             }
         } image: { [self] assetID, _ in
             state.withLock { $0.images[assetID] }
@@ -114,6 +125,10 @@ final class FakePhotoLibrary: Sendable {
             }
         } imageData: { assetID in
             Data(assetID.utf8)
+        } readable: { [self] assetIDs in
+            state.withLock { state in
+                Set(assetIDs.filter { state.assets[$0] != nil && state.shared?.contains($0) != false })
+            }
         }
     }
 
@@ -176,6 +191,19 @@ final class FakePhotoLibrary: Sendable {
             state.assets[assetID] = nil
             state.deleted[assetID] = state.version
         }
+    }
+
+    /// Its location removed: the photo is still there, but no longer read.
+    func removeLocation(of assetID: String) {
+        state.withLock { state in
+            state.version += 1
+            state.assets[assetID] = nil
+            state.unlocated[assetID] = state.version
+        }
+    }
+
+    func share(_ assetIDs: Set<String>?) {
+        state.withLock { $0.shared = assetIDs }
     }
 
     func setAccess(_ access: PhotoAccess) {

@@ -93,6 +93,7 @@ final class NewSpotViewController: UIViewController {
     private let approvingItem = UIBarButtonItem.spinner()
     private var renaming: Task<Void, Never>?
     private weak var creditReview: PhotoCreditReview?
+    private var hasReviewedLibraryPhotos = false
     private lazy var doneArrangingItem = UIBarButtonItem(
         systemItem: .done,
         primaryAction: UIAction { [weak self] _ in self?.cover.endArranging() },
@@ -136,7 +137,7 @@ final class NewSpotViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
-        addLibraryPhotos()
+        reviewLibraryPhotoCredits()
     }
 
     override func viewDidLayoutSubviews() {
@@ -252,23 +253,30 @@ final class NewSpotViewController: UIViewController {
         scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
     }
 
-    /// Under the sources, while the library hasn't been asked about: Find My Shots, saying nothing leaves the phone.
+    /// Under the sources, while the library hasn't been asked about: Find My Shots, saying photos stay on the phone and
+    /// what's asked of the server. Access is read when the menu opens, so it's there before Contribute was ever shown.
     private func findMyShotsElement() -> UIMenuElement {
         UIDeferredMenuElement.uncached { [weak self] completion in
-            guard let self, model.offersFindMyShots else {
-                completion([])
-                return
+            Task { [weak self] in
+                await self?.model.resolveFindMyShots()
+                completion(self?.findMyShotsActions() ?? [])
             }
-            let strings = ContributeKitStrings.Contribute.FromYourPhotos.FindMyShots.self
-            let find = UIAction(
-                title: strings.title,
-                subtitle: strings.subtitle,
-                image: UIImage(systemName: "sparkle.magnifyingglass"),
-            ) { [weak self] _ in
-                Task { await self?.model.findMyShots() }
-            }
-            completion([UIMenu(options: .displayInline, children: [find])])
         }
+    }
+
+    private func findMyShotsActions() -> [UIMenuElement] {
+        guard model.offersFindMyShots else {
+            return []
+        }
+        let strings = ContributeKitStrings.Contribute.FromYourPhotos.FindMyShots.self
+        let find = UIAction(
+            title: strings.title,
+            subtitle: strings.subtitle + "\n" + strings.nearbySpots,
+            image: UIImage(systemName: "sparkle.magnifyingglass"),
+        ) { [weak self] _ in
+            Task { await self?.model.findMyShots() }
+        }
+        return [UIMenu(options: .displayInline, children: [find])]
     }
 
     private func setupNavigationItems() {
@@ -508,8 +516,12 @@ final class NewSpotViewController: UIViewController {
     }
 
     /// The library photos the edit was opened with (a match on the Contribute tab), asked about like a library pick.
-    private func addLibraryPhotos() {
-        let ids = model.beginLibraryPhotos()
+    private func reviewLibraryPhotoCredits() {
+        guard !hasReviewedLibraryPhotos else {
+            return
+        }
+        hasReviewedLibraryPhotos = true
+        let ids = model.libraryPhotoTiles
         if !ids.isEmpty {
             creditReview = PhotoCreditReview.present(for: ids, model: model, tint: tint, from: self)
         }

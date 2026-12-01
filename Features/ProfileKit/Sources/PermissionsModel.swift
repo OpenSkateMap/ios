@@ -1,12 +1,13 @@
-import FactoryKit
 import LibraryMatchKit
 import LocationKit
 import NotificationsKit
 import Observation
+import UIKit
 
 // MARK: - PermissionsModel
 
-/// What iOS lets the app use, read without asking; it asks only when the person taps.
+/// What iOS lets the app use, as Permissions shows it, from the Profile stack's `SystemAccess`; it asks only when the
+/// person taps.
 @MainActor
 @Observable
 final class PermissionsModel {
@@ -22,33 +23,38 @@ final class PermissionsModel {
 
     // MARK: Computed Properties
 
+    var location: Access? {
+        system.location.map(Self.access)
+    }
+
+    var photos: Access? {
+        system.photos.map(Self.access)
+    }
+
+    var notifications: Access? {
+        system.notifications.map(Self.access)
+    }
+
     var isLibraryEnabled: Bool {
-        library.isEnabled
+        system.isLibraryEnabled
     }
 
     /// From Your Photos is on but iOS took photo access away.
     var photosNeedAttention: Bool {
-        library.phase == .denied
+        system.lostPhotos
     }
 
     // MARK: Properties
 
-    private(set) var location: Access?
-    private(set) var photos: Access?
-    private(set) var notifications: Access?
+    @ObservationIgnored private let system: SystemAccess
 
-    @ObservationIgnored @Injected(\.locationManager) private var locationManager
-    @ObservationIgnored @Injected(\.photoLibrary) private var photoLibrary
-    @ObservationIgnored @Injected(\.notificationsManager) private var notificationsManager
-    @ObservationIgnored @Injected(\.libraryMatchSession) private var library
+    // MARK: Lifecycle
+
+    init(system: SystemAccess) {
+        self.system = system
+    }
 
     // MARK: Static Functions
-
-    /// Reading photo access can wait on the photos daemon, which would hold the main thread up.
-    @concurrent
-    private nonisolated static func photoAccess(_ library: PhotoLibrary) async -> PhotoAccess {
-        library.access()
-    }
 
     private static func access(_ permission: LocationPermission) -> Access {
         switch permission {
@@ -78,26 +84,26 @@ final class PermissionsModel {
     // MARK: Functions
 
     func refresh() async {
-        location = await Self.access(locationManager.permission())
-        photos = await Self.access(Self.photoAccess(photoLibrary))
-        notifications = await Self.access(notificationsManager.permission())
+        await system.refresh()
     }
 
     func askForLocation() async {
-        _ = try? await locationManager.currentLocation()
-        location = await Self.access(locationManager.permission())
+        await system.askForLocation()
     }
 
     func askForPhotos() async {
-        photos = await Self.access(photoLibrary.requestAccess())
-        Task { [library] in await library.refresh() }
+        await system.askForPhotos()
     }
 
     func askForNotifications() async {
-        notifications = await Self.access(notificationsManager.requestPermission())
+        await system.askForNotifications()
     }
 
     func setLibraryEnabled(_ isEnabled: Bool) async {
-        await library.setEnabled(isEnabled)
+        await system.setLibraryEnabled(isEnabled)
+    }
+
+    func editSharedPhotos(from presenter: UIViewController) async {
+        await system.editSharedPhotos(from: presenter)
     }
 }

@@ -1,11 +1,14 @@
 public import Foundation
 public import Observation
+import Photos
+import PhotosUI
 public import SpotModelKit
+public import UIKit
 
 // MARK: - LibraryMatchSession
 
 /// Finding the person's shots of spots in their photo library: access, the scan under way, and what they did with each
-/// match. The matches themselves are in SQLite (`LibraryMatch`), which screens read.
+/// match. The matches themselves are in SQLite (`LibraryMatch`), which screens read, for the signed-in account.
 @MainActor
 @Observable
 public final class LibraryMatchSession {
@@ -13,11 +16,13 @@ public final class LibraryMatchSession {
     // MARK: Types
 
     public enum Phase: Equatable, Sendable {
-        /// Access isn't read yet.
+        /// Access isn't read yet, or the matches couldn't be checked against it.
         case unknown
         /// Never asked: only Find My Shots asks.
         case notAsked
         case denied
+        /// Access narrowed to the photos the person shares: the matches are checked against them before they show.
+        case validating
         case scanning(progress: Double)
         case ready
         /// Ready, having looked only at the photos the person chose to share.
@@ -26,46 +31,89 @@ public final class LibraryMatchSession {
         case off
     }
 
+    private enum Setting: String {
+        case on
+        case off
+        /// Turned off, and the matches not cleared yet: cleared again at launch, and before it can be turned on.
+        case clearing
+    }
+
     private struct Scan {
         let id: Int
+        let account: String
         let isLimited: Bool
         let task: Task<Void, Never>
     }
 
+    private enum Activity {
+        case idle
+        /// `rescanAfter`: spot photos changed after the scan read them, so another follows it.
+        case scanning(Scan, rescanAfter: Bool)
+    }
+
     // MARK: Static Properties
 
-    private static let enabledKey = "libraryMatch.isEnabled"
+    private static let settingKey = "libraryMatch.setting"
+
+    // MARK: Computed Properties
+
+    /// Per device, on until the person turns it off.
+    public var isEnabled: Bool {
+        phase != .off
+    }
+
+    /// From Your Photos is on, but iOS took photo access away.
+    public var lostAccess: Bool {
+        isEnabled && access == .denied
+    }
+
+    /// The signed-in account, whose matches are read and written.
+    public var account: String? {
+        accountID()
+    }
+
+    private var setting: Setting {
+        defaults.string(forKey: Self.settingKey).flatMap(Setting.init) ?? .on
+    }
 
     // MARK: Properties
 
     public private(set) var phase: Phase
-    /// Per device, on until the person turns it off.
-    public private(set) var isEnabled: Bool
+    /// Nil until read; read without asking.
+    public private(set) var access: PhotoAccess?
 
     @ObservationIgnored private let engine: LibraryMatchEngine
     @ObservationIgnored private let library: PhotoLibrary
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var scan: Scan?
+    @ObservationIgnored private let accountID: @MainActor @Sendable () -> String?
+    @ObservationIgnored private var activity = Activity.idle
     @ObservationIgnored private var lastScanID = 0
     /// While access is given: a spot with a waiting match got new photos, so its match is checked against them.
-    @ObservationIgnored private var watchingSpotPhotos: Task<Void, Never>?
-    /// Spot photos changed during a scan, which read them before: one more scan follows it.
-    @ObservationIgnored private var rescansAfter = false
+    @ObservationIgnored private var watching: (account: String, task: Task<Void, Never>)?
+    @ObservationIgnored private var clearing: Task<Bool, Never>?
 
     // MARK: Lifecycle
 
-    public init(engine: LibraryMatchEngine, library: PhotoLibrary, defaults: UserDefaults = .standard) {
+    public init(engine: LibraryMatchEngine,
+                library: PhotoLibrary,
+                defaults: UserDefaults = .standard,
+                account: @escaping @MainActor @Sendable () -> String?) {
         self.engine = engine
         self.library = library
         self.defaults = defaults
-        let isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
-        self.isEnabled = isEnabled
-        phase = isEnabled ? .unknown : .off
+        accountID = account
+        let setting = defaults.string(forKey: Self.settingKey).flatMap(Setting.init) ?? .on
+        phase = setting == .on ? .unknown : .off
+        if setting == .clearing {
+            Task { await clear() }
+        }
     }
 
     isolated deinit {
-        scan?.task.cancel()
-        watchingSpotPhotos?.cancel()
+        if case .scanning(let scan, _) = activity {
+            scan.task.cancel()
+        }
+        watching?.task.cancel()
     }
 
     // MARK: Static Functions
@@ -77,9 +125,10 @@ public final class LibraryMatchSession {
     }
 
     private nonisolated static func scanning(_ engine: LibraryMatchEngine,
+                                             account: String,
                                              isLimited: Bool,
                                              report: AsyncStream<Double>.Continuation) async -> LibraryMatchEngine.Outcome {
-        let outcome = await engine.scan(isLimited: isLimited) { report.yield($0) }
+        let outcome = await engine.scan(account: account, isLimited: isLimited) { report.yield($0) }
         report.finish()
         return outcome
     }
@@ -87,46 +136,76 @@ public final class LibraryMatchSession {
     // MARK: Functions
 
     /// Reads access without asking, and once it's granted looks at what changed since the last scan. Returns when that
-    /// scan ends; a scan under way is joined, unless access changed under it.
+    /// scan ends; a scan under way is joined, unless access or the account changed under it.
     public func refresh() async {
-        await apply(Self.access(library))
+        await apply(Self.access(library), scans: true)
+    }
+
+    /// Reads access without asking or scanning: whether Find My Shots has anything to ask.
+    public func resolveAccess() async {
+        await apply(Self.access(library), scans: false)
     }
 
     /// Find My Shots: the system asks for access when it hasn't been answered, then the library is scanned.
     public func findMyShots() async {
-        await apply(library.requestAccess())
+        await apply(library.requestAccess(), scans: true)
     }
 
-    /// Off stops the scan and clears every match; on looks at the library again when access allows.
-    public func setEnabled(_ isEnabled: Bool) async {
-        guard isEnabled != self.isEnabled else {
-            return
+    /// With limited access, the system's picker of the photos the person shares; the library is looked at again after.
+    /// The system's own prompt to do so at launch is turned off (`PHPhotoLibraryPreventAutomaticLimitedAccessAlert`).
+    public func editSharedPhotos(from presenter: UIViewController) async {
+        await withCheckedContinuation { continuation in
+            PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: presenter) { _ in continuation.resume() }
         }
-        self.isEnabled = isEnabled
-        defaults.set(isEnabled, forKey: Self.enabledKey)
+        await refresh()
+    }
+
+    /// Off stops the scan and clears every match, kept as pending until that's done; on waits for that clearing and
+    /// looks at the library again when access allows, and stays off when it can't be cleared.
+    public func setEnabled(_ isEnabled: Bool) async {
         if isEnabled {
+            guard phase == .off, await clear() else {
+                return
+            }
+            store(.on)
             phase = .unknown
             await refresh()
         } else {
+            guard phase != .off else {
+                return
+            }
+            store(.clearing)
             stopScanning()
             phase = .off
-            await engine.reset()
+            await clear()
         }
     }
 
     /// Not This One.
     public func skip(_ id: LibraryMatch.ID) async {
-        await engine.setState(.skipped, ofMatch: id)
+        guard let account = accountID() else {
+            return
+        }
+        await engine.setState(.skipped, ofMatch: id, account: account)
     }
 
-    public func markUsed(assetIDs: [String]) async {
-        await engine.markUsed(assetIDs: assetIDs)
+    /// The account's matches of these photos, to mark used with the edit that sends them.
+    public func use(ofPhotos assetIDs: [String]) async -> LibraryMatchUse {
+        guard let account = accountID(), !assetIDs.isEmpty else {
+            return LibraryMatchUse(matches: [])
+        }
+        return await LibraryMatchUse(matches: engine.matches(assetIDs: assetIDs, account: account))
     }
 
-    private func apply(_ access: PhotoAccess) async {
+    private func apply(_ access: PhotoAccess, scans: Bool) async {
+        self.access = access
         guard isEnabled else {
             stopScanning()
-            phase = .off
+            return
+        }
+        guard let account = accountID() else {
+            stopScanning()
+            phase = .unknown
             return
         }
         switch access {
@@ -140,82 +219,126 @@ public final class LibraryMatchSession {
 
         case .limited, .full:
             let isLimited = access == .limited
-            watchSpotPhotos()
-            if let scan, scan.isLimited == isLimited {
+            guard scans else {
+                if phase == .notAsked || phase == .denied {
+                    phase = .unknown
+                }
+                return
+            }
+            watchSpotPhotos(of: account)
+            if case .scanning(let scan, _) = activity, scan.isLimited == isLimited, scan.account == account {
                 return await scan.task.value
             }
-            await startScan(isLimited: isLimited).value
+            await startScan(account: account, isLimited: isLimited).value
         }
     }
 
-    /// Replaces a scan under way: one at a time, and the newest access decides what's looked at.
-    private func startScan(isLimited: Bool) -> Task<Void, Never> {
-        scan?.task.cancel()
+    /// Replaces a scan under way: one at a time, and the newest access decides what's looked at. Narrowed to limited
+    /// access, the cards wait until the matches are checked against what's shared.
+    private func startScan(account: String, isLimited: Bool) -> Task<Void, Never> {
+        var checkedLimited = phase == .limited
+        if case .scanning(let scan, _) = activity {
+            scan.task.cancel()
+            checkedLimited = scan.isLimited && phase != .validating
+        }
         lastScanID += 1
         let id = lastScanID
-        phase = .scanning(progress: 0)
+        phase = isLimited && !checkedLimited ? .validating : .scanning(progress: 0)
         let (progress, report) = AsyncStream.makeStream(of: Double.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task { [weak self, engine] in
-            async let outcome = Self.scanning(engine, isLimited: isLimited, report: report)
+            async let outcome = Self.scanning(engine, account: account, isLimited: isLimited, report: report)
             for await value in progress {
                 self?.show(progress: value, of: id)
             }
             let ended = await outcome
-            self?.finish(id, outcome: ended, isLimited: isLimited)
+            self?.finish(id, outcome: ended)
         }
-        scan = Scan(id: id, isLimited: isLimited, task: task)
+        activity = .scanning(Scan(id: id, account: account, isLimited: isLimited, task: task), rescanAfter: false)
         return task
     }
 
     private func show(progress: Double, of id: Int) {
-        guard scan?.id == id else {
+        guard case .scanning(let scan, _) = activity, scan.id == id else {
             return
         }
         phase = .scanning(progress: progress)
     }
 
-    private func finish(_ id: Int, outcome: LibraryMatchEngine.Outcome, isLimited: Bool) {
-        guard scan?.id == id else {
+    private func finish(_ id: Int, outcome: LibraryMatchEngine.Outcome) {
+        guard case .scanning(let scan, let rescanAfter) = activity, scan.id == id else {
             return
         }
-        scan = nil
+        activity = .idle
+        let done: Phase = scan.isLimited ? .limited : .ready
         switch outcome {
-        // A failure keeps the matches found before; the engine logs it.
-        case .scanned, .failed: phase = isLimited ? .limited : .ready
+        case .scanned: phase = done
+        // A failure keeps the matches found before (the engine logs it), unless they were never checked.
+        case .failed: phase = phase == .validating ? .unknown : done
         // Cancelled from outside (the account ended): the next refresh reads access and scans again.
         case .cancelled: phase = .unknown
         }
-        if rescansAfter, outcome != .cancelled {
-            rescansAfter = false
-            _ = startScan(isLimited: isLimited)
+        if rescanAfter, outcome != .cancelled {
+            _ = startScan(account: scan.account, isLimited: scan.isLimited)
         }
     }
 
-    private func watchSpotPhotos() {
-        guard watchingSpotPhotos == nil else {
+    private func watchSpotPhotos(of account: String) {
+        guard watching?.account != account else {
             return
         }
-        watchingSpotPhotos = Task { [weak self, engine] in
+        watching?.task.cancel()
+        let task = Task { [weak self, engine] in
             // The first read is what the scan under way, or the next, looks at anyway.
-            for await _ in engine.spotPhotoChanges().dropFirst() {
+            for await _ in engine.spotPhotoChanges(account: account).dropFirst() {
                 self?.spotPhotosChanged()
             }
         }
+        watching = (account, task)
     }
 
     private func spotPhotosChanged() {
-        switch phase {
-        case .scanning: rescansAfter = true
-        case .ready, .limited: _ = startScan(isLimited: phase == .limited)
-        case .unknown, .notAsked, .denied, .off: break
+        switch activity {
+        case .scanning(let scan, _):
+            activity = .scanning(scan, rescanAfter: true)
+
+        case .idle:
+            guard let account = watching?.account, phase == .ready || phase == .limited else {
+                return
+            }
+            _ = startScan(account: account, isLimited: phase == .limited)
         }
     }
 
     private func stopScanning() {
-        scan?.task.cancel()
-        scan = nil
-        rescansAfter = false
-        watchingSpotPhotos?.cancel()
-        watchingSpotPhotos = nil
+        if case .scanning(let scan, _) = activity {
+            scan.task.cancel()
+        }
+        activity = .idle
+        watching?.task.cancel()
+        watching = nil
+    }
+
+    /// Joins a clearing under way; true once there's nothing left to clear.
+    @discardableResult
+    private func clear() async -> Bool {
+        guard setting == .clearing else {
+            return true
+        }
+        let task = clearing ?? Task { [engine] in
+            (try? await engine.reset()) != nil
+        }
+        clearing = task
+        let cleared = await task.value
+        if clearing == task {
+            clearing = nil
+        }
+        if cleared, setting == .clearing {
+            store(.off)
+        }
+        return cleared
+    }
+
+    private func store(_ setting: Setting) {
+        defaults.set(setting.rawValue, forKey: Self.settingKey)
     }
 }

@@ -72,7 +72,12 @@ final class NewSpotModel {
         guard case .edit = form.mode else {
             return false
         }
-        return libraryMatches.phase == .notAsked
+        return libraryMatches.isEnabled && libraryMatches.access == .notDetermined
+    }
+
+    /// The tiles of the library photos the edit was opened with.
+    var libraryPhotoTiles: [UUID] {
+        form.photos.filter { $0.added?.libraryAssetID != nil }.map(\.id)
     }
 
     private var looksUpNearby: Bool {
@@ -109,22 +114,20 @@ final class NewSpotModel {
     @ObservationIgnored @LazyInjected(\.libraryMatchSession) private var libraryMatches
     @ObservationIgnored private var preparing = [UUID: Task<Void, any Error>]()
     @ObservationIgnored private var loadingNearby: Task<Void, Never>?
-    /// Library photos the edit was opened with, until the form shows them.
-    @ObservationIgnored private var waitingLibraryPhotos: [String]
-    /// Which tile each library photo became, by its PhotoKit local identifier.
-    @ObservationIgnored private var libraryPhotos = [UUID: String]()
+    /// The matches of the library photos the edit was opened with, as they were then.
+    @ObservationIgnored private var libraryUse: Task<LibraryMatchUse, Never>?
 
     // MARK: Lifecycle
 
+    /// `libraryPhotoIDs` start as preparing tiles, each loading off the main actor into the same intake as a picked file.
     init(editing spot: SpotEditTarget? = nil, libraryPhotoIDs: [String] = []) {
         form = spot.map(NewSpotForm.init(editing:)) ?? NewSpotForm()
-        waitingLibraryPhotos = libraryPhotoIDs
+        addLibraryPhotos(libraryPhotoIDs)
     }
 
     init(reviewing card: ReviewCard) {
         form = NewSpotForm(reviewing: card)
         nearby = card.nearby
-        waitingLibraryPhotos = []
     }
 
     isolated deinit {
@@ -146,6 +149,11 @@ final class NewSpotModel {
     /// The system asks for access, then the library is scanned; matches land in Contribute's From Your Photos.
     func findMyShots() async {
         await libraryMatches.findMyShots()
+    }
+
+    /// Whether Find My Shots has anything to ask, read without asking or scanning.
+    func resolveFindMyShots() async {
+        await libraryMatches.resolveAccess()
     }
 
     func edit(_ change: (inout NewSpotForm) -> Void) {
@@ -175,25 +183,6 @@ final class NewSpotModel {
                 break
             }
             ids.append(photo.id)
-        }
-        return ids
-    }
-
-    /// The library photos the edit was opened with, once, as preparing tiles; each one's bytes load off the main actor,
-    /// then go through the same intake as a picked file.
-    func beginLibraryPhotos() -> [UUID] {
-        let assetIDs = waitingLibraryPhotos
-        waitingLibraryPhotos = []
-        let ids = beginPhotos(assetIDs.count)
-        for (id, assetID) in zip(ids, assetIDs) {
-            libraryPhotos[id] = assetID
-            preparing[id] = Task<Void, any Error> { [photoLibrary] in
-                let data = await photoLibrary.imageData(assetID)
-                guard !Task.isCancelled else {
-                    return
-                }
-                self.fillPhoto(id, with: data)
-            }
         }
         return ids
     }
@@ -300,8 +289,8 @@ final class NewSpotModel {
                 guard let edit = form.suggestion() else {
                     return .failed
                 }
-                let id = try await session.suggest(edit)
-                await markLibraryPhotosSent()
+                let use = await libraryUse?.value.sending(form.photos.compactMap(\.added?.libraryAssetID))
+                let id = try await session.suggest(edit) { db in try use?.write(db) }
                 return .saved(id: id)
 
             case .review(let card):
@@ -335,12 +324,23 @@ final class NewSpotModel {
         nearby = []
     }
 
-    /// Their matches leave Contribute once the edit is in the outbox, which sends it from there.
-    private func markLibraryPhotosSent() async {
-        let sent = libraryPhotos.filter { form.photos[id: $0.key] != nil }.map(\.value)
-        libraryPhotos = [:]
-        if !sent.isEmpty {
-            await libraryMatches.markUsed(assetIDs: sent)
+    private func addLibraryPhotos(_ assetIDs: [String]) {
+        guard !assetIDs.isEmpty else {
+            return
+        }
+        libraryUse = Task { [libraryMatches] in await libraryMatches.use(ofPhotos: assetIDs) }
+        for assetID in assetIDs {
+            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(libraryAssetID: assetID))
+            guard form.append(photo) else {
+                break
+            }
+            preparing[photo.id] = Task<Void, any Error> { [photoLibrary] in
+                let data = await photoLibrary.imageData(assetID)
+                guard !Task.isCancelled else {
+                    return
+                }
+                self.fillPhoto(photo.id, with: data)
+            }
         }
     }
 

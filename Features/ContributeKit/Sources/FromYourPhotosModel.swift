@@ -3,6 +3,7 @@ import LibraryMatchKit
 import Observation
 import SpotModelKit
 import SQLiteData
+import UIKit
 
 /// Contribute's "From Your Photos": the matches waiting, once there are any, and whether only shared photos were looked at.
 @MainActor
@@ -25,9 +26,15 @@ final class FromYourPhotosModel {
 
     // MARK: Properties
 
-    @ObservationIgnored @Fetch(LibraryMatchesRequest()) var matches = [LibraryMatchCard]()
+    @ObservationIgnored @Fetch var matches: [LibraryMatchCard]
 
     @ObservationIgnored @Injected(\.libraryMatchSession) private var session
+
+    // MARK: Lifecycle
+
+    init() {
+        _matches = Fetch(wrappedValue: [], LibraryMatchesRequest(account: Container.shared.libraryMatchSession().account))
+    }
 
     // MARK: Static Functions
 
@@ -37,10 +44,10 @@ final class FromYourPhotosModel {
             return .hidden
         }
         return switch phase {
-        // Matches found before access was taken away can't show their photos.
-        case .denied, .off: .hidden
+        // Their photos can't show without access, and before it's read (or after it narrowed) they may not be shared.
+        case .unknown, .notAsked, .denied, .validating, .off: .hidden
         case .limited: .matches(matches, isLimited: true)
-        case .unknown, .notAsked, .scanning, .ready: .matches(matches, isLimited: false)
+        case .scanning, .ready: .matches(matches, isLimited: false)
         }
     }
 
@@ -56,5 +63,9 @@ final class FromYourPhotosModel {
             return
         }
         await session.skip(id)
+    }
+
+    func editSharedPhotos(from presenter: UIViewController) async {
+        await session.editSharedPhotos(from: presenter)
     }
 }

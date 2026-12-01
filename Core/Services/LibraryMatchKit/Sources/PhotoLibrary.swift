@@ -20,6 +20,8 @@ public struct PhotoLibrary: Sendable {
     public var images: @Sendable (_ assetID: String, _ side: CGFloat) -> AsyncStream<UIImage>
     /// The asset's original bytes, for the photo intake to prepare like a picked file.
     public var imageData: @Sendable (_ assetID: String) async -> Data?
+    /// Those of the assets the app can read now: with limited access, only the photos the person shares.
+    public var readable: @Sendable (_ assetIDs: [String]) async -> Set<String>
 
     public init(access: @escaping @Sendable () -> PhotoAccess,
                 requestAccess: @escaping @Sendable () async -> PhotoAccess,
@@ -27,7 +29,8 @@ public struct PhotoLibrary: Sendable {
                 assets: @escaping @Sendable (_ from: Date, _ to: Date) async -> [LibraryAsset],
                 image: @escaping @Sendable (_ assetID: String, _ side: CGFloat) async -> UIImage?,
                 images: @escaping @Sendable (_ assetID: String, _ side: CGFloat) -> AsyncStream<UIImage>,
-                imageData: @escaping @Sendable (_ assetID: String) async -> Data?) {
+                imageData: @escaping @Sendable (_ assetID: String) async -> Data?,
+                readable: @escaping @Sendable (_ assetIDs: [String]) async -> Set<String>) {
         self.access = access
         self.requestAccess = requestAccess
         self.changes = changes
@@ -35,6 +38,7 @@ public struct PhotoLibrary: Sendable {
         self.image = image
         self.images = images
         self.imageData = imageData
+        self.readable = readable
     }
 }
 
@@ -53,6 +57,8 @@ extension PhotoLibrary {
         AsyncStream { $0.finish() }
     } imageData: { _ in
         nil
+    } readable: { _ in
+        []
     }
 }
 
@@ -89,6 +95,7 @@ public struct LibraryChanges: Equatable, Sendable {
     /// Every photo with a location rather than what changed: matches it doesn't find again are gone.
     public var isComplete: Bool
     public var assets: [LibraryAsset]
+    /// Deleted, or changed so it no longer counts: its location removed, or no longer an image of the person's own.
     public var deletedIDs: Set<String>
     /// Taken before reading, so what changes meanwhile shows up next time.
     public var token: Data?
