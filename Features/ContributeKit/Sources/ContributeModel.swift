@@ -99,7 +99,7 @@ final class ContributeModel {
         if spots.contains(where: { $0.isEdit && $0.photoCount > 0 }) {
             done.insert(.addPhoto)
         }
-        if !checks.isEmpty {
+        if !contributor.checks.isEmpty {
             done.insert(.check)
         }
         return done.count == StarterView.Step.allCases.count ? nil : done
@@ -123,7 +123,7 @@ final class ContributeModel {
         }
         return WeekDots(
             stats: stats,
-            activity: sent.map(\.date) + checks.map(\.checkedAt),
+            activity: sent.map(\.date) + contributor.checks.map(\.checkedAt),
             now: Date(),
             calendar: calendar,
         )
@@ -171,8 +171,6 @@ final class ContributeModel {
 
     @ObservationIgnored @Fetch(YourSpotsRequest()) var spots = []
     @ObservationIgnored @Fetch(NearYouRequest(origin: nil)) var nearYou = NearYou()
-
-    @ObservationIgnored @FetchAll(MySpotCheck.all) private var checks: [MySpotCheck]
 
     @ObservationIgnored @Injected(\.contributionsSession) private var session
     @ObservationIgnored @Injected(\.authSession) private var authSession

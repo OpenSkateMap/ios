@@ -55,10 +55,16 @@ public final class ContributorSession {
         storedApplication
     }
 
+    /// This account's spot checks on this device.
+    public var checks: [MySpotCheck] {
+        storedChecks
+    }
+
     // MARK: Properties
 
     @ObservationIgnored @FetchOne private var storedStats: ContributorStats?
     @ObservationIgnored @FetchOne private var storedApplication: CuratorApplicationSent?
+    @ObservationIgnored @FetchAll private var storedChecks: [MySpotCheck]
     @ObservationIgnored @FetchOne private var historyStamp: HistoryStamp?
     @ObservationIgnored private let api: ContributorAPIManager
     @ObservationIgnored private let database: any DatabaseWriter
@@ -99,6 +105,11 @@ public final class ContributorSession {
         _storedApplication = FetchOne(
             wrappedValue: nil,
             accountID.map { CuratorApplicationSent.find($0) } ?? CuratorApplicationSent.none,
+            database: database,
+        )
+        _storedChecks = FetchAll(
+            wrappedValue: [],
+            accountID.map { id in MySpotCheck.where { $0.accountID.eq(id) } } ?? MySpotCheck.none,
             database: database,
         )
         _historyStamp = FetchOne(wrappedValue: nil, HistoryStamp.request, database: database)

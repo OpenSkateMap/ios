@@ -132,6 +132,21 @@ struct ContributorSessionTests {
     }
 
     @Test
+    func `the checks are the account's own`() async throws {
+        try await database.write { db in
+            try MySpotCheck.insert {
+                MySpotCheck(spotID: "spot", accountID: "rider", answer: .skateable, checkedAt: time.now)
+                MySpotCheck(spotID: "other", accountID: "before", answer: .visited, checkedAt: time.now)
+            }
+            .execute(db)
+        }
+
+        let session = session()
+
+        expectNoDifference(session.checks.map(\.accountID), ["rider"])
+    }
+
+    @Test
     func `an answer sent long after the prompt goes without a location once the person has walked off`() async throws {
         let (checks, sent) = AsyncStream<SpotCheckLocation?>.makeStream()
         let session = session(check: { _, _, location in
