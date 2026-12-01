@@ -89,15 +89,19 @@ final class YourSpotsViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        collectionView.pin
-            .all()
         guard palettePlacement == .pinned else {
+            collectionView.pin
+                .all()
             return
         }
         palette.pin
-            .top(view.safeAreaInsets.top - additionalSafeAreaInsets.top)
+            .top(view.safeAreaInsets.top)
             .horizontally()
             .height(GroupPaletteView.height)
+        collectionView.pin
+            .below(of: palette)
+            .bottom()
+            .horizontally()
     }
 
     override func updateProperties() {
@@ -224,7 +228,6 @@ final class YourSpotsViewController: UIViewController {
                 palettePlacement = .pinned
                 palette.backgroundColor = .systemBackground
                 view.addSubview(palette)
-                additionalSafeAreaInsets.top = GroupPaletteView.height
                 view.setNeedsLayout()
             }
 
@@ -234,8 +237,8 @@ final class YourSpotsViewController: UIViewController {
 
         case (false, .pinned):
             palette.removeFromSuperview()
-            additionalSafeAreaInsets.top = 0
             palettePlacement = .hidden
+            view.setNeedsLayout()
 
         case (true, .bar), (true, .pinned), (false, .hidden):
             break
