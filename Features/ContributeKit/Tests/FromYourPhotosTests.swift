@@ -135,6 +135,55 @@ struct FromYourPhotosTests {
     }
 
     @Test
+    func `no cards for a spot the person's unsent edit adds photos to`() throws {
+        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
+        let draft = { (id: String, spotID: String) in
+            SubmissionDraft(
+                id: id,
+                title: spotID,
+                about: "",
+                kind: .street,
+                obstacles: [],
+                condition: .skateable,
+                latitude: 0,
+                longitude: 0,
+                note: "",
+                editsSpotID: spotID,
+                createdAt: Self.takenAt,
+            )
+        }
+        try database.write { db in
+            try SpotIndex.insert { [Self.spot("undercroft"), Self.spot("ledges")] }.execute(db)
+            try LibraryMatch.insert {
+                [
+                    Self.match("undercroft", day: "2026-03-01", score: 1),
+                    Self.match("ledges", day: "2026-03-01", score: 2),
+                ]
+            }
+            .execute(db)
+            try SubmissionDraft.insert { [draft("photos", "undercroft"), draft("words", "ledges")] }.execute(db)
+            try DraftPhoto.insert {
+                DraftPhoto(
+                    id: "photo",
+                    draftID: "photos",
+                    position: 0,
+                    fileName: "photo.jpg",
+                    width: 1,
+                    height: 1,
+                    thumbhash: "",
+                    credit: nil,
+                    sourceURL: nil,
+                )
+            }
+            .execute(db)
+        }
+
+        let cards = try database.read { db in try LibraryMatchesRequest(account: "skater").fetch(db) }
+
+        expectNoDifference(cards.map(\.id), ["ledges/2026-03-01"])
+    }
+
+    @Test
     func `more excluded matches than the limit ahead of one that shows still leave it a card`() throws {
         let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
         try database.write { db in
