@@ -84,14 +84,17 @@ public actor ContributionsOutbox {
         try await insert(spot, editing: nil, changedFields: [], photos: spot.photos.map { .added($0) }, base: nil)
     }
 
+    /// `alongside` writes in the transaction that stores the edit, so what it records holds exactly when the edit will go.
     @discardableResult
-    public func add(_ edit: SpotEditSuggestion) async throws -> String {
+    public func add(_ edit: SpotEditSuggestion,
+                    alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
         try await insert(
             edit.proposed,
             editing: edit.spotID,
             changedFields: edit.changedFields,
             photos: edit.photoEdit?.order ?? [],
             base: edit.photoEdit?.base,
+            alongside: alongside,
         )
     }
 
@@ -277,7 +280,8 @@ public actor ContributionsOutbox {
                         editing spotID: String?,
                         changedFields: [SpotEditField],
                         photos: [SpotEditSuggestion.PhotoEdit.Slot],
-                        base: [String]?) async throws -> String {
+                        base: [String]?,
+                        alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
         let id = UUID().uuidString.lowercased()
         let createdAt = now()
         var rows = [DraftPhoto]()
@@ -317,6 +321,7 @@ public actor ContributionsOutbox {
                 if !photoRows.isEmpty {
                     try DraftPhoto.insert { photoRows }.execute(db)
                 }
+                try alongside(db)
             }
         } catch {
             files.remove(rows.flatMap(\.fileNames))

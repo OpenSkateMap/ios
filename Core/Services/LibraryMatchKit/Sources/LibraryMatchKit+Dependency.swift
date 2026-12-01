@@ -39,10 +39,23 @@ extension Container {
         .singleton
     }
 
-    /// Not account-scoped: its phase follows the device's photo access. The account-end handler's
-    /// `LibraryMatchEngine.reset()` cancels the scan and clears the matches.
+    /// The signed-in account's id, which every match is kept under; bound by the app to the session's account.
+    public var libraryMatchAccount: Factory<@MainActor @Sendable () -> String?> {
+        self { { nil } }
+    }
+
+    /// Not account-scoped: its phase follows the device's photo access, and it reads and writes the matches of
+    /// `libraryMatchAccount`'s account only. The account-end handler's `LibraryMatchEngine.reset()` cancels the scan
+    /// and clears the matches.
     @MainActor
     public var libraryMatchSession: Factory<LibraryMatchSession> {
-        self { LibraryMatchSession(engine: self.libraryMatchEngine(), library: self.photoLibrary()) }.singleton
+        self {
+            LibraryMatchSession(
+                engine: self.libraryMatchEngine(),
+                library: self.photoLibrary(),
+                account: self.libraryMatchAccount(),
+            )
+        }
+        .singleton
     }
 }

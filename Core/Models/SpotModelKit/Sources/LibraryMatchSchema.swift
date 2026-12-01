@@ -46,5 +46,23 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        // Rows from before carry no account, so no account reads them and the next scan deletes them; prints are a cache.
+        migrator.registerMigration("Library rows belong to an account; prints are kept by kind and key") { db in
+            try #sql(#"ALTER TABLE "library_match" ADD COLUMN "account" TEXT NOT NULL DEFAULT ''"#).execute(db)
+            try #sql(#"CREATE INDEX "library_match_account" ON "library_match"("account", "state")"#).execute(db)
+            try #sql(#"ALTER TABLE "library_scan" ADD COLUMN "account" TEXT NOT NULL DEFAULT ''"#).execute(db)
+            try #sql(#"DROP TABLE "library_feature_print""#).execute(db)
+            try #sql(
+                """
+                CREATE TABLE "library_feature_print" (
+                  "kind" TEXT NOT NULL,
+                  "key" TEXT NOT NULL,
+                  "vector" BLOB NOT NULL,
+                  PRIMARY KEY ("kind", "key")
+                ) STRICT
+                """
+            )
+            .execute(db)
+        }
     }
 }

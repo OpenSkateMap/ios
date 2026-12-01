@@ -18,12 +18,14 @@
 "contribute.fromYourPhotos.header" = "From Your Photos";
 /* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
 "contribute.fromYourPhotos.findMyShots.subtitle" = "Looks for spots you shot, on your phone only";
+/* Find My Shots' second line, under its subtitle: the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.nearbySpots" = "Asks our server for nearby spots' photos to compare";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "Find My Shots";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Only the photos you shared with OpenSkateMap are checked";
-/* A button: opens Settings, where the person can share more photos, or all of them. */
-"contribute.fromYourPhotos.limited.change" = "Change in Settings";
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
+"contribute.fromYourPhotos.limited.change" = "Edit Selected Photos";
 /* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
 "contribute.fromYourPhotos.question.year" = "Shot this at %1$@ in %2$@?";
 /* A card's question for a photo from this year. %1$@ is the spot's name, %2$@ the month's name as the system writes it alone (March; март; 3月): word it so that form fits. */

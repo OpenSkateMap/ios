@@ -53,6 +53,7 @@ extension Container: @retroactive AutoRegistering {
                 BlocksChangedHandler { await Container.shared.spotsSession().refreshDetails() }
             }
             databaseSchemas.register { [.spots, .contributions, .people, .review, .libraryMatches] }
+            libraryMatchAccount.register { { Container.shared.sessionCredentials().accountID() } }
             sessionCredentials.register {
                 SessionCredentials(
                     token: { await MainActor.run { Container.shared.authSession().sessionToken } },
@@ -82,7 +83,8 @@ extension Container: @retroactive AutoRegistering {
                         await Container.shared.collectionsSync().reset()
                         await Container.shared.peopleStore().reset()
                         await Container.shared.reviewQueueStore().clear()
-                        await Container.shared.libraryMatchEngine().reset()
+                        // A failure leaves rows no other account reads, and the next scan deletes them.
+                        try? await Container.shared.libraryMatchEngine().reset()
                     }
                 }
             }

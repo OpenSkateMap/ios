@@ -2,6 +2,7 @@ public import Foundation
 public import Observation
 public import PhotoUploadKit
 public import SpotModelKit
+public import SQLiteData
 
 @MainActor
 @Observable
@@ -31,9 +32,11 @@ public final class ContributionsSession {
         try await outbox.add(spot)
     }
 
+    /// `alongside` writes in the transaction that puts the edit in the outbox.
     @discardableResult
-    public func suggest(_ edit: SpotEditSuggestion) async throws -> String {
-        try await outbox.add(edit)
+    public func suggest(_ edit: SpotEditSuggestion,
+                        alongside: @escaping @Sendable (Database) throws -> Void = { _ in }) async throws -> String {
+        try await outbox.add(edit, alongside: alongside)
     }
 
     public func addVideo(_ link: VideoLink, to spotID: String, caption: String) async throws {

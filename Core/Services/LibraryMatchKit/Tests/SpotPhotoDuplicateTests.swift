@@ -109,7 +109,7 @@ struct SpotPhotoDuplicateTests {
         photos.add(Self.asset("burst", minutesIn: 0.1), labels: ["skateboarding": 1], print: FeaturePrint(vector: [3, 3]))
         photos.add(Self.asset("later", minutesIn: 90), print: FeaturePrint(vector: [2, 0]))
 
-        _ = await engine.scan(isLimited: false)
+        _ = await engine.scan(account: "skater", isLimited: false)
 
         expectNoDifference(try waiting().map(\.assetID), ["later"])
     }
@@ -121,8 +121,8 @@ struct SpotPhotoDuplicateTests {
         photos.add(Self.asset("second", minutesIn: 0), print: FeaturePrint(vector: [0.6, 0.1]))
         photos.add(Self.asset("other", minutesIn: 120), print: FeaturePrint(vector: [5, 5]))
 
-        _ = await engine.scan(isLimited: false)
-        _ = await engine.scan(isLimited: false)
+        _ = await engine.scan(account: "skater", isLimited: false)
+        _ = await engine.scan(account: "skater", isLimited: false)
 
         expectNoDifference(detailsAsked.ids.withLock(\.self), [["undercroft"]])
         expectNoDifference(photos.downloads, ["photos/cover.jpg", "photos/second.jpg"])
@@ -137,14 +137,14 @@ struct SpotPhotoDuplicateTests {
         }
         photos.add(Self.asset("best", minutesIn: 0), labels: ["skateboarding": 1], print: Self.reencoded)
         photos.add(Self.asset("next", minutesIn: 60), print: FeaturePrint(vector: [4, 4]))
-        _ = await engine.scan(isLimited: false)
+        _ = await engine.scan(account: "skater", isLimited: false)
         expectNoDifference(try waiting().map(\.assetID), ["best"])
 
         photos.addSpotPhoto("photos/best.jpg", print: Self.uploaded)
         try await database.write { db in
             try SpotPhoto.insert { Self.photo("photos/best.jpg", position: 0) }.execute(db)
         }
-        _ = await engine.scan(isLimited: false)
+        _ = await engine.scan(account: "skater", isLimited: false)
 
         expectNoDifference(try waiting().map(\.assetID), ["next"])
         expectNoDifference(try waiting().map(\.spotPhotos), ["photos/best.jpg"])
@@ -155,6 +155,7 @@ struct SpotPhotoDuplicateTests {
         try await database.write { db in
             try LibraryMatch.insert {
                 LibraryMatch(
+                    account: "skater",
                     assetID: "a",
                     spotID: "undercroft",
                     day: "2026-11-13",
@@ -165,14 +166,71 @@ struct SpotPhotoDuplicateTests {
             }
             .execute(db)
         }
-        var changes = engine.spotPhotoChanges().makeAsyncIterator()
+        var changes = engine.spotPhotoChanges(account: "skater").makeAsyncIterator()
         #expect(await changes.next() != nil)
 
+        try await database.write { db in
+            try LibraryMatch.insert {
+                LibraryMatch(
+                    account: "skater",
+                    assetID: "b",
+                    spotID: "elsewhere",
+                    day: "2026-11-13",
+                    takenAt: Self.session,
+                    distanceMeters: 1,
+                    score: 1,
+                )
+            }
+            .execute(db)
+        }
         try await database.write { db in
             try SpotPhoto.insert { Self.photo("photos/new.jpg", position: 0) }.execute(db)
         }
 
         #expect(await changes.next() != nil)
+    }
+
+    @Test
+    func `a spot with no photos drops nothing, whatever stale details are left`() async throws {
+        photos.addSpotPhoto("photos/removed.jpg", print: Self.uploaded)
+        try await database.write { db in
+            try SpotIndex.find("undercroft").update {
+                $0.coverKey = #bind(nil as String?)
+                $0.photoCount = 0
+                $0.version = 2
+            }
+            .execute(db)
+            try SpotDetail.upsert { Self.detail(of: "undercroft", version: 1) }.execute(db)
+            try SpotPhoto.insert { Self.photo("photos/removed.jpg", position: 0) }.execute(db)
+        }
+        photos.add(Self.asset("uploaded", minutesIn: 0), labels: ["skateboarding": 1], print: Self.reencoded)
+
+        _ = await engine.scan(account: "skater", isLimited: false)
+
+        expectNoDifference(try waiting().map(\.assetID), ["uploaded"])
+        expectNoDifference(try waiting().map(\.spotPhotos), [""])
+        expectNoDifference(photos.downloads, [])
+    }
+
+    @Test
+    func `nothing is dropped against a gallery that couldn't be read whole, and it's checked again`() async throws {
+        let offline = LibraryMatchEngine(
+            database: database,
+            library: photos.library,
+            classifier: photos.classifier,
+            spotImages: photos.spotImages,
+            now: { LibraryMatcherTests.now },
+            calendar: LibraryMatcherTests.london,
+        )
+        photos.addSpotPhoto("photos/cover.jpg", print: Self.uploaded)
+        photos.addSpotPhoto("photos/second.jpg", print: Self.otherShot)
+        photos.add(Self.asset("uploaded", minutesIn: 0), labels: ["skateboarding": 1], print: Self.reencoded)
+
+        _ = await offline.scan(account: "skater", isLimited: false)
+        expectNoDifference(try waiting().map(\.spotPhotos), [LibraryMatch.unchecked])
+        _ = await engine.scan(account: "skater", isLimited: false)
+
+        expectNoDifference(try waiting().map(\.assetID), [])
     }
 
     private func waiting() throws -> [LibraryMatch] {

@@ -489,11 +489,12 @@ public final class ContributeViewController: UIViewController {
             cell.onAdd = { Self.addToSpot(card) }
             cell.onSkip = { [weak self] in Task { await self?.photos.skip(id) } }
         }
-        let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
-            cell.onChange = {
-                if let settings = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(settings)
+        let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { [weak self] cell, _, _ in
+            cell.onChange = { [weak self] in
+                guard let self else {
+                    return
                 }
+                Task { await self.photos.editSharedPhotos(from: self) }
             }
         }
         let wayCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
