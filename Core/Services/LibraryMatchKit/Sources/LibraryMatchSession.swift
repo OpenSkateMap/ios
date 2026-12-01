@@ -304,7 +304,11 @@ public final class LibraryMatchSession {
             activity = .scanning(scan, rescanAfter: true)
 
         case .idle:
-            guard let account = watching?.account, phase == .ready || phase == .limited else {
+            guard let account = accountID(), account == watching?.account else {
+                stopScanning()
+                return
+            }
+            guard phase == .ready || phase == .limited else {
                 return
             }
             _ = startScan(account: account, isLimited: phase == .limited)
