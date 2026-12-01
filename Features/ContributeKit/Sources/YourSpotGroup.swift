@@ -8,7 +8,7 @@ import Foundation
 nonisolated enum YourSpotGroup: Hashable, CaseIterable {
     case inReview
     case onTheMap
-    case needsAnotherLook
+    case sentBack
 
     // MARK: Computed Properties
 
@@ -16,16 +16,17 @@ nonisolated enum YourSpotGroup: Hashable, CaseIterable {
         switch self {
         case .inReview: ContributeKitStrings.Contribute.YourSpots.Group.inReview
         case .onTheMap: ContributeKitStrings.Contribute.YourSpots.Group.onTheMap
-        case .needsAnotherLook: ContributeKitStrings.Contribute.YourSpots.Group.needsAnotherLook
+        case .sentBack: ContributeKitStrings.Contribute.YourSpots.Group.sentBack
         }
     }
 
     /// What the group says while nothing is in it.
-    var emptyText: String {
-        switch self {
-        case .inReview: ContributeKitStrings.Contribute.YourSpots.Nothing.inReview
-        case .onTheMap: ContributeKitStrings.Contribute.YourSpots.Nothing.onTheMap
-        case .needsAnotherLook: ContributeKitStrings.Contribute.YourSpots.Nothing.needsAnotherLook
+    var emptyState: (symbol: String, title: String, message: String) {
+        let strings = ContributeKitStrings.Contribute.YourSpots.Nothing.self
+        return switch self {
+        case .inReview: ("clock", strings.InReview.title, strings.InReview.message)
+        case .onTheMap: ("map", strings.OnTheMap.title, strings.OnTheMap.message)
+        case .sentBack: ("arrow.uturn.backward", strings.SentBack.title, strings.SentBack.message)
         }
     }
 
@@ -36,7 +37,7 @@ nonisolated enum YourSpotGroup: Hashable, CaseIterable {
             switch badge {
             case .sending, .waitingForNetwork, .failed, .pending: .inReview
             case .approved, .private: .onTheMap
-            case .rejected, .removed: .needsAnotherLook
+            case .rejected, .removed: .sentBack
             }
     }
 

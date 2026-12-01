@@ -530,13 +530,19 @@
 /* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "На мапі";
 /* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
-"contribute.yourSpots.group.needsAnotherLook" = "Варто доопрацювати";
-/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.inReview" = "Тут надіслане чекає на куратора";
-/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.onTheMap" = "Тут з’являться споти, які схвалив куратор";
-/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
-"contribute.yourSpots.nothing.needsAnotherLook" = "Тут з’являться споти, які куратор повернув";
+"contribute.yourSpots.group.sentBack" = "Повернули";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "Тут надіслане чекає на куратора";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "Тут з’являться споти, які схвалив куратор";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "Тут з’являться споти, які куратор повернув";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "Нічого на перевірці";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "На мапі поки нічого";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "Нічого не повернули";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Рівень %ld";

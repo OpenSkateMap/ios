@@ -530,13 +530,19 @@
 /* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "Haritada";
 /* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
-"contribute.yourSpots.group.needsAnotherLook" = "Bir Daha Bakılmalı";
-/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.inReview" = "Gönderdiklerin burada bir küratörü bekler";
-/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.onTheMap" = "Bir küratörün onayladığı spotlar burada görünür";
-/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
-"contribute.yourSpots.nothing.needsAnotherLook" = "Bir küratörün geri gönderdiği spotlar burada görünür";
+"contribute.yourSpots.group.sentBack" = "Geri Gönderilen";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "Gönderdiklerin burada bir küratörü bekler";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "Bir küratörün onayladığı spotlar burada görünür";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "Bir küratörün geri gönderdiği spotlar burada görünür";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "İncelemede bir şey yok";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "Haritada henüz bir şey yok";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "Geri gönderilen yok";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "Seviye %ld";

@@ -530,13 +530,19 @@
 /* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "マップに掲載";
 /* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
-"contribute.yourSpots.group.needsAnotherLook" = "見直しが必要";
-/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.inReview" = "送信した内容は、ここでキュレーターの確認を待ちます";
-/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.onTheMap" = "キュレーターが承認したスポットがここに表示されます";
-/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
-"contribute.yourSpots.nothing.needsAnotherLook" = "キュレーターが差し戻したスポットがここに表示されます";
+"contribute.yourSpots.group.sentBack" = "差し戻し";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "送信した内容は、ここでキュレーターの確認を待ちます";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "キュレーターが承認したスポットがここに表示されます";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "キュレーターが差し戻したスポットがここに表示されます";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "審査待ちはありません";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "まだマップに掲載はありません";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "差し戻しはありません";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "レベル%ld";

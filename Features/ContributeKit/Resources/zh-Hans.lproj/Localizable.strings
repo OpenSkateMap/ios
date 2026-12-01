@@ -530,13 +530,19 @@
 /* Your Spots in full, a segment of the control at the top: what curators put on the map (and private spots). */
 "contribute.yourSpots.group.onTheMap" = "已上地图";
 /* Your Spots in full, a segment of the control at the top: what curators didn't take, each with its reason and a way back. Kind, never 'Rejected'. */
-"contribute.yourSpots.group.needsAnotherLook" = "需要再看看";
-/* Your Spots in full, In Review picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.inReview" = "你发送的内容在这里等待审核员";
-/* Your Spots in full, On the Map picked and nothing in it: one quiet line saying what shows up there. */
-"contribute.yourSpots.nothing.onTheMap" = "审核员通过的场地会显示在这里";
-/* Your Spots in full, Needs Another Look picked and nothing in it: one quiet line saying what shows up there. Kind, never 'rejected'. */
-"contribute.yourSpots.nothing.needsAnotherLook" = "审核员退回的场地会显示在这里";
+"contribute.yourSpots.group.sentBack" = "已退回";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.inReview.message" = "你发送的内容在这里等待审核员";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's line under its title, saying what shows up there. */
+"contribute.yourSpots.nothing.onTheMap.message" = "审核员通过的场地会显示在这里";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's line under its title, saying what shows up there. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.message" = "审核员退回的场地会显示在这里";
+/* Your Spots in full, In Review picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.inReview.title" = "没有审核中的内容";
+/* Your Spots in full, On the Map picked and nothing in it: the empty state's title. */
+"contribute.yourSpots.nothing.onTheMap.title" = "地图上还没有";
+/* Your Spots in full, Sent Back picked and nothing in it: the empty state's title. Kind, never 'rejected'. */
+"contribute.yourSpots.nothing.sentBack.title" = "没有退回的内容";
 
 /* The level: the navigation bar item's VoiceOver label and the title of its sheet; a plain number, no rank name. */
 "contribute.stats.level" = "等级 %ld";

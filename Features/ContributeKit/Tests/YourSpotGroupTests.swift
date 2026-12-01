@@ -39,7 +39,7 @@ struct YourSpotGroupTests {
 
         let groups = YourSpotGroup.grouping(spots).map { ($0.group, $0.spots.map(\.id)) }
 
-        expectNoDifference(groups.map(\.0), [.inReview, .onTheMap, .needsAnotherLook])
+        expectNoDifference(groups.map(\.0), [.inReview, .onTheMap, .sentBack])
         expectNoDifference(groups.map(\.1), [["failed", "sending", "pending"], ["approved", "private"], ["rejected", "removed"]])
     }
 
@@ -48,12 +48,12 @@ struct YourSpotGroupTests {
         let spots = [Self.spot("approved", .approved), Self.spot("removed", .removed(reason: "Gone"))]
 
         let unpicked = YourSpotGroup.shown(picked: nil, in: spots)
-        let picked = YourSpotGroup.shown(picked: .needsAnotherLook, in: spots)
+        let picked = YourSpotGroup.shown(picked: .sentBack, in: spots)
         let empty = YourSpotGroup.shown(picked: .inReview, in: spots)
 
         #expect(unpicked.group == .onTheMap)
         expectNoDifference(unpicked.spots.map(\.id), ["approved"])
-        #expect(picked.group == .needsAnotherLook)
+        #expect(picked.group == .sentBack)
         expectNoDifference(picked.spots.map(\.id), ["removed"])
         #expect(empty.group == .inReview)
         #expect(empty.spots.isEmpty)
