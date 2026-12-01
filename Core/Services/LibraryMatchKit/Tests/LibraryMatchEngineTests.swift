@@ -218,23 +218,34 @@ struct LibraryMatchEngineTests {
     }
 
     @Test
-    func `a scan started while a reset clears waits for it, and writes after it`() async throws {
+    func `a scan started while a reset clears waits for it, then reads the library whole and writes after it`() async throws {
         photos.add(LibraryMatcherTests.asset("a", takenAt: Self.day))
-        photos.holdNextRead()
+        _ = await engine.scan(account: Self.account, isLimited: false)
+        photos.add(LibraryMatcherTests.asset("b", near: Self.park, takenAt: Self.day))
+        photos.holdNextRead(ignoringCancellation: true)
         async let first = engine.scan(account: Self.account, isLimited: false)
         for await _ in photos.readHeld {
             break
         }
 
         async let reset: Void = engine.reset()
-        // The first scan ends only once the reset has cancelled it: the reset is under way.
+        // The reset has cancelled the first scan, whose read stays held: the reset can't clear until it's let go.
+        for await _ in photos.heldReadCancelled {
+            break
+        }
+        let second = Task.immediate { await engine.scan(account: Self.account, isLimited: false) }
+        // The engine takes calls in order: once this one returns, the second scan has come in.
+        _ = await engine.matches(assetIDs: [], account: Self.account)
+        photos.releaseReads()
         let ended = await first
-        let second = await engine.scan(account: Self.account, isLimited: false)
+        let scanned = await second.value
         try await reset
 
         expectNoDifference(ended, .cancelled)
-        expectNoDifference(second, .scanned)
-        expectNoDifference(try rows().map(\.assetID), ["a"])
+        expectNoDifference(scanned, .scanned)
+        // Not since the cursor the reset clears, which the first scan read up to.
+        expectNoDifference(photos.reads, ["all", "all"])
+        expectNoDifference(try rows().map(\.assetID), ["b", "a"])
     }
 
     @Test
