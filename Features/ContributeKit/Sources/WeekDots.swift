@@ -1,10 +1,9 @@
 import Foundation
 import SpotModelKit
 
-/// The last eight weeks, oldest first and this week last: counted, kept by a rest week, still open, or nothing sent.
-/// The server answers only the run, so the weeks are worked out from what this device's history sent and checked,
-/// replaying the server's rule; when that doesn't add up to the server's run (a video, a curator's decisions or an
-/// older check aren't in the history), the run's weeks show as counted and no week as a rest week.
+/// The last eight weeks, oldest first and this week last, as the server counted them (`ContributorStats.weeks`).
+/// A week past what's stored (the app was offline since) counts when this device sent or checked something in it,
+/// else it's open while it's this week and missed before. Nil until a server that sends its weeks has answered.
 nonisolated struct WeekDots: Equatable {
 
     // MARK: Nested Types
@@ -20,63 +19,31 @@ nonisolated struct WeekDots: Equatable {
 
     static let shown = 8
 
-    /// The server's rule (`RULES.streak`): four weeks in a row save a rest week, up to two.
-    private static let restWeekEvery = 4
-    private static let maxRestWeeks = 2
-
     // MARK: Properties
 
     let weeks: [Week]
-    /// The history replays to the server's run, so rest weeks are where they show.
-    let isExact: Bool
 
     // MARK: Lifecycle
 
     /// `activity` is when each send and check was made; weeks run Monday to Sunday in `calendar`'s time zone.
-    init(stats: ContributorStats, activity: [Date], now: Date, calendar: Calendar) {
+    init?(stats: ContributorStats, activity: [Date], now: Date, calendar: Calendar) {
+        guard !stats.weeks.isEmpty else {
+            return nil
+        }
+        let day = Date.ISO8601FormatStyle(timeZone: calendar.timeZone).year().month().day()
+        let stored = Dictionary(stats.weeks.map { ($0.start, $0.state) }, uniquingKeysWith: { _, last in last })
         let thisWeek = Self.weekStart(of: now, in: calendar)
-        let weeksAgo = Set(activity.compactMap { date -> Int? in
-            let ago = calendar.dateComponents([.weekOfYear], from: Self.weekStart(of: date, in: calendar), to: thisWeek)
-            return ago.weekOfYear.flatMap { $0 >= 0 ? $0 : nil }
-        })
-        var replayed = [Int: Week]()
-        var run = 0
-        var inARow = 0
-        var rest = 0
-        for ago in stride(from: weeksAgo.max() ?? 0, to: 0, by: -1) {
-            if weeksAgo.contains(ago) {
-                run += 1
-                inARow += 1
-                if inARow.isMultiple(of: Self.restWeekEvery) {
-                    rest = min(Self.maxRestWeeks, rest + 1)
-                }
-                replayed[ago] = .counted
-            } else if rest > 0 {
-                rest -= 1
-                inARow = 0
-                replayed[ago] = .rested
-            } else {
-                run = 0
-                inARow = 0
-                replayed[ago] = .missed
-            }
-        }
-        if stats.thisWeekCounted {
-            run += 1
-        }
-        let isExact = run == stats.streakWeeks
-        let runStart = stats.thisWeekCounted ? 0 : 1
-        let serverRun = runStart..<runStart + stats.streakWeeks
+        let active = Set(activity.map { Self.weekStart(of: $0, in: calendar) })
         weeks = (0..<Self.shown).reversed().map { ago in
-            if ago == 0 {
-                stats.thisWeekCounted ? .counted : .open
-            } else if isExact {
-                replayed[ago] ?? .missed
-            } else {
-                weeksAgo.contains(ago) || serverRun.contains(ago) ? .counted : .missed
+            let start = calendar.date(byAdding: .weekOfYear, value: -ago, to: thisWeek) ?? thisWeek
+            let unsettled: Week = active.contains(start) ? .counted : ago == 0 ? .open : .missed
+            switch stored[start.formatted(day)] {
+            case .counted: return .counted
+            case .rest: return .rested
+            case .missed: return .missed
+            case .open, nil: return unsettled
             }
         }
-        self.isExact = isExact
     }
 
     // MARK: Static Functions

@@ -185,5 +185,8 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
+        migrator.registerMigration("Contributor stats carry the server's weeks") { db in
+            try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "weeks" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
+        }
     }
 }

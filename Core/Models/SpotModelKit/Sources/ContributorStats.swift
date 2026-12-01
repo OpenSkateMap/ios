@@ -1,5 +1,7 @@
 public import SQLiteData
 
+// MARK: - ContributorStats
+
 /// The account's points, level and weeks as the server last computed them; `id` is the account's.
 @Table("contributor_stats")
 public struct ContributorStats: Identifiable, Equatable, Sendable {
@@ -18,6 +20,10 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
     public var restWeeks: Int
     /// Everyone's median from sending to a decision; nil while there are too few decisions.
     public var typicalReviewHours: Int?
+    /// The last weeks as the server counted them, oldest first and the week it answered in last; empty until a
+    /// server that sends them answers.
+    @Column(as: [ContributorWeek].JSONRepresentation.self)
+    public var weeks: [ContributorWeek]
 
     public init(id: String,
                 points: Int = 0,
@@ -29,7 +35,8 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
                 totalWeeks: Int = 0,
                 thisWeekCounted: Bool = false,
                 restWeeks: Int = 0,
-                typicalReviewHours: Int? = nil) {
+                typicalReviewHours: Int? = nil,
+                weeks: [ContributorWeek] = []) {
         self.id = id
         self.points = points
         self.level = level
@@ -41,5 +48,36 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
         self.thisWeekCounted = thisWeekCounted
         self.restWeeks = restWeeks
         self.typicalReviewHours = typicalReviewHours
+        self.weeks = weeks
+    }
+}
+
+// MARK: - ContributorWeek
+
+/// One week of the run as the server counts it.
+public struct ContributorWeek: Codable, Equatable, Sendable {
+
+    // MARK: Nested Types
+
+    public enum State: String, Codable, Sendable {
+        case counted
+        /// Missed, but a banked rest week kept the run.
+        case rest
+        case missed
+        /// The week the server answered in, with nothing counted yet.
+        case open
+    }
+
+    // MARK: Properties
+
+    /// The week's Monday in the time zone the stats were asked for, `yyyy-MM-dd`.
+    public var start: String
+    public var state: State
+
+    // MARK: Lifecycle
+
+    public init(start: String, state: State) {
+        self.start = start
+        self.state = state
     }
 }

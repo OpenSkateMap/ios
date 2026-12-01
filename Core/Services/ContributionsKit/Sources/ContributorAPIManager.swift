@@ -121,6 +121,19 @@ extension ContributorStats {
             thisWeekCounted: stats.thisWeekCounted,
             restWeeks: stats.restWeeks,
             typicalReviewHours: stats.typicalReviewHours.map { Int($0.rounded()) },
+            weeks: (stats.weeks ?? []).map { ContributorWeek(start: $0.start, state: .init($0.state)) },
         )
+    }
+}
+
+extension ContributorWeek.State {
+    init(_ state: Components.Schemas.StatsWeekState) {
+        self =
+            switch state {
+            case .counted: .counted
+            case .rest: .rest
+            case .missed: .missed
+            case .open: .open
+            }
     }
 }
