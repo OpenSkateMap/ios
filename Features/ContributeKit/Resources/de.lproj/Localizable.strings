@@ -16,14 +16,13 @@
 "contribute.hero.summary.message" = "Eine Ledge, ein DIY oder eine Plaza, die noch nicht auf der Karte ist";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Aus deinen Fotos";
-/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "Sucht Spots auf deinen Fotos, nur auf deinem Handy";
-"contribute.fromYourPhotos.findMyShots.nearbySpots" = "Fragt unseren Server nach Fotos naher Spots zum Vergleich";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, one line where it fits: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Vergleicht auf deinem Handy, fragt unseren Server nach Fotos naher Spots";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "Meine Shots finden";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Nur die Fotos, die du OpenSkateMap freigegeben hast, werden durchsucht";
-/* A button: opens Settings, where the person can share more photos, or all of them. */
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
 "contribute.fromYourPhotos.limited.change" = "Ausgewählte Fotos bearbeiten";
 /* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
 "contribute.fromYourPhotos.question.year" = "Hast du das %2$@ bei %1$@ geschossen?";

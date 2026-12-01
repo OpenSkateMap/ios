@@ -16,14 +16,13 @@
 "contribute.hero.summary.message" = "Henüz haritada olmayan bir ledge, DIY ya da plaza";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Fotoğraflarından";
-/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "Fotoğraflarında spot arar, yalnızca telefonunda";
-"contribute.fromYourPhotos.findMyShots.nearbySpots" = "Karşılaştırmak için sunucumuzdan yakındaki spotların fotoğraflarını ister";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, one line where it fits: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Eşleştirmeyi telefonunda yapar; yakındaki spotların fotoğraflarını sunucumuzdan ister";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "Çekimlerimi bul";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "Yalnızca OpenSkateMap ile paylaştığın fotoğraflar kontrol edilir";
-/* A button: opens Settings, where the person can share more photos, or all of them. */
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
 "contribute.fromYourPhotos.limited.change" = "Seçili fotoğrafları düzenle";
 /* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
 "contribute.fromYourPhotos.question.year" = "Bunu %2$@ yılında %1$@ spotunda mı çektin?";

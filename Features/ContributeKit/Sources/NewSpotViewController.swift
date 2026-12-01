@@ -271,7 +271,7 @@ final class NewSpotViewController: UIViewController {
         let strings = ContributeKitStrings.Contribute.FromYourPhotos.FindMyShots.self
         let find = UIAction(
             title: strings.title,
-            subtitle: strings.subtitle + "\n" + strings.nearbySpots,
+            subtitle: strings.subtitle,
             image: UIImage(systemName: "sparkle.magnifyingglass"),
         ) { [weak self] _ in
             Task { await self?.model.findMyShots() }

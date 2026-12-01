@@ -16,10 +16,8 @@
 "contribute.hero.summary.message" = "A ledge, a DIY or a plaza that isn't on the map yet";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "From Your Photos";
-/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "Looks for spots you shot, on your phone only";
-/* Find My Shots' second line, under its subtitle: the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
-"contribute.fromYourPhotos.findMyShots.nearbySpots" = "Asks our server for nearby spots' photos to compare";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, one line where it fits: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Matches on your phone; asks our server for nearby spots' photos";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "Find My Shots";
 /* With access to only some photos, under the cards. */

@@ -16,14 +16,13 @@
 "contribute.hero.summary.message" = "まだマップにないレッジ、DIY、プラザ";
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "写真から";
-/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu: what it does, and that photos are looked through on the phone. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "写真からスポットを探します（スマホ内だけで処理）";
-"contribute.fromYourPhotos.findMyShots.nearbySpots" = "比較のため、近くのスポットの写真をサーバーに問い合わせます";
+/* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, one line where it fits: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
+"contribute.fromYourPhotos.findMyShots.subtitle" = "照合はスマホ内で行い、近くのスポットの写真をサーバーに問い合わせます";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "写真を探す";
 /* With access to only some photos, under the cards. */
 "contribute.fromYourPhotos.limited.note" = "OpenSkateMapと共有した写真だけを確認しています";
-/* A button: opens Settings, where the person can share more photos, or all of them. */
+/* A button: opens the system's picker of the photos shared with the app, to share more or fewer. */
 "contribute.fromYourPhotos.limited.change" = "選択した写真を編集";
 /* A card's question. %1$@ is the spot's name, %2$@ the year the photo was taken, as the system writes it alone (2024; 2024年). */
 "contribute.fromYourPhotos.question.year" = "%2$@に%1$@で撮りましたか？";
