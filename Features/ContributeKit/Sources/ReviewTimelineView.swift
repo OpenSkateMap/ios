@@ -112,7 +112,9 @@ final class ReviewTimelineView: UIView {
             element.accessibilityLabel = [row.step.title, row.step.detail].compactMap(\.self).joined(separator: ", ")
             element.accessibilityValue =
                 switch row.step.state {
-                case .done, .declined: strings.State.done
+                case .done: strings.State.done
+                // Its title already says it was sent back.
+                case .declined: nil
                 case .current: strings.State.current
                 case .upcoming: strings.State.upcoming
                 }

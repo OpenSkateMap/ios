@@ -4,6 +4,7 @@ import SpotModelKit
 import SQLiteData
 import SQLiteKit
 import Testing
+import UIKit
 @testable import ContributeKit
 
 @MainActor
@@ -86,5 +87,14 @@ struct SubmittedSpotStatusTests {
         #expect(!SubmittedSpotStatus.approved(spotID: nil).isUndecided)
         #expect(!SubmittedSpotStatus.rejected(reason: nil, spotID: nil).isUndecided)
         #expect(SubmittedSpotStatus.pending(spotID: nil).isUndecided)
+    }
+
+    @Test
+    func `VoiceOver hears a sent-back step by its title, never as done`() {
+        let timeline = ReviewTimelineView(isEdit: false, stage: .rejected(reason: "Wrong pin"), typicalWait: nil)
+
+        let values = timeline.accessibilityElements?.compactMap { ($0 as? UIAccessibilityElement)?.accessibilityValue }
+
+        expectNoDifference(values, ["done", "done"])
     }
 }
