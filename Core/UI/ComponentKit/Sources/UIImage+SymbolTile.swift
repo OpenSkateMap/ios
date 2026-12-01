@@ -18,7 +18,7 @@ extension UIImage {
                             glyphScale: CGFloat = 0.6,
                             tintsGlyph: Bool = true,
                             traitCollection: UITraitCollection = .current) -> UIImage {
-        let side = side ?? defaultTileSide(for: traitCollection)
+        let side = side ?? defaultSide(for: traitCollection)
         let format = UIGraphicsImageRendererFormat(for: traitCollection)
         let bounds = CGRect(x: 0, y: 0, width: side, height: side)
         let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
@@ -70,11 +70,28 @@ extension UIImage {
         return image.withRenderingMode(.alwaysOriginal)
     }
 
+    /// A finished app icon (its own shape and background) at the tile's size, in the appearance of `traitCollection`,
+    /// with the hairline Settings draws around its icons: a white icon has no edge on a white row without it.
+    public static func tile(icon: UIImage, side: CGFloat? = nil, traitCollection: UITraitCollection = .current) -> UIImage {
+        let side = side ?? defaultSide(for: traitCollection)
+        let format = UIGraphicsImageRendererFormat(for: traitCollection)
+        let bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        let resolved = icon.imageAsset?.image(with: traitCollection) ?? icon
+        return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+            resolved.draw(in: bounds)
+            let line = 1 / format.scale
+            let edge = UIBezierPath(roundedRect: bounds.insetBy(dx: line / 2, dy: line / 2), cornerRadius: side * 0.2237)
+            edge.lineWidth = line
+            UIColor.separator.resolvedColor(with: traitCollection).setStroke()
+            edge.stroke()
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
     public static func symbolTile(systemName: String,
                                   color: UIColor,
                                   side: CGFloat? = nil,
                                   traitCollection: UITraitCollection = .current) -> UIImage {
-        let side = side ?? defaultTileSide(for: traitCollection)
+        let side = side ?? defaultSide(for: traitCollection)
         let symbol = UIImage(
             systemName: systemName,
             withConfiguration: UIImage.SymbolConfiguration(pointSize: side * 0.55, weight: .semibold),
@@ -82,7 +99,7 @@ extension UIImage {
         return tile(glyph: symbol, fill: .color(color), side: side, traitCollection: traitCollection)
     }
 
-    static func defaultTileSide(for traitCollection: UITraitCollection) -> CGFloat {
+    private static func defaultSide(for traitCollection: UITraitCollection) -> CGFloat {
         UIFontMetrics(forTextStyle: .body).scaledValue(for: 29, compatibleWith: traitCollection).rounded()
     }
 }

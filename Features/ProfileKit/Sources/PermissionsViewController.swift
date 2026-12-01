@@ -29,10 +29,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         var photosNeedAttention: Bool
     }
 
-    // MARK: Static Properties
-
-    private static let photosBundleIdentifier = "com.apple.mobileslideshow"
-
     // MARK: Properties
 
     private let model = PermissionsModel()
@@ -285,8 +281,7 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 detail: Self.detail(of: item),
             )
             // The screen's traits: a cell still has the old appearance when the change redraws it.
-            content.image = .appIcon(bundleIdentifier: Self.photosBundleIdentifier, traitCollection: traitCollection)
-                ?? .symbolTile(systemName: "photo.fill", color: .systemYellow, traitCollection: cell.traitCollection)
+            content.image = .tile(icon: ProfileKitAsset.photosAppIcon.image, traitCollection: traitCollection)
 
         case .notifications:
             access = model.notifications
