@@ -66,7 +66,7 @@ struct SubmittedSpotStatusTests {
         expectNoDifference(try Self.status(submission: Self.submission(.approved)), .approved(spotID: "spot"))
         expectNoDifference(
             try Self.status(submission: Self.submission(.rejected, reason: "wrong_location")),
-            .rejected(reason: YourSpotsRequest.rejectReasonTitle("wrong_location"), spotID: "spot"),
+            .rejected(reason: "Pin in the wrong place", spotID: "spot"),
         )
         expectNoDifference(
             [SubmittedSpotStatus.sending, .pending(spotID: nil), .approved(spotID: nil)].map(\.timelineStage),

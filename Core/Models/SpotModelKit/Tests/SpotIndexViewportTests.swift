@@ -95,8 +95,9 @@ struct SpotIndexViewportTests {
             try (SpotIndex.publicStanding.select(\.id).fetchAll(db), SpotIndex.all.fetchAll(db))
         }
 
-        expectNoDifference(Set(inSQL), Set(all.filter(\.isPublicStanding).map(\.id)))
-        #expect(!inSQL.contains("garage") && !inSQL.contains("gone"))
+        let standing: Set = ["southbank", "stockwell", "macba", "suva", "taveuni"]
+        expectNoDifference(Set(inSQL), standing)
+        expectNoDifference(Set(all.filter(\.isPublicStanding).map(\.id)), standing)
     }
 
     @Test
