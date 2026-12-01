@@ -16,10 +16,11 @@ public final class ContributeViewController: UIViewController {
     private typealias Section = ContributeContent.Section
     private typealias Item = ContributeContent.Item
 
-    /// The sideways rows' card sizes, measured once per content, width and text size.
+    /// The sideways rows' card sizes, measured once per content, width, text size and Bold Text.
     private struct CardSizes {
         let containerWidth: CGFloat
         let category: UIContentSizeCategory
+        let legibilityWeight: UILegibilityWeight
         let nearYou: CGSize
         let matches: CGSize
     }
@@ -268,11 +269,14 @@ public final class ContributeViewController: UIViewController {
         }, configuration: configuration)
     }
 
-    /// Measured again only when the cards, the width or the text size change.
+    /// Measured again only when the cards, the width, the text size or Bold Text change.
     private func cardSizes(for environment: any NSCollectionLayoutEnvironment) -> CardSizes {
         let traits = environment.traitCollection
         let containerWidth = environment.container.effectiveContentSize.width
-        if let cardSizes, cardSizes.containerWidth == containerWidth, cardSizes.category == traits.preferredContentSizeCategory {
+        if let cardSizes,
+           cardSizes.containerWidth == containerWidth,
+           cardSizes.category == traits.preferredContentSizeCategory,
+           cardSizes.legibilityWeight == traits.legibilityWeight {
             return cardSizes
         }
         let metrics = UIFontMetrics(forTextStyle: .body)
@@ -281,6 +285,7 @@ public final class ContributeViewController: UIViewController {
         let sizes = CardSizes(
             containerWidth: containerWidth,
             category: traits.preferredContentSizeCategory,
+            legibilityWeight: traits.legibilityWeight,
             nearYou: CGSize(
                 width: nearYouWidth,
                 height: NearYouCell.height(fitting: content.nearYouSpots, width: nearYouWidth, traits: traits),
