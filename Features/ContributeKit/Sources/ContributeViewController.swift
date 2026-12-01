@@ -1032,14 +1032,16 @@ extension ContributeViewController: UICollectionViewDelegate {
 
 // MARK: - GroupPaletteView
 
-/// Your Spots' group control as the navigation bar's palette: on the page's margins at its standard height, 8 pt clear
-/// of the list. It lays the control out itself, since in a bar the control asks for the bar's taller control height.
+/// Your Spots' group control as the navigation bar's palette: on the page's margins, 8 pt clear of the list, a 40 pt
+/// strip with 15 pt titles like a chat list's folder tabs. It lays the control out itself, since in a bar the control
+/// asks for its own height.
 private final class GroupPaletteView: UIView {
 
     // MARK: Static Properties
 
-    static let height = UISegmentedControl().intrinsicContentSize.height + bottomInset
+    static let height = controlHeight + bottomInset
 
+    private static let controlHeight: CGFloat = 40
     private static let bottomInset: CGFloat = 8
 
     // MARK: Properties
@@ -1051,6 +1053,7 @@ private final class GroupPaletteView: UIView {
     init(actions: [UIAction]) {
         control = UISegmentedControl(frame: .zero, actions: actions)
         super.init(frame: .zero)
+        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 15, weight: .medium)], for: .normal)
         addSubview(control)
     }
 
@@ -1067,7 +1070,6 @@ private final class GroupPaletteView: UIView {
         control.pin
             .top()
             .horizontally(16)
-            .bottom(Self.bottomInset)
+            .height(Self.controlHeight)
     }
-
 }
