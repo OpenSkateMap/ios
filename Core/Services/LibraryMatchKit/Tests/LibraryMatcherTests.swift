@@ -18,6 +18,7 @@ struct LibraryMatcherTests {
 
     static var london: Calendar {
         var calendar = Calendar(identifier: .gregorian)
+        // swiftlint:disable:next force_unwrapping - a known IANA identifier always resolves
         calendar.timeZone = TimeZone(identifier: "Europe/London")!
         return calendar
     }

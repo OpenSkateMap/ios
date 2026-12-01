@@ -17,6 +17,7 @@ struct LibraryMatchSessionTests {
     private let photos = FakePhotoLibrary()
     private let database: any DatabaseWriter
     private let engine: LibraryMatchEngine
+    // swiftlint:disable:next force_unwrapping - a fresh UUID suite name is always valid
     private let defaults = UserDefaults(suiteName: UUID().uuidString)!
     private let session: LibraryMatchSession
 

@@ -112,6 +112,7 @@ struct ContributorSessionTests {
             ),
             database: database,
             accountID: "rider",
+            // swiftlint:disable:next force_unwrapping - a known IANA identifier always resolves
             timeZone: { TimeZone(identifier: "Europe/Lisbon")! },
             now: { Self.now },
             refreshHistory: { },
