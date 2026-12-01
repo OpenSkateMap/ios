@@ -109,17 +109,22 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         return content
     }
 
-    private static func accessories(for access: PermissionsModel.Access?) -> [UICellAccessory] {
+    private static func accessories(for item: Item, access: PermissionsModel.Access?) -> [UICellAccessory] {
         switch access {
         case .notAsked:
             [.label(text: ProfileKitStrings.Permissions.allow, options: .init(tintColor: .tintColor))]
 
         case .allowed, .limited, .denied:
-            [.opensElsewhere(), .label(text: value(of: access) ?? "")]
+            [destination(of: item, access: access), .label(text: value(of: access) ?? "")]
 
         case nil:
             []
         }
+    }
+
+    /// Limited photos open the system's picker here, a chevron; every other answered row goes to Settings, ↗.
+    private static func destination(of item: Item, access: PermissionsModel.Access?) -> UICellAccessory {
+        item == .photos && access == .limited ? .disclosureIndicator() : .opensElsewhere()
     }
 
     /// What the row shows on its trailing side: Allow before iOS has asked, the state after.
@@ -294,9 +299,9 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
         if cell.traitCollection.preferredContentSizeCategory.isAccessibilityCategory, let state = Self.title(of: access) {
             content.secondaryText = nil
             content.secondaryAttributedText = Self.stacked(detail: Self.detail(of: item), state: state, access: access)
-            accessories = access == .notAsked ? [] : [.opensElsewhere()]
+            accessories = access == .notAsked ? [] : [Self.destination(of: item, access: access)]
         } else {
-            accessories = Self.accessories(for: access)
+            accessories = Self.accessories(for: item, access: access)
         }
         cell.applySettingsRow(
             content,
