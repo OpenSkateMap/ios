@@ -12,13 +12,16 @@ final class CoverCardView: UIView {
     // MARK: Static Properties
 
     private static let pageGap: CGFloat = 12
-    private static let playGlyphSize: CGFloat = 36
     private static let prefetchedPages = 2
 
     // MARK: Computed Properties
 
-    var image: UIImage? {
-        pageViews.first?.image
+    /// The cover as a link's preview: never a photo still waiting for a curator, which only its sender sees.
+    var publishedImage: UIImage? {
+        guard let first = pages.first, !first.isPending else {
+            return nil
+        }
+        return slots.first?.imageView.image
     }
 
     private(set) var currentPage: Int {
@@ -48,12 +51,8 @@ final class CoverCardView: UIView {
     private let artView = SpotArtView()
     private let pager = UIScrollView().softEdges()
     private let pageControl = UIPageControl()
-    private var slots = [UIView]()
-    private var pageViews = [UIImageView]()
-    private var loaders = [PhotoLoader]()
+    private var slots = [CoverSlotView]()
     private let prefetcher = PhotoPrefetcher()
-    private var playGlyphs = [ClipPlayGlyphView]()
-    private var pendingBadges = [BadgeLabel]()
     private let clipView = ClipLayerView(revealDuration: 0.3)
     private var autoplayObservers = [any NSObjectProtocol]()
     @LazyInjected(\.photoURLBuilder) private var urlBuilder
@@ -128,24 +127,6 @@ final class CoverCardView: UIView {
             spacing: Self.pageGap,
             insets: NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: Self.pageGap),
         ) { _ in pageSize }
-        for pageView in pageViews {
-            pageView.pin
-                .all()
-        }
-        for glyph in playGlyphs {
-            glyph.pin
-                .center()
-                .size(Self.playGlyphSize)
-        }
-        let badgeWidth = max(bounds.width - 24, 0)
-        for badge in pendingBadges where !badge.isHidden {
-            let size = badge.sizeThatFits(CGSize(width: badgeWidth, height: .greatestFiniteMagnitude))
-            badge.pin
-                .top(12)
-                .start(12)
-                .width(min(ceil(size.width), badgeWidth))
-                .height(ceil(size.height))
-        }
         if clipView.superview != nil {
             clipView.pin
                 .all()
@@ -208,7 +189,7 @@ final class CoverCardView: UIView {
     }
 
     func pageView(at page: Int) -> UIImageView? {
-        pageViews.indices.contains(page) ? pageViews[page] : nil
+        slots.indices.contains(page) ? slots[page].imageView : nil
     }
 
     func show(page: Int, animated: Bool) {
@@ -225,47 +206,16 @@ final class CoverCardView: UIView {
 
     private func showPages(_ pages: [GalleryPhoto]) {
         self.pages = pages
-        while pageViews.count < pages.count {
-            let slot = UIView()
-            slot.backgroundColor = .sheetSecondaryFill
-            slot.clipsToBounds = true
-            slot.layer.cornerRadius = SpotPageView.cardCornerRadius
-            slot.layer.cornerCurve = .continuous
-            let view = UIImageView()
-            view.contentMode = .scaleAspectFill
-            view.clipsToBounds = true
-            view.layer.cornerRadius = SpotPageView.cardCornerRadius
-            view.layer.cornerCurve = .continuous
-            let glyph = ClipPlayGlyphView()
-            glyph.isHidden = true
-            view.addSubview(glyph)
-            slot.addSubview(view)
-            let badge = BadgeLabel()
-            badge.text = SpotDetailKitStrings.Spot.Cover.pending
-            badge.font = .preferredFont(forTextStyle: .caption1, weight: .semibold)
-            badge.adjustsFontForContentSizeCategory = true
-            badge.numberOfLines = 2
-            badge.textColor = .white
-            badge.backgroundColor = UIColor.black.withAlphaComponent(0.55)
-            badge.clipsToBounds = true
-            badge.isAccessibilityElement = false
-            slot.addSubview(badge)
-            pendingBadges.append(badge)
+        while slots.count < pages.count {
+            let slot = CoverSlotView()
             pager.addSubview(slot)
             slots.append(slot)
-            pageViews.append(view)
-            playGlyphs.append(glyph)
-            loaders.append(PhotoLoader())
         }
-        while pageViews.count > pages.count {
+        while slots.count > pages.count {
             slots.removeLast().removeFromSuperview()
-            pendingBadges.removeLast()
-            pageViews.removeLast()
-            playGlyphs.removeLast()
-            loaders.removeLast()
         }
-        for (badge, page) in zip(pendingBadges, pages) {
-            badge.isHidden = !page.isPending
+        for (slot, page) in zip(slots, pages) {
+            slot.show(page)
         }
         pageControl.numberOfPages = pages.count
         currentPage = min(currentPage, max(pages.count - 1, 0))
@@ -276,8 +226,8 @@ final class CoverCardView: UIView {
     private func renderClip() {
         prefetchNextPages()
         let autoplay = ClipAutoplay.isAllowed
-        for (glyph, page) in zip(playGlyphs, pages) {
-            glyph.isHidden = autoplay || page.clip == nil
+        for (slot, page) in zip(slots, pages) {
+            slot.showsPlayGlyph(!autoplay && page.clip != nil)
         }
         guard isOnScreen, autoplay, pages.indices.contains(currentPage), let clip = pages[currentPage].clip,
               let url = urlBuilder.clipURL(for: clip.key) else {
@@ -285,7 +235,7 @@ final class CoverCardView: UIView {
             clipView.removeFromSuperview()
             return
         }
-        let pageView = pageViews[currentPage]
+        let pageView = slots[currentPage].imageView
         // Inside the photo, so it leaves the slot with it while the photo is out in the viewer.
         if clipView.superview !== pageView {
             pageView.addSubview(clipView)
@@ -338,8 +288,7 @@ final class CoverCardView: UIView {
             return
         }
         for index in max(currentPage - 1, 0)...min(currentPage + 1, pages.count - 1) {
-            let page = pages[index]
-            loaders[index].show(key: page.key, thumbhash: page.thumbhash, size: .card, scale: scale, in: pageViews[index])
+            slots[index].load(pages[index], scale: scale)
         }
     }
 
