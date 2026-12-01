@@ -537,14 +537,20 @@ public final class ContributeViewController: UIViewController {
         }
     }
 
-    /// The match's photo large, growing out of its card and landing back on it; its answers are the card's, for the
-    /// asset previewed even if the card has moved on to another.
+    /// The match's photo large, growing out of its card and landing back on it; its answers act only while the card
+    /// still holds the asset previewed.
     private func preview(_ id: LibraryMatch.ID, assetID: String) {
-        guard case .libraryMatch(let card) = content.rows[.libraryMatch(id)], card.match.assetID == assetID else {
+        guard showsMatch(id, assetID: assetID), case .libraryMatch(let card) = content.rows[.libraryMatch(id)] else {
             return
         }
         let preview = LibraryMatchPreviewController(card: card, placeholder: matchPhotoView(id, assetID: assetID)?.image)
-        preview.onAdd = { [weak self] in self?.openSpotEdit?(card.match.spotID, libraryPhotoIDs: [assetID]) }
+        preview.onAdd = { [weak self] in
+            guard let self, showsMatch(id, assetID: assetID) else {
+                self?.dismiss(animated: true)
+                return
+            }
+            openSpotEdit?(card.match.spotID, libraryPhotoIDs: [assetID])
+        }
         preview.onSkip = { [weak self] in
             self?.dismiss(animated: true) {
                 Task { await self?.photos.skip(id, assetID: assetID) }
@@ -552,6 +558,13 @@ public final class ContributeViewController: UIViewController {
         }
         preview.preferredTransition = .zoom { [weak self] _ in self?.matchPhotoView(id, assetID: assetID) }
         present(preview, animated: true)
+    }
+
+    private func showsMatch(_ id: LibraryMatch.ID, assetID: String) -> Bool {
+        guard case .libraryMatch(let card) = content.rows[.libraryMatch(id)] else {
+            return false
+        }
+        return card.match.assetID == assetID
     }
 
     private func matchPhotoView(_ id: LibraryMatch.ID, assetID: String) -> UIImageView? {
