@@ -15,8 +15,15 @@ extension UIButton.Configuration {
         return configuration
     }
 
-    private static func capsule(title: String) -> UIButton.Configuration {
-        var configuration = UIButton.Configuration.filled()
+    /// The capsule on glass: the quieter answer beside a primary one over a photo or a map.
+    public static func glassCapsule(title: String) -> UIButton.Configuration {
+        var configuration = capsule(title: title, base: .glass())
+        configuration.baseForegroundColor = .label
+        return configuration
+    }
+
+    private static func capsule(title: String, base: UIButton.Configuration = .filled()) -> UIButton.Configuration {
+        var configuration = base
         configuration.title = title
         configuration.cornerStyle = .capsule
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 24, bottom: 15, trailing: 24)

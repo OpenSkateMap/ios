@@ -153,18 +153,9 @@ final class ReviewQueueViewController: UIViewController {
     // MARK: Static Functions
 
     private static func rejectConfiguration() -> UIButton.Configuration {
-        var configuration = UIButton.Configuration.glass()
-        configuration.title = ContributeKitStrings.ReviewQueue.reject
+        var configuration = UIButton.Configuration.glassCapsule(title: ContributeKitStrings.ReviewQueue.reject)
         configuration.image = UIImage(systemName: "xmark")
         configuration.imagePadding = 8
-        configuration.cornerStyle = .capsule
-        configuration.baseForegroundColor = .label
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 24, bottom: 15, trailing: 24)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: .current)
-            return attributes
-        }
         return configuration
     }
 

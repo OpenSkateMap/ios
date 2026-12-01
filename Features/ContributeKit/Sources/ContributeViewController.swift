@@ -331,6 +331,10 @@ public final class ContributeViewController: UIViewController {
         return changed
     }
 
+    private static func addToSpot(_ card: LibraryMatchCard) {
+        Container.shared.spotEditOpener()?(card.match.spotID, libraryPhotoIDs: [card.match.assetID])
+    }
+
     // MARK: Functions
 
     public func showReviewQueue() {
@@ -448,7 +452,8 @@ public final class ContributeViewController: UIViewController {
                 return
             }
             cell.configure(with: card)
-            cell.onAdd = { Container.shared.spotEditOpener()?(card.match.spotID, libraryPhotoIDs: [card.match.assetID]) }
+            cell.onPreview = { [weak self] in self?.preview(card) }
+            cell.onAdd = { Self.addToSpot(card) }
             cell.onSkip = { [weak self] in Task { await self?.photos.skip(id) } }
         }
         let noteCell = UICollectionView.CellRegistration<LibraryNoteCell, Item> { cell, _, _ in
@@ -782,6 +787,26 @@ public final class ContributeViewController: UIViewController {
 
     private func startNewSpot() {
         present(NewSpotSheetController(), animated: true)
+    }
+
+    /// The match's photo large, growing out of its card and landing back on it; its answers are the card's.
+    private func preview(_ card: LibraryMatchCard) {
+        let preview = LibraryMatchPreviewController(card: card, placeholder: matchPhotoView(card.id)?.image)
+        preview.onAdd = { Self.addToSpot(card) }
+        preview.onSkip = { [weak self] in
+            self?.dismiss(animated: true) {
+                Task { await self?.photos.skip(card.id) }
+            }
+        }
+        preview.preferredTransition = .zoom { [weak self] _ in self?.matchPhotoView(card.id) }
+        present(preview, animated: true)
+    }
+
+    private func matchPhotoView(_ id: LibraryMatch.ID) -> UIImageView? {
+        guard let indexPath = dataSource?.indexPath(for: .libraryMatch(id)) else {
+            return nil
+        }
+        return (collectionView.cellForItem(at: indexPath) as? LibraryMatchCell)?.photoSourceView
     }
 
     /// The level as a trailing bar item once there's a summary. A change made while the tab is away waits for it to

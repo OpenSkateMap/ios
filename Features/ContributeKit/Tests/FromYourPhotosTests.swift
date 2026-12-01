@@ -1,10 +1,12 @@
 import CustomDump
+import FactoryKit
 import Foundation
 import LibraryMatchKit
 import SpotModelKit
 import SQLiteData
 import SQLiteKit
 import Testing
+import UIKit
 @testable import ContributeKit
 
 @MainActor
@@ -158,5 +160,27 @@ struct FromYourPhotosTests {
             LibraryMatchCell.question(for: Self.card, now: nextYear, calendar: calendar),
             "Shot this at Undercroft in 2026?",
         )
+    }
+
+    @Test
+    func `a tap on a card's photo shows it large, its ✕ skips it and its button adds it`() {
+        Container.shared.manager.push()
+        defer { Container.shared.manager.pop() }
+        Container.shared.photoLibrary.register { .preview }
+        let cell = LibraryMatchCell(frame: CGRect(x: 0, y: 0, width: 200, height: 280))
+        cell.configure(with: Self.card)
+        cell.layoutIfNeeded()
+        var taps = [String]()
+        cell.onPreview = { taps.append("preview") }
+        cell.onSkip = { taps.append("skip") }
+        cell.onAdd = { taps.append("add") }
+        let control = { (x: CGFloat, y: CGFloat) in cell.hitTest(CGPoint(x: x, y: y), with: nil) as? UIControl }
+
+        // What a finger lifting inside sends: a plain control only that, a button its primary action too.
+        control(100, 100)?.sendActions(for: .touchUpInside)
+        control(176, 24)?.sendActions(for: .primaryActionTriggered)
+        control(100, 250)?.sendActions(for: .primaryActionTriggered)
+
+        expectNoDifference(taps, ["preview", "skip", "add"])
     }
 }

@@ -103,8 +103,15 @@ final class FakePhotoLibrary: Sendable {
             state.withLock { state in
                 state.assets.values.map(\.asset).filter { $0.takenAt >= from && $0.takenAt < to }.sorted { $0.id < $1.id }
             }
-        } image: { [self] assetID, _, _ in
+        } image: { [self] assetID, _ in
             state.withLock { $0.images[assetID] }
+        } images: { [self] assetID, _ in
+            AsyncStream { continuation in
+                if let image = state.withLock({ $0.images[assetID] }) {
+                    continuation.yield(image)
+                }
+                continuation.finish()
+            }
         } imageData: { assetID in
             Data(assetID.utf8)
         }

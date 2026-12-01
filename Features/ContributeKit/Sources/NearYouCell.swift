@@ -104,7 +104,12 @@ final class NearYouCell: UICollectionViewCell {
 
     /// The small primary capsule a spot without a photo gets: Spot Submitted's next spots use it too.
     static func addPhotosConfiguration() -> UIButton.Configuration {
-        var configuration = UIButton.Configuration.primaryCapsule(title: ContributeKitStrings.Contribute.NearYou.addPhotos)
+        cardCapsuleConfiguration(title: ContributeKitStrings.Contribute.NearYou.addPhotos)
+    }
+
+    /// The primary capsule at a card's foot.
+    static func cardCapsuleConfiguration(title: String) -> UIButton.Configuration {
+        var configuration = UIButton.Configuration.primaryCapsule(title: title)
         configuration.buttonSize = .small
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in

@@ -29,21 +29,50 @@ extension PhotoLibrary {
             to as NSDate,
         )
         return located(PHAsset.fetchAssets(with: options))
-    } image: { @concurrent assetID, side, allowsNetwork in
+    } image: { @concurrent assetID, side in
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
             return nil
         }
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.resizeMode = .fast
-        options.isNetworkAccessAllowed = allowsNetwork
-        let scale = side / CGFloat(max(1, min(asset.pixelWidth, asset.pixelHeight)))
-        let target = CGSize(width: CGFloat(asset.pixelWidth) * scale, height: CGFloat(asset.pixelHeight) * scale)
         // With `.highQualityFormat` the handler runs once.
         return await withCheckedContinuation { continuation in
-            PHImageManager.default().requestImage(for: asset, targetSize: target, contentMode: .aspectFill, options: options) {
-                image, _ in
+            PHImageManager.default().requestImage(
+                for: asset,
+                targetSize: targetSize(of: asset, side: side),
+                contentMode: .aspectFill,
+                options: options,
+            ) { image, _ in
                 continuation.resume(returning: image)
+            }
+        }
+    } images: { assetID, side in
+        AsyncStream { continuation in
+            Task { @concurrent in
+                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
+                    continuation.finish()
+                    return
+                }
+                let options = PHImageRequestOptions()
+                options.deliveryMode = .opportunistic
+                options.resizeMode = .fast
+                options.isNetworkAccessAllowed = true
+                let request = PHImageManager.default().requestImage(
+                    for: asset,
+                    targetSize: targetSize(of: asset, side: side),
+                    contentMode: .aspectFill,
+                    options: options,
+                ) { image, info in
+                    if let image {
+                        continuation.yield(image)
+                    }
+                    // The last call isn't marked degraded, whether it brought the image or the reason there's none.
+                    if info?[PHImageResultIsDegradedKey] as? Bool != true {
+                        continuation.finish()
+                    }
+                }
+                continuation.onTermination = { _ in PHImageManager.default().cancelImageRequest(request) }
             }
         }
     } imageData: { @concurrent assetID in
@@ -59,6 +88,11 @@ extension PhotoLibrary {
                 continuation.resume(returning: data)
             }
         }
+    }
+
+    private static func targetSize(of asset: PHAsset, side: CGFloat) -> CGSize {
+        let scale = side / CGFloat(max(1, min(asset.pixelWidth, asset.pixelHeight)))
+        return CGSize(width: CGFloat(asset.pixelWidth) * scale, height: CGFloat(asset.pixelHeight) * scale)
     }
 
     private static func changes(in library: PHPhotoLibrary, since archived: Data, newToken: Data?) -> LibraryChanges? {

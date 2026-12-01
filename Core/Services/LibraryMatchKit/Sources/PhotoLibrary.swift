@@ -13,8 +13,11 @@ public struct PhotoLibrary: Sendable {
     public var changes: @Sendable (_ since: Data?) async -> LibraryChanges
     /// Photos with a location taken in `from..<to`, to look at one day of shooting again.
     public var assets: @Sendable (_ from: Date, _ to: Date) async -> [LibraryAsset]
-    /// The asset's image about `side` pixels on its shorter edge; `allowsNetwork` lets an iCloud-only one download.
-    public var image: @Sendable (_ assetID: String, _ side: CGFloat, _ allowsNetwork: Bool) async -> UIImage?
+    /// The asset's image about `side` pixels on its shorter edge, from this device only: nothing when only iCloud has it.
+    public var image: @Sendable (_ assetID: String, _ side: CGFloat) async -> UIImage?
+    /// The asset's image to show: what the device has at once, then about `side` pixels on its shorter edge, downloaded
+    /// from iCloud when it has to be. Ends after the sharp one, or when that can't be had.
+    public var images: @Sendable (_ assetID: String, _ side: CGFloat) -> AsyncStream<UIImage>
     /// The asset's original bytes, for the photo intake to prepare like a picked file.
     public var imageData: @Sendable (_ assetID: String) async -> Data?
 
@@ -22,13 +25,15 @@ public struct PhotoLibrary: Sendable {
                 requestAccess: @escaping @Sendable () async -> PhotoAccess,
                 changes: @escaping @Sendable (_ since: Data?) async -> LibraryChanges,
                 assets: @escaping @Sendable (_ from: Date, _ to: Date) async -> [LibraryAsset],
-                image: @escaping @Sendable (_ assetID: String, _ side: CGFloat, _ allowsNetwork: Bool) async -> UIImage?,
+                image: @escaping @Sendable (_ assetID: String, _ side: CGFloat) async -> UIImage?,
+                images: @escaping @Sendable (_ assetID: String, _ side: CGFloat) -> AsyncStream<UIImage>,
                 imageData: @escaping @Sendable (_ assetID: String) async -> Data?) {
         self.access = access
         self.requestAccess = requestAccess
         self.changes = changes
         self.assets = assets
         self.image = image
+        self.images = images
         self.imageData = imageData
     }
 }
@@ -42,8 +47,10 @@ extension PhotoLibrary {
         LibraryChanges(isComplete: true, assets: [], deletedIDs: [], token: nil)
     } assets: { _, _ in
         []
-    } image: { _, _, _ in
+    } image: { _, _ in
         nil
+    } images: { _, _ in
+        AsyncStream { $0.finish() }
     } imageData: { _ in
         nil
     }

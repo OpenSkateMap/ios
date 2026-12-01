@@ -332,7 +332,7 @@ public actor LibraryMatchEngine {
     /// Nothing seen when the photo has no local thumbnail or Vision fails (the simulator has no model to run it): the match
     /// then rests on place and date alone, and isn't compared with the spot's photos.
     private nonisolated func look(at assetID: String, printing: Bool) async -> (ImageAnalysis, FeaturePrint?) {
-        guard let image = await library.image(assetID, Self.thumbnailSide, false) else {
+        guard let image = await library.image(assetID, Self.thumbnailSide) else {
             return (ImageAnalysis(), nil)
         }
         let analysis: ImageAnalysis
