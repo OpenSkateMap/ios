@@ -185,6 +185,31 @@ struct ContributorSessionTests {
     }
 
     @Test
+    func `an ended account's session writes nothing it's asked for afterwards`() async throws {
+        let ended = session()
+        location.set(fix(metresNorth: 20, accuracy: 10))
+        let prompt = try #require(await ended.checkPrompt(among: [Self.spot]))
+
+        await ended.reset()
+
+        #expect(await !ended.refresh())
+        await #expect(throws: CancellationError.self) {
+            try await ended.check(prompt, answer: .skateable)
+        }
+        await ended.saveCelebrationMark(CelebrationMark(id: "rider", role: .editor))
+        try await ended.applyToCurate(cityID: "london", cityName: "London", note: "")
+        let rows = try await database.read { db in
+            try [
+                ContributorStats.fetchCount(db),
+                CelebrationMark.fetchCount(db),
+                MySpotCheck.fetchCount(db),
+                CuratorApplicationSent.fetchCount(db),
+            ]
+        }
+        expectNoDifference(rows, [0, 0, 0, 0])
+    }
+
+    @Test
     func `a check the server answers after the account ended is remembered nowhere`() async throws {
         let (arrived, arrive) = AsyncStream<Void>.makeStream()
         let (gate, open) = AsyncStream<Void>.makeStream()

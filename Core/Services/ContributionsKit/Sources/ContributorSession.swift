@@ -122,7 +122,7 @@ public final class ContributorSession {
 
     /// Refreshes the stats now and whenever the history changes (a send landing, a pull, a curator's decision).
     public func start() {
-        guard watchingHistory == nil else {
+        guard watchingHistory == nil, !fence.isEnded else {
             return
         }
         watchingHistory = Task { [weak self] in
@@ -141,28 +141,27 @@ public final class ContributorSession {
         if let refreshing {
             return await refreshing.value
         }
-        guard let accountID else {
+        guard let accountID, !fence.isEnded else {
             return false
         }
         let task = Task { [api, database, timeZone, fence] in
             var refreshed = false
             repeat {
                 statsStale = false
-                let started = fence.generation
                 do {
                     let stats = try await api.stats(accountID, timeZone().identifier)
                     try await database.write { db in
-                        guard fence.generation == started else {
+                        guard !fence.isEnded else {
                             return
                         }
                         try ContributorStats.upsert { stats }.execute(db)
                     }
-                    refreshed = true
+                    refreshed = !fence.isEnded
                 } catch {
                     Self.logger.notice("Stats didn't load: \(String(describing: type(of: error)), privacy: .public)")
                     refreshed = false
                 }
-            } while statsStale && !Task.isCancelled
+            } while statsStale && !Task.isCancelled && !fence.isEnded
             return refreshed
         }
         refreshing = task
@@ -206,15 +205,14 @@ public final class ContributorSession {
 
     /// Once the server has it, a local write failing is only logged, so a retry never sends it twice.
     public func check(_ prompt: SpotCheckPrompt, answer: SpotCheckAnswer) async throws -> SpotCheckResult {
-        guard let accountID else {
+        guard let accountID, !fence.isEnded else {
             throw CancellationError()
         }
-        let started = fence.generation
         let result = try await api.check(prompt.spotID, answer, await onSiteLocation(for: prompt))
         let check = MySpotCheck(spotID: prompt.spotID, accountID: accountID, answer: answer, checkedAt: now())
         do {
             try await database.write { [fence] db in
-                guard fence.generation == started else {
+                guard !fence.isEnded else {
                     return
                 }
                 try MySpotCheck.upsert { check }.execute(db)
@@ -222,13 +220,13 @@ public final class ContributorSession {
         } catch {
             Self.logger.error("A sent check wasn't remembered: \(String(describing: type(of: error)), privacy: .public)")
         }
-        guard fence.generation == started else {
+        guard !fence.isEnded else {
             return result
         }
         statsStale = true
-        afterCheck = Task { [weak self, refreshHistory, previous = afterCheck] in
+        afterCheck = Task { [weak self, refreshHistory, fence, previous = afterCheck] in
             await previous?.value
-            if result.editID != nil {
+            if result.editID != nil, !fence.isEnded {
                 await refreshHistory()
             }
             await self?.refresh()
@@ -237,15 +235,14 @@ public final class ContributorSession {
     }
 
     public func applyToCurate(cityID: String, cityName: String, note: String) async throws {
-        guard let accountID else {
+        guard let accountID, !fence.isEnded else {
             return
         }
-        let started = fence.generation
         try await api.applyToCurate(cityID, note)
         let sent = CuratorApplicationSent(id: accountID, cityID: cityID, cityName: cityName, sentAt: now())
         do {
             try await database.write { [fence] db in
-                guard fence.generation == started else {
+                guard !fence.isEnded else {
                     return
                 }
                 try CuratorApplicationSent.upsert { sent }.execute(db)
@@ -264,10 +261,12 @@ public final class ContributorSession {
     }
 
     public func saveCelebrationMark(_ mark: CelebrationMark) async {
-        let started = fence.generation
+        guard !fence.isEnded else {
+            return
+        }
         do {
             try await database.write { [fence] db in
-                guard fence.generation == started else {
+                guard !fence.isEnded else {
                     return
                 }
                 try CelebrationMark.upsert { mark }.execute(db)
@@ -279,11 +278,14 @@ public final class ContributorSession {
 
     /// Once the account curates, its application is answered.
     public func forgetCuratorApplication() async {
-        guard let accountID else {
+        guard let accountID, !fence.isEnded else {
             return
         }
         do {
-            try await database.write { db in
+            try await database.write { [fence] db in
+                guard !fence.isEnded else {
+                    return
+                }
                 try CuratorApplicationSent.find(accountID).delete().execute(db)
             }
         } catch {
@@ -328,23 +330,24 @@ public final class ContributorSession {
 
 // MARK: - AccountFence
 
-/// Moves on `reset()`; every write reads it inside its transaction, so nothing an ended account began lands after.
+/// Ends once, on `reset()`: every call checks it first and every write inside its transaction, so nothing lands for an
+/// ended account, whether it began before the end or after.
 private final class AccountFence: Sendable {
 
     // MARK: Computed Properties
 
-    var generation: Int {
+    var isEnded: Bool {
         value.load(ordering: .relaxed)
     }
 
     // MARK: Properties
 
-    private let value = Atomic(0)
+    private let value = Atomic(false)
 
     // MARK: Functions
 
     func end() {
-        value.add(1, ordering: .relaxed)
+        value.store(true, ordering: .relaxed)
     }
 }
 
