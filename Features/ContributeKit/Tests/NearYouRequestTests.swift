@@ -113,6 +113,20 @@ struct NearYouRequestTests {
     }
 
     @Test
+    func `a spot across the antimeridian is as near as it is`() throws {
+        let origin = NearYouRequest.Origin(latitude: -16.79, longitude: 179.99, measuresDistance: true)
+        var across = Self.spot("across", metresNorth: 0)
+        across.latitude = origin.latitude
+        across.longitude = -179.99
+
+        let nearYou = try Self.fetch(origin, spots: [across])
+
+        expectNoDifference(nearYou.spots.map(\.id), ["across"])
+        // 0.02° of longitude at 16.79° S, to 100 m.
+        expectNoDifference(nearYou.spots.map { $0.distanceMeters.map { ($0 + 50) / 100 * 100 } }, [2100])
+    }
+
+    @Test
     func `around the map's last camera there are no distances, and without an origin nothing`() throws {
         var map = Self.here
         map.measuresDistance = false

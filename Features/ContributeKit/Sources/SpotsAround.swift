@@ -25,15 +25,21 @@ nonisolated enum SpotsAround {
             .where { squaredDistance($0, latitude: latitude, longitude: longitude).lte(reach * reach) }
     }
 
-    /// In degrees of latitude, squared: enough to order by and to compare with a radius.
+    /// In degrees of latitude, squared: enough to order by and to compare with a radius. The longitudes' difference
+    /// takes the short way round, across the antimeridian too.
     static func squaredDistance(_ spot: SpotIndex.TableColumns,
                                 latitude: Double,
                                 longitude: Double) -> some QueryExpression<Double> {
         let scale = cos(latitude * .pi / 180)
+        let east = #sql("\(spot.longitude) - \(longitude)", as: Double.self)
+        let wrapped = #sql(
+            "CASE WHEN \(east) > 180 THEN \(east) - 360 WHEN \(east) < -180 THEN \(east) + 360 ELSE \(east) END",
+            as: Double.self,
+        )
         return #sql(
             """
             (\(spot.latitude) - \(latitude)) * (\(spot.latitude) - \(latitude)) \
-            + (\(spot.longitude) - \(longitude)) * \(scale) * (\(spot.longitude) - \(longitude)) * \(scale)
+            + (\(wrapped)) * \(scale) * (\(wrapped)) * \(scale)
             """,
             as: Double.self,
         )
