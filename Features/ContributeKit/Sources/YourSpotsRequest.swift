@@ -75,9 +75,9 @@ struct YourSpotsRequest: FetchKeyRequest {
 
     private static func badge(for draft: SubmissionDraft) -> YourSpot.Badge {
         switch SubmittedSpotStatus(draft) {
-        case .sending, .sent: .sending
         case .waitingForNetwork: .waitingForNetwork
         case .failed(let reason): .failed(reason: reason)
+        case .sending, .pending, .approved, .rejected: .sending
         }
     }
 

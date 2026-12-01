@@ -895,7 +895,7 @@ public final class ContributeViewController: UIViewController {
         let sheet = OptionSheetViewController(
             title: spot.title,
             message: nil,
-            content: ReviewTimelineView(isEdit: spot.isEdit, typicalWait: typicalWait),
+            content: ReviewTimelineView(isEdit: spot.isEdit, stage: .withReviewers, typicalWait: typicalWait),
             tint: nil,
             confirmTitle: ContributeKitStrings.ReviewTimeline.close,
         ) { }

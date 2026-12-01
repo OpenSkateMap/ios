@@ -5,18 +5,28 @@ import UIKit
 // MARK: - ReviewTimelineView
 
 /// Where something sent for review is, as three quiet steps down a line: Sent, With the curators (how long they
-/// usually take), On the map. Spot Submitted and Edit Submitted show it, and so does a pending row's sheet.
+/// usually take), On the map, or Sent Back once a curator says no. Spot Submitted and Edit Submitted show it, and so
+/// does a pending row's sheet.
 final class ReviewTimelineView: UIView {
 
     // MARK: Types
+
+    /// How far along it is.
+    enum Stage: Equatable {
+        case sending
+        case withReviewers
+        case approved
+        case rejected(reason: String?)
+    }
 
     enum State {
         case done
         case current
         case upcoming
+        case declined
     }
 
-    struct Step {
+    struct Step: Equatable {
         let title: String
         let detail: String?
         let state: State
@@ -35,13 +45,9 @@ final class ReviewTimelineView: UIView {
 
     // MARK: Lifecycle
 
-    init(isEdit: Bool, typicalWait: String?) {
+    init(isEdit: Bool, stage: Stage, typicalWait: String?) {
         let strings = ContributeKitStrings.ReviewTimeline.self
-        let steps = [
-            Step(title: strings.sent, detail: nil, state: .done),
-            Step(title: isEdit ? strings.withOwner : strings.withCurators, detail: typicalWait, state: .current),
-            Step(title: strings.onTheMap, detail: nil, state: .upcoming),
-        ]
+        let steps = Self.steps(isEdit: isEdit, stage: stage, typicalWait: typicalWait)
         rows = steps.map { step in
             let marker = UIImageView()
             marker.contentMode = .center
@@ -75,6 +81,12 @@ final class ReviewTimelineView: UIView {
                 marker.tintColor = .tertiaryLabel
                 title.font = .preferredFont(forTextStyle: .body)
                 title.textColor = .secondaryLabel
+
+            case .declined:
+                marker.image = UIImage(systemName: "xmark.circle.fill")
+                marker.tintColor = .systemRed
+                title.font = .preferredFont(forTextStyle: .body, weight: .semibold)
+                title.textColor = .label
             }
             return (marker, title, detail, step)
         }
@@ -100,7 +112,7 @@ final class ReviewTimelineView: UIView {
             element.accessibilityLabel = [row.step.title, row.step.detail].compactMap(\.self).joined(separator: ", ")
             element.accessibilityValue =
                 switch row.step.state {
-                case .done: strings.State.done
+                case .done, .declined: strings.State.done
                 case .current: strings.State.current
                 case .upcoming: strings.State.upcoming
                 }
@@ -123,6 +135,42 @@ final class ReviewTimelineView: UIView {
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         CGSize(width: size.width, height: layout(width: size.width))
+    }
+
+    // MARK: Static Functions
+
+    static func steps(isEdit: Bool, stage: Stage, typicalWait: String?) -> [Step] {
+        let strings = ContributeKitStrings.ReviewTimeline.self
+        let reviewers = isEdit ? strings.withOwner : strings.withCurators
+        return switch stage {
+        case .sending:
+            [
+                Step(title: ContributeKitStrings.Contribute.YourSpots.Badge.sending, detail: nil, state: .current),
+                Step(title: reviewers, detail: nil, state: .upcoming),
+                Step(title: strings.onTheMap, detail: nil, state: .upcoming),
+            ]
+
+        case .withReviewers:
+            [
+                Step(title: strings.sent, detail: nil, state: .done),
+                Step(title: reviewers, detail: typicalWait, state: .current),
+                Step(title: strings.onTheMap, detail: nil, state: .upcoming),
+            ]
+
+        case .approved:
+            [
+                Step(title: strings.sent, detail: nil, state: .done),
+                Step(title: reviewers, detail: nil, state: .done),
+                Step(title: strings.onTheMap, detail: nil, state: .done),
+            ]
+
+        case .rejected(let reason):
+            [
+                Step(title: strings.sent, detail: nil, state: .done),
+                Step(title: reviewers, detail: nil, state: .done),
+                Step(title: ContributeKitStrings.Contribute.YourSpots.Group.sentBack, detail: reason, state: .declined),
+            ]
+        }
     }
 
     // MARK: Functions

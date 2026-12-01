@@ -18,10 +18,7 @@ final class SpotSubmittedViewController: UIViewController {
     // MARK: Computed Properties
 
     private var isSent: Bool {
-        switch model.status {
-        case .sending, .sent: true
-        case .waitingForNetwork, .failed: false
-        }
+        model.status.isOnItsWay
     }
 
     // MARK: Properties
@@ -40,12 +37,14 @@ final class SpotSubmittedViewController: UIViewController {
     private let messageLabel = Label()
     private let progressLabel = Label()
     private var timelineView: ReviewTimelineView?
-    /// The wait the timeline shows; nil while there's no timeline.
-    private var timelineWait: String??
+    /// What the timeline shows; nil while there's no timeline.
+    private var timelineShown: (stage: ReviewTimelineView.Stage, wait: String?)?
     private let nextSpotsView = NextSpotsView()
     private let viewButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.SpotSubmitted.viewInContribute))
     private let anotherButton = UIButton(configuration: .secondaryCapsule(title: ContributeKitStrings.SpotSubmitted.addAnother))
     @Injected(\.appLinkOpener) private var links
+    /// Lazy: the app binds it after the tabs are made.
+    @LazyInjected(\.spotEditOpener) private var openSpotEdit
     private var success = Success.notShown
 
     // MARK: Lifecycle
@@ -197,7 +196,7 @@ final class SpotSubmittedViewController: UIViewController {
         let symbol: String
         let color: UIColor
         switch model.status {
-        case .sending, .sent:
+        case .sending, .pending, .approved, .rejected:
             symbol = "checkmark.circle.fill"
             color = .systemGreen
             if let collection = model.collection {
@@ -241,9 +240,9 @@ final class SpotSubmittedViewController: UIViewController {
         if !isSent {
             iconView.removeAllSymbolEffects()
         }
-        progressLabel.text = isSent ? model.progressLine : nil
+        progressLabel.text = model.status.isUndecided ? model.progressLine : nil
         progressLabel.isHidden = progressLabel.text == nil
-        showTimeline(isSent && model.showsTimeline)
+        showTimeline(model.showsTimeline ? model.status.timelineStage : nil)
         showNextSpots(model.nextSpots)
         view.setNeedsLayout()
     }
@@ -328,18 +327,18 @@ final class SpotSubmittedViewController: UIViewController {
         viewButton.addAction(UIAction { [weak self] _ in self?.onViewInContribute() }, for: .primaryActionTriggered)
         anotherButton.addAction(UIAction { [weak self] _ in self?.onAddAnother?() }, for: .primaryActionTriggered)
         nextSpotsView.onOpen = { [weak self] id in self?.links.open(.spot(id: id)) }
-        nextSpotsView.onAddPhotos = { id in Container.shared.spotEditOpener()?(id) }
+        nextSpotsView.onAddPhotos = { [weak self] id in self?.openSpotEdit?(id) }
     }
 
-    /// Made again when the typical wait arrives, so its line is in the step.
-    private func showTimeline(_ shown: Bool) {
-        let wanted: String?? = shown ? .some(model.typicalWait) : nil
-        guard wanted != timelineWait else {
+    /// Made again when the stage moves or the typical wait arrives, so its line is in the step.
+    private func showTimeline(_ stage: ReviewTimelineView.Stage?) {
+        let wanted = stage.map { ($0, model.typicalWait) }
+        guard wanted?.0 != timelineShown?.stage || wanted?.1 != timelineShown?.wait else {
             return
         }
-        timelineWait = wanted
+        timelineShown = wanted
         timelineView?.removeFromSuperview()
-        timelineView = shown ? ReviewTimelineView(isEdit: model.isEdit, typicalWait: model.typicalWait) : nil
+        timelineView = stage.map { ReviewTimelineView(isEdit: model.isEdit, stage: $0, typicalWait: model.typicalWait) }
         if let timelineView {
             scrollView.addSubview(timelineView)
         }
