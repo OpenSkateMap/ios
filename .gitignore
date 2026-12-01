@@ -23,3 +23,6 @@ xcconfigs/Local.xcconfig
 # Romain Batard's sign-in footage: not in this repo, fetched from a private bucket (mise run ios:fetch-assets)
 Features/SignInKit/Resources/SignInLoop.mp4
 Features/SignInKit/Resources/SignInPoster.jpg
+
+# The shared SwiftLint base, fetched from lint-config
+.swiftlint/RemoteConfigCache

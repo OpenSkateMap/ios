@@ -5,7 +5,7 @@
 **Project deps:** none (packages: `FactoryKit`; tests: `CustomDump`)
 **Public Factory keys:** `appLinkOpener` (`AppLinkOpener`: how a feature opens a link inside the app, as a tapped universal link would; the app binds it to `AppLinks`)
 **Entry points:**
-- `AppLink` — `.spot(id:)`; `url` builds the address, `init?(url:)` reads one (`nil` for anything that isn't the app's).
+- `AppLink` — `.spot(id:)`; `url` builds the address, `init?(url:)` reads one (`nil` for anything that isn't the app's); `AppLink.site` is the site's root (`LegalPage` and the welcome screen's share build on it).
 
 - `AppLink.collection(id:)` — `openskatemap.app/collections/<id>`: the app presents that collection (`CollectionScreens.collection(id:)`), from its cache or fetched.
 

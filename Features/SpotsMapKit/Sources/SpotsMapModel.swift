@@ -607,7 +607,7 @@ final class SpotsMapModel {
 
     /// One spot gets the same close-up as a picked spot.
     private func frame(_ ids: [String]) {
-        Task { [weak self] in
+        Task<Void, Never> { [weak self] in
             guard let self, let spots = try? await database.read({ db in try SpotIndex.where { $0.id.in(ids) }.fetchAll(db) }),
                   let region = Self.region(fitting: spots) else {
                 return
