@@ -500,11 +500,35 @@ struct ContributionsOutboxTests {
         let refresh = Task { await outbox.refreshHistory() }
         _ = await requests.next()
         let second = try await outbox.add(spot(photos: 1))
-        await outbox.idle()
+        for await id in server.saved where id == second {
+            break
+        }
         await server.releaseHistory()
+        await outbox.idle()
         #expect(await refresh.value)
 
         expectNoDifference(Set(try history().map(\.id)), [first, second])
+    }
+
+    @Test
+    func `a refresh asked for while an older one is out commits after it, with what the server says now`() async throws {
+        let id = try await outbox.add(spot(photos: 0))
+        await outbox.idle()
+        let before = await server.historyRequestCount
+        await server.holdNextHistory()
+        var requests = server.historyHeld.makeAsyncIterator()
+        let older = Task { await outbox.refreshHistory() }
+        _ = await requests.next()
+
+        await server.decide(id, .approved)
+        let newer = Task { await outbox.refreshHistory() }
+        await server.releaseHistory()
+
+        #expect(await older.value)
+        #expect(await newer.value)
+        expectNoDifference(try history().map(\.status), [.approved])
+        let requested = await server.historyRequestCount - before
+        expectNoDifference(requested, 2)
     }
 
     @Test
