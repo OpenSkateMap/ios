@@ -71,7 +71,14 @@ private struct DoNotTrackMiddleware: ClientMiddleware {
                    next: @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?))
         async throws -> (HTTPResponse, HTTPBody?) {
         var request = request
-        request.headerFields[HTTPField.Name("DNT")!] = "1"
+        request.headerFields[.doNotTrack] = "1"
         return try await next(request, body, baseURL)
     }
+}
+
+// MARK: - HTTPField.Name
+
+extension HTTPField.Name {
+    // swiftlint:disable:next force_unwrapping - "DNT" is a valid field-name token
+    static let doNotTrack = HTTPField.Name("DNT")!
 }

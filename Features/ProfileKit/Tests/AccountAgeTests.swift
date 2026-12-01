@@ -20,6 +20,7 @@ struct AccountAgeTests {
     // MARK: Static Functions
 
     private static func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) -> Date {
+        // swiftlint:disable:next force_unwrapping - a valid Gregorian date always resolves
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
 

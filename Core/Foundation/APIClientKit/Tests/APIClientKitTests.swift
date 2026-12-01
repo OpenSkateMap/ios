@@ -140,7 +140,7 @@ struct APIClientKitTests {
                             status: .ok,
                             json: #"{"ok":true,"data":{"status":"ok","database":"ok"}}"#,
                         ) { request, _ in
-                            sent.record(request.headerFields[HTTPField.Name("DNT")!])
+                            sent.record(request.headerFields[.doNotTrack])
                         },
                         middlewares: middlewares,
                     )
@@ -193,7 +193,7 @@ private struct StubTransport: ClientTransport {
     func send(_ request: HTTPRequest,
               body _: HTTPBody?,
               baseURL _: URL,
-              operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
+              operationID: String) throws -> (HTTPResponse, HTTPBody?) {
         inspect(request, operationID)
         return (HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(json))
     }

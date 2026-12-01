@@ -17,7 +17,7 @@ nonisolated extension OnboardingStore {
     static let welcomeSeenKey = "onboarding.welcome.seen.v3"
 
     public static func live(defaults: UserDefaults) -> OnboardingStore {
-        // UserDefaults is documented as thread-safe but not marked Sendable.
+        // SAFETY: UserDefaults is documented as thread-safe but not marked Sendable.
         nonisolated(unsafe) let defaults = defaults
         return OnboardingStore(
             isWelcomeSeen: { defaults.bool(forKey: welcomeSeenKey) },

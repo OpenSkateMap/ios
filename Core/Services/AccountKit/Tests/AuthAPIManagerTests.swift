@@ -118,7 +118,7 @@ private struct StubTransport: ClientTransport {
 private struct FailingTransport: ClientTransport {
     let error: URLError
 
-    func send(_: HTTPRequest, body _: HTTPBody?, baseURL _: URL, operationID _: String) async throws
+    func send(_: HTTPRequest, body _: HTTPBody?, baseURL _: URL, operationID _: String) throws
         -> (HTTPResponse, HTTPBody?) {
         throw error
     }

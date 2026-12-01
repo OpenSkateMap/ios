@@ -65,6 +65,7 @@ actor StubClipServer {
     // MARK: Functions
 
     nonisolated func url(_ path: String) -> URL {
+        // swiftlint:disable:next force_unwrapping - test hosts and paths are URL-safe literals
         URL(string: "https://\(host)/\(path)")!
     }
 
@@ -132,7 +133,7 @@ final class StubClipProtocol: URLProtocol {
 
     // MARK: Types
 
-    /// Foundation keeps URLProtocol non-Sendable; only the server touches a loader after `startLoading`.
+    // SAFETY: Foundation keeps URLProtocol non-Sendable; only the server touches a loader after `startLoading`.
     struct Handle: @unchecked Sendable {
         let `protocol`: StubClipProtocol
     }
