@@ -5,8 +5,8 @@ import SQLiteData
 
 // MARK: - NearYouRequest
 
-/// The public spots around a point that photos would help most: the nearest, those without a photo first, leaving out
-/// spots the person already has an edit on its way or waiting for.
+/// The public spots around a point that photos would help most: those without a photo first, then the nearest, leaving
+/// out spots the person already has an edit on its way or waiting for. Eligibility and order are SQL's, before the limit.
 nonisolated struct NearYouRequest: FetchKeyRequest, Hashable {
 
     // MARK: Nested Types
@@ -15,14 +15,14 @@ nonisolated struct NearYouRequest: FetchKeyRequest, Hashable {
         var latitude: Double
         var longitude: Double
         /// Where the person is, rather than where they last looked at the map: only then is a distance theirs.
-        var isPersonal: Bool
+        var measuresDistance: Bool
 
         /// To about 100 m, so a fix that moves a few metres doesn't reload the list.
-        static func rounded(latitude: Double, longitude: Double, isPersonal: Bool) -> Origin {
+        static func rounded(latitude: Double, longitude: Double, measuresDistance: Bool) -> Origin {
             Origin(
                 latitude: (latitude * 1000).rounded() / 1000,
                 longitude: (longitude * 1000).rounded() / 1000,
-                isPersonal: isPersonal,
+                measuresDistance: measuresDistance,
             )
         }
     }
@@ -31,21 +31,27 @@ nonisolated struct NearYouRequest: FetchKeyRequest, Hashable {
 
     static let limit = 20
 
-    /// About 55 km north and south, a city and its surroundings; east and west widen with the latitude.
-    private static let reach = 0.5
+    /// About 55 km, a city and its surroundings.
+    private static let reachMeters = 55_000.0
 
     // MARK: Properties
 
     let origin: Origin?
 
-    /// Unsent edits, and sent ones a curator hasn't decided: a pending submission with a spot is an edit.
-    private static func spotsWithYourEdits(_ db: Database) throws -> Set<SpotIndex.ID> {
+    // MARK: Static Functions
+
+    /// Public, standing spots within `meters`, without the person's unsent edit or one a curator hasn't decided (a
+    /// pending submission with a spot is an edit).
+    static func open(latitude: Double, longitude: Double, meters: Double, in db: Database) throws -> Where<SpotIndex> {
         let unsent = try SubmissionDraft.where { $0.editsSpotID.isNot(nil) }.select(\.editsSpotID).fetchAll(db)
         let waiting = try MySubmission
             .where { $0.status.eq(SubmissionStatus.pending) && $0.spotID.isNot(nil) }
             .select(\.spotID)
             .fetchAll(db)
-        return Set((unsent + waiting).compactMap(\.self))
+        let edited = Array(Set((unsent + waiting).compactMap(\.self)))
+        return SpotsAround
+            .publicStanding(latitude: latitude, longitude: longitude, meters: meters)
+            .where { !$0.id.in(edited) }
     }
 
     // MARK: Functions
@@ -54,29 +60,24 @@ nonisolated struct NearYouRequest: FetchKeyRequest, Hashable {
         guard let origin else {
             return NearYou()
         }
-        let east = Self.reach / max(cos(origin.latitude * .pi / 180), 0.1)
-        let box = CoordinateBox(
-            south: origin.latitude - Self.reach,
-            west: origin.longitude - east,
-            north: origin.latitude + Self.reach,
-            east: origin.longitude + east,
-        )
-        let edited = try Self.spotsWithYourEdits(db)
-        let nearest = try SpotIndex
-            .nearest(toLatitude: origin.latitude, longitude: origin.longitude, in: box, limit: Self.limit * 3)
+        let latitude = origin.latitude
+        let longitude = origin.longitude
+        let open = try Self.open(latitude: latitude, longitude: longitude, meters: Self.reachMeters, in: db)
+        let picked = try open
+            .order { ($0.coverKey.isNot(nil), SpotsAround.squaredDistance($0, latitude: latitude, longitude: longitude)) }
+            .limit(Self.limit)
             .fetchAll(db)
-            .filter { !$0.isPrivate && $0.condition != .demolished }
-        let open = nearest.filter { !edited.contains($0.id) }
-        let picked = Array((open.filter { $0.coverKey == nil } + open.filter { $0.coverKey != nil }).prefix(Self.limit))
-        let here = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
-        let city = try nearest.first?.cityID.flatMap { id in try City.find(id).fetchOne(db) }
+        let nearestCityID = try open
+            .order { SpotsAround.squaredDistance($0, latitude: latitude, longitude: longitude) }
+            .limit(1)
+            .select(\.cityID)
+            .fetchOne(db)
+        let city = try nearestCityID?.flatMap { id in try City.find(id).fetchOne(db) }
         return NearYou(
             spots: picked.map { spot in
                 NearYou.Spot(
                     spot: spot,
-                    distanceMeters: origin.isPersonal
-                        ? Int(here.distance(from: CLLocation(latitude: spot.latitude, longitude: spot.longitude)))
-                        : nil,
+                    distanceMeters: origin.measuresDistance ? SpotsAround.meters(from: latitude, longitude, to: spot) : nil,
                     ask: NearYou.Ask(spot),
                 )
             },

@@ -9,7 +9,7 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 struct NearYouRequestTests {
 
-    private static let here = NearYouRequest.Origin(latitude: 59.9343, longitude: 30.3351, isPersonal: true)
+    private static let here = NearYouRequest.Origin(latitude: 59.9343, longitude: 30.3351, measuresDistance: true)
 
     private static let date = Date(timeIntervalSince1970: 1_790_000_000)
 
@@ -77,6 +77,24 @@ struct NearYouRequestTests {
         return try database.read { db in try NearYouRequest(origin: origin).fetch(db) }
     }
 
+    private static func nextSpots(after submission: String,
+                                  editing editedSpotID: String? = nil,
+                                  spots: [SpotIndex],
+                                  submissions: [MySubmission] = []) throws -> [SpotIndex.ID] {
+        let database = try AppDatabase.inMemory(schemas: [.spots, .contributions])
+        try database.write { db in
+            try SpotIndex.insert { spots }.execute(db)
+            try MySubmission.insert { submissions }.execute(db)
+        }
+        let request = NextSpotsRequest(
+            latitude: here.latitude,
+            longitude: here.longitude,
+            submissionID: submission,
+            editedSpotID: editedSpotID,
+        )
+        return try database.read { db in try request.fetch(db) }.map(\.id)
+    }
+
     @Test
     func `spots without a photo come first, nearest first, leaving out private and demolished ones`() throws {
         let nearYou = try Self.fetch(Self.here, spots: [
@@ -97,7 +115,7 @@ struct NearYouRequestTests {
     @Test
     func `around the map's last camera there are no distances, and without an origin nothing`() throws {
         var map = Self.here
-        map.isPersonal = false
+        map.measuresDistance = false
         let spots = [Self.spot("bare", metresNorth: 300)]
 
         expectNoDifference(try Self.fetch(map, spots: spots).spots.map(\.distanceMeters), [nil])
@@ -154,5 +172,36 @@ struct NearYouRequestTests {
         )
 
         expectNoDifference(nearYou.spots.map(\.id), ["rejected", "open"])
+    }
+
+    @Test
+    func `a spot without a photo still shows when more than the limit's worth of photographed ones are nearer`() throws {
+        let photographed = (1...61).map { Self.spot("photo-\($0)", metresNorth: Double($0) * 10, cover: "photos/\($0).jpg") }
+        let nearYou = try Self.fetch(Self.here, spots: photographed + [Self.spot("bare", metresNorth: 5000)])
+
+        expectNoDifference(nearYou.spots.first?.id, "bare")
+        expectNoDifference(nearYou.spots.count, NearYouRequest.limit)
+    }
+
+    @Test
+    func `the next spots are the nearest two without a photo within 5 km, never the spot just sent`() throws {
+        var published = Self.edit("sent", of: "new-spot", status: .approved)
+        published.changedFields = []
+        let ids = try Self.nextSpots(
+            after: "sent",
+            editing: "edited",
+            spots: [
+                Self.spot("new-spot", metresNorth: 0),
+                Self.spot("edited", metresNorth: 10),
+                Self.spot("photo", metresNorth: 20, cover: "photos/a.jpg"),
+                Self.spot("third", metresNorth: 900),
+                Self.spot("first", metresNorth: 300),
+                Self.spot("second", metresNorth: 600),
+                Self.spot("too-far", metresNorth: 5200),
+            ],
+            submissions: [published],
+        )
+
+        expectNoDifference(ids, ["first", "second"])
     }
 }

@@ -15,23 +15,8 @@ final class SpotSubmittedModel {
     // MARK: Static Properties
 
     private static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "contribute")
-    private static let nextSpotsLimit = 2
-    /// Farther than this from the spot just sent isn't "around here".
-    private static let aroundHereMeters = 5000
 
     // MARK: Computed Properties
-
-    /// The nearest public spots without a photo around the one just sent, which never counts itself.
-    var nextSpots: [NearYou.Spot] {
-        let sent = [editedSpotID, status.spotID].compactMap(\.self)
-        return Array(
-            nearby.spots
-                .filter { spot in
-                    spot.ask == .noPhoto && !sent.contains(spot.id) && (spot.distanceMeters ?? .max) <= Self.aroundHereMeters
-                }
-                .prefix(Self.nextSpotsLimit)
-        )
-    }
 
     /// How long curators usually take, once the server knows.
     var typicalWait: String? {
@@ -62,7 +47,10 @@ final class SpotSubmittedModel {
     let photoCount: Int
 
     @ObservationIgnored @Fetch var status: SubmittedSpotStatus
-    @ObservationIgnored @Fetch(NearYouRequest(origin: nil)) var nearby = NearYou()
+    /// The nearest public spots without a photo around the one just sent, which never counts itself.
+    @ObservationIgnored @Fetch var nextSpots: [NearYou.Spot]
+
+    @ObservationIgnored private let nextSpotsRequest: NextSpotsRequest
 
     @ObservationIgnored @Injected(\.contributorSession) private var contributor
 
@@ -84,6 +72,13 @@ final class SpotSubmittedModel {
         self.editedSpotID = editedSpotID
         self.photoCount = photoCount
         _status = Fetch(wrappedValue: .sending, SubmittedSpotStatusRequest(id: id))
+        nextSpotsRequest = NextSpotsRequest(
+            latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude,
+            submissionID: id,
+            editedSpotID: editedSpotID,
+        )
+        _nextSpots = Fetch(wrappedValue: [])
     }
 
     // MARK: Static Functions
@@ -105,13 +100,8 @@ final class SpotSubmittedModel {
 
     /// Distances are from the spot just sent: "around here" is around it.
     func loadNextSpots() async {
-        let origin = NearYouRequest.Origin(
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude,
-            isPersonal: true,
-        )
         do {
-            try await $nearby.load(NearYouRequest(origin: origin), scheduler: .backgroundRead)
+            try await $nextSpots.load(nextSpotsRequest, scheduler: .backgroundRead)
         } catch {
             Self.logger.error("Next spots couldn't load: \(String(describing: type(of: error)), privacy: .public)")
         }

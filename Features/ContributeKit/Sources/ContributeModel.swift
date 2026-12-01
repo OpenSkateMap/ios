@@ -193,7 +193,7 @@ final class ContributeModel {
 
     /// A fresh fix reorders the cards someone may already be reading, so only a real move does.
     private static func movedEnough(from origin: NearYouRequest.Origin?, to fix: CLLocationCoordinate2D) -> Bool {
-        guard let origin, origin.isPersonal else {
+        guard let origin, origin.measuresDistance else {
             return true
         }
         let shown = CLLocation(latitude: origin.latitude, longitude: origin.longitude)
@@ -269,9 +269,9 @@ final class ContributeModel {
     func loadNearYou() async {
         let (isAuthorized, lastFix) = await Self.locationState(locationManager)
         await showNearYou(
-            around: lastFix.map { .rounded(latitude: $0.latitude, longitude: $0.longitude, isPersonal: true) }
+            around: lastFix.map { .rounded(latitude: $0.latitude, longitude: $0.longitude, measuresDistance: true) }
                 ?? MKCoordinateRegion.storedLastMap.map {
-                    .rounded(latitude: $0.center.latitude, longitude: $0.center.longitude, isPersonal: false)
+                    .rounded(latitude: $0.center.latitude, longitude: $0.center.longitude, measuresDistance: false)
                 }
         )
         guard isAuthorized, lastFreshFix.map({ $0.duration(to: .now) > Self.freshFixInterval }) ?? true else {
@@ -281,7 +281,7 @@ final class ContributeModel {
         guard let fix = try? await locationManager.currentLocation(), Self.movedEnough(from: nearYouOrigin, to: fix) else {
             return
         }
-        await showNearYou(around: .rounded(latitude: fix.latitude, longitude: fix.longitude, isPersonal: true))
+        await showNearYou(around: .rounded(latitude: fix.latitude, longitude: fix.longitude, measuresDistance: true))
     }
 
     func loadReviewQueue() async {

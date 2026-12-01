@@ -35,12 +35,15 @@ struct YourSpotsRequestTests {
         )
     }
 
-    private static func spot(_ id: String, metresNorth: Double, isPrivate: Bool = false) -> SpotIndex {
+    private static func spot(_ id: String,
+                             metresNorth: Double,
+                             isPrivate: Bool = false,
+                             condition: SpotCondition = .skateable) -> SpotIndex {
         SpotIndex(
             id: id,
             title: id,
             kind: .street,
-            condition: .skateable,
+            condition: condition,
             cityID: nil,
             latitude: latitude + metresNorth / 111_320,
             longitude: longitude,
@@ -88,7 +91,7 @@ struct YourSpotsRequestTests {
     }
 
     @Test
-    func `a duplicate new spot's photos go to the public spot already there, or nowhere when the map doesn't have it`() throws {
+    func `a duplicate new spot's photos go to the public spots within 150 m, nearest first, or nowhere when the map has none`() throws {
         let strings = ContributeKitStrings.Contribute.YourSpots.WayBack.self
         let wayBacks = try Self.wayBacks(
             [
@@ -98,12 +101,22 @@ struct YourSpotsRequestTests {
             ],
             spots: [
                 Self.spot("hidden", metresNorth: 10, isPrivate: true),
+                Self.spot("gone", metresNorth: 20, condition: .demolished),
                 Self.spot("there", metresNorth: 60),
+                Self.spot("also-there", metresNorth: 120),
+                Self.spot("beyond", metresNorth: 200),
             ],
         )
 
+        guard case .addPhotos(let nearby)? = wayBacks.first??.action else {
+            Issue.record("No spots to add the photos to")
+            return
+        }
+        expectNoDifference(nearby.map(\.id), ["there", "also-there"])
+        // To 10 m: the request measures on the globe, the test placed the spots on a flat one.
+        expectNoDifference(nearby.map { ($0.distanceMeters + 5) / 10 * 10 }, [60, 120])
         expectNoDifference(wayBacks, [
-            YourSpot.WayBack(line: strings.duplicate, action: .addPhotos(spotID: "there")),
+            YourSpot.WayBack(line: strings.duplicate, action: .addPhotos(spots: nearby)),
             YourSpot.WayBack(line: strings.duplicate, action: nil),
             YourSpot.WayBack(line: strings.duplicateEdit, action: .suggestEdit(spotID: "spot-1")),
         ])

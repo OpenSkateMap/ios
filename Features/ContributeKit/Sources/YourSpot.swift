@@ -20,8 +20,16 @@ struct YourSpot: Identifiable, Equatable, Sendable {
         enum Action: Equatable, Sendable {
             case newSpot
             case suggestEdit(spotID: String)
-            /// A duplicate's photos belong on the spot that's already there.
-            case addPhotos(spotID: String)
+            /// A duplicate's photos belong on the spot that's already there: one opens at once, several are picked from.
+            case addPhotos(spots: [Nearby])
+        }
+
+        /// A public spot near a rejected duplicate, nearest first.
+        struct Nearby: Equatable, Sendable {
+            let id: String
+            let title: String
+            let kind: SpotKind
+            let distanceMeters: Int
         }
 
         let line: String

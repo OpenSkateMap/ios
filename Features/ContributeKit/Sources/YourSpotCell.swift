@@ -143,6 +143,13 @@ final class YourSpotCell: UICollectionViewListCell {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
+    /// A spot to pick from: its kind and how far it is from the one sent back.
+    static func detail(for spot: YourSpot.WayBack.Nearby) -> String {
+        let distance = Measurement(value: Double(spot.distanceMeters), unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .road))
+        return [spot.kind.title, distance].joined(separator: " · ")
+    }
+
     private static func colors(for badge: YourSpot.Badge) -> (UIColor, UIColor) {
         switch badge {
         case .sending, .pending, .private: (.label, .secondarySystemBackground)
@@ -174,6 +181,7 @@ final class YourSpotCell: UICollectionViewListCell {
             sendingSpinner.stopAnimating()
         }
         var actionTitle: String?
+        var picks = [YourSpot.WayBack.Nearby]()
         action = nil
         wayBackLabel.text = nil
         switch spot.badge {
@@ -204,7 +212,11 @@ final class YourSpotCell: UICollectionViewListCell {
             wayBackLabel.text = wayBack.line
             if let wayBackAction = wayBack.action {
                 actionTitle = wayBackAction.title
-                action = { [weak self] in self?.onWayBack?(wayBackAction) }
+                if case .addPhotos(let spots) = wayBackAction, spots.count > 1 {
+                    picks = spots
+                } else {
+                    action = { [weak self] in self?.onWayBack?(wayBackAction) }
+                }
             }
 
         case .private(let collection):
@@ -220,6 +232,14 @@ final class YourSpotCell: UICollectionViewListCell {
         }
         actionButton.configuration?.title = actionTitle
         actionButton.isHidden = actionTitle == nil
+        actionButton.menu = picks.isEmpty
+            ? nil
+            : UIMenu(children: picks.map { spot in
+                UIAction(title: spot.title, subtitle: Self.detail(for: spot)) { [weak self] _ in
+                    self?.onWayBack?(.addPhotos(spots: [spot]))
+                }
+            })
+        actionButton.showsMenuAsPrimaryAction = !picks.isEmpty
         reasonLabel.isHidden = reasonLabel.text == nil
         wayBackLabel.isHidden = wayBackLabel.text == nil
         accessibilityLabel = spot.title
@@ -228,10 +248,18 @@ final class YourSpotCell: UICollectionViewListCell {
             .joined(separator: ", ")
         accessibilityTraits = spot.spotID == nil && spot.badge != .pending ? .none : .button
         accessibilityCustomActions = actionTitle.map { title in
-            [UIAccessibilityCustomAction(name: title) { [weak self] _ in
-                self?.action?()
-                return true
-            }]
+            guard !picks.isEmpty else {
+                return [UIAccessibilityCustomAction(name: title) { [weak self] _ in
+                    self?.action?()
+                    return true
+                }]
+            }
+            return picks.map { spot in
+                UIAccessibilityCustomAction(name: [title, spot.title].joined(separator: ", ")) { [weak self] _ in
+                    self?.onWayBack?(.addPhotos(spots: [spot]))
+                    return true
+                }
+            }
         }
         let photoURL = spot.coverKey.flatMap { urls.url(for: $0, size: .avatar, scale: traitCollection.displayScale) }
         thumbnailView.backgroundColor = spot.kind.tint

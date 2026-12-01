@@ -982,7 +982,8 @@ public final class ContributeViewController: UIViewController {
     private func goBack(_ action: YourSpot.WayBack.Action) {
         switch action {
         case .newSpot: startNewSpot()
-        case .suggestEdit(let spotID), .addPhotos(let spotID): Container.shared.spotEditOpener()?(spotID)
+        case .suggestEdit(let spotID): Container.shared.spotEditOpener()?(spotID)
+        case .addPhotos(let spots): spots.first.map { Container.shared.spotEditOpener()?($0.id) }
         }
     }
 }

@@ -11,6 +11,7 @@ struct YourSpotsRequest: FetchKeyRequest {
 
     /// The server calls a published spot this close a likely duplicate.
     private static let duplicateMeters: CLLocationDistance = 150
+    private static let duplicatesShown = 5
 
     // MARK: Static Functions
 
@@ -34,8 +35,8 @@ struct YourSpotsRequest: FetchKeyRequest {
             return YourSpot.WayBack(line: strings.duplicateEdit, action: retry)
 
         case .duplicate:
-            let existing = try spotAlreadyThere(latitude: submission.latitude, longitude: submission.longitude, in: db)
-            return YourSpot.WayBack(line: strings.duplicate, action: existing.map { .addPhotos(spotID: $0) })
+            let existing = try spotsAlreadyThere(latitude: submission.latitude, longitude: submission.longitude, in: db)
+            return YourSpot.WayBack(line: strings.duplicate, action: existing.isEmpty ? nil : .addPhotos(spots: existing))
 
         case .notASpot:
             return YourSpot.WayBack(line: submission.isEdit ? strings.notASpotEdit : strings.notASpot, action: retry)
@@ -54,19 +55,22 @@ struct YourSpotsRequest: FetchKeyRequest {
         }
     }
 
-    private static func spotAlreadyThere(latitude: Double, longitude: Double, in db: Database) throws -> SpotIndex.ID? {
-        let reach = duplicateMeters / 111_320
-        let east = reach / max(cos(latitude * .pi / 180), 0.1)
-        let box = CoordinateBox(south: latitude - reach, west: longitude - east, north: latitude + reach, east: longitude + east)
-        let here = CLLocation(latitude: latitude, longitude: longitude)
-        return try SpotIndex
-            .nearest(toLatitude: latitude, longitude: longitude, in: box, limit: 5)
+    private static func spotsAlreadyThere(latitude: Double,
+                                          longitude: Double,
+                                          in db: Database) throws -> [YourSpot.WayBack.Nearby] {
+        try SpotsAround
+            .publicStanding(latitude: latitude, longitude: longitude, meters: duplicateMeters)
+            .order { SpotsAround.squaredDistance($0, latitude: latitude, longitude: longitude) }
+            .limit(duplicatesShown)
             .fetchAll(db)
-            .first { spot in
-                !spot.isPrivate
-                    && here.distance(from: CLLocation(latitude: spot.latitude, longitude: spot.longitude)) <= duplicateMeters
-            }?
-            .id
+            .map { spot in
+                YourSpot.WayBack.Nearby(
+                    id: spot.id,
+                    title: spot.title,
+                    kind: spot.kind,
+                    distanceMeters: SpotsAround.meters(from: latitude, longitude, to: spot),
+                )
+            }
     }
 
     private static func badge(for draft: SubmissionDraft) -> YourSpot.Badge {
