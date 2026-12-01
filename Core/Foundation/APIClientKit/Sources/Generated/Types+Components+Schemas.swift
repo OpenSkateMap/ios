@@ -859,7 +859,7 @@ extension Components {
             /// How many photos the spot has; changes only with them, which moves the version
             ///
             /// - Remark: Generated from `#/components/schemas/SpotIndexRow/photoCount`.
-            public var photoCount: Swift.Int
+            public var photoCount: Swift.Int?
             /// What's there to skate (ledges, rails, …), so apps can filter the map offline
             ///
             /// - Remark: Generated from `#/components/schemas/SpotIndexRow/obstacles`.
@@ -888,7 +888,7 @@ extension Components {
                 longitude: Swift.Double,
                 version: Swift.Int,
                 cover: Components.Schemas.SpotCover? = nil,
-                photoCount: Swift.Int,
+                photoCount: Swift.Int? = nil,
                 obstacles: [Swift.String]
             ) {
                 self.id = id
@@ -1203,7 +1203,7 @@ extension Components {
             /// How many confirmations (still skateable, or was here) it had in the last 30 days
             ///
             /// - Remark: Generated from `#/components/schemas/SpotDetail/checksLast30Days`.
-            public var checksLast30Days: Swift.Int
+            public var checksLast30Days: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/SpotDetail/createdAt`.
             public var createdAt: Foundation.Date
             /// Creates a new `SpotDetail`.
@@ -1244,7 +1244,7 @@ extension Components {
                 videos: [Components.Schemas.SpotVideo],
                 votes: Components.Schemas.SpotVotes,
                 lastCheckedAt: Foundation.Date? = nil,
-                checksLast30Days: Swift.Int,
+                checksLast30Days: Swift.Int? = nil,
                 createdAt: Foundation.Date
             ) {
                 self.id = id
@@ -2237,19 +2237,19 @@ extension Components {
             /// How many photos it adds: once approved, those of its photos on the spot now; before that, its new uploads
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/photoCount`.
-            public var photoCount: Swift.Int
+            public var photoCount: Swift.Int?
             /// The keys of those photos, so the submitter can see their own pending photos on the spot; once approved, in the spot's order
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/photoKeys`.
-            public var photoKeys: [Swift.String]
+            public var photoKeys: [Swift.String]?
             /// Approved, and the spot had no photo before its photos went on it
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/firstPhotos`.
-            public var firstPhotos: Swift.Bool
+            public var firstPhotos: Swift.Bool?
             /// Approved, and one of its photos is the spot's cover now
             ///
             /// - Remark: Generated from `#/components/schemas/Submission/isCover`.
-            public var isCover: Swift.Bool
+            public var isCover: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/Submission/createdAt`.
             public var createdAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/Submission/updatedAt`.
@@ -2302,10 +2302,10 @@ extension Components {
                 rejectReason: Components.Schemas.Submission.RejectReasonPayload? = nil,
                 removal: Components.Schemas.Submission.RemovalPayload? = nil,
                 reviewNote: Swift.String? = nil,
-                photoCount: Swift.Int,
-                photoKeys: [Swift.String],
-                firstPhotos: Swift.Bool,
-                isCover: Swift.Bool,
+                photoCount: Swift.Int? = nil,
+                photoKeys: [Swift.String]? = nil,
+                firstPhotos: Swift.Bool? = nil,
+                isCover: Swift.Bool? = nil,
                 createdAt: Foundation.Date,
                 updatedAt: Foundation.Date
             ) {
@@ -2880,15 +2880,25 @@ extension Components {
             public struct DataPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/GetMySubmissionsResponse/data/submissions`.
                 public var submissions: [Components.Schemas.Submission]
+                /// Your videos, newest first; never anyone else's
+                ///
+                /// - Remark: Generated from `#/components/schemas/GetMySubmissionsResponse/data/videos`.
+                public var videos: [Components.Schemas.MyVideo]?
                 /// Creates a new `DataPayload`.
                 ///
                 /// - Parameters:
                 ///   - submissions:
-                public init(submissions: [Components.Schemas.Submission]) {
+                ///   - videos: Your videos, newest first; never anyone else's
+                public init(
+                    submissions: [Components.Schemas.Submission],
+                    videos: [Components.Schemas.MyVideo]? = nil
+                ) {
                     self.submissions = submissions
+                    self.videos = videos
                 }
                 public enum CodingKeys: String, CodingKey {
                     case submissions
+                    case videos
                 }
             }
             /// - Remark: Generated from `#/components/schemas/GetMySubmissionsResponse/data`.
@@ -2910,28 +2920,92 @@ extension Components {
                 case data
             }
         }
-        /// - Remark: Generated from `#/components/schemas/SaveVideoResponse`.
-        public struct SaveVideoResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SaveVideoResponse/ok`.
-            public var ok: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/SaveVideoResponse/data`.
-            public var data: Components.Schemas.VideoSubmission
-            /// Creates a new `SaveVideoResponse`.
+        /// A video you sent, as curators left it: its status, why it was turned down, or the note it was approved with
+        ///
+        /// - Remark: Generated from `#/components/schemas/MyVideo`.
+        public struct MyVideo: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MyVideo/value1`.
+            public var value1: Components.Schemas.VideoSubmission
+            /// - Remark: Generated from `#/components/schemas/MyVideo/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/MyVideo/value2/spot`.
+                public struct SpotPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/MyVideo/value2/spot/id`.
+                    public var id: Swift.String
+                    /// - Remark: Generated from `#/components/schemas/MyVideo/value2/spot/title`.
+                    public var title: Swift.String
+                    /// - Remark: Generated from `#/components/schemas/MyVideo/value2/spot/kind`.
+                    public var kind: Components.Schemas.SpotKind
+                    /// Creates a new `SpotPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - id:
+                    ///   - title:
+                    ///   - kind:
+                    public init(
+                        id: Swift.String,
+                        title: Swift.String,
+                        kind: Components.Schemas.SpotKind
+                    ) {
+                        self.id = id
+                        self.title = title
+                        self.kind = kind
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case id
+                        case title
+                        case kind
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/MyVideo/value2/spot`.
+                public var spot: Components.Schemas.MyVideo.Value2Payload.SpotPayload
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - spot:
+                public init(spot: Components.Schemas.MyVideo.Value2Payload.SpotPayload) {
+                    self.spot = spot
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case spot
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/MyVideo/value2`.
+            public var value2: Components.Schemas.MyVideo.Value2Payload
+            /// Creates a new `MyVideo`.
             ///
             /// - Parameters:
-            ///   - ok:
-            ///   - data:
+            ///   - value1:
+            ///   - value2:
             public init(
-                ok: Swift.Bool,
-                data: Components.Schemas.VideoSubmission
+                value1: Components.Schemas.VideoSubmission,
+                value2: Components.Schemas.MyVideo.Value2Payload
             ) {
-                self.ok = ok
-                self.data = data
+                self.value1 = value1
+                self.value2 = value2
             }
-            public enum CodingKeys: String, CodingKey {
-                case ok
-                case data
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
             }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/VideoStatus`.
+        @frozen public enum VideoStatus: String, Codable, Hashable, Sendable, CaseIterable {
+            case pending = "pending"
+            case approved = "approved"
+            case rejected = "rejected"
+        }
+        /// - Remark: Generated from `#/components/schemas/VideoRejectReason`.
+        @frozen public enum VideoRejectReason: String, Codable, Hashable, Sendable, CaseIterable {
+            case duplicate = "duplicate"
+            case wrongSpot = "wrong_spot"
+            case notSkating = "not_skating"
+            case inappropriate = "inappropriate"
+            case _empty_ = ""
         }
         /// - Remark: Generated from `#/components/schemas/VideoSubmission`.
         public struct VideoSubmission: Codable, Hashable, Sendable {
@@ -3032,19 +3106,28 @@ extension Components {
                 case updatedAt
             }
         }
-        /// - Remark: Generated from `#/components/schemas/VideoStatus`.
-        @frozen public enum VideoStatus: String, Codable, Hashable, Sendable, CaseIterable {
-            case pending = "pending"
-            case approved = "approved"
-            case rejected = "rejected"
-        }
-        /// - Remark: Generated from `#/components/schemas/VideoRejectReason`.
-        @frozen public enum VideoRejectReason: String, Codable, Hashable, Sendable, CaseIterable {
-            case duplicate = "duplicate"
-            case wrongSpot = "wrong_spot"
-            case notSkating = "not_skating"
-            case inappropriate = "inappropriate"
-            case _empty_ = ""
+        /// - Remark: Generated from `#/components/schemas/SaveVideoResponse`.
+        public struct SaveVideoResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SaveVideoResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SaveVideoResponse/data`.
+            public var data: Components.Schemas.VideoSubmission
+            /// Creates a new `SaveVideoResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.VideoSubmission
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
         }
         /// - Remark: Generated from `#/components/schemas/VideoDraft`.
         public struct VideoDraft: Codable, Hashable, Sendable {
@@ -3235,6 +3318,19 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SpotCheck/editId`.
             public var editId: Swift.String?
+            /// That edit's status: approved when it applied at once (an admin's), pending while curators decide; null without one
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/editStatus`.
+            @frozen public enum EditStatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case pending = "pending"
+                case approved = "approved"
+                case rejected = "rejected"
+                case _empty_ = ""
+            }
+            /// That edit's status: approved when it applied at once (an admin's), pending while curators decide; null without one
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotCheck/editStatus`.
+            public var editStatus: Components.Schemas.SpotCheck.EditStatusPayload?
             /// Creates a new `SpotCheck`.
             ///
             /// - Parameters:
@@ -3245,6 +3341,7 @@ extension Components {
             ///   - atSpot: Made at the spot: within 150 m of it, with a location accurate to 100 m. Only these count for the streak
             ///   - counted: It earned points: a confirmation made at the spot, the first paid one for this spot this week (UTC), within the day's five
             ///   - editId: For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting
+            ///   - editStatus: That edit's status: approved when it applied at once (an admin's), pending while curators decide; null without one
             public init(
                 id: Swift.String,
                 spotId: Swift.String,
@@ -3252,7 +3349,8 @@ extension Components {
                 createdAt: Foundation.Date,
                 atSpot: Swift.Bool,
                 counted: Swift.Bool,
-                editId: Swift.String? = nil
+                editId: Swift.String? = nil,
+                editStatus: Components.Schemas.SpotCheck.EditStatusPayload? = nil
             ) {
                 self.id = id
                 self.spotId = spotId
@@ -3261,6 +3359,7 @@ extension Components {
                 self.atSpot = atSpot
                 self.counted = counted
                 self.editId = editId
+                self.editStatus = editStatus
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -3270,6 +3369,7 @@ extension Components {
                 case atSpot
                 case counted
                 case editId
+                case editStatus
             }
         }
         /// skateable (still skateable) and visited (I was here) confirm the spot at once; knobbed and gone go to curators as a condition edit

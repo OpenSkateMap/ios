@@ -167,10 +167,10 @@ extension MySubmission {
             createdAt: submission.createdAt,
             updatedAt: submission.updatedAt,
             reviewNote: submission.reviewNote,
-            photoCount: submission.photoCount,
-            photoKeys: submission.photoKeys,
-            firstPhotos: submission.firstPhotos,
-            isCover: submission.isCover,
+            photoCount: submission.photoCount ?? 0,
+            photoKeys: submission.photoKeys ?? [],
+            firstPhotos: submission.firstPhotos ?? false,
+            isCover: submission.isCover ?? false,
         )
     }
 }

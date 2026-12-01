@@ -39,7 +39,7 @@ public protocol APIProtocol: Sendable {
     func deleteMe(_ input: Operations.DeleteMe.Input) async throws -> Operations.DeleteMe.Output
     /// Your points, level and weekly streak
     ///
-    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
+    /// Computed on every call from what you sent and what curators decided (`typicalReviewHours`, everyone's, is up to an hour old). Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
     ///
     /// - Remark: HTTP `GET /v1/me/stats`.
     /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
@@ -128,9 +128,9 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/spot-edits/{submissionId}`.
     /// - Remark: Generated from `#/paths//v1/spot-edits/{submissionId}/put(saveSpotEdit)`.
     func saveSpotEdit(_ input: Operations.SaveSpotEdit.Input) async throws -> Operations.SaveSpotEdit.Output
-    /// Your submissions and what curators decided
+    /// Your submissions and videos, and what curators decided
     ///
-    /// Newest first, at most 200. A decided submission whose spot an admin took down is left out.
+    /// Newest first, at most 200 of each. A decided submission whose spot an admin took down is left out. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
     ///
     /// - Remark: HTTP `GET /v1/me/submissions`.
     /// - Remark: Generated from `#/paths//v1/me/submissions/get(getMySubmissions)`.
@@ -469,7 +469,7 @@ extension APIProtocol {
     }
     /// Your points, level and weekly streak
     ///
-    /// Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
+    /// Computed on every call from what you sent and what curators decided (`typicalReviewHours`, everyone's, is up to an hour old). Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.
     ///
     /// - Remark: HTTP `GET /v1/me/stats`.
     /// - Remark: Generated from `#/paths//v1/me/stats/get(getMyStats)`.
@@ -656,9 +656,9 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Your submissions and what curators decided
+    /// Your submissions and videos, and what curators decided
     ///
-    /// Newest first, at most 200. A decided submission whose spot an admin took down is left out.
+    /// Newest first, at most 200 of each. A decided submission whose spot an admin took down is left out. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.
     ///
     /// - Remark: HTTP `GET /v1/me/submissions`.
     /// - Remark: Generated from `#/paths//v1/me/submissions/get(getMySubmissions)`.

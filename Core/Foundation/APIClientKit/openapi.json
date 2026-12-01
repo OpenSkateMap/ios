@@ -686,7 +686,6 @@
           "longitude",
           "version",
           "cover",
-          "photoCount",
           "obstacles"
         ]
       },
@@ -982,7 +981,6 @@
           "addedBy",
           "videos",
           "votes",
-          "checksLast30Days",
           "createdAt"
         ]
       },
@@ -1753,10 +1751,6 @@
           "collectionId",
           "rejectReason",
           "removal",
-          "photoCount",
-          "photoKeys",
-          "firstPhotos",
-          "isCover",
           "createdAt",
           "updatedAt"
         ]
@@ -2145,6 +2139,13 @@
                 "items": {
                   "$ref": "#/components/schemas/Submission"
                 }
+              },
+              "videos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MyVideo"
+                },
+                "description": "Your videos, newest first; never anyone else's"
               }
             },
             "required": [
@@ -2157,22 +2158,60 @@
           "data"
         ]
       },
-      "SaveVideoResponse": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
-          "data": {
+      "MyVideo": {
+        "allOf": [
+          {
             "$ref": "#/components/schemas/VideoSubmission"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "spot": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "$ref": "#/components/schemas/SpotKind"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "spot"
+            ]
           }
-        },
-        "required": [
-          "ok",
-          "data"
+        ],
+        "description": "A video you sent, as curators left it: its status, why it was turned down, or the note it was approved with"
+      },
+      "VideoStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      },
+      "VideoRejectReason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "duplicate",
+          "wrong_spot",
+          "not_skating",
+          "inappropriate",
+          null
         ]
       },
       "VideoSubmission": {
@@ -2249,25 +2288,22 @@
           "updatedAt"
         ]
       },
-      "VideoStatus": {
-        "type": "string",
-        "enum": [
-          "pending",
-          "approved",
-          "rejected"
-        ]
-      },
-      "VideoRejectReason": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "enum": [
-          "duplicate",
-          "wrong_spot",
-          "not_skating",
-          "inappropriate",
-          null
+      "SaveVideoResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/VideoSubmission"
+          }
+        },
+        "required": [
+          "ok",
+          "data"
         ]
       },
       "VideoDraft": {
@@ -2431,6 +2467,19 @@
               "null"
             ],
             "description": "For knobbed or gone: the edit it sent to curators (a submission in your history). Null when it only confirms, the spot already says so, or another report is waiting"
+          },
+          "editStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              null
+            ],
+            "description": "That edit's status: approved when it applied at once (an admin's), pending while curators decide; null without one"
           }
         },
         "required": [
@@ -5143,7 +5192,7 @@
           "contribute"
         ],
         "summary": "Your points, level and weekly streak",
-        "description": "Computed on every call from what you sent and what curators decided. Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.",
+        "description": "Computed on every call from what you sent and what curators decided (`typicalReviewHours`, everyone's, is up to an hour old). Points come only with approval (a new spot 25; a photo 5, three per spot, and 10 once for a spot's first photos; a video link 10, two per spot; a fact edit 5, once per spot a week; a check made at the spot 2, once per spot a week and five a day). A week counts when you sent anything (rejections keep it unless as spam), checked a spot there, or decided someone's change.",
         "security": [
           {
             "bearerAuth": []
@@ -6754,8 +6803,8 @@
         "tags": [
           "contribute"
         ],
-        "summary": "Your submissions and what curators decided",
-        "description": "Newest first, at most 200. A decided submission whose spot an admin took down is left out.",
+        "summary": "Your submissions and videos, and what curators decided",
+        "description": "Newest first, at most 200 of each. A decided submission whose spot an admin took down is left out. `videos` are the YouTube and Instagram links you sent, with their status, reject reason and the approving curator's note; an older server leaves it out.",
         "security": [
           {
             "bearerAuth": []
@@ -6763,7 +6812,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Your submissions",
+            "description": "Your submissions and videos",
             "content": {
               "application/json": {
                 "schema": {
