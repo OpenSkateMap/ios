@@ -651,10 +651,8 @@ public final class ContributeViewController: UIViewController {
             return
         }
         let level = levelItem.flatMap { $0.window == nil ? nil : $0 }
-        let source = level ?? navigationController?.navigationBar ?? view
-        ConfettiView.burst(from: source)
-        // Until `burst` says whether it drew: without a window it can't.
-        if source.window != nil {
+        let source: UIView = level ?? navigationController?.navigationBar ?? view
+        if ConfettiView.burst(from: source) {
             model.confettiBurst()
         }
     }
