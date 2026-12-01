@@ -122,6 +122,16 @@ struct DetailFetcherTests {
     }
 
     @Test
+    func `a load asks once: later passes don't ask for its spots again`() async {
+        await fetcher.load(["s1", "s2"])
+        time.advance(by: 6 * 60)
+        await fetcher.show(["s3"])
+        await fetcher.flush()
+
+        #expect(await server.requests.map(Set.init) == [["s1", "s2"], ["s3"]])
+    }
+
+    @Test
     func `the open spot's failed fetch is reported, and Try Again asks before the pause ends`() async {
         await server.failNext()
         #expect(await fetcher.select("s1"))
