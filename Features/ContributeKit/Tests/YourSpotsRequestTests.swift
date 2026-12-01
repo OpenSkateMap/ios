@@ -99,9 +99,13 @@ struct YourSpotsRequestTests {
                 Self.rejected("far", reason: "duplicate", metresNorth: 2000),
                 Self.rejected("edit", reason: "duplicate", editing: "spot-1"),
             ],
-            spots: [
-                Self.spot("hidden", metresNorth: 10, isPrivate: true),
-                Self.spot("gone", metresNorth: 20, condition: .demolished),
+            // More private and demolished spots nearer than the list holds: left out before the limit.
+            spots: (1...6).flatMap { index in
+                [
+                    Self.spot("hidden-\(index)", metresNorth: Double(index), isPrivate: true),
+                    Self.spot("gone-\(index)", metresNorth: Double(index) + 0.5, condition: .demolished),
+                ]
+            } + [
                 Self.spot("there", metresNorth: 60),
                 Self.spot("also-there", metresNorth: 120),
                 Self.spot("beyond", metresNorth: 200),
