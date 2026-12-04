@@ -150,7 +150,7 @@ final class CollectionEditViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [weak self] index, environment in
+        UICollectionViewCompositionalLayout.readable { [weak self] index, environment in
             let section = self?.dataSource.sectionIdentifier(for: index)
             var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
             configuration.headerMode = section.flatMap(Self.header) == nil ? .none : .supplementary

@@ -91,12 +91,12 @@ final class CollectionHeroView: UIView {
         scrim.frame = CGRect(x: 0, y: bounds.height * 0.45, width: bounds.width, height: bounds.height * 0.55)
         layoutPageCutout()
         CATransaction.commit()
-        let sides = UIEdgeInsets(
+        let sides = readableInsets(UIEdgeInsets(
             top: 0,
             left: Self.inset + safeAreaInsets.left,
             bottom: 0,
             right: Self.inset + safeAreaInsets.right,
-        )
+        ))
         subtitleLabel.pin
             .horizontally(sides)
             .sizeToFit(.width)

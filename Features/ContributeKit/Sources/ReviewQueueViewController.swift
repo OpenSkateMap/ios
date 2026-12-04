@@ -89,7 +89,8 @@ final class ReviewQueueViewController: UIViewController {
         super.viewDidLayoutSubviews()
 
         let inset: CGFloat = 16
-        let rowWidth = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right - inset * 2
+        let edges = view.readableInsets(view.safeAreaInsets)
+        let rowWidth = view.bounds.width - edges.left - edges.right - inset * 2
         let stacks = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         let buttons = stacks ? [approveButton, rejectButton] : [rejectButton, approveButton]
         let frames = RowLayout.frames(
@@ -106,19 +107,19 @@ final class ReviewQueueViewController: UIViewController {
         for (button, frame) in zip(buttons, frames) {
             button.pin
                 .top(top + frame.minY)
-                .left(view.safeAreaInsets.left + inset + frame.minX)
+                .left(edges.left + inset + frame.minX)
                 .size(frame.size)
         }
         // swiftlint:enable pinlayout_left_right
         stackArea.pin
             .top(view.pin.safeArea.top + 8)
             .above(of: approveButton)
-            .horizontally(view.pin.safeArea)
+            .horizontally(edges)
             .marginHorizontal(inset)
             .marginBottom(20)
         toast.pin
             .above(of: approveButton)
-            .horizontally(view.pin.safeArea)
+            .horizontally(edges)
             .marginHorizontal(24)
             .marginBottom(12)
             .sizeToFit(.width)

@@ -15,6 +15,10 @@ bucket=openskatemap-ios-assets
 paths=(
     Features/SignInKit/Resources/SignInLoop.mp4
     Features/SignInKit/Resources/SignInPoster.jpg
+    Features/SignInKit/Resources/SignInLoopPadLandscape.mp4
+    Features/SignInKit/Resources/SignInPosterPadLandscape.jpg
+    Features/SignInKit/Resources/SignInLoopPadPortrait.mp4
+    Features/SignInKit/Resources/SignInPosterPadPortrait.jpg
 )
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-c9c7c46abcf1e3b57e5f03f53028ec46}"
 
@@ -47,7 +51,7 @@ for index in "${!missing[@]}"; do
         skip "couldn't download ${missing[$index]}"
     fi
 done
-# All or nothing: the app shows the footage only with both files.
+# All or nothing: a cut shows only with its loop and poster, and the iPad cuts only beside the phone's.
 for index in "${!missing[@]}"; do
     mv "$work/$index" "${missing[$index]}"
 done

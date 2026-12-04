@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "Aparência";
 "appearance.colorScheme" = "Esquema de cores";
-"appearance.colorScheme.detail" = "Ative o modo escuro ou deixe o OpenSkateMap seguir os ajustes do seu iPhone.";
+"appearance.colorScheme.detail" = "Ative o modo escuro ou deixe o OpenSkateMap seguir os ajustes do seu dispositivo.";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "Sistema";
 "appearance.light" = "Claro";

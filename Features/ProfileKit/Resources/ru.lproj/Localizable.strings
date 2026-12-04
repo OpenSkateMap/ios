@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "Оформление";
 "appearance.colorScheme" = "Цветовая схема";
-"appearance.colorScheme.detail" = "Включите тёмную тему или позвольте OpenSkateMap следовать настройкам iPhone.";
+"appearance.colorScheme.detail" = "Включите тёмную тему или позвольте OpenSkateMap следовать настройкам устройства.";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "Системная";
 "appearance.light" = "Светлая";

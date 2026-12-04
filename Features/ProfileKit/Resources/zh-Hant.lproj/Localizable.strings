@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "外觀";
 "appearance.colorScheme" = "配色";
-"appearance.colorScheme.detail" = "開啟深色模式，或讓 OpenSkateMap 跟隨 iPhone 的設定。";
+"appearance.colorScheme.detail" = "開啟深色模式，或讓 OpenSkateMap 跟隨裝置的設定。";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "系統";
 "appearance.light" = "淺色";

@@ -59,7 +59,7 @@ struct SignInViewControllerTests {
             UIColor(white: 0.45, alpha: 1).setFill()
             context.fill(CGRect(x: 0, y: 0, width: 9, height: 16))
         }
-        let footage = SignInFootage(video: URL(filePath: "/dev/null"), poster: poster)
+        let footage = SignInFootage(phone: .init(video: URL(filePath: "/dev/null"), poster: poster, aspect: 9 / 16))
 
         withAuthSession(.signedOut) {
             assertSnapshot(of: SignInViewController(footage: footage), as: Self.iPhone)

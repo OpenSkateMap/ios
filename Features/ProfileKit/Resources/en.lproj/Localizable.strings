@@ -192,8 +192,8 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "Appearance";
 "appearance.colorScheme" = "Color Scheme";
-"appearance.colorScheme.detail" = "Turn on dark mode, or let OpenSkateMap match your iPhone's settings.";
-/* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
+"appearance.colorScheme.detail" = "Turn on dark mode, or let OpenSkateMap match your device's settings.";
+/* The three color scheme tiles: follow the device's setting, always light, always dark. */
 "appearance.system" = "System";
 "appearance.light" = "Light";
 "appearance.dark" = "Dark";

@@ -127,7 +127,7 @@ final class YourSpotsViewController: UIViewController {
     // MARK: Functions
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [weak self] sectionIndex, environment in
+        UICollectionViewCompositionalLayout.readable { [weak self] sectionIndex, environment in
             let group = self?.dataSource?.sectionIdentifier(for: sectionIndex) ?? nil
             var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
             configuration.headerMode = .none

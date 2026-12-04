@@ -15,6 +15,7 @@ let project = moduleProject(
     hasTests: true,
     testDependencies: [
         .project(target: "AccountKit", path: "../../Core/Services/AccountKit"),
+        .external(name: "CustomDump"),
         .external(name: "FactoryKit"),
         .external(name: "SnapshotTesting"),
     ],
