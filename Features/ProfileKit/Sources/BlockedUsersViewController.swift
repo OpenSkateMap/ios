@@ -133,7 +133,7 @@ final class BlockedUsersViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout.list(using: UICollectionLayoutListConfiguration(appearance: .insetGrouped))
+        UICollectionViewCompositionalLayout.readableList(using: UICollectionLayoutListConfiguration(appearance: .insetGrouped))
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, String> {

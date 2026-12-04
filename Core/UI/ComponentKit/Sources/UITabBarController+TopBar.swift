@@ -27,9 +27,12 @@ extension UITabBarController {
 
     /// Puts the bar where it belongs for the current size classes and window; call it again whenever they change.
     public func updateTabBarPlacement() {
+        // iPad floats its bar at the top on its own; turning the flag off there drops the bar to the bottom.
+        guard traitCollection.userInterfaceIdiom == .phone else {
+            return
+        }
         // Only an iPhone on its side whose bar UIKit keeps at the bottom: a foldable's displays move it to a side.
-        let wantsTopBar = traitCollection.userInterfaceIdiom == .phone
-            && traitCollection.verticalSizeClass == .compact
+        let wantsTopBar = traitCollection.verticalSizeClass == .compact
             && [.left, .right].contains(view.window?.deviceTopEdge)
             && placesBarAtBottom
         guard setSupportsFloatingTabBar(wantsTopBar) else {

@@ -289,7 +289,8 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             elementKind: LegalFooterView.elementKind,
             alignment: .bottom,
         )]
-        return UICollectionViewCompositionalLayout(
+        return UICollectionViewCompositionalLayout.readable(
+            configuration: layoutConfiguration,
             sectionProvider: { [weak self] index, environment in
                 let list = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
                 guard self?.dataSource.sectionIdentifier(for: index) == .profile else {
@@ -306,7 +307,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 profile.boundarySupplementaryItems = list.boundarySupplementaryItems
                 return profile
             },
-            configuration: layoutConfiguration,
         )
     }
 

@@ -225,7 +225,7 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout.list(using: UICollectionLayoutListConfiguration(appearance: .insetGrouped))
+        UICollectionViewCompositionalLayout.readableList(using: UICollectionLayoutListConfiguration(appearance: .insetGrouped))
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {

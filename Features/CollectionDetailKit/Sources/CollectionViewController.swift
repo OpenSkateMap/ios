@@ -435,7 +435,7 @@ final class CollectionViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [weak self] index, environment in
+        UICollectionViewCompositionalLayout.readable { [weak self] index, environment in
             let section = self?.dataSource.sectionIdentifier(for: index)
             var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
             configuration.backgroundColor = .clear

@@ -96,7 +96,7 @@ final class PrivacyViewController: UIViewController, UICollectionViewDelegate {
     private func makeLayout() -> UICollectionViewLayout {
         var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         configuration.footerMode = .supplementary
-        return UICollectionViewCompositionalLayout.list(using: configuration)
+        return UICollectionViewCompositionalLayout.readableList(using: configuration)
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {

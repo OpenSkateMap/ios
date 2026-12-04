@@ -29,6 +29,47 @@ public final class SpotsMapViewController: UIViewController {
         return sheet
     }
 
+    /// The map's area clear of the card, to frame regions in. Beside the map the layout margins place the logo instead.
+    private var framingMargins: UIEdgeInsets {
+        guard discover.isBesideMap else {
+            return mapView.layoutMargins
+        }
+        let edges = discover.besideMapEdges
+        let card = discover.sideWidth + 7
+        let isLeftToRight = view.effectiveUserInterfaceLayoutDirection == .leftToRight
+        return UIEdgeInsets(
+            top: view.safeAreaInsets.top + 4,
+            left: isLeftToRight ? edges.left + card : edges.left,
+            bottom: edges.bottom,
+            right: isLeftToRight ? edges.right : edges.right + card,
+        )
+    }
+
+    /// What the map shows clear of the card. MapKit's own region and visible rect cover only the layout margins' area.
+    private var framedRegion: MKCoordinateRegion {
+        guard discover.isBesideMap else {
+            return mapView.region
+        }
+        return mapView.convert(mapView.bounds.inset(by: framingMargins), toRegionFrom: mapView)
+    }
+
+    private var framedMapRect: MKMapRect {
+        guard discover.isBesideMap else {
+            return mapView.visibleMapRect
+        }
+        let area = mapView.bounds.inset(by: framingMargins)
+        let corners = [
+            CGPoint(x: area.minX, y: area.minY),
+            CGPoint(x: area.maxX, y: area.minY),
+            CGPoint(x: area.minX, y: area.maxY),
+            CGPoint(x: area.maxX, y: area.maxY),
+        ]
+        return corners.reduce(MKMapRect.null) { rect, corner in
+            let point = MKMapPoint(mapView.convert(corner, toCoordinateFrom: mapView))
+            return rect.union(MKMapRect(origin: point, size: MKMapSize(width: 0, height: 0)))
+        }
+    }
+
     // MARK: Properties
 
     private let model = SpotsMapModel()
@@ -414,7 +455,7 @@ public final class SpotsMapViewController: UIViewController {
     }
 
     private func cameraSettled() {
-        model.regionChanged(mapView.region, byUser: regionChangeIsUser)
+        model.regionChanged(framedRegion, byUser: regionChangeIsUser)
         regionChangeIsUser = false
         updateTitles()
         reportVisibleSpots()
@@ -429,12 +470,12 @@ public final class SpotsMapViewController: UIViewController {
         case .region(let region):
             switch request.move {
             case .jump:
-                mapView.setRegion(mapView.regionThatFits(region), animated: false)
+                mapView.camera = camera(fitting: region)
 
             case .travel:
                 let target = camera(fitting: region)
                 guard isGlobe, let path = flightPath(to: target) else {
-                    mapView.setRegion(mapView.regionThatFits(region), animated: !UIAccessibility.isReduceMotionEnabled)
+                    mapView.setCamera(target, animated: !UIAccessibility.isReduceMotionEnabled)
                     return
                 }
                 guard view.window != nil else {
@@ -456,11 +497,25 @@ public final class SpotsMapViewController: UIViewController {
     }
 
     private func camera(fitting region: MKCoordinateRegion) -> MKMapCamera {
+        fittedCamera { mapView.setRegion(mapView.regionThatFits(region), animated: false) }
+    }
+
+    /// The camera `fit` moves to within `framingMargins`, measured without moving the map.
+    private func fittedCamera(_ fit: () -> Void) -> MKMapCamera {
         isMeasuring = true
         defer { isMeasuring = false }
         let current = mapView.camera.copy() as? MKMapCamera ?? mapView.camera
-        mapView.setRegion(mapView.regionThatFits(region), animated: false)
+        let margins = mapView.layoutMargins
+        let framing = framingMargins
+        mapView.layoutMargins = framing
+        fit()
         let fitted = mapView.camera.copy() as? MKMapCamera ?? mapView.camera
+        if framing != margins {
+            // MapKit centres the camera within the layout margins, so it's re-centred for the margins put back.
+            let center = mapView.bounds.inset(by: margins)
+            fitted.centerCoordinate = mapView.convert(CGPoint(x: center.midX, y: center.midY), toCoordinateFrom: mapView)
+        }
+        mapView.layoutMargins = margins
         mapView.camera = current
         return fitted
     }
@@ -511,7 +566,7 @@ public final class SpotsMapViewController: UIViewController {
 
     private func reportVisibleSpots() {
         let center = MKMapPoint(mapView.centerCoordinate)
-        let visible = mapView.annotations(in: mapView.visibleMapRect)
+        let visible = mapView.annotations(in: framedMapRect)
             .compactMap { $0 as? SpotAnnotation }
             .sorted { MKMapPoint($0.coordinate).distance(to: center) < MKMapPoint($1.coordinate).distance(to: center) }
             .prefix(Self.detailDemand)
@@ -519,7 +574,7 @@ public final class SpotsMapViewController: UIViewController {
     }
 
     private func updateTitles() {
-        let metersAcross = mapView.visibleMapRect.width / MKMapPointsPerMeterAtLatitude(mapView.centerCoordinate.latitude)
+        let metersAcross = framedMapRect.width / MKMapPointsPerMeterAtLatitude(mapView.centerCoordinate.latitude)
         let showsTitles = metersAcross < Self.titleWidth
         guard showsTitles != self.showsTitles else {
             return
@@ -555,11 +610,10 @@ public final class SpotsMapViewController: UIViewController {
         if rect.width < minimum || rect.height < minimum {
             rect = rect.insetBy(dx: -max(0, minimum - rect.width) / 2, dy: -max(0, minimum - rect.height) / 2)
         }
-        mapView.setVisibleMapRect(
-            rect,
-            edgePadding: UIEdgeInsets(top: 48, left: 60, bottom: 48, right: 60),
-            animated: !UIAccessibility.isReduceMotionEnabled,
-        )
+        let target = fittedCamera {
+            mapView.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 48, left: 60, bottom: 48, right: 60), animated: false)
+        }
+        mapView.setCamera(target, animated: !UIAccessibility.isReduceMotionEnabled)
     }
 }
 

@@ -302,7 +302,7 @@ final class CollectionAccessViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [weak self] index, environment in
+        UICollectionViewCompositionalLayout.readable { [weak self] index, environment in
             var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
             let section = self?.dataSource.sectionIdentifier(for: index)
             configuration.footerMode = .supplementary

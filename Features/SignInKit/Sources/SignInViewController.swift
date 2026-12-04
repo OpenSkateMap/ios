@@ -87,6 +87,7 @@ public final class SignInViewController: UIViewController {
         let safeArea = view.pin.safeArea
         let margin = Self.margin
         let sides = UIEdgeInsets(top: 0, left: safeArea.left + margin, bottom: 0, right: safeArea.right + margin)
+        let column = readableColumn(within: sides)
 
         backdropView.pin
             .all()
@@ -108,11 +109,11 @@ public final class SignInViewController: UIViewController {
 
         legalTextView.pin
             .bottom(max(safeArea.bottom, margin) + 4)
-            .horizontally(sides)
+            .horizontally(column)
             .sizeToFit(.width)
         appleButton.pin
             .above(of: legalTextView)
-            .horizontally(sides)
+            .horizontally(column)
             .height(52)
             .marginBottom(14)
         appleButton.cornerRadius = appleButton.bounds.height / 2
@@ -125,16 +126,16 @@ public final class SignInViewController: UIViewController {
             .sizeToFit()
         messageLabel.pin
             .bottom(view.bounds.height - appleButton.frame.minY + 10)
-            .horizontally(sides)
+            .horizontally(column)
             .sizeToFit(.width)
         let copyBottom = messageLabel.text?.isEmpty ?? true ? appleButton.frame.minY - 20 : messageLabel.frame.minY - 12
         subtitleLabel.pin
             .bottom(view.bounds.height - copyBottom)
-            .horizontally(sides)
+            .horizontally(column)
             .sizeToFit(.width)
 
         let room = CGSize(
-            width: view.bounds.width - sides.left - sides.right,
+            width: view.bounds.width - column.left - column.right,
             height: subtitleLabel.frame.minY - Self.headlineGap - (wordmarkLabel.frame.maxY + 32),
         )
         let pointSize = Self.headlinePointSize(
@@ -150,7 +151,7 @@ public final class SignInViewController: UIViewController {
             let descent = -Self.headlineFont(pointSize: pointSize).descender
             headlineLabel.pin
                 .above(of: subtitleLabel)
-                .horizontally(sides)
+                .horizontally(column)
                 .marginBottom(Self.headlineGap - descent)
                 .sizeToFit(.width)
         }
@@ -247,6 +248,17 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Functions
+
+    /// The copy and the button keep to the readable width from the leading margin, so on iPad they stay a poster's
+    /// corner block instead of spanning the screen.
+    private func readableColumn(within sides: UIEdgeInsets) -> UIEdgeInsets {
+        let readable = view.readableInsets(sides)
+        let width = view.bounds.width - readable.left - readable.right
+        let trailing = view.bounds.width - width - (view.isLTR() ? sides.left : sides.right)
+        return view.isLTR()
+            ? UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: trailing)
+            : UIEdgeInsets(top: 0, left: trailing, bottom: 0, right: sides.right)
+    }
 
     private func setupViews() {
         overrideUserInterfaceStyle = .dark
