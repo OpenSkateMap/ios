@@ -123,6 +123,10 @@ public final class ContributorSession {
 
     // MARK: Static Functions
 
+    public nonisolated static func isRecentCheck(_ checkedAt: Date?, now: Date) -> Bool {
+        checkedAt.map { now.timeIntervalSince($0) < checkInterval } ?? false
+    }
+
     public nonisolated static func isAtSpot(_ fix: CLLocation, latitude: Double, longitude: Double) -> Bool {
         fix.horizontalAccuracy >= 0
             && fix.horizontalAccuracy <= checkAccuracy
@@ -196,7 +200,7 @@ public final class ContributorSession {
         return SpotCheckPrompt(spotID: nearest.id, latitude: nearest.latitude, longitude: nearest.longitude, fix: fix)
     }
 
-    /// Whether this account checked `spotID` within the last week, on this device.
+    /// Whether this account checked `spotID` within the last week: on this device, or anywhere by its stored details.
     public func hasCheckedRecently(_ spotID: String) async -> Bool {
         guard let accountID else {
             return false
@@ -204,9 +208,13 @@ public final class ContributorSession {
         let since = now().addingTimeInterval(-Self.checkInterval)
         do {
             return try await database.read { db in
-                try MySpotCheck
+                let here = try MySpotCheck
                     .where { $0.spotID.eq(spotID) && $0.accountID.eq(accountID) && $0.checkedAt.gt(since) }
                     .fetchCount(db) > 0
+                let anywhere = try SpotDetail
+                    .where { $0.id.eq(spotID) && $0.myLastCheckedAt.gt(Date?.some(since)) }
+                    .fetchCount(db) > 0
+                return here || anywhere
             }
         } catch {
             Self.logger.notice("Checks didn't read: \(String(describing: type(of: error)), privacy: .public)")

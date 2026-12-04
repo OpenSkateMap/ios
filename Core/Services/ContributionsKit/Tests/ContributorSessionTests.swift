@@ -132,6 +132,37 @@ struct ContributorSessionTests {
     }
 
     @Test
+    func `a check from another device, as the spot's details say, keeps it from asking for a week`() async throws {
+        try await database.write { db in
+            try SpotIndex.insert { Self.spot }.execute(db)
+            try SpotDetail.insert {
+                SpotDetail(
+                    id: "spot",
+                    about: "",
+                    obstacles: [],
+                    addedByID: nil,
+                    addedByName: nil,
+                    createdAt: time.now,
+                    version: 1,
+                    fetchedAt: time.now,
+                    myLastCheckedAt: time.now,
+                )
+            }
+            .execute(db)
+        }
+        let session = session()
+        location.set(fix(metresNorth: 20, accuracy: 10))
+
+        let checkedElsewhere = await session.checkPrompt(among: [Self.spot])
+        expectNoDifference(checkedElsewhere, nil)
+        time.advance(by: ContributorSession.checkInterval + 1)
+        location.set(fix(metresNorth: 20, accuracy: 10))
+
+        let aWeekLater = await session.checkPrompt(among: [Self.spot])?.spotID
+        expectNoDifference(aWeekLater, "spot")
+    }
+
+    @Test
     func `the checks are the account's own`() async throws {
         try await database.write { db in
             try MySpotCheck.insert {

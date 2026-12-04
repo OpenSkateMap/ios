@@ -110,6 +110,7 @@ extension ContributorStats {
             thisWeekCounted: stats.thisWeekCounted,
             restWeeks: stats.restWeeks,
             typicalReviewHours: stats.typicalReviewHours.map { Int($0.rounded()) },
+            checksSent: stats.checksSent,
             weeks: (stats.weeks ?? []).map { ContributorWeek(start: $0.start, state: .init($0.state)) },
         )
     }

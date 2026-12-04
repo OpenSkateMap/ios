@@ -192,5 +192,8 @@ extension DatabaseSchema {
         migrator.registerMigration("Spot checks name their account") { db in
             try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
         }
+        migrator.registerMigration("Contributor stats count the checks sent") { db in
+            try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "checksSent" INTEGER"#).execute(db)
+        }
     }
 }

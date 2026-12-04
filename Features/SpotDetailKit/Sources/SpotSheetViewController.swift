@@ -286,13 +286,20 @@ public final class SpotSheetViewController: UIViewController {
             applyTint()
         }
         pageView.show(page, address: address)
-        decideCheck(for: spot)
+        decideCheck(for: spot, myLastCheck: page.detail?.myLastCheckedAt)
         titleBar.title = spot.title
         pageView.isStarred = starred(page)
     }
 
-    /// "Still skateable?" only when location is already allowed, at the spot, and not checked here this week.
-    private func decideCheck(for spot: SpotIndex) {
+    /// "Still skateable?" only when location is already allowed, at the spot, and not checked this week.
+    private func decideCheck(for spot: SpotIndex, myLastCheck: Date?) {
+        // Details can land after the prompt was decided, saying this account checked it on another device.
+        if ContributorSession.isRecentCheck(myLastCheck, now: Date()) {
+            checkSpotID = spot.id
+            decidingCheck?.cancel()
+            setCheckShown(false)
+            return
+        }
         guard spot.id != checkSpotID else {
             return
         }

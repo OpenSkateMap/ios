@@ -562,6 +562,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ContributorStats/restWeeks`.
             public var restWeeks: Swift.Int
+            /// Every spot check you've sent, whatever you answered and wherever you were
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContributorStats/checksSent`.
+            public var checksSent: Swift.Int?
             /// The last 8 weeks, oldest first, this week last, by the same rules as `streakWeeks` and `restWeeks`
             ///
             /// - Remark: Generated from `#/components/schemas/ContributorStats/weeks`.
@@ -582,6 +586,7 @@ extension Components {
             ///   - totalWeeks: Every week that ever counted
             ///   - thisWeekCounted: Something sent this week (Monday to Sunday in `timeZone`)
             ///   - restWeeks: Rest weeks banked now: one for every 4 weeks in a row, at most 2; a missed week spends one by itself
+            ///   - checksSent: Every spot check you've sent, whatever you answered and wherever you were
             ///   - weeks: The last 8 weeks, oldest first, this week last, by the same rules as `streakWeeks` and `restWeeks`
             ///   - typicalReviewHours: Median hours from sending to a curator's decision over the last 90 days, everyone's; null with too few decisions
             public init(
@@ -594,6 +599,7 @@ extension Components {
                 totalWeeks: Swift.Int,
                 thisWeekCounted: Swift.Bool,
                 restWeeks: Swift.Int,
+                checksSent: Swift.Int? = nil,
                 weeks: [Components.Schemas.StatsWeek]? = nil,
                 typicalReviewHours: Swift.Double? = nil
             ) {
@@ -606,6 +612,7 @@ extension Components {
                 self.totalWeeks = totalWeeks
                 self.thisWeekCounted = thisWeekCounted
                 self.restWeeks = restWeeks
+                self.checksSent = checksSent
                 self.weeks = weeks
                 self.typicalReviewHours = typicalReviewHours
             }
@@ -619,6 +626,7 @@ extension Components {
                 case totalWeeks
                 case thisWeekCounted
                 case restWeeks
+                case checksSent
                 case weeks
                 case typicalReviewHours
             }
@@ -1246,6 +1254,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SpotDetail/checksLast30Days`.
             public var checksLast30Days: Swift.Int?
+            /// When you last checked it, whatever you answered; null if you never have
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpotDetail/myLastCheckedAt`.
+            public var myLastCheckedAt: Foundation.Date?
             /// - Remark: Generated from `#/components/schemas/SpotDetail/createdAt`.
             public var createdAt: Foundation.Date
             /// Creates a new `SpotDetail`.
@@ -1268,6 +1280,7 @@ extension Components {
             ///   - votes:
             ///   - lastCheckedAt: When someone last confirmed it (still skateable, or was here); null if nobody has
             ///   - checksLast30Days: How many confirmations (still skateable, or was here) it had in the last 30 days
+            ///   - myLastCheckedAt: When you last checked it, whatever you answered; null if you never have
             ///   - createdAt:
             public init(
                 id: Swift.String,
@@ -1287,6 +1300,7 @@ extension Components {
                 votes: Components.Schemas.SpotVotes,
                 lastCheckedAt: Foundation.Date? = nil,
                 checksLast30Days: Swift.Int? = nil,
+                myLastCheckedAt: Foundation.Date? = nil,
                 createdAt: Foundation.Date
             ) {
                 self.id = id
@@ -1306,6 +1320,7 @@ extension Components {
                 self.votes = votes
                 self.lastCheckedAt = lastCheckedAt
                 self.checksLast30Days = checksLast30Days
+                self.myLastCheckedAt = myLastCheckedAt
                 self.createdAt = createdAt
             }
             public enum CodingKeys: String, CodingKey {
@@ -1326,6 +1341,7 @@ extension Components {
                 case votes
                 case lastCheckedAt
                 case checksLast30Days
+                case myLastCheckedAt
                 case createdAt
             }
         }

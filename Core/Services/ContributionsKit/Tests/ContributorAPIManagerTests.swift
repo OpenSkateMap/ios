@@ -13,7 +13,7 @@ import Testing
 struct ContributorAPIManagerTests {
     private static let statsJSON = """
         {"ok":true,"data":{"points":65,"level":2,"levelPoints":50,"nextLevelPoints":150,"streakWeeks":3,\
-        "bestStreakWeeks":4,"totalWeeks":9,"thisWeekCounted":true,"restWeeks":1,"typicalReviewHours":30.6}}
+        "bestStreakWeeks":4,"totalWeeks":9,"thisWeekCounted":true,"restWeeks":1,"typicalReviewHours":30.6,"checksSent":2}}
         """
     private static let checkJSON = """
         {"ok":true,"data":{"id":"c1","spotId":"s1","answer":"knobbed","createdAt":"2026-10-10T00:00:00.000Z",\
@@ -56,6 +56,7 @@ struct ContributorAPIManagerTests {
             thisWeekCounted: true,
             restWeeks: 1,
             typicalReviewHours: 31,
+            checksSent: 2,
         ))
     }
 
