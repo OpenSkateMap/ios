@@ -7,16 +7,16 @@ final class SignInBackdropView: UIView {
     // MARK: Computed Properties
 
     var hasFootage: Bool {
-        footageViews != nil
+        footage != nil
     }
 
     // MARK: Properties
 
     var isPlaying = false {
         didSet {
-            if isPlaying != oldValue, let footageViews {
-                footageViews.video.isPlaying = isPlaying
-                footageViews.grain.isAnimating = isPlaying
+            if isPlaying != oldValue {
+                videoView?.isPlaying = isPlaying
+                grainView?.isAnimating = isPlaying
             }
         }
     }
@@ -29,14 +29,18 @@ final class SignInBackdropView: UIView {
         }
     }
 
-    private let footageViews: (video: LoopingVideoView, grain: FilmGrainView)?
+    private let footage: SignInFootage?
+    private let grainView: FilmGrainView?
+    private var cut: SignInFootage.Cut?
+    private var videoView: LoopingVideoView?
     private let topScrimLayer = CAGradientLayer()
     private let bottomScrimLayer = CAGradientLayer()
 
     // MARK: Lifecycle
 
     init(footage: SignInFootage?) {
-        footageViews = footage.map { (LoopingVideoView(url: $0.video, poster: $0.poster), FilmGrainView()) }
+        self.footage = footage
+        grainView = footage.map { _ in FilmGrainView() }
         super.init(frame: .zero)
 
         backgroundColor = .black
@@ -48,9 +52,8 @@ final class SignInBackdropView: UIView {
             UIColor.black.withAlphaComponent($0).cgColor
         }
 
-        if let footageViews {
-            addSubview(footageViews.video)
-            addSubview(footageViews.grain)
+        if let grainView {
+            addSubview(grainView)
         }
         layer.addSublayer(topScrimLayer)
         layer.addSublayer(bottomScrimLayer)
@@ -66,17 +69,35 @@ final class SignInBackdropView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
 
-        if let footageViews {
-            footageViews.video.pin
-                .all()
-            footageViews.grain.pin
-                .all()
-        }
+        showCut()
+        videoView?.pin
+            .all()
+        grainView?.pin
+            .all()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         topScrimLayer.frame = CGRect(x: 0, y: 0, width: bounds.width, height: min(230, bounds.height / 3.5))
         let scrimTop = max(0, textTop - 120)
         bottomScrimLayer.frame = CGRect(x: 0, y: scrimTop, width: bounds.width, height: bounds.height - scrimTop)
         CATransaction.commit()
+    }
+
+    // MARK: Functions
+
+    /// Swaps in the cut nearest the view's shape, so an iPad keeps a sharp one as it rotates or resizes.
+    private func showCut() {
+        guard let footage else {
+            return
+        }
+        let next = footage.cut(filling: bounds.size, idiom: traitCollection.userInterfaceIdiom)
+        guard next != cut else {
+            return
+        }
+        cut = next
+        videoView?.removeFromSuperview()
+        let video = LoopingVideoView(url: next.video, poster: next.poster)
+        video.isPlaying = isPlaying
+        insertSubview(video, at: 0)
+        videoView = video
     }
 }

@@ -76,8 +76,9 @@ final class SpotsMapModel {
     private(set) var placeMark: MKPointAnnotation?
     /// Set with the rows it was loaded for, so the list's heading never changes a frame before them.
     private(set) var listedCollection: CollectionFocus?
-
     let selection = SpotSelection()
+
+    private var shownRegion: MKCoordinateRegion?
 
     @ObservationIgnored @FetchAll(SpotIndex.none) private var viewport
     @ObservationIgnored @FetchAll(City.all) private var cities
@@ -242,8 +243,10 @@ final class SpotsMapModel {
         }
     }
 
-    func regionChanged(_ region: MKCoordinateRegion, byUser: Bool) {
+    /// `region` is where the map rests, clear of the card; `shown` all the map on screen, which pins load for.
+    func regionChanged(_ region: MKCoordinateRegion, showing shown: MKCoordinateRegion, byUser: Bool) {
         visibleRegion = region
+        shownRegion = shown
         if byUser {
             hasCamera = true
             firstFix?.cancel()
@@ -577,7 +580,7 @@ final class SpotsMapModel {
     }
 
     private func reloadViewport(after delay: Duration) {
-        guard let region = visibleRegion else {
+        guard let region = shownRegion else {
             return
         }
         let filter = effectiveFilter

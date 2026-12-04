@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "दिखावट";
 "appearance.colorScheme" = "कलर स्कीम";
-"appearance.colorScheme.detail" = "डार्क मोड चालू करें, या OpenSkateMap को अपने iPhone की सेटिंग्स के अनुसार चलने दें।";
+"appearance.colorScheme.detail" = "डार्क मोड चालू करें, या OpenSkateMap को अपने डिवाइस की सेटिंग्स के अनुसार चलने दें।";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "सिस्टम";
 "appearance.light" = "लाइट";

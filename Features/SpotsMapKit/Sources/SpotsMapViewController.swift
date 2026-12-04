@@ -45,7 +45,8 @@ public final class SpotsMapViewController: UIViewController {
         )
     }
 
-    /// What the map shows clear of the card. MapKit's own region and visible rect cover only the layout margins' area.
+    /// The map's area clear of the card, where moves land, the place is read and the camera is saved. MapKit's own
+    /// region covers only the layout margins' area.
     private var framedRegion: MKCoordinateRegion {
         guard discover.isBesideMap else {
             return mapView.region
@@ -53,11 +54,19 @@ public final class SpotsMapViewController: UIViewController {
         return mapView.convert(mapView.bounds.inset(by: framingMargins), toRegionFrom: mapView)
     }
 
-    private var framedMapRect: MKMapRect {
+    /// The whole map on screen, card included, where pins load.
+    private var shownRegion: MKCoordinateRegion {
+        guard discover.isBesideMap else {
+            return mapView.region
+        }
+        return mapView.convert(mapView.bounds, toRegionFrom: mapView)
+    }
+
+    private var shownMapRect: MKMapRect {
         guard discover.isBesideMap else {
             return mapView.visibleMapRect
         }
-        let area = mapView.bounds.inset(by: framingMargins)
+        let area = mapView.bounds
         let corners = [
             CGPoint(x: area.minX, y: area.minY),
             CGPoint(x: area.maxX, y: area.minY),
@@ -455,7 +464,7 @@ public final class SpotsMapViewController: UIViewController {
     }
 
     private func cameraSettled() {
-        model.regionChanged(framedRegion, byUser: regionChangeIsUser)
+        model.regionChanged(framedRegion, showing: shownRegion, byUser: regionChangeIsUser)
         regionChangeIsUser = false
         updateTitles()
         reportVisibleSpots()
@@ -566,7 +575,7 @@ public final class SpotsMapViewController: UIViewController {
 
     private func reportVisibleSpots() {
         let center = MKMapPoint(mapView.centerCoordinate)
-        let visible = mapView.annotations(in: framedMapRect)
+        let visible = mapView.annotations(in: shownMapRect)
             .compactMap { $0 as? SpotAnnotation }
             .sorted { MKMapPoint($0.coordinate).distance(to: center) < MKMapPoint($1.coordinate).distance(to: center) }
             .prefix(Self.detailDemand)
@@ -574,7 +583,7 @@ public final class SpotsMapViewController: UIViewController {
     }
 
     private func updateTitles() {
-        let metersAcross = framedMapRect.width / MKMapPointsPerMeterAtLatitude(mapView.centerCoordinate.latitude)
+        let metersAcross = shownMapRect.width / MKMapPointsPerMeterAtLatitude(mapView.centerCoordinate.latitude)
         let showsTitles = metersAcross < Self.titleWidth
         guard showsTitles != self.showsTitles else {
             return

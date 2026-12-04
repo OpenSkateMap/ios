@@ -35,7 +35,8 @@ Media: the sign-in footage (Romain Batard's, `Features/SignInKit/AGENTS.md`) isn
 ios:fetch-assets` downloads it from the private R2 bucket `openskatemap-ios-assets` into `Features/SignInKit/Resources`
 (gitignored) with wrangler's login (`bunx wrangler login`) or `CLOUDFLARE_API_TOKEN`; `ios:run`, `ios:install-device`,
 `ios:speedflight` and `ios:release` run it first, and the last two fail without it. Without access it skips, and the
-sign-in screen is plain dark. `mise run ios:render-sign-in-loop` renders the footage and uploads it to the bucket.
+sign-in screen is plain dark. `mise run ios:render-sign-in-loop` renders the footage (the phone's cut and iPad's
+landscape and portrait cuts; `-- pad-landscape` and the like render only those) and uploads it to the bucket.
 
 Snapshot tests compare against PNGs in each module's `Tests/__Snapshots__`, recorded with Xcode 27.0 on its iOS 27.0 simulator. CI selects the same Xcode (`DEVELOPER_DIR` in `.github/workflows/ios.yml`), since a newer runtime renders them differently enough to fail; moving to a newer Xcode re-records them and changes `DEVELOPER_DIR` together. Every scheme's tests run in English (UK) (`testActionOptions` in `Tuist/ProjectDescriptionHelpers/Settings.swift`), so dates and text draw the same whatever the simulator's language and region. After an intended design change, re-record with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` in front of the same command (xcodebuild hands `TEST_RUNNER_`-prefixed variables to the tests without the prefix) and review every changed image before committing it.
 
