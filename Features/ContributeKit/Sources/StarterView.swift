@@ -4,7 +4,7 @@ import UIKit
 
 // MARK: - StarterView
 
-/// Three first steps until Level 2: add a spot, add a photo to a spot, check a spot you're at, each with its state
+/// Three first steps until Level 2: add a spot, add a photo to a spot, check a spot close to you, each with its state
 /// and each row doing what it says. The card goes at Level 2 or once all three are done.
 final class StarterView: UIView {
 
