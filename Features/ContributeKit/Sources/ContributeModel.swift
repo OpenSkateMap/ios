@@ -99,7 +99,7 @@ final class ContributeModel {
         if spots.contains(where: { $0.isEdit && $0.photoCount > 0 }) {
             done.insert(.addPhoto)
         }
-        if !contributor.checks.isEmpty {
+        if (stats.checksSent ?? 0) > 0 || !contributor.checks.isEmpty {
             done.insert(.check)
         }
         return done.count == StarterView.Step.allCases.count ? nil : done

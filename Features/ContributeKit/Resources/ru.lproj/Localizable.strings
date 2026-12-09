@@ -522,7 +522,7 @@
 /* A first step: opens the nearest spot without a photo, to add one. */
 "contribute.starter.addPhoto" = "Добавить фото к споту";
 /* A first step: say whether the spot you're standing at is still skateable. */
-"contribute.starter.check" = "Отметить спот, где вы сейчас";
+"contribute.starter.check" = "Отметить спот рядом с вами";
 /* VoiceOver value on a first step that's done. */
 "contribute.starter.done" = "Готово";
 /* Your Spots in full, a segment of the control at the top: what curators haven't decided yet, and what's still on its way to them. */

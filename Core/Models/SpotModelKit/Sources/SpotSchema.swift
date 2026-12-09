@@ -263,5 +263,9 @@ extension DatabaseSchema {
             .execute(db)
             try SpotDetail.update { $0.fetchedAt = #bind(Date.distantPast) }.execute(db)
         }
+        migrator.registerMigration("Details carry the account's own last check") { db in
+            try #sql(#"ALTER TABLE "spot_detail" ADD COLUMN "myLastCheckedAt" TEXT"#).execute(db)
+            try SpotDetail.update { $0.fetchedAt = #bind(Date.distantPast) }.execute(db)
+        }
     }
 }

@@ -20,6 +20,8 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
     public var restWeeks: Int
     /// Everyone's median from sending to a decision; nil while there are too few decisions.
     public var typicalReviewHours: Int?
+    /// Every spot check the account sent, from any device; nil until a server that counts them answers.
+    public var checksSent: Int?
     /// The last weeks as the server counted them, oldest first and the week it answered in last; empty until a
     /// server that sends them answers.
     @Column(as: [ContributorWeek].JSONRepresentation.self)
@@ -36,6 +38,7 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
                 thisWeekCounted: Bool = false,
                 restWeeks: Int = 0,
                 typicalReviewHours: Int? = nil,
+                checksSent: Int? = nil,
                 weeks: [ContributorWeek] = []) {
         self.id = id
         self.points = points
@@ -48,6 +51,7 @@ public struct ContributorStats: Identifiable, Equatable, Sendable {
         self.thisWeekCounted = thisWeekCounted
         self.restWeeks = restWeeks
         self.typicalReviewHours = typicalReviewHours
+        self.checksSent = checksSent
         self.weeks = weeks
     }
 }

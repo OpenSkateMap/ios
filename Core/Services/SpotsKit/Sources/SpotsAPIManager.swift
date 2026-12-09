@@ -196,6 +196,7 @@ extension RemoteSpotDetail {
             votes: SpotVoteTotals(detail.votes),
             lastCheckedAt: detail.lastCheckedAt,
             checksLast30Days: detail.checksLast30Days ?? 0,
+            myLastCheckedAt: detail.myLastCheckedAt,
         )
     }
 }
