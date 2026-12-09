@@ -2,7 +2,7 @@
 
 **Purpose:** The sign-in screen, the whole app while signed out: looping skate footage under one headline ("All over town", Ertem 2026-10-21: an everyday phrase that answers where the spots are, in the voice of skate magazine titles; no slogans or questions), one line on what the app is, and Sign in with Apple.
 **Tier:** Feature
-**Project deps:** `AccountKit`, `AppLinkKit`, `ComponentKit` (packages: `FactoryKit`, PinLayout; tests: CustomDump, SnapshotTesting)
+**Project deps:** `AccountKit`, `AppLinkKit`, `ComponentKit` (packages: `FactoryKit`, PinLayout; tests: CustomDump)
 **Public Factory keys:** none
 **Entry points:**
 - `SignInViewController` — renders `AuthSession.phase`; its one intent is `signInWithApple()`.
@@ -23,4 +23,4 @@
 
 ## Tests
 
-`SignInFootageTests` checks which cut a window gets. `SignInViewControllerTests` snapshots each phase (signed out, signing in with the spinner on the button, a failed sign-in) on an iPhone 13 Pro and an iPhone SE frame and at an accessibility text size, at 1x, without the footage (`footage: nil`), so no image holds a frame of it and CI needs no bucket access. One more puts a flat grey stand-in poster behind the signed-out screen to cover the credit and the pause/play button. Record with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all xcodebuild … test` on the iOS 27 simulator after an intended design change and look at every new image before committing it.
+`SignInFootageTests` checks which cut a window gets.

@@ -43,5 +43,5 @@ public let mainActorIsolation: SettingsDictionary = [
     "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor"
 ]
 
-/// Snapshots draw dates and text in the test runner's language and region, so every Mac and CI run them in the same one.
+/// Tests compare formatted dates and localized text, so every Mac and CI run them in the same language and region.
 public let testActionOptions = TestActionOptions.options(language: "en", region: "GB")

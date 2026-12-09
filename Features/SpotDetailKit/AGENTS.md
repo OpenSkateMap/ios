@@ -2,7 +2,7 @@
 
 **Purpose:** The spot sheet over the map and its full page, photo first: cover, title, what the spot is, actions, location, obstacles, about, how skaters rate it, videos, and Information (who added it).
 **Tier:** Feature
-**Project deps:** `SpotsKit`, `ContributionsKit`, `CollectionsKit`, `SpotModelKit`, `ImageKit`, `LocationKit`, `AnalyticsKit`, `ComponentKit`, `AppLinkKit`, `AccountKit` (the account's role), `SQLiteKit` (packages: `FactoryKit`, `PinLayout`, `SQLiteData`; tests: `Nuke`, SnapshotTesting)
+**Project deps:** `SpotsKit`, `ContributionsKit`, `CollectionsKit`, `SpotModelKit`, `ImageKit`, `LocationKit`, `AnalyticsKit`, `ComponentKit`, `AppLinkKit`, `AccountKit` (the account's role), `SQLiteKit` (packages: `FactoryKit`, `PinLayout`, `SQLiteData`)
 **Public Factory keys:** `userProfileScreen`, `spotReportScreen` (promised `ParameterFactory`s: bound by the app to ProfileKit's screens)
 **Entry points:**
 - `SpotSheetViewController(selection:)` — beside the map in a wide window (ComponentKit's `placeBesideMap()`, as are the sheets it opens): on the leading edge on iOS 27, as wide as iOS allows an edge-attached sheet (about 500 pt in landscape, whatever width is asked); iOS 26 keeps the system's placement. Two detents: the summary (`smallDetentHeight`, 420 pt: cover, title, meta line, action tiles) and large (the whole page). Undimmed up to the summary so the map stays usable. In compact height iOS 27 floats the sheet 8 pt above the bottom yet keeps it full height, past the top edge, so there the summary is the screen less 8 pt at each end, the large detent drops out, and the page's summary is as tall as the sheet (Ertem, 2026-10-19).
@@ -41,4 +41,4 @@
 
 ## Tests
 
-`SpotPageViewTests` snapshots the page at 1x without the network: the summary and the full page with photos (and a thumbs-up vote of yours in Rating), the summary of a spot without one, the page at an accessibility text size, the summary and page right to left (Directions on the right, the star bottom left), and the cover right to left, unclipped, with the second photo waiting on the first's left. Photos come from `Tests/SpotPhoto*.jpg` (frames of Pexels clips, `NOTICE.md`) seeded into a test pipeline's memory cache. The map card stays empty (its snapshot is asynchronous) and the glass Share and More tiles don't draw outside a window. Record with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` on the iOS 27 simulator after an intended design change and review every image before committing it.
+`ClipPlaybackTests` covers the sheet's one clip player (shared by views, replaced by another clip, gone with the last view); `PhotoPageViewControllerTests` the viewer's fill-or-fit rule; `PhotoViewerShareTests` the share text and that a pending photo is never shared.

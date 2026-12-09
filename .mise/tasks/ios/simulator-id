@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #MISE description="Print the UDID of an iPhone simulator on the selected Xcode's iOS runtime (CI: mise run -q ios:simulator-id)"
 """Prints the UDID of an iPhone simulator on the iOS runtime the selected Xcode ships with, so CI never hard-codes a
-device name and the snapshots run on the runtime they were recorded on, not the newest one the runner image has."""
+device name and the tests run on the runtime the build targets, not the newest one the runner image has."""
 import json
 import re
 import subprocess

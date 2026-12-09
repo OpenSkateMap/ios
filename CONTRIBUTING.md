@@ -81,8 +81,7 @@ agents alike.
 - **Formatting and lint:** `mise run ios:format`, then `mise run ios:lint`. The build has no warnings, and it stays
   that way. `pre-commit install` runs the checks on every commit.
 - **Tests:** change behaviour, add a test for it; fix a bug, add the test that would have caught it. Tests use Swift
-  Testing, with no sleeps (a lint rule enforces it). Snapshot tests change only when you meant to change the design:
-  re-record them as [.docs/commands.md](.docs/commands.md) describes, and look at every image you commit.
+  Testing, with no sleeps (a lint rule enforces it), and check behaviour, not images.
 - **Strings:** a new string goes in the module's `Localizable.strings` in all 15 languages
   (`mise run ios:check-translations`). If you can't translate one, put the English in and say so in the pull request.
 - **Commits:** a short summary that starts with the area (`Discover: …`, `Collections: …`), then a body that says

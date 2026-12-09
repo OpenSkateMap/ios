@@ -2,7 +2,7 @@
 
 **Purpose:** The Discover tab: every curated spot as a photo pin on a full-screen muted map that zooms out into the satellite globe, with clusters, the locate button, and Discover in a panel the tab owns under the system tab bar (search, the city's spots best rated first, filters the pins follow too), and the spot sheet over everything.
 **Tier:** Feature
-**Project deps:** `SpotsKit`, `SpotModelKit`, `ImageKit`, `LocationKit`, `NotificationsKit` (the map's city for New Spots Near You), `AnalyticsKit`, `ComponentKit`, `SQLiteKit` (packages: `FactoryKit`, `PinLayout`, `SQLiteData`, `SwiftMacros`; tests: `CustomDump`, `SnapshotTesting`)
+**Project deps:** `SpotsKit`, `SpotModelKit`, `ImageKit`, `LocationKit`, `NotificationsKit` (the map's city for New Spots Near You), `AnalyticsKit`, `ComponentKit`, `SQLiteKit` (packages: `FactoryKit`, `PinLayout`, `SQLiteData`, `SwiftMacros`; tests: `CustomDump`)
 **Public Factory keys:** `addSpotScreen` (promised; the app binds it to ContributeKit's `NewSpotSheetController`), `newCollectionScreen` (promised; CollectionDetailKit's `CollectionScreens.newCollection()`)
 **Entry points:**
 - `SpotsMapViewController(spotSheet:)` — the screen; the app passes `SpotSheet` (how to make the sheet and its lowest detent height), since features never import each other. `openSpot(id:)` is how a shared link opens a spot (dropping an edit asked for before; `openSpotEdit(id:libraryPhotoIDs:)` opens it with Suggest an Edit asked for, SpotsKit's `SpotSelection.editRequest`): search closes, `SpotsMapModel.open(spotID:)` looks it up (syncing first when the index doesn't have it yet), flies there and selects it; a spot that isn't there tells the person (`MapNotice`). `openSpot(id:editing:)` does the same with `SpotSelection.editRequest` set, for Contribute's Add Photos and library matches.
@@ -53,4 +53,4 @@
 
 ## Tests
 
-`GlobeFlightTests` checks the flight paths and `SpotSearchTests` Recently Viewed (search's matching and ranking are SpotModelKit's `SpotSearchTests`). `DiscoverRowsSnapshotTests` snapshots a spot row, a place row and the collection cards at 1x, left to right and right to left.
+`GlobeFlightTests` checks the flight paths and `SpotSearchTests` Recently Viewed (search's matching and ranking are SpotModelKit's `SpotSearchTests`).

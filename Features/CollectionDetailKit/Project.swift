@@ -23,6 +23,5 @@ let project = moduleProject(
         .project(target: "SQLiteKit", path: "../../Core/Foundation/SQLiteKit"),
         .project(target: "AccountKit", path: "../../Core/Services/AccountKit"),
         .external(name: "CustomDump"),
-        .external(name: "SnapshotTesting"),
     ],
 )

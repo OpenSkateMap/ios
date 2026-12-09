@@ -2,7 +2,7 @@
 
 **Purpose:** The Profile tab (your profile card, Collections, Privacy (Blocked Users, Share Analytics, the Privacy Policy), Appearance, Notifications, Permissions, Support, Send Feedback, Rate OpenSkateMap, OpenSkateMap on GitHub, and the account group: how you're signed in, Sign Out, Delete Account), Edit Profile, other people's public profiles, and the report sheet.
 **Tier:** Feature
-**Project deps:** `AccountKit`, `AppLinkKit`, `PeopleKit`, `PhotoUploadKit` (the prepared avatar's bytes), `ImageKit`, `TipJarKit`, `NotificationsKit`, `LocationKit` and `LibraryMatchKit` (Permissions), `AnalyticsKit`, `ComponentKit`, `SQLiteKit` (packages: `FactoryKit`, `IdentifiedCollections` (lists changed by id), PinLayout, `SPConfetti`, `SQLiteData`; tests: SnapshotTesting, `SpotModelKit`)
+**Project deps:** `AccountKit`, `AppLinkKit`, `PeopleKit`, `PhotoUploadKit` (the prepared avatar's bytes), `ImageKit`, `TipJarKit`, `NotificationsKit`, `LocationKit` and `LibraryMatchKit` (Permissions), `AnalyticsKit`, `ComponentKit`, `SQLiteKit` (packages: `FactoryKit`, `IdentifiedCollections` (lists changed by id), PinLayout, `SPConfetti`, `SQLiteData`; tests: `SpotModelKit`)
 **Public Factory keys:** none
 **Entry points:**
 - `SystemAccess` — what iOS lets the app use, read without asking, one per Profile stack (`ProfileViewController` makes it and hands it to Permissions and Notifications): location (read off the main actor), the notification permission and whether any kind last loaded is on, and photos through LibraryMatchKit's `LibraryMatchSession` (`access`, `lostAccess`, `isEnabled`); its one watcher reads it all again when the app comes back. `ProfileModel`, `PermissionsModel` and `NotificationSettingsModel` read it and keep no copies.
@@ -40,4 +40,4 @@
 
 ## Tests
 
-`ProfileScreensSnapshotTests` snapshots the Profile tab and a public profile at 1x, cold (placeholders), cached (the first frame, taken before the refresh can run) and refreshed in place, and the cached tab right to left, over an in-memory people cache. `ProfileModelTests` checks that a failed public profile keeps its message while a retry runs. `AccountAgeTests` checks the age tile's unit boundaries and its plural captions. `SettingsTileTests` snapshots the settings rows' tiles (the six networks, then the account group) in light and dark at 2x. Record with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` on the iOS 27 simulator after an intended change and look at both images before committing them.
+`ProfileModelTests` checks that a failed public profile keeps its message while a retry runs. `AccountAgeTests` checks the age tile's unit boundaries and its plural captions.

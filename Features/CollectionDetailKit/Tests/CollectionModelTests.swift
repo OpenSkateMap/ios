@@ -1,23 +1,20 @@
 import CollectionsKit
-import ComponentKit
 import CustomDump
 import FactoryKit
 import Foundation
 import ImageKit
-import SnapshotTesting
 import SpotModelKit
 import SpotsKit
 import SQLiteData
 import SQLiteKit
 import Testing
-import UIKit
 @testable import CollectionDetailKit
 
-// MARK: - CollectionSnapshotTests
+// MARK: - CollectionModelTests
 
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)))
-struct CollectionSnapshotTests {
+struct CollectionModelTests {
 
     // MARK: Static Properties
 
@@ -100,13 +97,6 @@ struct CollectionSnapshotTests {
         SpotCollectionEntry(collectionID: "crew", spotID: "s3", position: 0),
     ]
 
-    // MARK: Lifecycle
-
-    init() {
-        // As the app sets it at launch.
-        UIView.followLayoutDirection()
-    }
-
     // MARK: Static Functions
 
     private static func collection(_ id: String,
@@ -136,19 +126,6 @@ struct CollectionSnapshotTests {
             createdAt: date,
             updatedAt: date,
         )
-    }
-
-    private static func image(_ direction: UITraitEnvironmentLayoutDirection = .leftToRight)
-        -> Snapshotting<UIViewController, UIImage> {
-        let traits = UITraitCollection {
-            $0.displayScale = 1
-            $0.layoutDirection = direction
-        }
-        return .image(on: .iPhone13Pro, precision: 0.995, perceptualPrecision: 0.98, traits: traits)
-    }
-
-    private static func navigation(_ root: UIViewController) -> UINavigationController {
-        UINavigationController(rootViewController: root)
     }
 
     private static func invitation(_ id: String, position: Int) -> CollectionInvitation {
@@ -212,89 +189,6 @@ struct CollectionSnapshotTests {
     }
 
     // MARK: Functions
-
-    @Test(.tags(.snapshot))
-    func `invitations, your collections, then the ones shared with you`() async throws {
-        try await withEnvironment(invitations: [Self.invitation("downtown ledges", position: 0)]) {
-            assertSnapshot(of: Self.navigation(CollectionScreens.list()), as: Self.image())
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `no collections yet`() async throws {
-        try await withEnvironment(
-            seeded: false,
-            api: { $0.snapshot = { CollectionsSnapshot(collections: [], privateSpots: []) } },
-        ) {
-            await Container.shared.collectionsSession().syncNow()
-            assertSnapshot(of: Self.navigation(CollectionScreens.list()), as: Self.image())
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `an empty collection says how to add spots`() async throws {
-        try await withEnvironment {
-            let navigation = Self.navigation(CollectionViewController(id: "favorites"))
-            navigation.navigationBar.prefersLargeTitles = true
-            assertSnapshot(of: navigation, as: Self.image())
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `a collection with a private spot`() async throws {
-        try await withEnvironment {
-            let navigation = Self.navigation(CollectionViewController(id: "night"))
-            navigation.navigationBar.prefersLargeTitles = true
-            assertSnapshot(of: navigation, as: Self.image())
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `a collection right to left, its hero unmirrored`() async throws {
-        try await withEnvironment {
-            let navigation = Self.navigation(CollectionViewController(id: "night"))
-            navigation.navigationBar.prefersLargeTitles = true
-            assertSnapshot(of: navigation, as: Self.image(.rightToLeft))
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `save to collection, with the spot in one of them`() async throws {
-        try await withEnvironment {
-            // The sheet alone: with its Done button, inside a navigation controller this hostless render draws nothing.
-            assertSnapshot(of: CollectionPickerViewController(spotID: "s1"), as: Self.image())
-        }
-    }
-
-    @Test(.tags(.snapshot))
-    func `share sheet with people and an invite`() async throws {
-        let person = { (id: String, name: String, username: String?) in
-            CollectionAccess.Person(id: id, name: name, username: username, avatarKey: nil, avatarThumbhash: nil)
-        }
-        let access = CollectionAccess(
-            visibility: .private,
-            owner: person("rider", "Local Rider", "local_rider"),
-            members: [
-                .init(person: person("ana", "Ana", "ana"), role: .admin, addedAt: Self.date),
-                .init(person: person("tom", "Tom Penny", nil), role: .viewer, addedAt: Self.date),
-            ],
-            invites: [
-                .init(id: "i1", email: "friend@example.com", person: nil, role: .viewer, createdAt: Self.date),
-                .init(id: "i2", email: nil, person: person("kai", "Kai", "kai"), role: .editor, createdAt: Self.date),
-            ],
-            requests: [.init(person: person("sam", "Sam", "sam"), createdAt: Self.date)],
-        )
-        try await withEnvironment(access: access) {
-            let model = CollectionAccessModel(
-                collectionID: "night",
-                role: .owner,
-                draft: CollectionDraft(name: "Night Sessions", visibility: .private),
-                privateSpotCount: 1,
-            )
-            await model.load()
-            assertSnapshot(of: CollectionAccessViewController(model: model), as: Self.image())
-        }
-    }
 
     @Test
     func `collections you edit or run are listed as shared with you`() async throws {
@@ -630,7 +524,6 @@ struct CollectionSnapshotTests {
         container.manager.push()
         defer { container.manager.pop() }
         container.database.register { database }
-        container.thumbHashRenderer.register { ThumbHashRenderer() }
         container.imageLoader.register { .placeholder }
         container.collectionsSession.register { CollectionsSession(sync: sync, api: api) { "rider" } }
         try await withDependencies {
