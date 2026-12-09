@@ -29,6 +29,11 @@ public final class SignInViewController: UIViewController {
 
     // MARK: Computed Properties
 
+    /// iPad centres the copy over the button in the middle of the screen; iPhone keeps it to the leading edge.
+    private var copyAlignment: NSTextAlignment {
+        traitCollection.userInterfaceIdiom == .pad ? .center : .natural
+    }
+
     private var isPlaying: Bool {
         playbackChoice ?? (UIAccessibility.isVideoAutoplayEnabled && !UIAccessibility.isReduceMotionEnabled)
     }
@@ -87,7 +92,9 @@ public final class SignInViewController: UIViewController {
         let safeArea = view.pin.safeArea
         let margin = Self.margin
         let sides = UIEdgeInsets(top: 0, left: safeArea.left + margin, bottom: 0, right: safeArea.right + margin)
-        let column = readableColumn(within: sides)
+        let column = view.readableInsets(sides)
+        subtitleLabel.textAlignment = copyAlignment
+        messageLabel.textAlignment = copyAlignment
 
         backdropView.pin
             .all()
@@ -145,7 +152,7 @@ public final class SignInViewController: UIViewController {
         headlineLabel.isHidden = pointSize == nil
         if let pointSize {
             if headlineLabel.font.pointSize != pointSize {
-                headlineLabel.attributedText = Self.headlineText(pointSize: pointSize)
+                headlineLabel.attributedText = Self.headlineText(pointSize: pointSize, alignment: copyAlignment)
             }
             // The label keeps the font's descent under the caps, so the gap is measured from the baseline.
             let descent = -Self.headlineFont(pointSize: pointSize).descender
@@ -174,9 +181,10 @@ public final class SignInViewController: UIViewController {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)
     }
 
-    private static func headlineText(pointSize: CGFloat) -> NSAttributedString {
+    private static func headlineText(pointSize: CGFloat, alignment: NSTextAlignment = .natural) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineHeightMultiple = 0.86
+        paragraph.alignment = alignment
         return NSAttributedString(
             string: SignInKitStrings.SignIn.headline,
             attributes: [
@@ -248,17 +256,6 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Functions
-
-    /// The copy and the button keep to the readable width from the leading margin, so on iPad they stay a poster's
-    /// corner block instead of spanning the screen.
-    private func readableColumn(within sides: UIEdgeInsets) -> UIEdgeInsets {
-        let readable = view.readableInsets(sides)
-        let width = view.bounds.width - readable.left - readable.right
-        let trailing = view.bounds.width - width - (view.isLTR() ? sides.left : sides.right)
-        return view.isLTR()
-            ? UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: trailing)
-            : UIEdgeInsets(top: 0, left: trailing, bottom: 0, right: sides.right)
-    }
 
     private func setupViews() {
         overrideUserInterfaceStyle = .dark
