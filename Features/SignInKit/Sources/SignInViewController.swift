@@ -29,8 +29,8 @@ public final class SignInViewController: UIViewController {
 
     // MARK: Computed Properties
 
-    /// iPad centres the copy over the button in the middle of the screen; iPhone keeps it to the leading edge.
-    private var copyAlignment: NSTextAlignment {
+    /// iPad centres the notice over the button in the middle of the screen; iPhone keeps it to the leading edge.
+    private var noticeAlignment: NSTextAlignment {
         traitCollection.userInterfaceIdiom == .pad ? .center : .natural
     }
 
@@ -93,8 +93,8 @@ public final class SignInViewController: UIViewController {
         let margin = Self.margin
         let sides = UIEdgeInsets(top: 0, left: safeArea.left + margin, bottom: 0, right: safeArea.right + margin)
         let column = view.readableInsets(sides)
-        subtitleLabel.textAlignment = copyAlignment
-        messageLabel.textAlignment = copyAlignment
+        let copyColumn = readableColumn(within: sides)
+        messageLabel.textAlignment = noticeAlignment
 
         backdropView.pin
             .all()
@@ -138,11 +138,11 @@ public final class SignInViewController: UIViewController {
         let copyBottom = messageLabel.text?.isEmpty ?? true ? appleButton.frame.minY - 20 : messageLabel.frame.minY - 12
         subtitleLabel.pin
             .bottom(view.bounds.height - copyBottom)
-            .horizontally(column)
+            .horizontally(copyColumn)
             .sizeToFit(.width)
 
         let room = CGSize(
-            width: view.bounds.width - column.left - column.right,
+            width: view.bounds.width - copyColumn.left - copyColumn.right,
             height: subtitleLabel.frame.minY - Self.headlineGap - (wordmarkLabel.frame.maxY + 32),
         )
         let pointSize = Self.headlinePointSize(
@@ -152,13 +152,13 @@ public final class SignInViewController: UIViewController {
         headlineLabel.isHidden = pointSize == nil
         if let pointSize {
             if headlineLabel.font.pointSize != pointSize {
-                headlineLabel.attributedText = Self.headlineText(pointSize: pointSize, alignment: copyAlignment)
+                headlineLabel.attributedText = Self.headlineText(pointSize: pointSize)
             }
             // The label keeps the font's descent under the caps, so the gap is measured from the baseline.
             let descent = -Self.headlineFont(pointSize: pointSize).descender
             headlineLabel.pin
                 .above(of: subtitleLabel)
-                .horizontally(column)
+                .horizontally(copyColumn)
                 .marginBottom(Self.headlineGap - descent)
                 .sizeToFit(.width)
         }
@@ -181,10 +181,9 @@ public final class SignInViewController: UIViewController {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)
     }
 
-    private static func headlineText(pointSize: CGFloat, alignment: NSTextAlignment = .natural) -> NSAttributedString {
+    private static func headlineText(pointSize: CGFloat) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineHeightMultiple = 0.86
-        paragraph.alignment = alignment
         return NSAttributedString(
             string: SignInKitStrings.SignIn.headline,
             attributes: [
@@ -256,6 +255,17 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Functions
+
+    /// The headline and subtitle keep to the readable width from the leading margin, a poster's corner block over
+    /// the centred button.
+    private func readableColumn(within sides: UIEdgeInsets) -> UIEdgeInsets {
+        let readable = view.readableInsets(sides)
+        let width = view.bounds.width - readable.left - readable.right
+        let trailing = view.bounds.width - width - (view.isLTR() ? sides.left : sides.right)
+        return view.isLTR()
+            ? UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: trailing)
+            : UIEdgeInsets(top: 0, left: trailing, bottom: 0, right: sides.right)
+    }
 
     private func setupViews() {
         overrideUserInterfaceStyle = .dark
