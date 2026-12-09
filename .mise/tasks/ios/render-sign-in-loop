@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-#MISE description="Render SignInKit's background loop and poster from Romain Batard's Giddy footage and upload them to the private bucket (needs yt-dlp, ffmpeg with libx265, wrangler login)"
+#MISE description="Render SignInKit's background loops and posters from Romain Batard's Giddy footage and upload them to the private bucket (needs yt-dlp, ffmpeg with libx265, wrangler login)"
 # Romain Batard's footage, used with his permission: not covered by this repo's licence, not for reuse, and never
 # committed. The output goes to the private bucket ios:fetch-assets reads, under the same repo paths.
 # G07 is 25p VX1000 fisheye, so it slows by doubling frames: motion interpolation warps fisheye footage.
+# Sources: G07 tops out at 1080p on YouTube (a 1440×1080 4:3 picture, name supers from line 968 at x 280–630); G13 at 2160p.
+#   mise run ios:render-sign-in-loop [-- phone|pad-landscape|pad-portrait …]   (every cut when none is named)
 set -euo pipefail
 
 G07="https://www.youtube.com/watch?v=NodnShKUm-A"
@@ -16,10 +18,17 @@ SHOTS=(
 )
 POSTER="G07 177.95"
 
-# Inside G07's 4:3 picture and above its name supers; a centred 9:16 slice of G13.
-VX="crop=557:990:682:0"
-HD="crop=608:1080:656:0"
-OUTPUT="scale=720:1280:flags=lanczos,setsar=1,fps=30,format=yuv420p"
+# Per cut: file suffix, G13's source height, G07's crop (inside its 4:3 picture, clear of the supers: the narrow phone
+# cut beside them, the wider ones above), G13's crop (centred), the loop's size, the poster's size. The phone's 9:16 cut
+# predates the iPad ones and keeps G13 at 1080p.
+cut_spec() {
+    case "$1" in
+    phone) echo "|1080|crop=557:990:682:0|crop=608:1080:656:0|720:1280|1080:1920" ;;
+    pad-landscape) echo "PadLandscape|2160|crop=1280:960:320:0|crop=2880:2160:480:0|1920:1440|1920:1440" ;;
+    pad-portrait) echo "PadPortrait|2160|crop=720:960:600:0|crop=1620:2160:1110:0|1440:1920|1440:1920" ;;
+    *) return 1 ;;
+    esac
+}
 OUT="$MISE_PROJECT_ROOT/Features/SignInKit/Resources"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -30,37 +39,52 @@ source_file() {
     G07) url="$G07" ;;
     G13) url="$G13" ;;
     esac
-    if [[ ! -f "$WORK/$1.mp4" ]]; then
-        yt-dlp -q --no-warnings -f "bv*[height<=1080][ext=mp4]" -o "$WORK/$1.mp4" "$url"
+    if [[ ! -f "$WORK/$1-$2.mp4" ]]; then
+        yt-dlp -q --no-warnings -f "bv*[height<=$2][ext=mp4]" -o "$WORK/$1-$2.mp4" "$url"
     fi
-    echo "$WORK/$1.mp4"
+    echo "$WORK/$1-$2.mp4"
 }
 
-inputs=()
-filters=""
-labels=""
-for index in "${!SHOTS[@]}"; do
-    read -r name start length <<<"${SHOTS[$index]}"
-    crop="$HD"
-    [[ "$name" == G07 ]] && crop="$VX"
-    inputs+=(-ss "$start" -t "$length" -i "$(source_file "$name")")
-    filters+="[$index:v]$crop,setpts=2*PTS,$OUTPUT[v$index];"
-    labels+="[v$index]"
+render() {
+    local suffix g13_height vx hd size poster_size
+    IFS="|" read -r suffix g13_height vx hd size poster_size <<<"$(cut_spec "$1")"
+    local output="scale=$size:flags=lanczos,setsar=1,fps=30,format=yuv420p"
+    local inputs=() filters="" labels="" index name start length crop source at
+    for index in "${!SHOTS[@]}"; do
+        read -r name start length <<<"${SHOTS[$index]}"
+        if [[ "$name" == G07 ]]; then
+            crop="$vx" source="$(source_file G07 1080)"
+        else
+            crop="$hd" source="$(source_file G13 "$g13_height")"
+        fi
+        inputs+=(-ss "$start" -t "$length" -i "$source")
+        filters+="[$index:v]$crop,setpts=2*PTS,$output[v$index];"
+        labels+="[v$index]"
+    done
+
+    # HEVC tagged hvc1 so AVFoundation plays it; no audio track, so it never interrupts other apps' audio.
+    ffmpeg -v error -y "${inputs[@]}" \
+        -filter_complex "${filters}${labels}concat=n=${#SHOTS[@]}:v=1:a=0[out]" -map "[out]" -an \
+        -c:v libx265 -preset slow -crf 25 -tag:v hvc1 -pix_fmt yuv420p -x265-params "log-level=error:keyint=60" \
+        -movflags +faststart "$OUT/SignInLoop$suffix.mp4"
+
+    read -r name at <<<"$POSTER"
+    ffmpeg -v error -y -ss "$at" -i "$(source_file G07 1080)" -frames:v 1 \
+        -vf "$vx,scale=$poster_size:flags=lanczos" -q:v 3 "$OUT/SignInPoster$suffix.jpg"
+
+    local file
+    for file in "SignInLoop$suffix.mp4" "SignInPoster$suffix.jpg"; do
+        CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-c9c7c46abcf1e3b57e5f03f53028ec46}" \
+            mise exec bun@1.4.4 -- bunx wrangler@4.158.0 r2 object put \
+            "openskatemap-ios-assets/Features/SignInKit/Resources/$file" --file "$OUT/$file" --remote
+    done
+}
+
+[[ $# -gt 0 ]] || set -- phone pad-landscape pad-portrait
+for cut in "$@"; do
+    cut_spec "$cut" > /dev/null || { echo "Unknown cut: $cut (phone, pad-landscape, pad-portrait)" >&2; exit 1; }
 done
-
-# HEVC tagged hvc1 so AVFoundation plays it; no audio track, so it never interrupts other apps' audio.
-ffmpeg -v error -y "${inputs[@]}" \
-    -filter_complex "${filters}${labels}concat=n=${#SHOTS[@]}:v=1:a=0[out]" -map "[out]" -an \
-    -c:v libx265 -preset slow -crf 25 -tag:v hvc1 -pix_fmt yuv420p -x265-params "log-level=error:keyint=60" \
-    -movflags +faststart "$OUT/SignInLoop.mp4"
-
-read -r name at <<<"$POSTER"
-ffmpeg -v error -y -ss "$at" -i "$(source_file "$name")" -frames:v 1 -vf "$VX,scale=1080:1920:flags=lanczos" -q:v 3 \
-    "$OUT/SignInPoster.jpg"
-
-for file in SignInLoop.mp4 SignInPoster.jpg; do
-    CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-c9c7c46abcf1e3b57e5f03f53028ec46}" \
-        mise exec bun@1.4.4 -- bunx wrangler@4.158.0 r2 object put \
-        "openskatemap-ios-assets/Features/SignInKit/Resources/$file" --file "$OUT/$file" --remote
+for cut in "$@"; do
+    render "$cut"
 done
 ls -l "$OUT"/SignIn*

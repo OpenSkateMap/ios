@@ -243,30 +243,31 @@ public final class ContributeViewController: UIViewController {
     private func makeLayout() -> UICollectionViewLayout {
         let configuration = UICollectionViewCompositionalLayoutConfiguration()
         configuration.interSectionSpacing = Self.sectionSpacing
-        return UICollectionViewCompositionalLayout(sectionProvider: { [weak self] sectionIndex, environment in
-            let section = self?.dataSource?.sectionIdentifier(for: sectionIndex) ?? .yourSpots
-            if let self, section == .photoMatches {
-                return Self.cardRow(size: cardSizes(for: environment).matches)
-            }
-            if let self, section == .nearYou, !content.nearYouSpots.isEmpty {
-                return Self.cardRow(size: cardSizes(for: environment).nearYou)
-            }
-            var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
-            configuration.headerMode = Self.headerless.contains(section) ? .none : .supplementary
-            configuration.headerTopPadding = 0
-            configuration.showsSeparators = section == .ways
-            configuration.backgroundColor = .systemBackground
-            configuration.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
-                guard case .spot(let id) = self?.dataSource?.itemIdentifier(for: indexPath) else {
-                    return nil
+        return UICollectionViewCompositionalLayout
+            .readable(configuration: configuration) { [weak self] sectionIndex, environment in
+                let section = self?.dataSource?.sectionIdentifier(for: sectionIndex) ?? .yourSpots
+                if let self, section == .photoMatches {
+                    return Self.cardRow(size: cardSizes(for: environment).matches)
                 }
-                return self?.spotRows.swipeActions(for: id)
+                if let self, section == .nearYou, !content.nearYouSpots.isEmpty {
+                    return Self.cardRow(size: cardSizes(for: environment).nearYou)
+                }
+                var configuration = UICollectionLayoutListConfiguration(appearance: section == .ways ? .insetGrouped : .plain)
+                configuration.headerMode = Self.headerless.contains(section) ? .none : .supplementary
+                configuration.headerTopPadding = 0
+                configuration.showsSeparators = section == .ways
+                configuration.backgroundColor = .systemBackground
+                configuration.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
+                    guard case .spot(let id) = self?.dataSource?.itemIdentifier(for: indexPath) else {
+                        return nil
+                    }
+                    return self?.spotRows.swipeActions(for: id)
+                }
+                let layoutSection = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+                layoutSection.contentInsets.top = 0
+                layoutSection.contentInsets.bottom = 0
+                return layoutSection
             }
-            let layoutSection = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
-            layoutSection.contentInsets.top = 0
-            layoutSection.contentInsets.bottom = 0
-            return layoutSection
-        }, configuration: configuration)
     }
 
     /// Measured again only when the cards, the width, the text size or Bold Text change.

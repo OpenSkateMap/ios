@@ -150,7 +150,7 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
         var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         configuration.headerMode = .supplementary
         configuration.footerMode = .supplementary
-        return UICollectionViewCompositionalLayout.list(using: configuration)
+        return UICollectionViewCompositionalLayout.readableList(using: configuration)
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {

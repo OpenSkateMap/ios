@@ -17,7 +17,7 @@
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "आपकी फ़ोटो से";
 /* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "फ़ोन पर मिलान; पास के स्पॉट की फ़ोटो हमसे लेता है";
+"contribute.fromYourPhotos.findMyShots.subtitle" = "डिवाइस पर मिलान; पास के स्पॉट की फ़ोटो हमसे लेता है";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "मेरे शॉट ढूँढें";
 /* With access to only some photos, under the cards. */

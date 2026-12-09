@@ -112,7 +112,7 @@ final class ReportViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [weak self] index, environment in
+        UICollectionViewCompositionalLayout.readable { [weak self] index, environment in
             var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
             configuration.headerMode = .supplementary
             configuration.footerMode = self?.dataSource.sectionIdentifier(for: index) == .note ? .supplementary : .none

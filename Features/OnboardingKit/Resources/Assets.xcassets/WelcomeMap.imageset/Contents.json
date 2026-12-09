@@ -5,6 +5,12 @@
       "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
       "filename" : "WelcomeMap-dark.jpg",
       "idiom" : "universal"
+    },
+    { "filename" : "WelcomeMap-iPad.jpg", "idiom" : "ipad" },
+    {
+      "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
+      "filename" : "WelcomeMap-iPad-dark.jpg",
+      "idiom" : "ipad"
     }
   ],
   "info" : { "author" : "xcode", "version" : 1 }

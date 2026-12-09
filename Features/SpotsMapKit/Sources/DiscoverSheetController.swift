@@ -75,6 +75,12 @@ final class DiscoverSheetController: UIViewController {
         )
     }
 
+    /// How wide the card is beside the map.
+    var sideWidth: CGFloat {
+        let available = container.width - besideMapEdges.left - besideMapEdges.right
+        return min(available, 400, max(320, available * 0.45))
+    }
+
     private var fieldHeight: CGFloat {
         max(44, ceil(textField.font?.lineHeight ?? 22) + 22)
     }
@@ -98,11 +104,6 @@ final class DiscoverSheetController: UIViewController {
 
     private var sideBottom: CGFloat {
         container.height - besideMapEdges.bottom
-    }
-
-    private var sideWidth: CGFloat {
-        let available = container.width - besideMapEdges.left - besideMapEdges.right
-        return min(available, 400, max(320, available * 0.45))
     }
 
     private var sideX: CGFloat {

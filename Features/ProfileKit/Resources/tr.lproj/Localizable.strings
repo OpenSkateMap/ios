@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "Görünüm";
 "appearance.colorScheme" = "Renk Düzeni";
-"appearance.colorScheme.detail" = "Koyu modu aç ya da OpenSkateMap iPhone’unun ayarlarına uysun.";
+"appearance.colorScheme.detail" = "Koyu modu aç ya da OpenSkateMap cihazının ayarlarına uysun.";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "Sistem";
 "appearance.light" = "Açık";

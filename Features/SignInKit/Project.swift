@@ -14,8 +14,6 @@ let project = moduleProject(
     buildableFolders: ["Sources", "Resources"],
     hasTests: true,
     testDependencies: [
-        .project(target: "AccountKit", path: "../../Core/Services/AccountKit"),
-        .external(name: "FactoryKit"),
-        .external(name: "SnapshotTesting"),
+        .external(name: "CustomDump")
     ],
 )

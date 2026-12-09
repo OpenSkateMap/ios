@@ -93,7 +93,7 @@ final class CuratorApplicationsViewController: UIViewController {
     // MARK: Functions
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { _, environment in
+        UICollectionViewCompositionalLayout.readable { _, environment in
             var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
             configuration.backgroundColor = .systemGroupedBackground
             return NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)

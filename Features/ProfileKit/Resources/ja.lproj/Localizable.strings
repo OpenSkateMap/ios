@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "外観";
 "appearance.colorScheme" = "カラースキーム";
-"appearance.colorScheme.detail" = "ダークモードをオンにするか、OpenSkateMapをiPhoneの設定に合わせます。";
+"appearance.colorScheme.detail" = "ダークモードをオンにするか、OpenSkateMapをデバイスの設定に合わせます。";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "システム";
 "appearance.light" = "ライト";

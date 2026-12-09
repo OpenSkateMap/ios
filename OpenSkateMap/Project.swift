@@ -15,7 +15,7 @@ let project = Project(
     targets: [
         .target(
             name: "OpenSkateMap",
-            destinations: [.iPhone],
+            destinations: [.iPhone, .iPad],
             product: .app,
             bundleId: "$(BUNDLE_ID)",
             deploymentTargets: deploymentTargets,

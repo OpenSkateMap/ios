@@ -17,7 +17,7 @@
 /* A section header: photos in the person's library taken at spots on the map. */
 "contribute.fromYourPhotos.header" = "Dalle tue foto";
 /* Find My Shots' subtitle in Suggest an Edit's Add Photos menu, at most three lines in the menu: the photos are matched on the phone, and the scan asks the server for the public photos of spots near the person's photos (their ids, never the photos, places or dates), to leave out photos already on a spot. */
-"contribute.fromYourPhotos.findMyShots.subtitle" = "Confronta sul telefono; chiede a noi le foto degli spot vicini";
+"contribute.fromYourPhotos.findMyShots.subtitle" = "Confronta sul dispositivo; chiede a noi le foto degli spot vicini";
 /* In Suggest an Edit's Add Photos, under the sources: asks for photo access, then looks through the library. */
 "contribute.fromYourPhotos.findMyShots.title" = "Trova i miei scatti";
 /* With access to only some photos, under the cards. */

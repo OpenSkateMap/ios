@@ -23,10 +23,6 @@ let project = moduleProject(
     buildableFolders: ["Sources", "Resources"],
     hasTests: true,
     testDependencies: [
-        .project(target: "ImageKit", path: "../../Core/Services/ImageKit"),
-        .project(target: "SpotModelKit", path: "../../Core/Models/SpotModelKit"),
-        .external(name: "FactoryKit"),
-        .external(name: "Nuke"),
-        .external(name: "SnapshotTesting"),
+        .project(target: "SpotModelKit", path: "../../Core/Models/SpotModelKit")
     ],
 )

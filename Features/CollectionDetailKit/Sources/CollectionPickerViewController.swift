@@ -142,7 +142,7 @@ final class CollectionPickerViewController: UIViewController {
     }
 
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { _, environment in
+        UICollectionViewCompositionalLayout.readable { _, environment in
             NSCollectionLayoutSection.list(
                 using: UICollectionLayoutListConfiguration(appearance: .insetGrouped),
                 layoutEnvironment: environment,

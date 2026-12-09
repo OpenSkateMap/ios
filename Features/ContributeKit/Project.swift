@@ -27,6 +27,5 @@ let project = moduleProject(
     testDependencies: [
         .project(target: "SpotsKit", path: "../../Core/Services/SpotsKit"),
         .external(name: "CustomDump"),
-        .external(name: "SnapshotTesting"),
     ],
 )

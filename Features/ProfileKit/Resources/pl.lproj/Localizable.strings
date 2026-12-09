@@ -190,7 +190,7 @@
 /* Profile → Appearance: the screen's title, then its color scheme choice. */
 "appearance.title" = "Wygląd";
 "appearance.colorScheme" = "Schemat kolorów";
-"appearance.colorScheme.detail" = "Włącz tryb ciemny albo pozwól OpenSkateMap dopasować się do ustawień iPhone’a.";
+"appearance.colorScheme.detail" = "Włącz tryb ciemny albo pozwól OpenSkateMap dopasować się do ustawień urządzenia.";
 /* The three color scheme tiles: follow the iPhone's setting, always light, always dark. */
 "appearance.system" = "Systemowy";
 "appearance.light" = "Jasny";

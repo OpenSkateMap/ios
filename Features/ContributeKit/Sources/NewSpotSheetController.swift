@@ -49,7 +49,7 @@ public final class NewSpotSheetController: UINavigationController {
     // MARK: Functions
 
     private func setupPresentation() {
-        modalPresentationStyle = .pageSheet
+        modalPresentationStyle = UIDevice.current.userInterfaceIdiom == .pad ? .formSheet : .pageSheet
         sheetPresentationController?.detents = [.large()]
         sheetPresentationController?.prefersGrabberVisible = true
         presentationController?.delegate = self
