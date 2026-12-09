@@ -191,11 +191,9 @@ public final class SignInViewController: UIViewController {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)
     }
 
-    private static func headlineText(
-        pointSize: CGFloat,
-        alignment: NSTextAlignment = .natural,
-        oneLine: Bool = false,
-    ) -> NSAttributedString {
+    private static func headlineText(pointSize: CGFloat,
+                                     alignment: NSTextAlignment = .natural,
+                                     oneLine: Bool = false) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineHeightMultiple = 0.86
         paragraph.alignment = alignment
