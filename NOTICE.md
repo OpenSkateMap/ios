@@ -11,8 +11,6 @@ The code is licensed under GPL-3.0-or-later with the App Store exception ([LICEN
 | The Discover symbol | `OpenSkateMap/Resources/Assets.xcassets/discover.symbolset` | Derived from an SF Symbol, under Apple's SF Symbols terms. |
 | Welcome screenshots and their photos | OnboardingKit's `Welcome*` image sets, `Features/OnboardingKit/Screenshots/photos/*` | Not licensed for reuse. The screenshots show the app over Apple Maps imagery, which belongs to Apple and its data providers. The photos are AI-generated. |
 | README image | `.github/assets/hero.jpg` | The app's screen © Ertem Biyik, all rights reserved, with Apple Maps imagery © Apple and its data providers. The avatars are DiceBear's Notionists (CC0). The spot photos are CC0, each named in `.github/assets/credits.json`. |
-| Snapshot test images | `**/__Snapshots__/**/*.png` | Rendered output of the app, kept as test references. They contain the icons, logos and photos above under the same terms. |
-| Test photos | `Features/SpotDetailKit/Tests/SpotPhoto.jpg`, `SpotPhoto2.jpg` | Frames from videos on [Pexels](https://www.pexels.com), under the [Pexels licence](https://www.pexels.com/license/). |
 
 The sign-in screen's footage is Romain Batard's, used in the app with his permission. It isn't in this repository:
 maintainers' builds fetch it from a private bucket, and other builds show a plain dark background instead.

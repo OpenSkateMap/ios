@@ -27,13 +27,11 @@ let project = moduleProject(
     hasTests: true,
     testDependencies: [
         .project(target: "PeopleKit", path: "../../Core/Services/PeopleKit"),
-        .project(target: "ComponentKit", path: "../../Core/UI/ComponentKit"),
         .project(target: "AccountKit", path: "../../Core/Services/AccountKit"),
         .project(target: "PhotoUploadKit", path: "../../Core/Services/PhotoUploadKit"),
         .project(target: "SQLiteKit", path: "../../Core/Foundation/SQLiteKit"),
         .project(target: "SpotModelKit", path: "../../Core/Models/SpotModelKit"),
         .external(name: "CustomDump"),
-        .external(name: "SnapshotTesting"),
         .external(name: "SQLiteData"),
     ],
 )

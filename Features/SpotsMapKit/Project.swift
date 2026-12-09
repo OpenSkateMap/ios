@@ -21,8 +21,6 @@ let project = moduleProject(
     buildableFolders: ["Sources", "Resources"],
     hasTests: true,
     testDependencies: [
-        .project(target: "SpotModelKit", path: "../../Core/Models/SpotModelKit"),
-        .external(name: "CustomDump"),
-        .external(name: "SnapshotTesting"),
+        .external(name: "CustomDump")
     ],
 )

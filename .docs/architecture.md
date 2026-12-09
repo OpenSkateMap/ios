@@ -42,7 +42,7 @@ Every module is a static framework. When a module changes, Xcode rebuilds it and
 
 ## Isolation
 
-- Every module can be built and tested alone. Its fakes are manager values (`.preview`, test fakes such as `FakeContributionsServer`), its databases are in memory (`AppDatabase.inMemory`), and snapshot tests render without a host app.
+- Every module can be built and tested alone. Its fakes are manager values (`.preview`, test fakes such as `FakeContributionsServer`) and its databases are in memory (`AppDatabase.inMemory`).
 - A feature's tests depend on services and fakes, never on another feature.
 
 ## When not to split

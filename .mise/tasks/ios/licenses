@@ -16,11 +16,13 @@ for checkout in Tuist/.build/checkouts/*; do
         -exec cp {} "$work/checkouts/${checkout##*/}/" \;
 done
 
+# swift-snapshot-testing is resolved only for sqlite-data's and structured-queries' test support, which the app never links.
 swift-package-list Tuist/Package.swift \
     --custom-source-packages-path "$work" \
     --custom-packages-file-path OpenSkateMap/Acknowledgements.json \
     --output-type settings-bundle \
     --requires-license \
+    --ignore-package swift-snapshot-testing \
     --output-path OpenSkateMap/Resources
 
 # The tool writes its strings in every language it knows; the bundle keeps the app's own.

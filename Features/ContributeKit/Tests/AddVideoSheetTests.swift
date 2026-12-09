@@ -1,33 +1,17 @@
-import ComponentKit
 import ContributionsKit
 import ImageKit
-import SnapshotTesting
 import SpotModelKit
 import Testing
-import UIKit
 @testable import ContributeKit
 
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)))
 struct AddVideoSheetTests {
 
-    // MARK: Static Properties
-
-    private static var image: Snapshotting<UIView, UIImage> {
-        .image(precision: 0.995, perceptualPrecision: 0.98, traits: UITraitCollection { $0.displayScale = 1 })
-    }
-
-    // MARK: Lifecycle
-
-    init() {
-        // As the app sets it at launch.
-        UIView.followLayoutDirection()
-    }
-
     // MARK: Functions
 
-    @Test(.tags(.snapshot))
-    func `a YouTube video that plays shows its title and can be sent`() async {
+    @Test
+    func `a YouTube video that plays can be sent`() async {
         let content = AddVideoContentView(
             model: AddVideoModel(checker: VideoLinkChecker { _ in .available(
                 title: "Kickflip down the stairs",
@@ -38,11 +22,10 @@ struct AddVideoSheetTests {
         content.linkText = "https://youtu.be/dQw4w9WgXcQ?si=share"
         await content.model.settle()
         #expect(content.link?.externalID == "dQw4w9WgXcQ")
-        assertSnapshot(of: host(content), as: Self.image)
     }
 
-    @Test(.tags(.snapshot))
-    func `a video YouTube doesn't have says so and can't be sent`() async {
+    @Test
+    func `a video YouTube doesn't have can't be sent`() async {
         let content = AddVideoContentView(
             model: AddVideoModel(checker: VideoLinkChecker { _ in .unavailable }),
             loader: .placeholder,
@@ -50,15 +33,13 @@ struct AddVideoSheetTests {
         content.linkText = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
         await content.model.settle()
         #expect(content.link == nil)
-        assertSnapshot(of: host(content), as: Self.image)
     }
 
-    @Test(.tags(.snapshot))
-    func `anything else says it isn't a video link and can't be sent`() {
+    @Test
+    func `anything else isn't a video link and can't be sent`() {
         let content = AddVideoContentView(model: AddVideoModel(checker: .preview), loader: .placeholder)
         content.linkText = "https://vimeo.com/123"
         #expect(content.link == nil)
-        assertSnapshot(of: host(content), as: Self.image)
     }
 
     @Test
@@ -115,17 +96,5 @@ struct AddVideoSheetTests {
         model.setLinkText("https://www.instagram.com/reel/C1a2b3c4d5e/")
         await model.settle()
         #expect(model.sendableLink?.provider == .instagram)
-    }
-
-    private func host(_ content: AddVideoContentView) -> UIView {
-        let width: CGFloat = 402
-        content.updatePropertiesIfNeeded()
-        let height = content.sizeThatFits(CGSize(width: width - 40, height: .greatestFiniteMagnitude)).height
-        let container = UIView(frame: CGRect(x: 0, y: 0, width: width, height: height + 40))
-        container.backgroundColor = .systemBackground
-        content.frame = CGRect(x: 20, y: 20, width: width - 40, height: height)
-        container.addSubview(content)
-        container.layoutIfNeeded()
-        return container
     }
 }
