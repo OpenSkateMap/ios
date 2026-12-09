@@ -29,9 +29,14 @@ public final class SignInViewController: UIViewController {
 
     // MARK: Computed Properties
 
-    /// iPad centres the notice over the button in the middle of the screen; iPhone keeps it to the leading edge.
-    private var noticeAlignment: NSTextAlignment {
+    /// iPad centres the copy over the button in the middle of the screen; iPhone keeps it to the leading edge.
+    private var copyAlignment: NSTextAlignment {
         traitCollection.userInterfaceIdiom == .pad ? .center : .natural
+    }
+
+    /// iPad sets the headline on one line across its centred column.
+    private var isHeadlineOneLine: Bool {
+        traitCollection.userInterfaceIdiom == .pad
     }
 
     private var isPlaying: Bool {
@@ -93,8 +98,8 @@ public final class SignInViewController: UIViewController {
         let margin = Self.margin
         let sides = UIEdgeInsets(top: 0, left: safeArea.left + margin, bottom: 0, right: safeArea.right + margin)
         let column = view.readableInsets(sides)
-        let copyColumn = readableColumn(within: sides)
-        messageLabel.textAlignment = noticeAlignment
+        subtitleLabel.textAlignment = copyAlignment
+        messageLabel.textAlignment = copyAlignment
 
         backdropView.pin
             .all()
@@ -138,27 +143,32 @@ public final class SignInViewController: UIViewController {
         let copyBottom = messageLabel.text?.isEmpty ?? true ? appleButton.frame.minY - 20 : messageLabel.frame.minY - 12
         subtitleLabel.pin
             .bottom(view.bounds.height - copyBottom)
-            .horizontally(copyColumn)
+            .horizontally(column)
             .sizeToFit(.width)
 
         let room = CGSize(
-            width: view.bounds.width - copyColumn.left - copyColumn.right,
+            width: view.bounds.width - column.left - column.right,
             height: subtitleLabel.frame.minY - Self.headlineGap - (wordmarkLabel.frame.maxY + 32),
         )
         let pointSize = Self.headlinePointSize(
             fitting: room,
             maximum: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 76),
+            oneLine: isHeadlineOneLine,
         )
         headlineLabel.isHidden = pointSize == nil
         if let pointSize {
             if headlineLabel.font.pointSize != pointSize {
-                headlineLabel.attributedText = Self.headlineText(pointSize: pointSize)
+                headlineLabel.attributedText = Self.headlineText(
+                    pointSize: pointSize,
+                    alignment: copyAlignment,
+                    oneLine: isHeadlineOneLine,
+                )
             }
             // The label keeps the font's descent under the caps, so the gap is measured from the baseline.
             let descent = -Self.headlineFont(pointSize: pointSize).descender
             headlineLabel.pin
                 .above(of: subtitleLabel)
-                .horizontally(copyColumn)
+                .horizontally(column)
                 .marginBottom(Self.headlineGap - descent)
                 .sizeToFit(.width)
         }
@@ -181,11 +191,18 @@ public final class SignInViewController: UIViewController {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)
     }
 
-    private static func headlineText(pointSize: CGFloat) -> NSAttributedString {
+    private static func headlineText(
+        pointSize: CGFloat,
+        alignment: NSTextAlignment = .natural,
+        oneLine: Bool = false,
+    ) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineHeightMultiple = 0.86
+        paragraph.alignment = alignment
         return NSAttributedString(
-            string: SignInKitStrings.SignIn.headline,
+            string: oneLine
+                ? SignInKitStrings.SignIn.headline.replacingOccurrences(of: "\n", with: " ")
+                : SignInKitStrings.SignIn.headline,
             attributes: [
                 .font: headlineFont(pointSize: pointSize),
                 .kern: pointSize * 0.005,
@@ -233,9 +250,9 @@ public final class SignInViewController: UIViewController {
     }
 
     /// Exactly twice the line height can drop the second line.
-    private static func headlinePointSize(fitting room: CGSize, maximum: CGFloat) -> CGFloat? {
+    private static func headlinePointSize(fitting room: CGSize, maximum: CGFloat, oneLine: Bool) -> CGFloat? {
         func measure(_ pointSize: CGFloat) -> CGSize {
-            headlineText(pointSize: pointSize).boundingRect(
+            headlineText(pointSize: pointSize, oneLine: oneLine).boundingRect(
                 with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 context: nil,
@@ -255,17 +272,6 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Functions
-
-    /// The headline and subtitle keep to the readable width from the leading margin, a poster's corner block over
-    /// the centred button.
-    private func readableColumn(within sides: UIEdgeInsets) -> UIEdgeInsets {
-        let readable = view.readableInsets(sides)
-        let width = view.bounds.width - readable.left - readable.right
-        let trailing = view.bounds.width - width - (view.isLTR() ? sides.left : sides.right)
-        return view.isLTR()
-            ? UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: trailing)
-            : UIEdgeInsets(top: 0, left: trailing, bottom: 0, right: sides.right)
-    }
 
     private func setupViews() {
         overrideUserInterfaceStyle = .dark
