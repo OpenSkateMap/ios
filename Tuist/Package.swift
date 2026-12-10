@@ -1,5 +1,4 @@
 // swift-tools-version: 6.2
-// swiftlint:disable:previous noise_comment - SwiftPM reads the tools version from the manifest's first line
 import PackageDescription
 
 #if TUIST
