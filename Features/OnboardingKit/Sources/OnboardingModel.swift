@@ -62,7 +62,7 @@ final class OnboardingModel {
     // MARK: Static Properties
 
     /// Off until the MCP server is live; the agent step is skipped while it is.
-    static let offersAgentStep = false
+    static let offersAgentStep = true
 
     static let mcpServerURL = URL(string: "https://api.openskatemap.app/mcp")
 
