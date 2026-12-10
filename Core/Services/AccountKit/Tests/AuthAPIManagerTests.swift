@@ -56,6 +56,53 @@ struct AuthAPIManagerTests {
     }
 
     @Test
+    func `Google sign-in sends the ID token and nonce; another account's address becomes emailInUse`() async {
+        let sent = Calls()
+        let api = AuthAPIManager.live { middlewares in
+            Client.production(transport: StubTransport(status: .conflict, json: """
+                {"ok":false,"error":{"code":"email_in_use","message":"Sign in the way you did before","retryable":false}}
+                """) { request, body in
+                sent.record("\(request.method) \(request.path ?? "")")
+                sent.record(body)
+            }, middlewares: middlewares)
+        }
+
+        await #expect(throws: AuthAPIError.emailInUse) {
+            _ = try await api.signInWithGoogle(GoogleCredential(idToken: "google-id-token", rawNonce: "raw-nonce-0123456789"))
+        }
+
+        expectNoDifference(sent.values, [
+            "POST /v1/auth/google",
+            #"{"idToken":"google-id-token","nonce":"raw-nonce-0123456789"}"#,
+        ])
+    }
+
+    @Test
+    func `disconnecting a method decodes the methods left; the last one is refused`() async throws {
+        let sent = Calls()
+        let api = AuthAPIManager.live { middlewares in
+            Client.production(transport: StubTransport(status: .ok, json: """
+                {"ok":true,"data":{"signInMethods":[{"provider":"email","email":"skater@example.com"}]}}
+                """) { request, _ in
+                sent.record("\(request.method) \(request.path ?? "") auth=\(request.headerFields[.authorization] ?? "none")")
+            }, middlewares: middlewares)
+        }
+        let refusing = AuthAPIManager.live { middlewares in
+            Client.production(transport: StubTransport(status: .conflict, json: """
+                {"ok":false,"error":{"code":"last_method","message":"Keep one","retryable":false}}
+                """), middlewares: middlewares)
+        }
+
+        let methods = try await api.unlink("session-token", .google)
+
+        expectNoDifference(methods, [SignInMethod(provider: .email, email: "skater@example.com")])
+        expectNoDifference(sent.values, ["DELETE /v1/me/sign-in-methods/google auth=Bearer session-token"])
+        await #expect(throws: AuthAPIError.lastMethod) {
+            _ = try await refusing.unlink("session-token", .email)
+        }
+    }
+
+    @Test
     func `a 401 envelope becomes unauthorized`() async {
         let api = AuthAPIManager.live { middlewares in
             Client.production(transport: StubTransport(status: .unauthorized, json: """

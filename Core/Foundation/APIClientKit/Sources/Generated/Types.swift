@@ -407,6 +407,83 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/users/{userId}/collections`.
     /// - Remark: Generated from `#/paths//v1/users/{userId}/collections/get(getUserCollections)`.
     func getUserCollections(_ input: Operations.GetUserCollections.Input) async throws -> Operations.GetUserCollections.Output
+    /// Sign in (or sign up) with a Google ID token
+    ///
+    /// 409 `email_in_use`: another account already signs in with this address; sign in that way, then connect Google.
+    ///
+    /// - Remark: HTTP `POST /v1/auth/google`.
+    /// - Remark: Generated from `#/paths//v1/auth/google/post(signInWithGoogle)`.
+    func signInWithGoogle(_ input: Operations.SignInWithGoogle.Input) async throws -> Operations.SignInWithGoogle.Output
+    /// Email a sign-in code
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/code`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/code/post(sendEmailSignInCode)`.
+    func sendEmailSignInCode(_ input: Operations.SendEmailSignInCode.Input) async throws -> Operations.SendEmailSignInCode.Output
+    /// Sign in (or sign up) with an emailed code
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/post(signInWithEmail)`.
+    func signInWithEmail(_ input: Operations.SignInWithEmail.Input) async throws -> Operations.SignInWithEmail.Output
+    /// Connect Google to the signed-in account
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/google`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/google/post(linkGoogle)`.
+    func linkGoogle(_ input: Operations.LinkGoogle.Input) async throws -> Operations.LinkGoogle.Output
+    /// Connect Sign in with Apple to the signed-in account
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/apple`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/apple/post(linkApple)`.
+    func linkApple(_ input: Operations.LinkApple.Input) async throws -> Operations.LinkApple.Output
+    /// Email a code to connect an address
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/email/code`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/email/code/post(sendLinkEmailCode)`.
+    func sendLinkEmailCode(_ input: Operations.SendLinkEmailCode.Input) async throws -> Operations.SendLinkEmailCode.Output
+    /// Connect an email address with its code
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/email`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/email/post(linkEmail)`.
+    func linkEmail(_ input: Operations.LinkEmail.Input) async throws -> Operations.LinkEmail.Output
+    /// Disconnect a sign-in method
+    ///
+    /// 409 `last_method`: the account keeps at least one way to sign in.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sign-in-methods/{provider}`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/{provider}/delete(unlinkSignInMethod)`.
+    func unlinkSignInMethod(_ input: Operations.UnlinkSignInMethod.Input) async throws -> Operations.UnlinkSignInMethod.Output
+    /// What an agent asks to connect as
+    ///
+    /// 404 `not_found`: the code is unknown or expired.
+    ///
+    /// - Remark: HTTP `GET /v1/connect/{code}`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/get(getConnectRequest)`.
+    func getConnectRequest(_ input: Operations.GetConnectRequest.Input) async throws -> Operations.GetConnectRequest.Output
+    /// Let the agent act for the account
+    ///
+    /// - Remark: HTTP `POST /v1/connect/{code}/approve`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/approve/post(approveConnectRequest)`.
+    func approveConnectRequest(_ input: Operations.ApproveConnectRequest.Input) async throws -> Operations.ApproveConnectRequest.Output
+    /// Refuse the agent
+    ///
+    /// - Remark: HTTP `POST /v1/connect/{code}/deny`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/deny/post(denyConnectRequest)`.
+    func denyConnectRequest(_ input: Operations.DenyConnectRequest.Input) async throws -> Operations.DenyConnectRequest.Output
+    /// Agents connected to the account
+    ///
+    /// - Remark: HTTP `GET /v1/me/connections`.
+    /// - Remark: Generated from `#/paths//v1/me/connections/get(listConnections)`.
+    func listConnections(_ input: Operations.ListConnections.Input) async throws -> Operations.ListConnections.Output
+    /// Disconnect an agent
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/connections/{connectionId}`.
+    /// - Remark: Generated from `#/paths//v1/me/connections/{connectionId}/delete(deleteConnection)`.
+    func deleteConnection(_ input: Operations.DeleteConnection.Input) async throws -> Operations.DeleteConnection.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -1273,6 +1350,181 @@ extension APIProtocol {
         headers: Operations.GetUserCollections.Input.Headers = .init()
     ) async throws -> Operations.GetUserCollections.Output {
         try await getUserCollections(Operations.GetUserCollections.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Sign in (or sign up) with a Google ID token
+    ///
+    /// 409 `email_in_use`: another account already signs in with this address; sign in that way, then connect Google.
+    ///
+    /// - Remark: HTTP `POST /v1/auth/google`.
+    /// - Remark: Generated from `#/paths//v1/auth/google/post(signInWithGoogle)`.
+    public func signInWithGoogle(
+        headers: Operations.SignInWithGoogle.Input.Headers = .init(),
+        body: Operations.SignInWithGoogle.Input.Body
+    ) async throws -> Operations.SignInWithGoogle.Output {
+        try await signInWithGoogle(Operations.SignInWithGoogle.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Email a sign-in code
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/code`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/code/post(sendEmailSignInCode)`.
+    public func sendEmailSignInCode(
+        headers: Operations.SendEmailSignInCode.Input.Headers = .init(),
+        body: Operations.SendEmailSignInCode.Input.Body
+    ) async throws -> Operations.SendEmailSignInCode.Output {
+        try await sendEmailSignInCode(Operations.SendEmailSignInCode.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Sign in (or sign up) with an emailed code
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/post(signInWithEmail)`.
+    public func signInWithEmail(
+        headers: Operations.SignInWithEmail.Input.Headers = .init(),
+        body: Operations.SignInWithEmail.Input.Body
+    ) async throws -> Operations.SignInWithEmail.Output {
+        try await signInWithEmail(Operations.SignInWithEmail.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Connect Google to the signed-in account
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/google`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/google/post(linkGoogle)`.
+    public func linkGoogle(
+        headers: Operations.LinkGoogle.Input.Headers = .init(),
+        body: Operations.LinkGoogle.Input.Body
+    ) async throws -> Operations.LinkGoogle.Output {
+        try await linkGoogle(Operations.LinkGoogle.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Connect Sign in with Apple to the signed-in account
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/apple`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/apple/post(linkApple)`.
+    public func linkApple(
+        headers: Operations.LinkApple.Input.Headers = .init(),
+        body: Operations.LinkApple.Input.Body
+    ) async throws -> Operations.LinkApple.Output {
+        try await linkApple(Operations.LinkApple.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Email a code to connect an address
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/email/code`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/email/code/post(sendLinkEmailCode)`.
+    public func sendLinkEmailCode(
+        headers: Operations.SendLinkEmailCode.Input.Headers = .init(),
+        body: Operations.SendLinkEmailCode.Input.Body
+    ) async throws -> Operations.SendLinkEmailCode.Output {
+        try await sendLinkEmailCode(Operations.SendLinkEmailCode.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Connect an email address with its code
+    ///
+    /// 409 `already_linked_elsewhere`: another account already signs in this way.
+    ///
+    /// - Remark: HTTP `POST /v1/me/sign-in-methods/email`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/email/post(linkEmail)`.
+    public func linkEmail(
+        headers: Operations.LinkEmail.Input.Headers = .init(),
+        body: Operations.LinkEmail.Input.Body
+    ) async throws -> Operations.LinkEmail.Output {
+        try await linkEmail(Operations.LinkEmail.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Disconnect a sign-in method
+    ///
+    /// 409 `last_method`: the account keeps at least one way to sign in.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sign-in-methods/{provider}`.
+    /// - Remark: Generated from `#/paths//v1/me/sign-in-methods/{provider}/delete(unlinkSignInMethod)`.
+    public func unlinkSignInMethod(
+        path: Operations.UnlinkSignInMethod.Input.Path,
+        headers: Operations.UnlinkSignInMethod.Input.Headers = .init()
+    ) async throws -> Operations.UnlinkSignInMethod.Output {
+        try await unlinkSignInMethod(Operations.UnlinkSignInMethod.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// What an agent asks to connect as
+    ///
+    /// 404 `not_found`: the code is unknown or expired.
+    ///
+    /// - Remark: HTTP `GET /v1/connect/{code}`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/get(getConnectRequest)`.
+    public func getConnectRequest(
+        path: Operations.GetConnectRequest.Input.Path,
+        headers: Operations.GetConnectRequest.Input.Headers = .init()
+    ) async throws -> Operations.GetConnectRequest.Output {
+        try await getConnectRequest(Operations.GetConnectRequest.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Let the agent act for the account
+    ///
+    /// - Remark: HTTP `POST /v1/connect/{code}/approve`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/approve/post(approveConnectRequest)`.
+    public func approveConnectRequest(
+        path: Operations.ApproveConnectRequest.Input.Path,
+        headers: Operations.ApproveConnectRequest.Input.Headers = .init()
+    ) async throws -> Operations.ApproveConnectRequest.Output {
+        try await approveConnectRequest(Operations.ApproveConnectRequest.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Refuse the agent
+    ///
+    /// - Remark: HTTP `POST /v1/connect/{code}/deny`.
+    /// - Remark: Generated from `#/paths//v1/connect/{code}/deny/post(denyConnectRequest)`.
+    public func denyConnectRequest(
+        path: Operations.DenyConnectRequest.Input.Path,
+        headers: Operations.DenyConnectRequest.Input.Headers = .init()
+    ) async throws -> Operations.DenyConnectRequest.Output {
+        try await denyConnectRequest(Operations.DenyConnectRequest.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Agents connected to the account
+    ///
+    /// - Remark: HTTP `GET /v1/me/connections`.
+    /// - Remark: Generated from `#/paths//v1/me/connections/get(listConnections)`.
+    public func listConnections(headers: Operations.ListConnections.Input.Headers = .init()) async throws -> Operations.ListConnections.Output {
+        try await listConnections(Operations.ListConnections.Input(headers: headers))
+    }
+    /// Disconnect an agent
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/connections/{connectionId}`.
+    /// - Remark: Generated from `#/paths//v1/me/connections/{connectionId}/delete(deleteConnection)`.
+    public func deleteConnection(
+        path: Operations.DeleteConnection.Input.Path,
+        headers: Operations.DeleteConnection.Input.Headers = .init()
+    ) async throws -> Operations.DeleteConnection.Output {
+        try await deleteConnection(Operations.DeleteConnection.Input(
             path: path,
             headers: headers
         ))
