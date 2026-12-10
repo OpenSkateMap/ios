@@ -1,3 +1,4 @@
+// swiftlint:disable noise_comment - fixture notes and `// expect:` markers are the lint harness's annotations
 // Lint fixture, never compiled: `mise run ios:lint` checks that each rule still flags the line after
 // an `// expect:` comment and nothing else. See FixtureCell.swift for the convention.
 

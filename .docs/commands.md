@@ -47,7 +47,7 @@ Every scheme's tests run in English (UK) (`testActionOptions` in `Tuist/ProjectD
 | Command | What it checks |
 |---|---|
 | `mise run ios:format` | SwiftFormat (`-- --lint` to check only) |
-| `mise run ios:lint` | SwiftLint: the shared base (`ertembiyik/lint-config`, pinned in `.swiftlint.yml`, fetched on first run) and the repo's own custom rules; proves each repo rule still fires on `Lint/fixtures` |
+| `mise run ios:lint` | SwiftLint: the shared base (`ertembiyik/lint-config`, pinned in `.swiftlint.yml`, fetched on first run) and the repo's own custom rules; proves each repo rule still fires on `Lint/fixtures`; violations in `.swiftlint-baseline.json` (comments older than `noise_comment`) don't fail |
 | `mise run ios:generate-api -- --check` | The generated API client matches `APIClientKit/openapi.json` |
 | `mise run ios:check-translations` | Every language in `appLanguages` has every English string, with the same format specifiers and plural variables |
 | `mise run repo:verify-docs` | Doc module names, `CLAUDE.md` symlinks, and the root `AGENTS.md` index |

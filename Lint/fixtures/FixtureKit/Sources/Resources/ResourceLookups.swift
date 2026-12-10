@@ -1,3 +1,4 @@
+// swiftlint:disable noise_comment - fixture notes and `// expect:` markers are the lint harness's annotations
 import UIKit
 
 enum ResourceLookups {
