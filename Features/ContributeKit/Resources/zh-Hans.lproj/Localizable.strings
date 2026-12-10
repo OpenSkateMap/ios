@@ -683,3 +683,9 @@
 "reviewQueue.note.confirm" = "批准";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "你在 %@。还能滑吗？";
+
+/* Under From Your Photos in Suggest an Edit: the person's photos taken at this spot, each added with a tap. */
+"newSpot.suggestions.hint" = "你在这里拍的。轻点即可添加";
+
+/* VoiceOver label of one of those photos; the value is the day it was taken. */
+"newSpot.suggestions.add" = "添加 %@ 的照片";

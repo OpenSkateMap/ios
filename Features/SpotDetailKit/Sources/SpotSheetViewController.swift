@@ -6,6 +6,7 @@ import ComponentKit
 import ContributionsKit
 import FactoryKit
 import ImageKit
+import LibraryMatchKit
 import os
 import PinLayout
 import SpotModelKit
@@ -62,6 +63,7 @@ public final class SpotSheetViewController: UIViewController {
 
     private let selection: SpotSelection
     private let model = SpotSheetModel()
+    private let shots = SpotLibraryMatches()
 
     @Injected(\.contributionsSession) private var contributions
     @Injected(\.spotsSession) private var spots
@@ -110,7 +112,11 @@ public final class SpotSheetViewController: UIViewController {
             scrollView.setContentOffset(.zero, animated: false)
             model.show(id)
         }
+        if let id = model.spotID {
+            shots.show(id)
+        }
         render(model.page, address: model.address)
+        showYourShots()
         showDetailsLoad(spots.selectedID == model.spotID ? spots.selectedDetails : .idle)
         openSuggestEditIfAsked()
         view.setNeedsLayout()
@@ -255,6 +261,11 @@ public final class SpotSheetViewController: UIViewController {
         for view in [pageView.addressLabel, pageView.mapCard] as [UIView] {
             view.addInteraction(UIContextMenuInteraction(delegate: self))
         }
+        pageView.yourShotsView.addButton.addAction(
+            UIAction { [weak self] _ in self?.addYourShots() },
+            for: .primaryActionTriggered,
+        )
+        pageView.skipShotsButton.addAction(UIAction { [weak self] _ in self?.skipYourShots() }, for: .primaryActionTriggered)
         pageView.addedByButton.addAction(UIAction { [weak self] _ in self?.openAddedBy() }, for: .primaryActionTriggered)
         pageView.addVideoButton.addAction(UIAction { [weak self] _ in self?.openAddVideo() }, for: .primaryActionTriggered)
         pageView.videosSection.onOpen = { [weak self] in self?.view.window?.windowScene?.open($0, options: nil) }
@@ -289,6 +300,33 @@ public final class SpotSheetViewController: UIViewController {
         decideCheck(for: spot, myLastCheck: page.detail?.myLastCheckedAt)
         titleBar.title = spot.title
         pageView.isStarred = starred(page)
+    }
+
+    /// Only for the spot on the page, once its details are in: Add Photos opens its edit, which needs them.
+    private func shownShots() -> [LibraryMatchCard] {
+        guard let spot = model.page.spot, spot.id == model.spotID, shots.spotID == spot.id, model.page.detail != nil else {
+            return []
+        }
+        return shots.cards
+    }
+
+    private func showYourShots() {
+        pageView.showYourShots(shownShots())
+    }
+
+    /// The shots go in as the edit's photos, through the same request as a match opened from Contribute.
+    private func addYourShots() {
+        let cards = shownShots()
+        guard let spotID = model.spotID, !cards.isEmpty else {
+            return
+        }
+        selection.editRequest = SpotSelection.EditRequest(spotID: spotID, libraryPhotoIDs: cards.map(\.match.assetID))
+        openSuggestEditIfAsked()
+    }
+
+    private func skipYourShots() {
+        let cards = shownShots()
+        Task { [shots] in await shots.skip(cards) }
     }
 
     /// "Still skateable?" only when location is already allowed, at the spot, and not checked this week.

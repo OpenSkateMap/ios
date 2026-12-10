@@ -3,6 +3,7 @@ import AppLinkKit
 import ComponentKit
 import ContributionsKit
 import FactoryKit
+import LibraryMatchKit
 import PinLayout
 import SpotModelKit
 public import UIKit

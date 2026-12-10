@@ -683,3 +683,9 @@
 "reviewQueue.note.confirm" = "मंज़ूर करें";
 /* A card at the top of Contribute when the person is at a spot right now; the value is the spot's name. */
 "contribute.check.title" = "आप %@ पर हैं। क्या अब भी स्केट करने लायक है?";
+
+/* Under From Your Photos in Suggest an Edit: the person's photos taken at this spot, each added with a tap. */
+"newSpot.suggestions.hint" = "आपने यहाँ ली हैं। जोड़ने के लिए किसी पर टैप करें";
+
+/* VoiceOver label of one of those photos; the value is the day it was taken. */
+"newSpot.suggestions.add" = "%@ की फ़ोटो जोड़ें";

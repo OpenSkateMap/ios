@@ -29,6 +29,17 @@ public final class LibraryMatchSession {
         case limited
         /// Turned off in settings: nothing is scanned or kept.
         case off
+
+        // MARK: Computed Properties
+
+        /// Whether matches may show: their photos can't without access, and before it's read (or after it narrowed)
+        /// they may not be shared.
+        public var showsMatches: Bool {
+            switch self {
+            case .unknown, .notAsked, .denied, .validating, .off: false
+            case .scanning, .ready, .limited: true
+            }
+        }
     }
 
     private enum Setting: String {

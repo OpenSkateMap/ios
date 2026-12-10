@@ -23,5 +23,47 @@
 			<string>%ld голоса</string>
 		</dict>
 	</dict>
+	<!-- Under Your Shots From Here: how many of the person's photos were found at this spot. -->
+	<key>spot.yourShots.found</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Мы нашли %ld фото, которое вы сняли здесь</string>
+			<key>few</key>
+			<string>Мы нашли %ld фото, которые вы сняли здесь</string>
+			<key>many</key>
+			<string>Мы нашли %ld фото, которые вы сняли здесь</string>
+			<key>other</key>
+			<string>Мы нашли %ld фото, которые вы сняли здесь</string>
+		</dict>
+	</dict>
+	<!-- Button under Your Shots From Here: opens Suggest an Edit with those photos added. The count is how many. -->
+	<key>spot.yourShots.add</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Добавить фото</string>
+			<key>few</key>
+			<string>Добавить фото</string>
+			<key>many</key>
+			<string>Добавить фото</string>
+			<key>other</key>
+			<string>Добавить фото</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
