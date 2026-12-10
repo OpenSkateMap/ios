@@ -88,3 +88,18 @@
 "spotCheck.noted" = "Thanks for letting us know.";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "Couldn't Send Your Check";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "Email Address";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "Code";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "Send Code";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "Enter Code";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "Enter the code we sent to %@";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "Resend Code";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "Resend Code in %@";

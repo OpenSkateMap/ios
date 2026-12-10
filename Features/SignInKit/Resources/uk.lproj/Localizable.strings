@@ -27,3 +27,26 @@
 "signIn.notice.sessionExpired" = "Ви вийшли з акаунта. Увійдіть знову, щоб продовжити.";
 "signIn.notice.accountDisabled" = "Цей акаунт вимкнено";
 "signIn.notice.accountDeleted" = "Ваш акаунт видалено";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Продовжити з Google";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "Продовжити з ел. поштою";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Вхід через Google";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Вхід через Google не завершено. Спробуйте ще раз.";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "Увійдіть так само, як раніше, а потім підключіть Google у налаштуваннях.";
+/* The email sheet's title. */
+"signIn.email.title" = "Продовжити з ел. поштою";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "Ми надішлемо код для входу на пошту";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "Увійти";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "Не вдалося увійти";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "Увійдіть так само, як раніше, а потім підключіть пошту в налаштуваннях.";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "Перевірте адресу або код і спробуйте ще раз.";

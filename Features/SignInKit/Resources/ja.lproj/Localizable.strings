@@ -27,3 +27,26 @@
 "signIn.notice.sessionExpired" = "サインアウトされました。続けるには、もう一度サインインしてください。";
 "signIn.notice.accountDisabled" = "このアカウントは無効になっています";
 "signIn.notice.accountDeleted" = "アカウントは削除されました";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Googleで続ける";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "メールで続ける";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Googleでサインイン中";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Googleでのサインインが完了しませんでした。もう一度お試しください。";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "以前と同じ方法でサインインしてから、設定でGoogleを接続してください。";
+/* The email sheet's title. */
+"signIn.email.title" = "メールで続ける";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "サインイン用のコードをメールでお送りします";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "サインイン";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "サインインできませんでした";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "以前と同じ方法でサインインしてから、設定でメールを接続してください。";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "アドレスまたはコードを確認して、もう一度お試しください。";

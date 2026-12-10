@@ -45,7 +45,8 @@ extension GoogleSignInManager {
     /// `clientID` is the iOS client from Google Cloud, `<number>-<id>.apps.googleusercontent.com`.
     public static func live(clientID: String?) -> GoogleSignInManager {
         GoogleSignInManager { @MainActor in
-            guard let clientID, clientID.hasSuffix(clientIDSuffix), !clientID.hasPrefix(clientIDSuffix) else {
+            // INVARIANT: Google's client ids start with the project number; the placeholder doesn't.
+            guard let clientID, clientID.hasSuffix(clientIDSuffix), clientID.first?.isNumber == true else {
                 throw GoogleSignInError.notConfigured
             }
             // SOURCE: Google's iOS clients redirect to the reversed client id (developers.google.com/identity/protocols/oauth2/native-app).

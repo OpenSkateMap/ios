@@ -17,6 +17,10 @@ public final class SignInViewController: UIViewController {
 
     private static let headlineGap: CGFloat = 14
 
+    private static let buttonHeight: CGFloat = 52
+
+    private static let buttonGap: CGFloat = 12
+
     private static let channelURL = URL(string: "https://www.youtube.com/@bataaard")!
 
     private static let footageAuthor = "Romain Batard"
@@ -55,10 +59,14 @@ public final class SignInViewController: UIViewController {
     private let subtitleLabel = Label()
     private let messageLabel = Label()
     private let appleButton = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: .white)
+    private let googleButton = UIButton(configuration: .filled())
+    private let emailButton = UIButton(configuration: .plain())
     private let progressView = UIView()
     private let activityIndicator = UIActivityIndicatorView(style: .medium)
     private let legalTextView = UITextView().softEdges()
     private var signInTask: Task<Void, Never>?
+    /// The button that shows the spinner while signing in; email signs in from its sheet.
+    private var activeProvider: SignInMethod.Provider?
     private var playbackChoice: Bool?
 
     // MARK: Lifecycle
@@ -80,7 +88,7 @@ public final class SignInViewController: UIViewController {
         super.updateProperties()
 
         let phase = authSession.phase
-        showProgress(phase == .signingIn)
+        showProgress(phase == .signingIn && activeProvider != .email)
         switch phase {
         case .signedOut(let notice?):
             messageLabel.attributedText = Self.notice(notice.message, isFailure: notice.isFailure)
@@ -123,15 +131,25 @@ public final class SignInViewController: UIViewController {
             .bottom(max(safeArea.bottom, margin) + 4)
             .horizontally(column)
             .sizeToFit(.width)
-        appleButton.pin
+        emailButton.pin
             .above(of: legalTextView)
+            .hCenter(view.bounds.width / 2 + (column.left - column.right) / 2)
+            .marginBottom(2)
+            .sizeToFit()
+        googleButton.pin
+            .above(of: emailButton)
             .horizontally(column)
-            .height(52)
-            .marginBottom(14)
+            .height(Self.buttonHeight)
+        appleButton.pin
+            .above(of: googleButton)
+            .horizontally(column)
+            .height(Self.buttonHeight)
+            .marginBottom(Self.buttonGap)
         appleButton.cornerRadius = appleButton.bounds.height / 2
+        let spinning = activeProvider == .google ? googleButton : appleButton
         progressView.pin
-            .topStart(to: appleButton.anchor.topStart)
-            .size(of: appleButton)
+            .topStart(to: spinning.anchor.topStart)
+            .size(of: spinning)
         progressView.layer.cornerRadius = appleButton.cornerRadius
         activityIndicator.pin
             .center()
@@ -186,6 +204,18 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Static Functions
+
+    /// The weight and size the system Apple button draws its title in at 52 pt, so the two buttons read as a pair.
+    private static var providerTitleFont: UIFont {
+        .systemFont(ofSize: 19, weight: .medium)
+    }
+
+    private static var googleMark: UIImage {
+        let side: CGFloat = 18
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            UIImage.googleMark.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+    }
 
     private static func headlineFont(pointSize: CGFloat) -> UIFont {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)
@@ -311,6 +341,30 @@ public final class SignInViewController: UIViewController {
         legalTextView.textContainer.lineFragmentPadding = 0
         legalTextView.delegate = self
 
+        var google = UIButton.Configuration.filled()
+        google.baseBackgroundColor = .white
+        google.baseForegroundColor = .black
+        google.cornerStyle = .capsule
+        google.image = Self.googleMark
+        google.imagePadding = 8
+        google.attributedTitle = AttributedString(
+            SignInKitStrings.SignIn.continueWithGoogle,
+            attributes: AttributeContainer([.font: Self.providerTitleFont]),
+        )
+        googleButton.configuration = google
+
+        var email = UIButton.Configuration.plain()
+        // SOURCE: Footnote text, but a 44 pt touch area (HIG).
+        email.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
+        email.attributedTitle = AttributedString(
+            SignInKitStrings.SignIn.continueWithEmail,
+            attributes: AttributeContainer([
+                .font: UIFont.preferredFont(forTextStyle: .subheadline, weight: .semibold),
+                .foregroundColor: UIColor.white.withAlphaComponent(0.85),
+            ]),
+        )
+        emailButton.configuration = email
+
         progressView.backgroundColor = .white
         progressView.alpha = 0
         progressView.isAccessibilityElement = true
@@ -349,6 +403,8 @@ public final class SignInViewController: UIViewController {
             subtitleLabel,
             messageLabel,
             appleButton,
+            googleButton,
+            emailButton,
             progressView,
             legalTextView,
         ] {
@@ -359,6 +415,8 @@ public final class SignInViewController: UIViewController {
     private func setupActions() {
         playbackButton.addAction(UIAction { [weak self] _ in self?.togglePlayback() }, for: .primaryActionTriggered)
         appleButton.addTarget(self, action: #selector(signInWithApple), for: .touchUpInside)
+        googleButton.addAction(UIAction { [weak self] _ in self?.signIn(with: .google) }, for: .primaryActionTriggered)
+        emailButton.addAction(UIAction { [weak self] _ in self?.openEmailSignIn() }, for: .primaryActionTriggered)
         footageCredit.addAction(UIAction { [weak self] _ in
             self?.present(SFSafariViewController(url: Self.channelURL), animated: true)
         }, for: .primaryActionTriggered)
@@ -375,7 +433,14 @@ public final class SignInViewController: UIViewController {
 
     private func showProgress(_ isSigningIn: Bool) {
         appleButton.isEnabled = !isSigningIn
-        appleButton.accessibilityElementsHidden = isSigningIn
+        googleButton.isEnabled = !isSigningIn
+        emailButton.isEnabled = !isSigningIn
+        appleButton.accessibilityElementsHidden = isSigningIn && activeProvider == .apple
+        googleButton.accessibilityElementsHidden = isSigningIn && activeProvider == .google
+        progressView.accessibilityLabel = activeProvider == .google
+            ? SignInKitStrings.SignIn.A11y.signingInWithGoogle
+            : SignInKitStrings.SignIn.A11y.signingIn
+        view.setNeedsLayout()
         progressView.isHidden = false
         if isSigningIn {
             activityIndicator.startAnimating()
@@ -405,13 +470,40 @@ public final class SignInViewController: UIViewController {
 
     @objc
     private func signInWithApple() {
+        signIn(with: .apple)
+    }
+
+    private func signIn(with provider: SignInMethod.Provider) {
         guard signInTask == nil else {
             return
         }
+        activeProvider = provider
         signInTask = Task {
-            await authSession.signInWithApple()
+            switch provider {
+            case .apple: await authSession.signInWithApple()
+            case .google: await authSession.signInWithGoogle()
+            case .email: break
+            }
             signInTask = nil
         }
+    }
+
+    private func openEmailSignIn() {
+        guard signInTask == nil else {
+            return
+        }
+        activeProvider = .email
+        let sheet = EmailCodeSheet.make(
+            title: SignInKitStrings.SignIn.Email.title,
+            message: SignInKitStrings.SignIn.Email.message,
+            confirmTitle: SignInKitStrings.SignIn.Email.signIn,
+            failureTitle: SignInKitStrings.SignIn.Email.failed,
+            sendCode: { [authSession] in try await authSession.sendEmailCode(to: $0) },
+            verify: { [authSession] in try await authSession.signInWithEmail($0, code: $1) },
+            failureMessage: { $0.emailSignInMessage },
+        )
+        sheet.overrideUserInterfaceStyle = .dark
+        present(sheet, animated: true)
     }
 }
 

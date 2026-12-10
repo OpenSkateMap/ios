@@ -37,6 +37,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         for activity in connectionOptions.userActivities {
             open(activity)
         }
+        for context in connectionOptions.urlContexts {
+            open(context.url)
+        }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains(LaunchArgument.resetOnboarding) {
             Container.shared.onboardingStore().setWelcomeSeen(false)
@@ -53,6 +56,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_: UIScene, continue userActivity: NSUserActivity) {
         open(userActivity)
+    }
+
+    func scene(_: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+        for context in contexts {
+            open(context.url)
+        }
     }
 
     func sceneWillEnterForeground(_: UIScene) {
@@ -114,9 +123,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func open(_ activity: NSUserActivity) {
-        guard activity.activityType == NSUserActivityTypeBrowsingWeb,
-              let url = activity.webpageURL,
-              let link = AppLink(url: url) else {
+        guard activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL else {
+            return
+        }
+        open(url)
+    }
+
+    private func open(_ url: URL) {
+        guard let link = AppLink(url: url) else {
             return
         }
         appLinks.open(link)

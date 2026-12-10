@@ -87,3 +87,18 @@
 "spotCheck.noted" = "お知らせありがとうございます。";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "送信できませんでした";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "メールアドレス";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "コード";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "コードを送信";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "コードを入力";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "%@ に送信したコードを入力してください";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "コードを再送信";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "%@ 後に再送信";

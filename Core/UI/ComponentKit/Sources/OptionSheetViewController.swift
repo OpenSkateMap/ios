@@ -71,6 +71,13 @@ public final class OptionSheetViewController: UIViewController {
     /// closes it.
     public var closesOnConfirm = true
 
+    /// With `closesOnConfirm` off, Confirm still spins while it runs and a throw shows the failure toast: a step that
+    /// waits on the server before the sheet moves on.
+    public var waitsOnStep = false
+
+    /// The failure toast's line for an error; the generic line when it returns nil.
+    public var failureMessage: ((any Error) -> String?)?
+
     /// Runs once the sheet has closed, whether Confirm closed it or the person did.
     public var onClose: (() -> Void)?
 
@@ -224,6 +231,12 @@ public final class OptionSheetViewController: UIViewController {
 
     public func setTitle(_ title: String) {
         titleLabel.text = title
+        view.setNeedsLayout()
+    }
+
+    public func setMessage(_ message: String?) {
+        messageLabel.text = message
+        messageLabel.isHidden = message == nil
         view.setNeedsLayout()
     }
 
@@ -383,7 +396,8 @@ public final class OptionSheetViewController: UIViewController {
         guard isConfirmEnabled, confirming == nil else {
             return
         }
-        guard closesOnConfirm else {
+        let closes = closesOnConfirm
+        guard closes || waitsOnStep else {
             confirming = Task { [weak self, onConfirm] in
                 try? await onConfirm()
                 self?.confirming = nil
@@ -394,10 +408,15 @@ public final class OptionSheetViewController: UIViewController {
         confirming = Task { [weak self, onConfirm, failureTitle] in
             do {
                 try await onConfirm()
-                self?.dismiss(animated: true)
+                if closes {
+                    self?.dismiss(animated: true)
+                }
             } catch is CancellationError {
             } catch {
-                ToastView.showFailure(failureTitle, subtitle: ComponentKitStrings.OptionSheet.Failure.message)
+                ToastView.showFailure(
+                    failureTitle,
+                    subtitle: self?.failureMessage?(error) ?? ComponentKitStrings.OptionSheet.Failure.message,
+                )
             }
             self?.confirming = nil
             self?.isConfirming = false

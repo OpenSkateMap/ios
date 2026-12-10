@@ -27,3 +27,26 @@
 "signIn.notice.sessionExpired" = "你已登出。請重新登入以繼續。";
 "signIn.notice.accountDisabled" = "此帳號已被停用";
 "signIn.notice.accountDeleted" = "你的帳號已被刪除";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "使用 Google 繼續";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "使用電子郵件繼續";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "正在使用 Google 登入";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Google 登入未完成。請再試一次。";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "請用之前的方式登入，然後在設定中連結 Google。";
+/* The email sheet's title. */
+"signIn.email.title" = "使用電子郵件繼續";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "我們會透過電子郵件傳送登入驗證碼";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "登入";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "無法登入";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "請用之前的方式登入，然後在設定中連結電子郵件。";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "請檢查地址或驗證碼後再試一次。";

@@ -87,3 +87,18 @@
 "spotCheck.noted" = "Haber verdiğin için teşekkürler.";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "Gönderilemedi";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "E-posta Adresi";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "Kod";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "Kodu Gönder";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "Kodu Girin";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "%@ adresine gönderdiğimiz kodu girin";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "Kodu Tekrar Gönder";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "%@ sonra tekrar gönder";

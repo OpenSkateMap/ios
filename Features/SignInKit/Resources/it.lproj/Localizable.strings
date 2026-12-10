@@ -27,3 +27,26 @@
 "signIn.notice.sessionExpired" = "La sessione è scaduta. Accedi di nuovo per continuare.";
 "signIn.notice.accountDisabled" = "Questo account è stato disattivato";
 "signIn.notice.accountDeleted" = "Il tuo account è stato eliminato";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Continua con Google";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "Continua con l'email";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Accesso con Google";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "L'accesso con Google non è stato completato. Riprova.";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "Accedi come facevi prima, poi collega Google nelle Impostazioni.";
+/* The email sheet's title. */
+"signIn.email.title" = "Continua con l'email";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "Ti invieremo un codice via email per accedere";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "Accedi";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "Impossibile accedere";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "Accedi come facevi prima, poi collega l'email nelle Impostazioni.";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "Controlla l'indirizzo o il codice e riprova.";

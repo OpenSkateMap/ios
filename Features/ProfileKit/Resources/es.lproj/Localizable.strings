@@ -34,9 +34,7 @@
 "profile.feedback.noMail.copy" = "Copiar dirección";
 /* When Mail couldn't send the feedback email. */
 "profile.feedback.failed" = "No se pudieron enviar tus comentarios";
-/* The account row: how you're signed in (your email shows under it). */
-"profile.account.title" = "Sesión iniciada con Apple";
-/* The Sign in with Apple row's popover: copies the account's email, then its id. */
+/* The Account row's popover in Sign-In Methods: copies the account's email, then its id. */
 "profile.account.copyEmail" = "Copiar correo";
 "profile.account.copyUserID" = "Copiar ID de usuario";
 /* VoiceOver action on a profile's @username, which a long press offers to copy. */
@@ -247,3 +245,92 @@
 /* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
 "profile.rate.title" = "Valora OpenSkateMap";
 "profile.github.title" = "OpenSkateMap en GitHub";
+
+/* Sign-In Methods: the Profile row and the screen it opens, which lists the ways into the account (your email shows under the row). */
+"signInMethods.title" = "Métodos de inicio de sesión";
+/* A sign-in method's name: Sign in with Apple. */
+"signInMethods.provider.apple" = "Apple";
+/* A sign-in method's name: Google. */
+"signInMethods.provider.google" = "Google";
+/* A sign-in method's name: a code sent by email. */
+"signInMethods.provider.email" = "Correo";
+/* Under a connected method's name. */
+"signInMethods.connected" = "Conectado";
+/* Under a connected method's name, with the address it signs in with. */
+"signInMethods.connectedAs" = "Conectado · %@";
+/* VoiceOver: a method that isn't connected. */
+"signInMethods.notConnected" = "No conectado";
+/* The trailing button on a method that isn't connected yet. */
+"signInMethods.connect" = "Conectar";
+/* The menu item and the confirming button that remove a sign-in method or an agent. */
+"signInMethods.disconnect" = "Desconectar";
+/* Footer under the methods when only one is connected, so it can't be disconnected (two lines at most). */
+"signInMethods.lastMethod" = "Es tu único método para iniciar sesión. Conecta otro antes de desconectarlo.";
+/* The failure toast's line when the server refuses to remove the last method. */
+"signInMethods.lastMethodShort" = "Mantén al menos un método para iniciar sesión.";
+/* The last row: the account (its email shows under it); a tap offers Copy Email and Copy User ID. */
+"signInMethods.account" = "Cuenta";
+/* VoiceOver: the ⋯ button on a row. %@ is the method's or agent's name. */
+"signInMethods.a11y.more" = "Más opciones de %@";
+/* Confirmation title before disconnecting. %@ is the method's or agent's name. */
+"signInMethods.confirmDisconnect.title" = "¿Desconectar %@?";
+/* Its message for a sign-in method. %@ is the method's name (Apple, Google, Email). */
+"signInMethods.confirmDisconnect.message" = "Ya no podrás iniciar sesión con %@.";
+/* Failure toast title when connecting failed. */
+"signInMethods.connectFailed.title" = "No se pudo conectar";
+/* Failure toast title when disconnecting failed. */
+"signInMethods.disconnectFailed.title" = "No se pudo desconectar";
+/* The email sheet's title when connecting an address. */
+"signInMethods.email.title" = "Conectar correo";
+/* The line under it. */
+"signInMethods.email.message" = "Te enviaremos un código para confirmar la dirección";
+/* Failure toast line: the Apple, Google or email account already signs in to another OpenSkateMap account. */
+"signInMethods.error.alreadyLinked" = "Esta cuenta ya la usa otra cuenta de OpenSkateMap.";
+/* Failure toast line when there's no connection. */
+"signInMethods.error.offline" = "Revisa tu conexión e inténtalo de nuevo.";
+/* Failure toast line when the server refused the address or the code. */
+"signInMethods.error.rejected" = "Revisa lo que escribiste e inténtalo de nuevo.";
+/* Failure toast line when Apple's or Google's sign-in sheet failed. */
+"signInMethods.error.providerFailed" = "No se completó el inicio de sesión. Inténtalo de nuevo.";
+/* Header over the agents (AI assistants) connected through MCP. */
+"signInMethods.agents.title" = "Agentes";
+/* Footer under the agents (one line). */
+"signInMethods.agents.footer" = "Los agentes conectados por MCP pueden añadir y editar spots por ti.";
+/* Under an agent's name. %@ is the date it was connected. */
+"signInMethods.agents.connectedOn" = "Conectado el %@";
+/* The agents row while they load the first time. */
+"signInMethods.agents.loading" = "Cargando agentes";
+/* The agents row when none is connected. */
+"signInMethods.agents.none" = "Ningún agente conectado";
+/* Confirmation message before disconnecting an agent. %@ is its name. */
+"signInMethods.agents.confirmMessage" = "%@ ya no podrá añadir ni editar spots por ti.";
+/* Connect Agent: the sheet a connect link opens, where an agent asks to act for you. Its title while it loads. */
+"connectAgent.title" = "Conectar agente";
+/* Its title once loaded. %@ is the agent's name. */
+"connectAgent.asking" = "%@ quiere añadir y editar spots por ti";
+/* The line under it. */
+"connectAgent.askingMessage" = "Actúa en tu nombre a través de MCP. Puedes desconectarlo cuando quieras en Métodos de inicio de sesión.";
+/* The sheet's button that lets the agent in. */
+"connectAgent.allow" = "Permitir";
+/* The sheet's button that refuses it. */
+"connectAgent.deny" = "No permitir";
+/* Title once allowed. %@ is the agent's name. */
+"connectAgent.allowed" = "%@ está conectado";
+/* The line under it. */
+"connectAgent.allowedMessage" = "Puedes desconectarlo cuando quieras en Perfil, en Métodos de inicio de sesión.";
+/* Title once refused. */
+"connectAgent.denied" = "No conectado";
+/* The line under it. %@ is the agent's name. */
+"connectAgent.deniedMessage" = "%@ no puede añadir ni editar spots por ti.";
+/* Title when the connect code is unknown or expired. */
+"connectAgent.expired" = "Enlace caducado";
+/* The line under it. */
+"connectAgent.expiredMessage" = "Pide al agente un enlace nuevo para conectarlo.";
+/* Title when the request couldn't load. */
+"connectAgent.loadFailed" = "No se pudo cargar";
+/* Failure toast title when Allow or Don't Allow didn't go through. */
+"connectAgent.failed" = "No se pudo conectar";
+/* The sheet's button after a failed load. */
+"connectAgent.tryAgain" = "Reintentar";
+/* The sheet's button once it's decided. */
+"connectAgent.done" = "Listo";

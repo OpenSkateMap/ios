@@ -203,7 +203,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             confirmAccountDeletion()
 
         case .account:
-            openAccountActions(at: indexPath)
+            navigationController?.pushViewController(SignInMethodsViewController(), animated: true)
 
         case .profile, nil:
             break
@@ -360,12 +360,13 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
         case .account:
             content = .subtitleCell()
-            content.image = .symbolTile(systemName: "apple.logo", color: .black, traitCollection: cell.traitCollection)
-            content.text = ProfileKitStrings.Profile.Account.title
+            content.image = .symbolTile(systemName: "key.fill", color: .black, traitCollection: cell.traitCollection)
+            content.text = ProfileKitStrings.SignInMethods.title
             content.textProperties.font = .preferredFont(forTextStyle: .body)
             content.secondaryText = model.account?.email
             content.secondaryTextProperties.color = .secondaryLabel
             content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
+            accessories = [.disclosureIndicator()]
 
         case .collections:
             content = .cell()
@@ -506,17 +507,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         }
         snapshot.reconfigureItems(changed.filter { !snapshot.reloadedSectionIdentifiers.contains(section(of: $0)) })
         dataSource.apply(snapshot, animatingDifferences: false)
-    }
-
-    private func openAccountActions(at indexPath: IndexPath) {
-        guard let account = model.account, let row = collectionView.cellForItem(at: indexPath) else {
-            return
-        }
-        let actions: [ActionPopoverController.Action] = [
-            .init(title: ProfileKitStrings.Profile.Account.copyEmail) { UIPasteboard.general.string = account.email },
-            .init(title: ProfileKitStrings.Profile.Account.copyUserID) { UIPasteboard.general.string = account.id },
-        ]
-        present(ActionPopoverController(actions: actions, from: row), animated: true)
     }
 
     private func openSupport() {

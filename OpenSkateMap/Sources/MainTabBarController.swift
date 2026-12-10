@@ -277,6 +277,9 @@ final class MainTabBarController: UITabBarController {
 
         case .collectionMap(let id):
             showCollectionOnMap(id)
+
+        case .connect(let code):
+            topPresented.present(ProfileScreens.connectAgent(code: code), animated: true)
         }
     }
 

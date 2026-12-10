@@ -87,3 +87,18 @@
 "spotCheck.noted" = "感谢告知。";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "无法发送";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "电子邮件地址";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "验证码";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "发送验证码";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "输入验证码";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "输入我们发送到 %@ 的验证码";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "重新发送";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "%@ 后重新发送";

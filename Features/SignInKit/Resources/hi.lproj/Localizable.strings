@@ -27,3 +27,26 @@
 "signIn.notice.sessionExpired" = "आप साइन आउट हो गए हैं। जारी रखने के लिए फिर से साइन इन करें।";
 "signIn.notice.accountDisabled" = "यह खाता बंद कर दिया गया है";
 "signIn.notice.accountDeleted" = "आपका खाता हटा दिया गया है";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Google के साथ जारी रखें";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "ईमेल के साथ जारी रखें";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Google से साइन इन हो रहा है";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Google साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें।";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "पहले की तरह साइन इन करें, फिर सेटिंग्स में Google कनेक्ट करें।";
+/* The email sheet's title. */
+"signIn.email.title" = "ईमेल के साथ जारी रखें";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "साइन इन के लिए हम आपको ईमेल पर एक कोड भेजेंगे";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "साइन इन करें";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "साइन इन नहीं हो सका";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "पहले की तरह साइन इन करें, फिर सेटिंग्स में ईमेल कनेक्ट करें।";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "पता या कोड जांचें और फिर से कोशिश करें।";

@@ -87,3 +87,18 @@
 "spotCheck.noted" = "Дякуємо, що повідомили.";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "Не вдалося надіслати";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "Адреса ел. пошти";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "Код";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "Надіслати код";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "Введіть код";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "Введіть код, надісланий на %@";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "Надіслати ще раз";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "Надіслати ще раз через %@";
