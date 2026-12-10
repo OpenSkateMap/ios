@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "OpenSkateMapへようこそ";
-"welcome.subtitle" = "スポットを知るスケーターが選び、チェックする、オープンなスケートスポットマップ";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "すべてのスポットを1つの地図に";
-"welcome.map.detail" = "プラザ、パーク、DIY、ストリートスポットがすべて1つの地図に。ズームインすると、まとまりがスポットに分かれます。";
-"welcome.page.title" = "スポットのすべてがわかる";
-"welcome.page.detail" = "写真、セクション、行き方、セッションの動画を、地図から立ち上がる1つのページに。";
-"welcome.newSpot.title" = "知っているスポットを追加";
-"welcome.newSpot.detail" = "名前を付けて、ピンを置き、写真を追加します。地元のキュレーターがチェックしたあと、あなたのクレジット付きで地図に載ります。";
-
-"welcome.privacy" = "写真の位置情報はアップロード前に削除され、メールアドレスが他のスケーターに表示されることはありません";
-"welcome.share" = "友だちとシェア";
-/* The close button's VoiceOver label. */
-"welcome.close" = "閉じる";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "スキップ";
+"onboarding.continue" = "続ける";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "今はしない";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "スケーターが確かめたストリートスポット";
+"onboarding.welcome.find.title" = "近くのスポットを探す";
+"onboarding.welcome.find.detail" = "レッジ、レール、広場、DIYをひとつのマップで。写真と経路つき。";
+"onboarding.welcome.add.title" = "スポットを追加";
+"onboarding.welcome.add.detail" = "ピンを置いて写真を追加。地元のキュレーターが確認すると、あなたの名前でマップに載ります。";
+"onboarding.welcome.fresh.title" = "最新の状態に";
+"onboarding.welcome.fresh.detail" = "スポットにいるときは、まだ滑れるか教えてください。スケートストッパーだらけのレッジに誰も行かずに済みます。";
+"onboarding.location.title" = "周りのスポット";
+"onboarding.location.subtitle" = "位置情報を使って、いちばん近いスポットとその距離を表示します。";
+"onboarding.location.allow" = "位置情報を許可";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "近くにはまだスポットがありません。最初の1つを追加しましょう。";
+"onboarding.location.off" = "位置情報がオフです。マップ全体はそのまま見られます。";
+"onboarding.location.unavailable" = "いまは現在地を見つけられませんでした。マップがもう一度試します。";
+"onboarding.shots.title" = "あなたのショットを発見";
+"onboarding.shots.subtitle" = "スポットで撮った写真を見つけて、タップひとつで追加できます。";
+"onboarding.shots.place.title" = "場所でマッチ";
+"onboarding.shots.place.detail" = "スポットで撮ったショットが「貢献」に表示され、すぐ追加できます。";
+"onboarding.shots.private.title" = "写真はiPhoneの中だけ";
+"onboarding.shots.private.detail" = "探すのはiPhoneの中だけ。スポットに追加しない限り何も送信しません。";
+"onboarding.shots.find" = "ショットを探す";
+"onboarding.agent.title" = "エージェントでスポットを追加";
+"onboarding.agent.subtitle" = "Claude、ChatGPT、または任意のMCPクライアントをつなげば、頼むだけでスポットを追加できます。";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "コピー";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "コピーしました";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "Claudeで「設定」→「コネクタ」→「カスタムコネクタを追加」を開き、このリンクを貼り付けてください。接続の承認はこのアプリで行います。";
+"onboarding.notifications.title" = "最新情報を受け取る";
+"onboarding.notifications.subtitle" = "お知らせするのはこれだけです。プロフィールでいつでも変更できます。";
+"onboarding.notifications.decisions.title" = "キュレーターの判断";
+"onboarding.notifications.decisions.detail" = "送ったものにキュレーターが判断したらすぐに。";
+"onboarding.notifications.changes.title" = "あなたのスポットの変更";
+"onboarding.notifications.changes.detail" = "追加したスポットへの編集とクリップ。";
+"onboarding.notifications.nearby.title" = "近くの新しいスポット";
+"onboarding.notifications.nearby.detail" = "滑っている場所の週ごとのまとめ。";
+"onboarding.notifications.turnOn" = "通知をオンにする";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "滑りに行こう";

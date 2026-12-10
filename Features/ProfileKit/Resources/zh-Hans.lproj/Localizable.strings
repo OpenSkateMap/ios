@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "无法载入打赏选项";
 "profile.support.loadFailed.message" = "请检查网络连接后重试。";
 "profile.feedback.title" = "发送反馈";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "重看介绍";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "没有邮件账户";
 /* %@ is the feedback email address. */

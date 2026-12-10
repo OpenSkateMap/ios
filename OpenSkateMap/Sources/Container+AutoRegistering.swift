@@ -11,6 +11,7 @@ import Foundation
 import ImageKit
 import LibraryMatchKit
 import NotificationsKit
+import OnboardingKit
 import PeopleKit
 import ProfileKit
 import ReviewKit
@@ -32,6 +33,7 @@ extension Container: @retroactive AutoRegistering {
             addSpotScreen.register { NewSpotSheetController() }
             collectionPickerScreen.register { CollectionScreens.picker(spotID: $0) }
             collectionsListScreen.register { CollectionScreens.list() }
+            introductionScreen.register { OnboardingViewController.make(store: Container.shared.onboardingStore()) }
             userCollectionsScreen.register { CollectionScreens.publicCollections(of: $0) }
             appLinkOpener.register { AppLinkOpener { Container.shared.appLinks().open($0) } }
             discoverCollectionsScreen.register { CollectionScreens.listSheet() }

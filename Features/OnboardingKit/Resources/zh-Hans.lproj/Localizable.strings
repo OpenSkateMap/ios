@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "欢迎使用 OpenSkateMap";
-"welcome.subtitle" = "一张开放的滑板场地地图，由熟悉场地的滑手挑选并审核";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "所有场地，一张地图";
-"welcome.map.detail" = "广场、公园、DIY 和街头场地，全在一张地图上。放大后，聚合的点会展开成一个个场地。";
-"welcome.page.title" = "一个场地的完整故事";
-"welcome.page.detail" = "照片、地形、路线和滑行片段，都在从地图升起的同一页里。";
-"welcome.newSpot.title" = "添加你熟悉的场地";
-"welcome.newSpot.detail" = "起个名字，标好位置，再加上照片。本地审核员确认后，它就会带着你的名字出现在地图上。";
-
-"welcome.privacy" = "照片的位置信息会在上传前移除，你的电子邮件地址也不会显示给其他滑手";
-"welcome.share" = "分享给朋友";
-/* The close button's VoiceOver label. */
-"welcome.close" = "关闭";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "跳过";
+"onboarding.continue" = "继续";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "以后再说";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "街头地形，滑手亲自核实";
+"onboarding.welcome.find.title" = "找找附近的地形";
+"onboarding.welcome.find.detail" = "台阶、扶手、广场和 DIY 都在一张地图上，附照片和路线。";
+"onboarding.welcome.add.title" = "添加你的地形";
+"onboarding.welcome.add.detail" = "放下图钉、加上照片。本地管理员审核后，它会署上你的名字出现在地图上。";
+"onboarding.welcome.fresh.title" = "让信息保持新鲜";
+"onboarding.welcome.fresh.detail" = "在地形现场时，告诉我们是否还能滑，免得有人白跑到装了防滑钉的台阶。";
+"onboarding.location.title" = "你周围的地形";
+"onboarding.location.subtitle" = "我们用你的位置显示最近的地形和距离。";
+"onboarding.location.allow" = "允许定位";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "附近还没有地形。来添加第一个吧。";
+"onboarding.location.off" = "定位已关闭。你仍然可以浏览整张地图。";
+"onboarding.location.unavailable" = "暂时找不到你的位置。地图会再试一次。";
+"onboarding.shots.title" = "找到你的照片";
+"onboarding.shots.subtitle" = "我们可以找出你在地形拍的照片，轻点一下就能添加。";
+"onboarding.shots.place.title" = "按地点匹配";
+"onboarding.shots.place.detail" = "在地形拍的照片会出现在「贡献」里，随时可以添加。";
+"onboarding.shots.private.title" = "只留在你的手机上";
+"onboarding.shots.private.detail" = "我们只在手机上查找。除非你把照片添加到地形，否则不会发送任何内容。";
+"onboarding.shots.find" = "查找我的照片";
+"onboarding.agent.title" = "用你的智能体添加地形";
+"onboarding.agent.subtitle" = "连接 Claude、ChatGPT 或任意 MCP 客户端，开口就能添加地形。";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "拷贝";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "已拷贝";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "在 Claude 中打开「设置」→「连接器」→「添加自定义连接器」，粘贴这个链接。连接需要在这个 App 里批准。";
+"onboarding.notifications.title" = "随时掌握动态";
+"onboarding.notifications.subtitle" = "我们只为这些事通知你。随时可以在个人资料里更改。";
+"onboarding.notifications.decisions.title" = "管理员的决定";
+"onboarding.notifications.decisions.detail" = "管理员审核你提交的内容后立即通知。";
+"onboarding.notifications.changes.title" = "你的地形有变动";
+"onboarding.notifications.changes.detail" = "你添加的地形有新编辑和视频时。";
+"onboarding.notifications.nearby.title" = "附近的新地形";
+"onboarding.notifications.nearby.detail" = "每周汇总你常滑的地方。";
+"onboarding.notifications.turnOn" = "打开通知";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "开滑";

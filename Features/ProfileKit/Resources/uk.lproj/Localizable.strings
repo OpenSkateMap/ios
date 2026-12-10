@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "Не вдалося завантажити чайові";
 "profile.support.loadFailed.message" = "Перевірте з’єднання й спробуйте ще раз.";
 "profile.feedback.title" = "Надіслати відгук";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Повторити знайомство";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "Немає облікового запису пошти";
 /* %@ is the feedback email address. */

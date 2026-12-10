@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "Não foi possível carregar as gorjetas";
 "profile.support.loadFailed.message" = "Verifique sua conexão e tente novamente.";
 "profile.feedback.title" = "Enviar feedback";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Rever introdução";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "Sem conta de e-mail";
 /* %@ is the feedback email address. */

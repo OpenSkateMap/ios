@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "Nie udało się wczytać napiwków";
 "profile.support.loadFailed.message" = "Sprawdź połączenie i spróbuj ponownie.";
 "profile.feedback.title" = "Wyślij opinię";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Powtórz wprowadzenie";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "Brak konta pocztowego";
 /* %@ is the feedback email address. */

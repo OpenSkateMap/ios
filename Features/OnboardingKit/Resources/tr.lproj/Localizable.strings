@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "OpenSkateMap'e hoş geldin";
-"welcome.subtitle" = "Spotları bilen kaykaycıların seçip kontrol ettiği açık bir kaykay spotu haritası";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "Tüm spotlar tek haritada";
-"welcome.map.detail" = "Plazalar, parklar, DIY'lar ve sokak spotları, hepsi tek haritada. Yaklaştırdıkça kümeler spotlara açılır.";
-"welcome.page.title" = "Bir spotun tüm hikâyesi";
-"welcome.page.detail" = "Fotoğraflar, engeller, yol tarifi ve seans klipleri, haritadan yükselen tek bir sayfada.";
-"welcome.newSpot.title" = "Bildiğin spotları ekle";
-"welcome.newSpot.detail" = "Ona bir ad ver, pini koy ve fotoğraf ekle. Haritaya girmeden önce yerel küratörler kontrol eder, kaynak olarak senin adın yazılır.";
-
-"welcome.privacy" = "Fotoğraf konumları yüklemeden önce kaldırılır, e-postan da diğer kaykaycılara asla gösterilmez";
-"welcome.share" = "Arkadaşlarınla paylaş";
-/* The close button's VoiceOver label. */
-"welcome.close" = "Kapat";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "Geç";
+"onboarding.continue" = "Devam";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "Şimdi Değil";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "Sokak Spotları, Kaykaycılar Onaylı";
+"onboarding.welcome.find.title" = "Yakınındaki Spotları Bul";
+"onboarding.welcome.find.detail" = "Ledge'ler, rail'ler, meydanlar ve DIY'lar tek haritada, fotoğraf ve yol tarifiyle.";
+"onboarding.welcome.add.title" = "Spotlarını Ekle";
+"onboarding.welcome.add.detail" = "İğneyi koy, fotoğraf ekle. Yerel küratörler kontrol eder, sonra senin adınla haritaya çıkar.";
+"onboarding.welcome.fresh.title" = "Güncel Tut";
+"onboarding.welcome.fresh.detail" = "Bir spottayken hâlâ kayılabilir mi söyle, kimse önleyicili bir ledge'e gitmesin.";
+"onboarding.location.title" = "Çevrendeki Spotlar";
+"onboarding.location.subtitle" = "Konumunu en yakın spotları ve ne kadar uzakta olduklarını göstermek için kullanırız.";
+"onboarding.location.allow" = "Konuma İzin Ver";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "Yakınında henüz spot yok. İlkini sen ekle.";
+"onboarding.location.off" = "Konum kapalı. Yine de tüm haritayı keşfedebilirsin.";
+"onboarding.location.unavailable" = "Şu an seni bulamadık. Harita yeniden deneyecek.";
+"onboarding.shots.title" = "Çekimlerin Bulundu";
+"onboarding.shots.subtitle" = "Spotlarda çektiğin fotoğrafları bulabiliriz, böylece tek dokunuşla eklersin.";
+"onboarding.shots.place.title" = "Yere Göre Eşleşir";
+"onboarding.shots.place.detail" = "Bir spotta çekilen kareler Katkı'da, eklenmeye hazır görünür.";
+"onboarding.shots.private.title" = "Telefonunda Kalır";
+"onboarding.shots.private.detail" = "Telefonunda ararız. Bir spota eklemedikçe hiçbir şey gönderilmez.";
+"onboarding.shots.find" = "Çekimlerimi Bul";
+"onboarding.agent.title" = "Ajanınla Spot Ekle";
+"onboarding.agent.subtitle" = "Claude, ChatGPT ya da herhangi bir MCP istemcisini bağla, spotları sadece isteyerek ekle.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "Kopyala";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "Kopyalandı";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "Claude'da Ayarlar → Bağlayıcılar → Özel Bağlayıcı Ekle'yi aç ve bu bağlantıyı yapıştır. Bağlantıyı burada, uygulamada onaylarsın.";
+"onboarding.notifications.title" = "Haberdar Ol";
+"onboarding.notifications.subtitle" = "Sadece bunlar için yazarız. İstediğin zaman Profil'den değiştir.";
+"onboarding.notifications.decisions.title" = "Küratör Kararları";
+"onboarding.notifications.decisions.detail" = "Bir küratör gönderdiğin hakkında karar verir vermez.";
+"onboarding.notifications.changes.title" = "Spotlarındaki Değişiklikler";
+"onboarding.notifications.changes.detail" = "Eklediğin spotlardaki düzenlemeler ve klipler.";
+"onboarding.notifications.nearby.title" = "Yakındaki Yeni Spotlar";
+"onboarding.notifications.nearby.detail" = "Kaydığın yerden haftalık bir özet.";
+"onboarding.notifications.turnOn" = "Bildirimleri Aç";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "Kaymaya Başla";

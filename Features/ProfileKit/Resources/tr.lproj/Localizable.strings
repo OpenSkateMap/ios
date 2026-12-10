@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "Bahşişler yüklenemedi";
 "profile.support.loadFailed.message" = "Bağlantını kontrol edip tekrar dene.";
 "profile.feedback.title" = "Geri bildirim gönder";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Tanıtımı Tekrar Göster";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "E-posta hesabı yok";
 /* %@ is the feedback email address. */
