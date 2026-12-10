@@ -46,8 +46,7 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
-        // swiftlint:disable noise_comment - applied migrations and their comments stay as shipped
-        // Rows from before carry no account, so no account reads them and the next scan deletes them; prints are a cache.
+        // INVARIANT: Rows from before carry no account, so no account reads them and the next scan deletes them; prints are a cache.
         migrator.registerMigration("Library rows belong to an account; prints are kept by kind and key") { db in
             try #sql(#"ALTER TABLE "library_match" ADD COLUMN "account" TEXT NOT NULL DEFAULT ''"#).execute(db)
             try #sql(#"CREATE INDEX "library_match_account" ON "library_match"("account", "state")"#).execute(db)
@@ -65,6 +64,5 @@ extension DatabaseSchema {
             )
             .execute(db)
         }
-        // swiftlint:enable noise_comment
     }
 }
