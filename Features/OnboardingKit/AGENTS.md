@@ -1,30 +1,30 @@
 # OnboardingKit
 
-**Purpose:** "Welcome to OpenSkateMap": one screen on what the app has inside, shown once per device after the first sign-in (not re-openable since Ertem dropped the Profile row). Laid out as a What's New screen (Ertem, 2026-10-12): "OpenSkateMap <version>" (no glyph: Ertem rejected the skater tile, and the app has no real icon yet), a large title and subtitle, then cards with a square screenshot of the app each (Ertem, 2026-10-20: stills instead of the filmed clips), the privacy line and Share with Friends; a fixed glass ✕ closes it. Our own module; unrelated to the third-party OnBoardingKit package.
+**Purpose:** The introduction: what OpenSkateMap is, the spots around you, your shots, your agent and notifications, one step at a time. Shown full screen once per device after the first sign-in, and again from Profile's Replay Introduction. Our own module; unrelated to the third-party OnBoardingKit package.
 **Tier:** Feature
-**Project deps:** `AppLinkKit` (the site Share with Friends sends), `ComponentKit` (packages: `FactoryKit`, PinLayout)
+**Project deps:** `ComponentKit` (`SpotRowView`, the capsules, settings tiles), `LocationKit`, `LibraryMatchKit` (Find My Shots), `NotificationsKit`, `SpotModelKit` and `SQLiteKit` (the closest spots from the local index) (packages: `FactoryKit`, PinLayout, `SQLiteData`; tests: `CustomDump`)
 **Public Factory keys:** `onboardingStore` (`.singleton`; in-memory on test and preview)
 **Entry points:**
-- `OnboardingViewController` — the screen; the ✕ (or the VoiceOver escape gesture) dismisses it. At accessibility sizes the title grows only as far as its longest word fits the width, so "OpenSkateMap" doesn't break mid-word, and the version line shrinks to fit its one line.
-- `OnboardingViewController.presentWelcomeIfNeeded(over:store:onClose:)` — full-screen, once per device; closing marks it seen, then runs `onClose` (the app asks for notification permission there).
-- `WelcomeCardView` — one card: a square screenshot (24 pt continuous corners, a hairline edge), a bold title and a description.
-- `OnboardingStore` — the seen flag (`onboarding.welcome.seen.v3` in the standard defaults; v3 is the What's New screen). `.live(defaults:)`, `.inMemory(seen:)`.
-- `Resources/Assets.xcassets/Welcome{Map,Page,NewSpot}` — the screenshots: square 1206 px crops of the app on an iPhone 17 Pro, a light and a dark variant each (the card follows the appearance), and the same cards taken on the iPad 13" in the sets' iPad slots (`<name>-iPad.jpg`, `<name>-iPad-dark.jpg`), so an iPad shows its own layout and an iPhone is unchanged. Map: Barcelona's photo pins and clusters; Page: MACBA's sheet at half height (photo, name, Directions, Share, More); New Spot: three Fòrum photos and the name "Forum Ledges".
+- `OnboardingViewController.presentIfNeeded(over:store:)` — `MainTabBarController` on its first appearance: full screen until finished or skipped. `make(store:)` is the same screen from the first step, whatever was answered before: what the app binds ProfileKit's `introductionScreen` to.
+- `OnboardingModel` — `@MainActor @Observable`, one `Phase` enum: `.welcome`, `.location(LocationStep)` (`.notAsked`, `.locating`, `.located` with the spots in `closestSpots`, `.denied`, `.unavailable`), `.shots(canAsk:)`, `.agent`, `.notifications(canAsk:)`, `.finished`. One function per step's action: `next()`, `allowLocation()` (LocationKit's `currentLocation()`, which prompts only the first time; already allowed, the step opens on the spots), `findMyShots()` (LibraryMatchKit's `findMyShots()`, the scan left running; moves on once access is answered), `turnOnNotifications()` (NotificationsKit's `requestPermission()`; ends once the prompt is answered, without waiting for the push token), `finish()` (Skip or the last step: marks it seen). `canAsk` is false once iOS has answered (or From Your Photos is off), and the step then only says Continue, or Start Skating on the last.
+- `OnboardingModel.offersAgentStep` — the one switch for Your Agent (the MCP server's link, `mcpServerURL`, with Copy and where to paste it in Claude). Off until the server is live; flip it to show the step.
+- `ClosestSpotsRequest` — the three nearest spots within about 55 km, demolished ones left out (SpotModelKit's `SpotIndex.nearest`), observed, so spots a first sync brings in still appear.
+- `OnboardingPageView` — a step's layout: a large rounded bold title, an optional secondary line, the items, a primary capsule and an optional Not Now at the bottom, held to the readable width on iPad. The items fade in once the page has slid in: 350 ms, then one every 140 ms, each rising 8 pt (fade only with Reduce Motion); items added later (spots arriving) stagger in the same way.
+- `FeatureRowView` (a settings tile, a rounded headline and a line, read as one) and `ServerLinkView` (the link on a gray card with Copy under it, left to right in every language; Copy says Copied for 2 s with the success haptic).
+- `OnboardingStore` — the seen flag (`onboarding.welcome.seen.v4` in the standard defaults; v4 is the step introduction). `.live(defaults:)`, `.inMemory(seen:)`. The DEBUG `-OSMResetOnboarding` clears it.
 
-**Ownership map:** seen flag → `OnboardingStore`.
+**Ownership map:** seen flag → `OnboardingStore`; the current step → `OnboardingModel.phase`; the closest spots → SQLite, read through `ClosestSpotsRequest`; permissions → iOS (read through LocationKit, LibraryMatchKit and NotificationsKit, never copied).
 
 ## Rules
 
-- It asks nothing and blocks nothing: no permissions, no profile questions (HIG).
-- The header and cards rise in with a short stagger; with Reduce Motion they only fade.
-- No Rate in App Store link until the App Store page exists.
-- Bump the seen key's version only when the screen changes enough to show again.
+- Each permission is asked only from its step's button; Not Now and Skip move on, and the flow goes on whatever the answer (HIG: explain why before asking). Nothing else in the app asks for notifications at launch.
+- Skip sits top trailing on every step; VoiceOver's Escape is Skip. Pages slide in from the trailing edge (move and fade, 0.35 s; crossfade with Reduce Motion). No swipe paging, no progress dots.
+- Copy says "we", uses Title Case for titles and buttons and sentence case for lines under them, and no em dashes. Distances follow the phone's units (`Measurement`, `.road`).
+- Bump the seen key's version only when the introduction changes enough to show again.
 
-## Taking the screenshots
+## Seed photos for screenshots
 
-Ertem's bar: every spot in a shot has a real-looking photo (no glyph tiles, no test uploads), and nothing personal on screen.
+For any screenshot of the app with spots (App Store shots, review pages). Ertem's bar: every spot in a shot has a real-looking photo (no glyph tiles, no test uploads), and nothing personal on screen.
 
 - **Photos.** `Screenshots/photos/` holds photorealistic photos generated with Codex's built-in image generation (no third-party photos: we have no rights to them): `seed-<spot>.jpg` covers for every Barcelona spot of the local seed (`photos.tsv` lists each with its size and ThumbHash) and `library-forum-*.jpg` for New Spot's Photo Library. To use them: `bun run seed:local` in `cloud/apps/api`, then `Screenshots/seed-photos.sh` (gives the spots their covers in the local Postgres container), `python3 Screenshots/serve-photos.py` (answers the app's variant URLs from `photos/` on :8788), and `xcrun simctl addmedia <udid> Screenshots/photos/library-forum-*.jpg`. Take down any local test spot in Barcelona first (`status = 'removed'`), so only seeded spots show. A new seed spot needs its photo too: generate it with the same brief (an unretouched phone photo, eye level, no text, logos or faces) and add a `photos.tsv` row.
 - **The simulator.** iPhone 17 Pro, status bar overridden to 9:41 and full battery (`xcrun simctl status_bar`), the simulated location away from the shot (no blue dot), the app installed fresh and launched with `-OSMAPIBaseURL http://localhost:<api port> -OSMImagesBaseURL http://localhost:8788 -OSMDebugToken <seed token>`. Each screen is taken twice, with `xcrun simctl ui <udid> appearance light`, then `dark`.
-- **Cropping.** Take full-resolution screenshots (1206 × 2622) and crop a 1206 px square with `ffmpeg -i <shot>.png -vf crop=1206:1206:0:<top> <name>.png`: the map from about 200 px, the spot sheet from 1268 px, New Spot from 388 px. Save them as JPEG (`sips -s format jpeg -s formatOptions 85`) into the image sets, `<name>.jpg` for light and `<name>-dark.jpg` for dark, and look at both before committing.
-- **iPad.** The same three cards on the iPad Pro 13-inch simulator in landscape (2752 × 2064), Discover's card beside the map: the map clear of the card, zoomed out only as far as pins keep their titles, Plaça del Sol to Correos (a 1400 px square from x 1310, y 180, so the Discover card's collections and Poblenou DIY stay out), MACBA's sheet at its summary height with the map above it (1258 px from x 0, y 806), New Spot's form sheet below its navigation bar (1156 px from x 798, y 505). Scale each to 1206 px (`scale=1206:1206:flags=lanczos`) and save as `<name>-iPad.jpg` and `<name>-iPad-dark.jpg`.

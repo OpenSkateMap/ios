@@ -20,6 +20,6 @@
 
 ## Rules
 
-- Never ask for photo access at launch, and only on the person's tap: Find My Shots, or Allow in Profile → Permissions (HIG). The purpose string (`NSPhotoLibraryUsageDescription`) is in the app's Info.plist and `InfoPlist.strings`, and says photos stay on the phone.
+- Never ask for photo access at launch, and only on the person's tap: Find My Shots (the introduction's Your Shots step, Suggest an Edit's Add Photos), or Allow in Profile → Permissions (HIG). The purpose string (`NSPhotoLibraryUsageDescription`) is in the app's Info.plist and `InfoPlist.strings`, and says photos stay on the phone.
 - Nothing read from the library is logged or stored beyond the match rows and its photos' feature prints (`reset()` clears both), and nothing read from it is sent: no photos, places or dates. The scan does ask the server for the public details and photos of the spots near the library's photos (`SpotDetailsLoader` by spot id, and the spots' card images), to leave out shots already on a spot; Find My Shots says so in its second line. The privacy manifest needs no change: those ids are the map's own spots, not the person's data.
 - Tests use `FakePhotoLibrary` (a library in memory whose classifier answers by hand, feature prints included, with spot photos and a log of their downloads, photos whose location is removed and a limited selection; a held read lets a test look at a scan under way, and stops when the scan is cancelled), `AppDatabase.inMemory`, a fixed `now` and London's calendar.

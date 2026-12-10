@@ -28,6 +28,8 @@
 "profile.support.loadFailed.title" = "Couldn't Load Tips";
 "profile.support.loadFailed.message" = "Check your connection and try again.";
 "profile.feedback.title" = "Send Feedback";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Replay Introduction";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "No Mail Account";
 /* %@ is the feedback email address. */

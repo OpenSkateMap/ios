@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "Не удалось загрузить чаевые";
 "profile.support.loadFailed.message" = "Проверьте подключение и попробуйте ещё раз.";
 "profile.feedback.title" = "Отправить отзыв";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Повторить знакомство";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "Нет почтовой учётной записи";
 /* %@ is the feedback email address. */

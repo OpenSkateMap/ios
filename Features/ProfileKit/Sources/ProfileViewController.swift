@@ -34,6 +34,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case permissions
         case support
         case feedback
+        case replayIntroduction
         case rate
         case github
         case signOut
@@ -101,7 +102,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         snapshot.appendItems([.profile], toSection: .profile)
         snapshot.appendItems([.collections, .privacy], toSection: .yours)
         snapshot.appendItems([.appearance, .notifications, .permissions], toSection: .preferences)
-        snapshot.appendItems([.support, .feedback], toSection: .app)
+        snapshot.appendItems([.support, .feedback, .replayIntroduction], toSection: .app)
         snapshot.appendItems([.rate, .github], toSection: .resources)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
@@ -155,7 +156,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
         case .profile, nil: false
-        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback, .rate, .github,
+        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback,
+             .replayIntroduction,
+             .rate, .github,
              .signOut,
              .deleteAccount:
             !model.isDeletingAccount
@@ -189,6 +192,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
         case .feedback:
             openFeedback()
+
+        case .replayIntroduction:
+            replayIntroduction()
 
         case .rate:
             open(Self.writeReviewURL)
@@ -427,6 +433,11 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 accessories = [.spinner()]
             }
 
+        case .replayIntroduction:
+            content = .cell()
+            content.text = ProfileKitStrings.Profile.ReplayIntroduction.title
+            content.image = .symbolTile(systemName: "play.fill", color: .systemPurple, traitCollection: cell.traitCollection)
+
         case .rate:
             content = .cell()
             content.text = ProfileKitStrings.Profile.Rate.title
@@ -542,6 +553,13 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         reconfigure(.support)
     }
 
+    private func replayIntroduction() {
+        guard let introduction = Container.shared.introductionScreen() else {
+            return
+        }
+        present(introduction, animated: true)
+    }
+
     private func openFeedback() {
         guard preparingFeedback == nil else {
             return
@@ -619,7 +637,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case .profile: .profile
         case .collections, .privacy: .yours
         case .appearance, .notifications, .permissions: .preferences
-        case .support, .feedback: .app
+        case .support, .feedback, .replayIntroduction: .app
         case .rate, .github: .resources
         case .account, .signOut, .deleteAccount: .account
         }

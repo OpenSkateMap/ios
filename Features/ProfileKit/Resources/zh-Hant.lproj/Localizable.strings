@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "無法載入打賞選項";
 "profile.support.loadFailed.message" = "請檢查網路連線後再試一次。";
 "profile.feedback.title" = "傳送意見回饋";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "重看介紹";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "沒有郵件帳號";
 /* %@ is the feedback email address. */

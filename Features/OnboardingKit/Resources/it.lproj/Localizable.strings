@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "Ti diamo il benvenuto su OpenSkateMap";
-"welcome.subtitle" = "Una mappa aperta degli spot, scelti e controllati dagli skater che li conoscono";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "Ogni spot su un'unica mappa";
-"welcome.map.detail" = "Plaza, skatepark, DIY e spot street, tutto su un'unica mappa. Fai zoom e i gruppi si aprono in spot.";
-"welcome.page.title" = "Tutta la storia di uno spot";
-"welcome.page.detail" = "Foto, ostacoli, indicazioni e clip delle session, in un'unica pagina che sale dalla mappa.";
-"welcome.newSpot.title" = "Aggiungi gli spot che conosci";
-"welcome.newSpot.detail" = "Dagli un nome, segnalo e aggiungi delle foto. I curatori locali lo controllano prima che arrivi sulla mappa, con il tuo nome.";
-
-"welcome.privacy" = "La posizione delle foto viene rimossa prima del caricamento e la tua e-mail non viene mai mostrata agli altri skater";
-"welcome.share" = "Condividi con gli amici";
-/* The close button's VoiceOver label. */
-"welcome.close" = "Chiudi";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "Salta";
+"onboarding.continue" = "Continua";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "Non ora";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "Spot di strada, verificati da skater";
+"onboarding.welcome.find.title" = "Trova spot vicino a te";
+"onboarding.welcome.find.detail" = "Ledge, rail, piazze e DIY su un'unica mappa, con foto e indicazioni.";
+"onboarding.welcome.add.title" = "Aggiungi i tuoi spot";
+"onboarding.welcome.add.detail" = "Metti il pin e aggiungi foto. I curatori locali lo controllano, poi è sulla mappa col tuo nome.";
+"onboarding.welcome.fresh.title" = "Tienili aggiornati";
+"onboarding.welcome.fresh.detail" = "Quando sei su uno spot, dicci se è ancora skateabile, così nessuno trova un ledge con gli antiskate.";
+"onboarding.location.title" = "Spot intorno a te";
+"onboarding.location.subtitle" = "Usiamo la tua posizione per mostrarti gli spot più vicini e quanto distano.";
+"onboarding.location.allow" = "Consenti posizione";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "Ancora nessuno spot vicino a te. Aggiungi tu il primo.";
+"onboarding.location.off" = "La posizione è disattivata. Puoi comunque esplorare tutta la mappa.";
+"onboarding.location.unavailable" = "Non riusciamo a trovarti ora. La mappa riproverà.";
+"onboarding.shots.title" = "I tuoi scatti, trovati";
+"onboarding.shots.subtitle" = "Possiamo trovare le foto che hai fatto agli spot, così le aggiungi con un tocco.";
+"onboarding.shots.place.title" = "Trovati per luogo";
+"onboarding.shots.place.detail" = "Gli scatti fatti a uno spot compaiono in Contribuisci, pronti da aggiungere.";
+"onboarding.shots.private.title" = "Resta sul tuo telefono";
+"onboarding.shots.private.detail" = "Cerchiamo sul tuo telefono. Non inviamo nulla se non lo aggiungi a uno spot.";
+"onboarding.shots.find" = "Trova i miei scatti";
+"onboarding.agent.title" = "Aggiungi spot con il tuo agente";
+"onboarding.agent.subtitle" = "Collega Claude, ChatGPT o qualsiasi client MCP e aggiungi spot semplicemente chiedendo.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "Copia";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "Copiato";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "In Claude, apri Impostazioni → Connettori → Aggiungi connettore personalizzato e incolla questo link. Approverai la connessione qui nell'app.";
+"onboarding.notifications.title" = "Resta aggiornato";
+"onboarding.notifications.subtitle" = "Ti avvisiamo solo per questo. Puoi cambiarlo quando vuoi in Profilo.";
+"onboarding.notifications.decisions.title" = "Decisioni dei curatori";
+"onboarding.notifications.decisions.detail" = "Appena un curatore decide su ciò che hai inviato.";
+"onboarding.notifications.changes.title" = "Modifiche ai tuoi spot";
+"onboarding.notifications.changes.detail" = "Modifiche e clip sugli spot che hai aggiunto.";
+"onboarding.notifications.nearby.title" = "Nuovi spot vicino a te";
+"onboarding.notifications.nearby.detail" = "Un riepilogo settimanale di dove skati.";
+"onboarding.notifications.turnOn" = "Attiva notifiche";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "Si skata";

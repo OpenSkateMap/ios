@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "टिप लोड नहीं हो सकीं";
 "profile.support.loadFailed.message" = "अपना कनेक्शन जाँचें और फिर से कोशिश करें।";
 "profile.feedback.title" = "फ़ीडबैक भेजें";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "परिचय दोबारा देखें";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "कोई मेल खाता नहीं";
 /* %@ is the feedback email address. */

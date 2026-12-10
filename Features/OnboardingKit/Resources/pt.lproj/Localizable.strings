@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "Boas-vindas ao OpenSkateMap";
-"welcome.subtitle" = "Um mapa aberto de picos de skate, escolhidos e conferidos pelos skatistas que os conhecem";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "Todos os picos em um mapa";
-"welcome.map.detail" = "Plazas, pistas, DIYs e picos de rua, tudo em um mapa. Aproxime o zoom e os grupos se abrem em picos.";
-"welcome.page.title" = "A história completa de um pico";
-"welcome.page.detail" = "Fotos, obstáculos, como chegar e clipes de sessões, em uma página que sobe do mapa.";
-"welcome.newSpot.title" = "Adicione os picos que você conhece";
-"welcome.newSpot.detail" = "Dê um nome, marque o pino e adicione fotos. Curadores locais conferem antes de ele entrar no mapa, com o seu crédito.";
-
-"welcome.privacy" = "O local das fotos é removido antes do envio, e seu e-mail nunca aparece para outros skatistas";
-"welcome.share" = "Compartilhar com amigos";
-/* The close button's VoiceOver label. */
-"welcome.close" = "Fechar";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "Pular";
+"onboarding.continue" = "Continuar";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "Agora não";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "Picos de rua, conferidos por skatistas";
+"onboarding.welcome.find.title" = "Ache picos perto de você";
+"onboarding.welcome.find.detail" = "Bordas, corrimãos, praças e DIYs num só mapa, com fotos e rotas.";
+"onboarding.welcome.add.title" = "Adicione seus picos";
+"onboarding.welcome.add.detail" = "Marque o pino e adicione fotos. Curadores locais conferem e o pico entra no mapa com seu nome.";
+"onboarding.welcome.fresh.title" = "Mantenha tudo em dia";
+"onboarding.welcome.fresh.detail" = "No pico, diga se ainda dá para andar, para ninguém chegar numa borda com antiskate.";
+"onboarding.location.title" = "Picos perto de você";
+"onboarding.location.subtitle" = "Usamos sua localização para mostrar os picos mais próximos e a distância até eles.";
+"onboarding.location.allow" = "Permitir localização";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "Ainda não há picos perto de você. Seja o primeiro a adicionar um.";
+"onboarding.location.off" = "A localização está desligada. Você ainda pode explorar o mapa todo.";
+"onboarding.location.unavailable" = "Não conseguimos achar você agora. O mapa vai tentar de novo.";
+"onboarding.shots.title" = "Suas fotos, encontradas";
+"onboarding.shots.subtitle" = "Podemos achar as fotos que você tirou em picos, para adicionar com um toque.";
+"onboarding.shots.place.title" = "Pelo local";
+"onboarding.shots.place.detail" = "Fotos tiradas num pico aparecem em Contribuir, prontas para adicionar.";
+"onboarding.shots.private.title" = "Fica no seu celular";
+"onboarding.shots.private.detail" = "A busca é no seu celular. Nada é enviado, a não ser que você adicione a um pico.";
+"onboarding.shots.find" = "Achar minhas fotos";
+"onboarding.agent.title" = "Adicione picos com seu agente";
+"onboarding.agent.subtitle" = "Conecte o Claude, o ChatGPT ou qualquer cliente MCP e adicione picos só pedindo.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "Copiar";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "Copiado";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "No Claude, abra Ajustes → Conectores → Adicionar conector personalizado e cole este link. Você aprova a conexão aqui no app.";
+"onboarding.notifications.title" = "Fique por dentro";
+"onboarding.notifications.subtitle" = "Só avisamos sobre isto. Mude quando quiser no Perfil.";
+"onboarding.notifications.decisions.title" = "Decisões dos curadores";
+"onboarding.notifications.decisions.detail" = "Assim que um curador decide sobre o que você enviou.";
+"onboarding.notifications.changes.title" = "Mudanças nos seus picos";
+"onboarding.notifications.changes.detail" = "Edições e clipes nos picos que você adicionou.";
+"onboarding.notifications.nearby.title" = "Picos novos perto de você";
+"onboarding.notifications.nearby.detail" = "Um resumo semanal de onde você anda.";
+"onboarding.notifications.turnOn" = "Ativar notificações";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "Bora andar";

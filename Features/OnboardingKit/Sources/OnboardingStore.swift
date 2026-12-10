@@ -14,7 +14,7 @@ nonisolated public struct OnboardingStore: Sendable {
 }
 
 nonisolated extension OnboardingStore {
-    static let welcomeSeenKey = "onboarding.welcome.seen.v3"
+    static let welcomeSeenKey = "onboarding.welcome.seen.v4"
 
     public static func live(defaults: UserDefaults) -> OnboardingStore {
         // SAFETY: UserDefaults is documented as thread-safe but not marked Sendable.

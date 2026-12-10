@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "チップを読み込めませんでした";
 "profile.support.loadFailed.message" = "接続を確認して、もう一度お試しください。";
 "profile.feedback.title" = "フィードバックを送信";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "紹介をもう一度見る";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "メールアカウントがありません";
 /* %@ is the feedback email address. */

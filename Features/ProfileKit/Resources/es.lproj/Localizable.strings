@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "No se pudieron cargar las propinas";
 "profile.support.loadFailed.message" = "Revisa tu conexión e inténtalo de nuevo.";
 "profile.feedback.title" = "Enviar comentarios";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "Repetir introducción";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "Sin cuenta de correo";
 /* %@ is the feedback email address. */

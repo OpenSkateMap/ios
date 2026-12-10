@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "مرحبًا بك في OpenSkateMap";
-"welcome.subtitle" = "خريطة مفتوحة لسبوتات التزلج، يختارها ويراجعها المتزلجون الذين يعرفونها";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "كل سبوت على خريطة واحدة";
-"welcome.map.detail" = "بلازا وبارك وDIY وسبوتات الشارع، كلها على خريطة واحدة. قرّب وستنفتح التجمعات إلى سبوتات.";
-"welcome.page.title" = "قصة السبوت كاملة";
-"welcome.page.detail" = "صور وعقبات واتجاهات ومقاطع من الجلسات، في صفحة واحدة ترتفع من الخريطة.";
-"welcome.newSpot.title" = "أضف السبوتات التي تعرفها";
-"welcome.newSpot.detail" = "سمِّه وثبّت موقعه وأضف الصور. يراجعه المشرفون المحليون قبل أن يظهر على الخريطة باسمك.";
-
-"welcome.privacy" = "تُزال مواقع الصور قبل الرفع، ولا يظهر بريدك الإلكتروني للمتزلجين الآخرين";
-"welcome.share" = "شارك مع الأصدقاء";
-/* The close button's VoiceOver label. */
-"welcome.close" = "إغلاق";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "تخطٍّ";
+"onboarding.continue" = "متابعة";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "ليس الآن";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "سبوتات الشارع، يتحقق منها المتزلجون";
+"onboarding.welcome.find.title" = "اعثر على سبوتات قريبة";
+"onboarding.welcome.find.detail" = "حواف ودرابزينات وساحات ومنشآت DIY على خريطة واحدة، مع الصور والاتجاهات.";
+"onboarding.welcome.add.title" = "أضف سبوتاتك";
+"onboarding.welcome.add.detail" = "ثبّت الدبوس وأضف صورًا. يراجعه المشرفون المحليون، ثم يظهر على الخريطة باسمك.";
+"onboarding.welcome.fresh.title" = "حافظ على حداثتها";
+"onboarding.welcome.fresh.detail" = "عندما تكون في سبوت، أخبرنا إن كان لا يزال صالحًا للتزلج، كي لا يصل أحد إلى حافة عليها موانع.";
+"onboarding.location.title" = "سبوتات من حولك";
+"onboarding.location.subtitle" = "نستخدم موقعك لنعرض أقرب السبوتات وبعدها عنك.";
+"onboarding.location.allow" = "السماح بالموقع";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "لا توجد سبوتات قربك بعد. كن أول من يضيف واحدًا.";
+"onboarding.location.off" = "الموقع متوقف. لا يزال بإمكانك استكشاف الخريطة كلها.";
+"onboarding.location.unavailable" = "تعذّر العثور عليك الآن. ستحاول الخريطة مجددًا.";
+"onboarding.shots.title" = "عثرنا على لقطاتك";
+"onboarding.shots.subtitle" = "يمكننا العثور على الصور التي التقطتها في السبوتات، لتضيفها بلمسة.";
+"onboarding.shots.place.title" = "حسب المكان";
+"onboarding.shots.place.detail" = "تظهر اللقطات المأخوذة في سبوت ضمن «ساهم»، جاهزة للإضافة.";
+"onboarding.shots.private.title" = "تبقى على هاتفك";
+"onboarding.shots.private.detail" = "نبحث على هاتفك. لا يُرسل شيء ما لم تضفه إلى سبوت.";
+"onboarding.shots.find" = "اعثر على لقطاتي";
+"onboarding.agent.title" = "أضف سبوتات عبر وكيلك";
+"onboarding.agent.subtitle" = "اربط Claude أو ChatGPT أو أي عميل MCP، ثم أضف السبوتات بمجرد الطلب.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "نسخ";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "تم النسخ";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "في Claude، افتح الإعدادات ← الموصلات ← إضافة موصل مخصص والصق هذا الرابط. ستوافق على الاتصال هنا في التطبيق.";
+"onboarding.notifications.title" = "ابقَ على اطلاع";
+"onboarding.notifications.subtitle" = "نراسلك لهذه الأمور فقط. غيّرها متى شئت من الملف الشخصي.";
+"onboarding.notifications.decisions.title" = "قرارات المشرفين";
+"onboarding.notifications.decisions.detail" = "فور أن يقرر مشرف بشأن ما أرسلته.";
+"onboarding.notifications.changes.title" = "تغييرات على سبوتاتك";
+"onboarding.notifications.changes.detail" = "تعديلات ومقاطع على السبوتات التي أضفتها.";
+"onboarding.notifications.nearby.title" = "سبوتات جديدة قربك";
+"onboarding.notifications.nearby.detail" = "ملخص أسبوعي حيث تتزلج.";
+"onboarding.notifications.turnOn" = "تفعيل الإشعارات";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "هيا نتزلج";
