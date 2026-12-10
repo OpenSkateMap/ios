@@ -3,6 +3,7 @@ import ContributionsKit
 import FactoryKit
 import IdentifiedCollections
 import ImageKit
+import LibraryMatchKit
 import LocationKit
 import PinLayout
 import ReviewKit
@@ -47,6 +48,7 @@ final class NewSpotViewController: UIViewController {
     private let scrollView = UIScrollView().softEdges()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
+    private let suggestionsView = NewSpotSuggestionsView()
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(
         glyph: UIImage(systemName: "mappin.and.ellipse"),
@@ -161,6 +163,7 @@ final class NewSpotViewController: UIViewController {
         let form = model.form
         background.tint = tint
         cover.show(form.photos, canAddMore: form.canAddPhotos)
+        suggestionsView.show(model.suggestions)
         creditReview?.refresh()
         if !nameField.isEditing, nameField.text != form.title {
             nameField.text = form.title
@@ -318,6 +321,8 @@ final class NewSpotViewController: UIViewController {
         cover.onSelectPhoto = { [weak self] id, cell in self?.editCredit(of: id, from: cell) }
         cover.onMovePhoto = { [weak self] id, index in self?.model.edit { $0.movePhoto(id, to: index) } }
         cover.onRemovePhoto = { [weak self] in self?.model.removePhoto($0) }
+        suggestionsView.onAdd = { [weak self] card in self?.addSuggestion(card) }
+        suggestionsView.onPreview = { [weak self] card, photoView in self?.previewSuggestion(card, from: photoView) }
         cover.onArrangingChange = { [weak self] in
             guard let self else {
                 return
@@ -337,6 +342,7 @@ final class NewSpotViewController: UIViewController {
             form.add(FormText.hint(ContributeKitStrings.ReviewEdit.editHint), spacingBefore: 0)
         }
         form.add(cover, spacingBefore: 16)
+        form.add(suggestionsView, spacingBefore: 24)
         form.add(namePill, spacingBefore: 24)
         form.add(FormCardView(rows: [locationRow, nearbyLabel]), spacingBefore: 12)
         form.add(FormCardView(rows: [descriptionRow]), spacingBefore: 12)
@@ -524,6 +530,32 @@ final class NewSpotViewController: UIViewController {
         if !ids.isEmpty {
             creditReview = PhotoCreditReview.present(for: ids, model: model, tint: tint, from: self)
         }
+    }
+
+    /// A suggestion joins as a library photo tile and asks who took it, as the ones the edit opened with do.
+    private func addSuggestion(_ card: LibraryMatchCard) {
+        guard let id = model.addSuggestion(card) else {
+            return
+        }
+        creditReview = PhotoCreditReview.present(for: [id], model: model, tint: tint, from: self)
+    }
+
+    /// The suggestion large, growing out of its tile; its answers act only while it's still suggested.
+    private func previewSuggestion(_ card: LibraryMatchCard, from photoView: UIImageView) {
+        let assetID = card.match.assetID
+        let preview = LibraryMatchPreviewController(card: card, placeholder: photoView.image)
+        preview.onAdd = { [weak self] in
+            self?.dismiss(animated: true) {
+                self?.addSuggestion(card)
+            }
+        }
+        preview.onSkip = { [weak self] in
+            self?.dismiss(animated: true) {
+                Task { await self?.model.skipSuggestion(card) }
+            }
+        }
+        preview.preferredTransition = .zoom { [weak self] _ in self?.suggestionsView.photoView(of: assetID) }
+        present(preview, animated: true)
     }
 
     /// Each pick shows as a preparing tile at once; its videos go through the trimmer and the cover frame first, then

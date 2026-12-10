@@ -40,15 +40,10 @@ final class FromYourPhotosModel {
 
     /// Only once there are matches: Find My Shots lives in Suggest an Edit's Add Photos.
     static func content(for phase: LibraryMatchSession.Phase, matches: [LibraryMatchCard]) -> Content {
-        guard !matches.isEmpty else {
+        guard !matches.isEmpty, phase.showsMatches else {
             return .hidden
         }
-        return switch phase {
-        // INVARIANT: Their photos can't show without access, and before it's read (or after it narrowed) they may not be shared.
-        case .unknown, .notAsked, .denied, .validating, .off: .hidden
-        case .limited: .matches(matches, isLimited: true)
-        case .scanning, .ready: .matches(matches, isLimited: false)
-        }
+        return .matches(matches, isLimited: phase == .limited)
     }
 
     // MARK: Functions

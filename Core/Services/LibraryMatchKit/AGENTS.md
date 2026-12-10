@@ -13,7 +13,7 @@
 - `ImageClassifier` — manager: `ImageAnalysis`, Vision's `ClassifyImageRequest` labels with their confidence and the share of the photo the largest face covers (`DetectFaceRectanglesRequest`); `featurePrint` (`GenerateImageFeaturePrintRequest`, as `FeaturePrint`, compared by Vision's squared Euclidean distance). The simulator can't run the classifier ("Failed to create espresso context"), so there every match rests on place and date.
 
 **Ownership map:**
-- Matches, where the last scan stopped, and feature prints → SQLite (`LibraryMatch`, `LibraryScan`, `LibraryFeaturePrint`), matches and the cursor keyed by account, written by `LibraryMatchEngine`, a match's use by `LibraryMatchUse` in the outbox's transaction; screens read them (ContributeKit's `LibraryMatchesRequest(account:)`).
+- Matches, where the last scan stopped, and feature prints → SQLite (`LibraryMatch`, `LibraryScan`, `LibraryFeaturePrint`), matches and the cursor keyed by account, written by `LibraryMatchEngine`, a match's use by `LibraryMatchUse` in the outbox's transaction; screens read them through `LibraryMatchesRequest(account:spotID:)` (the account's waiting matches of public, standing spots without the person's own photos waiting, likeliest first; Contribute reads every spot's, the spot sheet and Suggest an Edit one spot's through `SpotLibraryMatches`, which shows them only while `Phase.showsMatches`).
 - Whether From Your Photos is on, and a clearing not finished → `UserDefaults`, through `LibraryMatchSession`.
 - Access, and whether a scan runs and how far it got → `LibraryMatchSession`.
 - The scan under way → `LibraryMatchEngine.running`, replaced by a newer one, cancelled by `reset()`.

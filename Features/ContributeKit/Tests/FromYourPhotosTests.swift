@@ -107,6 +107,26 @@ struct FromYourPhotosTests {
     }
 
     @Test
+    func `a spot's cards are only its own`() throws {
+        let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
+        try database.write { db in
+            try SpotIndex.insert { [Self.spot("undercroft"), Self.spot("ledges")] }.execute(db)
+            try LibraryMatch.insert {
+                [
+                    Self.match("undercroft", day: "2026-03-01", score: 1),
+                    Self.match("ledges", day: "2026-03-01", score: 2),
+                    Self.match("undercroft", day: "2026-03-02", score: 3),
+                ]
+            }
+            .execute(db)
+        }
+
+        let cards = try database.read { db in try LibraryMatchesRequest(account: "skater", spotID: "undercroft").fetch(db) }
+
+        expectNoDifference(cards.map(\.id), ["undercroft/2026-03-02", "undercroft/2026-03-01"])
+    }
+
+    @Test
     func `no cards for a spot the person's own photos are waiting on`() throws {
         let database = try AppDatabase.inMemory(schemas: [.spots, .libraryMatches, .contributions])
         try database.write { db in

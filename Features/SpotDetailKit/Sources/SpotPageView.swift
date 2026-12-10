@@ -2,6 +2,7 @@ import ComponentKit
 import CoreLocation
 import FactoryKit
 import ImageKit
+import LibraryMatchKit
 import PinLayout
 import SpotModelKit
 import SpotsKit
@@ -48,6 +49,7 @@ final class SpotPageView: UIView {
             (metaLabel, Self.metaSpacing),
             (tiles, Self.tilesSpacing),
             (checkView, 20),
+            (yourShots, 28),
             (location, 28),
             (obstacles, 28),
             (about, 28),
@@ -102,6 +104,9 @@ final class SpotPageView: UIView {
     let mapCard = SpotMapCardView()
     let videosSection = SpotVideosSectionView(loader: Container.shared.imageLoader())
     let addVideoButton = UIButton(configuration: .plain())
+    /// The person's shots of this spot in their library, shown by the sheet while any wait.
+    let yourShotsView = YourShotsView()
+    let skipShotsButton = UIButton(configuration: .plain())
     let ratingView = SpotRatingView()
     let detailsStatusButton = UIButton(configuration: .plain())
     var detailsLoad = DetailsLoad.idle {
@@ -131,6 +136,11 @@ final class SpotPageView: UIView {
     private lazy var information = SpotPageSectionView(
         title: SpotDetailKitStrings.Spot.Section.information,
         rows: [(addedByButton, nil)],
+    )
+    private lazy var yourShots = SpotPageSectionView(
+        title: SpotDetailKitStrings.Spot.Section.yourShots,
+        accessory: skipShotsButton,
+        rows: [(yourShotsView, nil)],
     )
     private lazy var videos = SpotPageSectionView(
         title: SpotDetailKitStrings.Spot.Section.videos,
@@ -181,6 +191,16 @@ final class SpotPageView: UIView {
             return attributes
         }
         addVideoButton.configuration = addVideo
+
+        var skipShots = UIButton.Configuration.plain()
+        skipShots.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 0)
+        skipShots.image = UIImage(systemName: "xmark")
+        skipShots.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .subheadline, scale: .small)
+        skipShots.baseForegroundColor = .sheetSecondaryLabel
+        skipShotsButton.configuration = skipShots
+        skipShotsButton.accessibilityLabel = SpotDetailKitStrings.Spot.YourShots.skip
+        yourShotsView.isHidden = true
+        yourShots.updateVisibility()
 
         checkView.isHidden = true
         checkView.setTitle(SpotDetailKitStrings.Spot.Check.title)
@@ -260,6 +280,16 @@ final class SpotPageView: UIView {
         for section in [location, obstacles, about, rating, videos, information] {
             section.updateVisibility()
         }
+        setNeedsLayout()
+    }
+
+    /// Empty hides the section.
+    func showYourShots(_ cards: [LibraryMatchCard]) {
+        yourShotsView.isHidden = cards.isEmpty
+        if !cards.isEmpty {
+            yourShotsView.show(cards)
+        }
+        yourShots.updateVisibility()
         setNeedsLayout()
     }
 
