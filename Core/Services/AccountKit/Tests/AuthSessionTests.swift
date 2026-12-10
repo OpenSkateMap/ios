@@ -93,7 +93,13 @@ struct AuthSessionTests {
 
     @Test
     func `a stored session is restored signed in before any network call`() {
-        let session = AuthSession(apple: .unused, google: .unused, api: .stub(), keychain: .storing(.skater), endAccountScope: { })
+        let session = AuthSession(
+            apple: .unused,
+            google: .unused,
+            api: .stub(),
+            keychain: .storing(.skater),
+            endAccountScope: { },
+        )
 
         expectNoDifference(session.phase, .signedIn(.skater))
     }

@@ -188,11 +188,15 @@ final class SignInMethodsViewController: UIViewController, UICollectionViewDeleg
                 accessories = [.spinner()]
             }
             if let method = model.method(provider) {
-                content.secondaryText = method.email.map(ProfileKitStrings.SignInMethods.connectedAs)
-                    ?? ProfileKitStrings.SignInMethods.connected
-                value = content.secondaryText
+                content.secondaryText = method.email
+                content.secondaryTextProperties.numberOfLines = 1
+                content.secondaryTextProperties.lineBreakMode = .byTruncatingMiddle
+                value = method.email.map(ProfileKitStrings.SignInMethods.connectedAs) ?? ProfileKitStrings.SignInMethods.connected
                 if accessories.isEmpty {
-                    accessories = [menuAccessory(for: provider)]
+                    accessories = [
+                        .label(text: ProfileKitStrings.SignInMethods.connected, options: .init(tintColor: .secondaryLabel)),
+                        menuAccessory(for: provider),
+                    ]
                 }
             } else if accessories.isEmpty {
                 let isKnown = model.methods != nil
@@ -380,7 +384,7 @@ extension UICellAccessory {
         button.showsMenuAsPrimaryAction = true
         button.accessibilityLabel = label
         button.sizeToFit()
-        return .customView(configuration: .init(customView: button, placement: .trailing()))
+        return .customView(configuration: .init(customView: button, placement: .trailing(at: { $0.count })))
     }
 }
 

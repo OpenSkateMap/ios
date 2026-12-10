@@ -25,6 +25,18 @@ public final class SignInViewController: UIViewController {
 
     private static let footageAuthor = "Romain Batard"
 
+    /// The weight and size the system Apple button draws its title in at 52 pt, so the two buttons read as a pair.
+    private static var providerTitleFont: UIFont {
+        .systemFont(ofSize: 19, weight: .medium)
+    }
+
+    private static var googleMark: UIImage {
+        let side: CGFloat = 18
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            UIImage.googleMark.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+    }
+
     // MARK: Overridden Properties
 
     override public var preferredStatusBarStyle: UIStatusBarStyle {
@@ -133,7 +145,7 @@ public final class SignInViewController: UIViewController {
             .sizeToFit(.width)
         emailButton.pin
             .above(of: legalTextView)
-            .hCenter(view.bounds.width / 2 + (column.left - column.right) / 2)
+            .hCenter((column.left - column.right) / 2)
             .marginBottom(2)
             .sizeToFit()
         googleButton.pin
@@ -204,18 +216,6 @@ public final class SignInViewController: UIViewController {
     }
 
     // MARK: Static Functions
-
-    /// The weight and size the system Apple button draws its title in at 52 pt, so the two buttons read as a pair.
-    private static var providerTitleFont: UIFont {
-        .systemFont(ofSize: 19, weight: .medium)
-    }
-
-    private static var googleMark: UIImage {
-        let side: CGFloat = 18
-        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
-            UIImage.googleMark.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
-        }
-    }
 
     private static func headlineFont(pointSize: CGFloat) -> UIFont {
         .systemFont(ofSize: pointSize, weight: .bold, width: .compressed)

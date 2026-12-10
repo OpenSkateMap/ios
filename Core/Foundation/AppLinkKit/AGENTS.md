@@ -8,6 +8,7 @@
 - `AppLink` — `.spot(id:)`; `url` builds the address, `init?(url:)` reads one (`nil` for anything that isn't the app's); `AppLink.site` is the site's root (`LegalPage` and the welcome screen's share build on it).
 
 - `AppLink.collection(id:)` — `openskatemap.app/collections/<id>`: the app presents that collection (`CollectionScreens.collection(id:)`), from its cache or fetched.
+- `AppLink.connect(code:)` — an agent's connect link, `openskatemap://connect/<code>` (the app's scheme, `AppLink.scheme`) or `openskatemap.app/connect/<code>`: the app presents ProfileKit's connect approval sheet.
 
 **Ownership map:**
 - Which paths open the app → the site's `apple-app-site-association` (cloud `apps/web/site/pages.ts`) and the app's `applinks:openskatemap.app` entitlement; this type parses the same paths.

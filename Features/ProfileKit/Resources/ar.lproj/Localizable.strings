@@ -254,10 +254,10 @@
 "signInMethods.provider.google" = "Google";
 /* A sign-in method's name: a code sent by email. */
 "signInMethods.provider.email" = "البريد الإلكتروني";
-/* Under a connected method's name. */
+/* On a connected method's trailing side, before its ⋯ menu. */
 "signInMethods.connected" = "مرتبط";
-/* Under a connected method's name, with the address it signs in with. */
-"signInMethods.connectedAs" = "مرتبط · %@";
+/* VoiceOver: a connected method's state, with the address it signs in with. */
+"signInMethods.connectedAs" = "مرتبط، %@";
 /* VoiceOver: a method that isn't connected. */
 "signInMethods.notConnected" = "غير مرتبط";
 /* The trailing button on a method that isn't connected yet. */

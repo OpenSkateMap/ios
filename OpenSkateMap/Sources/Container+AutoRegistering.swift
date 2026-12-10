@@ -101,7 +101,9 @@ extension Container: @retroactive AutoRegistering {
     private func registerPreviewAuth() {
         for argument in [LaunchArgument.previewAuth, LaunchArgument.previewSignedIn] {
             appleSignInManager.onArg(argument) { .preview }
+            googleSignInManager.onArg(argument) { .preview }
             authAPIManager.onArg(argument) { .preview }
+            agentConnectionsManager.onArg(argument) { .preview }
         }
         keychainManager.onArg(LaunchArgument.previewAuth) { .inMemory() }
         keychainManager.onArg(LaunchArgument.previewSignedIn) { .preview(signedInAs: .preview) }

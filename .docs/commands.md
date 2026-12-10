@@ -81,7 +81,7 @@ Sign in with Apple needs an Apple Account on the device and the App ID's capabil
 
 | Argument | Effect |
 |---|---|
-| `-OSMPreviewAuth` | Apple and the account API answer from preview fakes and the session lives in memory: starts signed out, the Apple button signs in as "Preview Skater" with no network |
+| `-OSMPreviewAuth` | Apple, Google, the account API and agent connections answer from preview fakes and the session lives in memory: starts signed out, Apple, Google or any email code signs in as "Preview Skater" with no network |
 | `-OSMPreviewSignedIn` | The same, but starts signed in |
 | `-OSMResetOnboarding` | Forgets the welcome screen was seen, so it shows again |
 | `-OSMAPIBaseURL <url>` | Every API call goes to `<url>` instead of production |

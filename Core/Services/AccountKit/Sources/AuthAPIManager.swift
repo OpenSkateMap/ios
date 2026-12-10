@@ -174,12 +174,15 @@ extension AuthAPIError {
         case .emailInUse:
             self = .emailInUse
             return
+
         case .alreadyLinkedElsewhere:
             self = .alreadyLinkedElsewhere
             return
+
         case .lastMethod:
             self = .lastMethod
             return
+
         default:
             break
         }

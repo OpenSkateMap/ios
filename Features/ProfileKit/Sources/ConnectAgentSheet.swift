@@ -206,7 +206,6 @@ final class ConnectAgentView: UIView {
         logoView.layer.cornerRadius = Self.logoSide * 0.2237
         logoView.layer.cornerCurve = .continuous
         logoView.backgroundColor = .tertiarySystemFill
-        logoView.tintColor = .secondaryLabel
         logoView.isAccessibilityElement = false
         nameLabel.font = .preferredFont(forTextStyle: .headline)
         nameLabel.adjustsFontForContentSizeCategory = true
@@ -289,8 +288,12 @@ final class ConnectAgentView: UIView {
         }
         shownLogo = url
         loadingLogo?.cancel()
-        logoView.image = UIImage(systemName: "sparkles")
-        logoView.contentMode = .center
+        logoView.image = .symbolTile(
+            systemName: "sparkles",
+            color: .systemIndigo,
+            side: Self.logoSide,
+            traitCollection: traitCollection,
+        )
         guard let url else {
             return
         }
@@ -299,7 +302,6 @@ final class ConnectAgentView: UIView {
             guard let image = try? await Container.shared.imageLoader().image(url, CGSize(width: side, height: side)) else {
                 return
             }
-            self?.logoView.contentMode = .scaleAspectFill
             self?.logoView.image = image
         }
     }
