@@ -49,7 +49,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: Functions
 
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Before the scene makes its window.
+        // INVARIANT: Before the scene makes its window.
         UIView.followLayoutDirection()
         AppDatabase.bridgeToSQLiteData(Container.shared.database())
         Container.shared.tipJarManager().configure()

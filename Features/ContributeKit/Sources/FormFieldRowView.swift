@@ -17,7 +17,7 @@ final class FormFieldRowView: UIView {
         textField.adjustsFontForContentSizeCategory = true
         textField.clearButtonMode = .whileEditing
         textField.returnKeyType = .done
-        // An empty action is enough: `.editingDidEndOnExit` with any target makes Return resign the field.
+        // WORKAROUND: An empty action is enough: `.editingDidEndOnExit` with any target makes Return resign the field.
         textField.addAction(UIAction { _ in }, for: .editingDidEndOnExit)
         addSubview(textField)
     }

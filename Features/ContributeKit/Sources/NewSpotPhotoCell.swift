@@ -55,7 +55,6 @@ final class NewSpotPhotoCell: UICollectionViewCell {
 
         photoView.pin
             .all()
-        // Over the top trailing corner, half outside a thumbnail, as the Home Screen's remove buttons sit.
         let inset: CGFloat = bounds.width > NewSpotPhotoView.coverWidth ? 10 : 0
         removeButton.pin
             .top(inset - Self.removeSide / 2)

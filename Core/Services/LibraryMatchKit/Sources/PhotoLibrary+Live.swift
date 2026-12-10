@@ -37,7 +37,7 @@ extension PhotoLibrary {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.resizeMode = .fast
-        // With `.highQualityFormat` the handler runs once.
+        // SAFETY: With `.highQualityFormat` the handler runs once.
         return await withCheckedContinuation { continuation in
             PHImageManager.default().requestImage(
                 for: asset,
@@ -71,7 +71,7 @@ extension PhotoLibrary {
                     if let image {
                         continuation.yield(image)
                     }
-                    // The last call isn't marked degraded, whether it brought the image or the reason there's none.
+                    // WORKAROUND: The last call isn't marked degraded, whether it brought the image or the reason there's none.
                     if info?[PHImageResultIsDegradedKey] as? Bool != true {
                         continuation.finish()
                     }
@@ -122,11 +122,10 @@ extension PhotoLibrary {
             let assets = changed.isEmpty
                 ? []
                 : located(PHAsset.fetchAssets(withLocalIdentifiers: Array(changed), options: fetchOptions(imagesOnly: true)))
-            // A photo changed out of what's read (its location removed) is gone as much as a deleted one.
-            deleted.formUnion(changed.subtracting(assets.map(\.id)))
+            let noLongerLocated = changed.subtracting(assets.map(\.id))
+            deleted.formUnion(noLongerLocated)
             return LibraryChanges(isComplete: false, assets: assets, deletedIDs: deleted, token: newToken)
         } catch {
-            // An expired token or missing history: the caller reads the whole library instead.
             logger.notice("Library changes unavailable, reading every photo: \(String(describing: error), privacy: .public)")
             return nil
         }

@@ -257,16 +257,19 @@ struct FromYourPhotosTests {
         let control = { (x: CGFloat, y: CGFloat) in cell.hitTest(CGPoint(x: x, y: y), with: nil) as? UIControl }
         let asset = Self.card.match.assetID
 
-        // What a finger lifting inside sends: a plain control only that, a button its primary action too.
+        // WORKAROUND: What a finger lifting inside sends: a plain control only that, a button its primary action too.
         control(100, 100)?.sendActions(for: .touchUpInside)
-        // Just outside the 32 pt ✕, inside its 44 pt target.
+        // SOURCE: Just outside the 32 pt ✕, inside its 44 pt target.
         control(196, 4)?.sendActions(for: .primaryActionTriggered)
         control(100, 250)?.sendActions(for: .primaryActionTriggered)
         cell.show(UIImage(), of: asset)
         control(100, 250)?.sendActions(for: .primaryActionTriggered)
 
-        // Add waits for the card's photo: it adds what's shown.
-        expectNoDifference(taps, ["preview \(asset)", "skip \(asset)", "add \(asset)"])
+        expectNoDifference(
+            taps,
+            ["preview \(asset)", "skip \(asset)", "add \(asset)"],
+            "Add waits for the card's photo: it adds what's shown",
+        )
     }
 
     @Test

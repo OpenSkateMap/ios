@@ -31,7 +31,7 @@ final class CopyableLabel: Label {
         self.copyActionName = copyActionName
         super.init(frame: .zero)
         isUserInteractionEnabled = true
-        // Text with a Copy action, not a button: the long press would make VoiceOver call it one.
+        // WORKAROUND: Text with a Copy action, not a button: the long press would make VoiceOver call it one.
         accessibilityTraits = .staticText
         accessibilityCustomActions = [copyAction]
         addInteraction(editMenu)
@@ -60,7 +60,6 @@ final class CopyableLabel: Label {
         guard press.state == .began, becomeFirstResponder() else {
             return
         }
-        // Over the text itself, which can be much narrower than the label.
         let shown = textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines)
         editMenu.presentEditMenu(with: UIEditMenuConfiguration(
             identifier: nil,

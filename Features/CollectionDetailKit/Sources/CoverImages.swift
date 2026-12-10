@@ -26,7 +26,6 @@ struct CoverImages {
             return SpotArtView.image(spot.kind, size: size, scale: traits.displayScale)
         }
         let fill = color ?? spot.kind.tint
-        // Drawn for both appearances, so a row kept across a switch to dark mode follows it.
         let asset = UIImageAsset()
         for style in [UIUserInterfaceStyle.light, .dark] {
             let styled = traits.modifyingTraits { $0.userInterfaceStyle = style }

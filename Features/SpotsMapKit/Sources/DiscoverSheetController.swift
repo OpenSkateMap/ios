@@ -198,7 +198,6 @@ final class DiscoverSheetController: UIViewController {
     override func updateProperties() {
         super.updateProperties()
 
-        // Only a collection going on or off the list animates it; other list updates don't.
         let refocused = model.listedCollection != shownCollection && view.window != nil
         if let search {
             resolvingPlaceID = search.resolvingPlaceID
@@ -236,7 +235,7 @@ final class DiscoverSheetController: UIViewController {
             .hCenter()
             .width(36)
             .height(5)
-        // Beside the map the card's place already clears the sensor housing (`CardListCell`).
+        // INVARIANT: Beside the map the card's place already clears the sensor housing (`CardListCell`).
         let safeArea = isBesideMap ? .zero : view.safeAreaInsets
         collectionView.insetsLayoutMarginsFromSafeArea = !isBesideMap
         let sides = UIEdgeInsets(top: 0, left: Self.margin + safeArea.left, bottom: 0, right: Self.margin + safeArea.right)
@@ -283,11 +282,8 @@ final class DiscoverSheetController: UIViewController {
             )
         }
 
-        // The list runs up under the chips (in search, the field) and fades in across them, so nothing shows under the
-        // title and rows ease out under its top edge effect.
         let edge = search == nil ? filterBar.frame : field.frame
         if isBesideMap {
-            // As tall as the card at its highest, so a drag that resizes the card doesn't lay the list out again.
             listContainer.pin
                 .top(edge.minY)
                 .horizontally()
@@ -431,7 +427,7 @@ final class DiscoverSheetController: UIViewController {
         fieldGlyph.tintColor = .secondaryLabel
         fieldGlyph.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
         fieldGlyph.isAccessibilityElement = false
-        // Capped as the system's bars are; past that a field this wide shrinks its placeholder to fit.
+        // SOURCE: Capped as the system's bars are; past that a field this wide shrinks its placeholder to fit.
         textField.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17), maximumPointSize: 34)
         textField.adjustsFontForContentSizeCategory = true
         showPlaceholder()
@@ -475,7 +471,7 @@ final class DiscoverSheetController: UIViewController {
         listContainer.layer.mask = listFade
         listContainer.addSubview(collectionView)
         collectionView.keyboardDismissMode = .onDrag
-        // Made now: the layout's section provider reads it.
+        // INVARIANT: Made now: the layout's section provider reads it.
         _ = dataSource
         emptyView.isHidden = true
         for subview in [
@@ -538,7 +534,6 @@ final class DiscoverSheetController: UIViewController {
 
     private func place(_ top: CGFloat) {
         if isBesideMap {
-            // Below its collapsed height it keeps that height and slides away.
             let height = sideBottom - min(top, self.top(for: .collapsed))
             view.frame = CGRect(x: sideX, y: top, width: sideWidth, height: height)
             fill.alpha = 0
@@ -994,7 +989,6 @@ final class DiscoverSheetController: UIViewController {
             configuration.headerMode = section == nil ? .none : .supplementary
             configuration.headerTopPadding = 8
             let list = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
-            // Headers scroll away with their rows; a plain list pins them by default.
             for header in list.boundarySupplementaryItems {
                 header.pinToVisibleBounds = false
             }
@@ -1054,7 +1048,6 @@ final class DiscoverSheetController: UIViewController {
                 case .spots, .city: SpotsMapKitStrings.Search.Section.spots
                 case .places: SpotsMapKitStrings.Search.Section.places
                 }
-            // Capped so a long word ("Collections") still fits beside See All instead of breaking.
             content.textProperties.font = UIFontMetrics(forTextStyle: .title3)
                 .scaledFont(for: .systemFont(ofSize: 20, weight: .semibold), maximumPointSize: 32)
             content.textProperties.color = .label
@@ -1101,7 +1094,7 @@ final class DiscoverSheetController: UIViewController {
         let button = UIButton(configuration: configuration)
         button.addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
         button.sizeToFit()
-        // A tap target's height; the title stays centred.
+        // SOURCE: A tap target's height; the title stays centred.
         button.frame.size.height = max(button.frame.height, 44)
         return .init(customView: button, placement: .trailing())
     }

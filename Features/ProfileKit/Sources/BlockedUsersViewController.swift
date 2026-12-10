@@ -50,7 +50,7 @@ final class BlockedUsersViewController: UIViewController {
         super.updateProperties()
 
         let blocked = blocked
-        // Only on a change: requesting a content-unavailable update on every pass never settles.
+        // WORKAROUND: Only on a change: requesting a content-unavailable update on every pass never settles.
         guard blocked != shown else {
             return
         }

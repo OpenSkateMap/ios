@@ -34,7 +34,7 @@ public struct OutboxFiles: Sendable {
     func move(_ file: URL, named name: String) throws {
         try makeDirectory()
         try FileManager.default.moveItem(at: file, to: url(name))
-        // Dated now, as a written file is: the orphan sweep spares files younger than ten minutes.
+        // INVARIANT: Dated now, as a written file is: the orphan sweep spares files younger than ten minutes.
         try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url(name).path(percentEncoded: false))
     }
 

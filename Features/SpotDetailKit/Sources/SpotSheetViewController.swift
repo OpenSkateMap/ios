@@ -293,7 +293,6 @@ public final class SpotSheetViewController: UIViewController {
 
     /// "Still skateable?" only when location is already allowed, at the spot, and not checked this week.
     private func decideCheck(for spot: SpotIndex, myLastCheck: Date?) {
-        // Details can land after the prompt was decided, saying this account checked it on another device.
         if ContributorSession.isRecentCheck(myLastCheck, now: Date()) {
             checkSpotID = spot.id
             decidingCheck?.cancel()
@@ -319,7 +318,7 @@ public final class SpotSheetViewController: UIViewController {
         pageView.checkView.send = prompt.map { prompt in
             { [weak self, contributor] answer in
                 let result = try await contributor.check(prompt, answer: answer)
-                // Hidden, not cleared: clearing would drop the confirmation the view is about to show.
+                // INVARIANT: Hidden, not cleared: clearing would drop the confirmation the view is about to show.
                 if self?.checkSpotID == prompt.spotID {
                     self?.setCheckShown(false)
                 }
@@ -382,7 +381,6 @@ public final class SpotSheetViewController: UIViewController {
                 try await collections.setStarred(tap.isStarred, spotID: spot.id)
             } catch {
                 Self.logger.error("A star didn't go through: \(String(describing: type(of: error)), privacy: .public)")
-                // A newer tap owns the star now; only this one's own state goes back.
                 if let self, tappedStar?.spotID == tap.spotID, tappedStar?.isStarred == tap.isStarred {
                     tappedStar = nil
                     pageView.isStarred = before
@@ -559,7 +557,7 @@ public final class SpotSheetViewController: UIViewController {
 
     /// Opens once the sheet is up and details as new as the index row are in: older ones may lack photos.
     private func openSuggestEditIfAsked() {
-        // The page still holds the last spot until the asked one loads: build the edit only from the asked one.
+        // INVARIANT: The page still holds the last spot until the asked one loads: build the edit only from the asked one.
         guard let request = selection.editRequest, request.spotID == model.spotID, isAppeared, sheetAbove == nil,
               selection.spotID == model.spotID, let spot = model.page.spot, spot.id == model.spotID,
               let detail = model.page.detail, detail.version >= spot.version else {

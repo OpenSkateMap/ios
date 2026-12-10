@@ -57,7 +57,6 @@ final class CuratorApplicationsViewController: UIViewController {
     override func updateProperties() {
         super.updateProperties()
 
-        // Read here so a decision starting or ending reconfigures the rows' buttons.
         _ = model.deciding
         var list = [CuratorApplication]()
         switch model.phase {

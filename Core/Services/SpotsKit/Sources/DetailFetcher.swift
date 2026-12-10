@@ -114,7 +114,6 @@ public actor DetailFetcher {
             await flush()
             finish.finish()
         }
-        // Ends when the flush does, or at once when this task is cancelled.
         for await _ in flushed { }
         if wanted == ids {
             wanted = []

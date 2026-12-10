@@ -43,7 +43,7 @@ final class ChipsView: UIView {
             label.font = .preferredFont(forTextStyle: .subheadline)
             label.adjustsFontForContentSizeCategory = true
             label.textAlignment = .center
-            // Its own view, not the label's background: a label paints that into its text, which glass redraws.
+            // WORKAROUND: Its own view, not the label's background: a label paints that into its text, which glass redraws.
             let pill = UIView()
             pill.backgroundColor = .sheetTertiaryFill
             pill.layer.cornerCurve = .continuous

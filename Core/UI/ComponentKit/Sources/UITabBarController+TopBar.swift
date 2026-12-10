@@ -27,11 +27,11 @@ extension UITabBarController {
 
     /// Puts the bar where it belongs for the current size classes and window; call it again whenever they change.
     public func updateTabBarPlacement() {
-        // iPad floats its bar at the top on its own; turning the flag off there drops the bar to the bottom.
+        // WORKAROUND: iPad floats its bar at the top on its own; turning the flag off there drops the bar to the bottom.
         guard traitCollection.userInterfaceIdiom == .phone else {
             return
         }
-        // Only an iPhone on its side whose bar UIKit keeps at the bottom: a foldable's displays move it to a side.
+        // WORKAROUND: A foldable's displays move the bar to a side; only a bar UIKit keeps at the bottom goes up.
         let wantsTopBar = traitCollection.verticalSizeClass == .compact
             && [.left, .right].contains(view.window?.deviceTopEdge)
             && placesBarAtBottom
@@ -79,8 +79,7 @@ extension UITabBarController {
             return true
         }
         configuration.setValue(isOn, forKey: Self.floatingKey)
-        // The style rereads the flag only when the width class changes, and a Pro Max is regular width either way.
-        // Off waits for that change: refreshed mid-rotation, the bottom bar keeps its landscape height.
+        // WORKAROUND: The flag is reread only on a width-class change, never on a Pro Max; off waits, or the bar stays tall.
         let update = NSSelectorFromString(Self.updateAvailabilityName)
         if isOn, let method = class_getInstanceMethod(type(of: style), update),
            method_getTypeEncoding(method).map({ String(cString: $0) }) == "v20@0:8B16" {

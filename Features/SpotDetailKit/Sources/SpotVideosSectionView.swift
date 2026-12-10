@@ -94,7 +94,7 @@ final class SpotVideosSectionView: UIView {
             cards = videos.map { video in
                 let card = SpotVideoCardView(loader: loader)
                 card.show(video)
-                // The cards are plain controls, which send touch events but not `.primaryActionTriggered`.
+                // WORKAROUND: The cards are plain controls, which send touch events but not `.primaryActionTriggered`.
                 card.addAction(UIAction { [weak self] _ in
                     if let url = URL(string: video.url) {
                         self?.onOpen?(url)

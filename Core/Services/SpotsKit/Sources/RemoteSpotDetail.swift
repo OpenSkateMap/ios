@@ -148,7 +148,7 @@ public struct RemoteSpotDetail: Equatable, Sendable {
                 thumbhash: $0.thumbhash,
                 credit: $0.credit,
                 position: $0.position,
-                // Whole seconds survive the round trip through the stored text, so an unchanged photo compares equal.
+                // INVARIANT: Whole seconds survive the round trip through the stored text, so an unchanged photo compares equal.
                 createdAt: Date(timeIntervalSince1970: $0.createdAt.timeIntervalSince1970.rounded(.down)),
                 clip: $0.clip,
             )

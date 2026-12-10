@@ -23,7 +23,7 @@ public final class ToggleChipsView: UIView {
         self.values = values
         self.isSelected = isSelected
         buttons = values.map { value in
-            // Filled: the gray style draws its base colour faintly, which turns a dark "selected" fill pale.
+            // WORKAROUND: Filled: the gray style draws its base colour faintly, which turns a dark "selected" fill pale.
             var configuration = UIButton.Configuration.filled()
             configuration.title = title(value)
             configuration.cornerStyle = .capsule
@@ -34,7 +34,7 @@ public final class ToggleChipsView: UIView {
             button.isSelected = isSelected(value)
             button.configurationUpdateHandler = { button in
                 button.configuration?.baseBackgroundColor = button.isSelected ? .label : .secondarySystemFill
-                // Not `.systemBackground`: on a sheet it resolves translucent and a selected chip's title vanishes.
+                // WORKAROUND: Not `.systemBackground`: on a sheet it resolves translucent and a selected chip's title vanishes.
                 button.configuration?.baseForegroundColor = button.isSelected ? .inverseLabel : .label
             }
             button.addAction(

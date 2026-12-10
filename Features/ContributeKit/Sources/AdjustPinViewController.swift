@@ -143,9 +143,7 @@ final class AdjustPinViewController: UIViewController {
                 }
                 locateButton.configuration?.showsActivityIndicator = false
                 error.show(from: self)
-            } catch {
-                // Cancelled by a newer tap.
-            }
+            } catch { }
         }
     }
 }

@@ -422,7 +422,6 @@ struct NewSpotForm: Equatable {
         draft.title = title
         draft.about = about
         draft.kind = kind ?? card.kind
-        // The card's own order is no change; a changed set goes out in chip order, as a new spot's does.
         draft.obstacles = obstacles == Set(card.obstacles) ? card.obstacles : orderedObstacles
         draft.condition = condition
         draft.latitude = location?.latitude ?? card.latitude

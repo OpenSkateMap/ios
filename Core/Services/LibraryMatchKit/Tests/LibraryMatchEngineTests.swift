@@ -229,12 +229,11 @@ struct LibraryMatchEngineTests {
         }
 
         async let reset: Void = engine.reset()
-        // The reset has cancelled the first scan, whose read stays held: the reset can't clear until it's let go.
         for await _ in photos.heldReadCancelled {
             break
         }
         let second = Task.immediate { await engine.scan(account: Self.account, isLimited: false) }
-        // The engine takes calls in order: once this one returns, the second scan has come in.
+        // SAFETY: The engine takes calls in order: once this one returns, the second scan has come in.
         _ = await engine.matches(assetIDs: [], account: Self.account)
         photos.releaseReads()
         let ended = await first
@@ -243,8 +242,7 @@ struct LibraryMatchEngineTests {
 
         expectNoDifference(ended, .cancelled)
         expectNoDifference(scanned, .scanned)
-        // Not since the cursor the reset clears, which the first scan read up to.
-        expectNoDifference(photos.reads, ["all", "all"])
+        expectNoDifference(photos.reads, ["all", "all"], "Not since the cursor the reset clears, which the first scan read up to")
         expectNoDifference(try rows().map(\.assetID), ["b", "a"])
     }
 

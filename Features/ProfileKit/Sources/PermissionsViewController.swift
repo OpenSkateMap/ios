@@ -56,8 +56,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
 
         setupViews()
         applySnapshot()
-        // The tiles are drawn at the text size and for the appearance (the Photos icon has a dark one), and the state
-        // moves under the text at accessibility sizes.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) { (self: Self, _) in
             var snapshot = self.dataSource.snapshot()
             snapshot.reconfigureItems(snapshot.itemIdentifiers)
@@ -249,7 +247,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
             cell.onChange = { [weak self, model] isOn in
                 Task {
                     await model.setLibraryEnabled(isOn)
-                    // Turning it on waits for the last clearing; if that still fails, the switch goes back.
                     if model.isLibraryEnabled != isOn {
                         self?.reconfigure(.fromYourPhotos)
                     }
@@ -281,7 +278,7 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
                 title: ProfileKitStrings.Permissions.Photos.title,
                 detail: Self.detail(of: item),
             )
-            // The screen's traits: a cell still has the old appearance when the change redraws it.
+            // WORKAROUND: The screen's traits: a cell still has the old appearance when the change redraws it.
             content.image = .tile(icon: ProfileKitAsset.photosAppIcon.image, traitCollection: traitCollection)
 
         case .notifications:

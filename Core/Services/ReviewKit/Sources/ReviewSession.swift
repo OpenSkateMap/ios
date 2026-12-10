@@ -76,7 +76,7 @@ public final class ReviewSession {
     public init(api: ReviewAPIManager, store: ReviewQueueStore = .none) {
         self.api = api
         self.store = store
-        // One session per account: once its account ends, nothing it still has in flight gets cached.
+        // INVARIANT: One session per account: once its account ends, nothing it still has in flight gets cached.
         storeGeneration = store.generation()
     }
 
@@ -240,7 +240,6 @@ public final class ReviewSession {
                 self[keyPath: list].insert(card, at: min(index, self[keyPath: list].count))
 
             case .conflict, .forbidden:
-                // The server's queue says whether it's still this reviewer's: a pin moved outside their cities leaves it there.
                 deciding.remove(id)
                 await reloadAfterRefusal()
                 if case .forbidden = error, case .failed = phase {

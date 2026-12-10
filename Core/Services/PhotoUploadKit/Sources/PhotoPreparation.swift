@@ -26,7 +26,6 @@ enum PhotoPreparation {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             throw Failure.unreadable
         }
-        // A thumbnail "with transform" applies the EXIF orientation to the pixels: the result is upright.
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -45,7 +44,7 @@ enum PhotoPreparation {
         guard let destination = CGImageDestinationCreateWithData(jpeg, UTType.jpeg.identifier as CFString, 1, nil) else {
             throw Failure.encoding
         }
-        // Only a quality setting: no source properties (location, device, time) are passed on.
+        // INVARIANT: Only a quality setting: no source properties (location, device, time) are passed on.
         CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
         guard CGImageDestinationFinalize(destination), let thumbhash = thumbHash(of: image) else {
             throw Failure.encoding

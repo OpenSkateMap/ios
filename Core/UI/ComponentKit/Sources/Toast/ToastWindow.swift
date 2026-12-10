@@ -6,9 +6,8 @@ final class ToastWindow: UIWindow {
 
     static let shared: ToastWindow = {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        // A toast is shown from a screen, so a scene is connected by then.
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
-            preconditionFailure("A toast needs a connected window scene")
+            preconditionFailure("A toast is shown from a screen, so a window scene is connected by then")
         }
         return ToastWindow(windowScene: scene)
     }()

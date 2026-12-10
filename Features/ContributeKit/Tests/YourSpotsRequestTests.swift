@@ -83,7 +83,6 @@ struct YourSpotsRequestTests {
             YourSpot.WayBack(line: strings.wrongLocation, action: .suggestEdit(spotID: "spot-1")),
             YourSpot.WayBack(line: strings.photoRights, action: .newSpot),
             YourSpot.WayBack(line: strings.notASpot, action: .newSpot),
-            // Private property isn't fixed by editing the same place.
             YourSpot.WayBack(line: strings.privateProperty, action: .newSpot),
             YourSpot.WayBack(line: strings.other, action: .suggestEdit(spotID: "spot-3")),
             YourSpot.WayBack(line: strings.other, action: .newSpot),
@@ -99,7 +98,6 @@ struct YourSpotsRequestTests {
                 Self.rejected("far", reason: "duplicate", metresNorth: 2000),
                 Self.rejected("edit", reason: "duplicate", editing: "spot-1"),
             ],
-            // More private and demolished spots nearer than the list holds: left out before the limit.
             spots: (1...6).flatMap { index in
                 [
                     Self.spot("hidden-\(index)", metresNorth: Double(index), isPrivate: true),
@@ -117,8 +115,11 @@ struct YourSpotsRequestTests {
             return
         }
         expectNoDifference(nearby.map(\.id), ["there", "also-there"])
-        // To 10 m: the request measures on the globe, the test placed the spots on a flat one.
-        expectNoDifference(nearby.map { ($0.distanceMeters + 5) / 10 * 10 }, [60, 120])
+        expectNoDifference(
+            nearby.map { ($0.distanceMeters + 5) / 10 * 10 },
+            [60, 120],
+            "To 10 m: the request measures on the globe, the test placed the spots on a flat one",
+        )
         expectNoDifference(wayBacks, [
             YourSpot.WayBack(line: strings.duplicate, action: .addPhotos(spots: nearby)),
             YourSpot.WayBack(line: strings.duplicate, action: nil),

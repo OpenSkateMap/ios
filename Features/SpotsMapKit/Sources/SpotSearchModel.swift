@@ -129,7 +129,6 @@ final class SpotSearchModel {
                 Self.logger.error("Searching spots failed: \(String(describing: type(of: error)), privacy: .public)")
                 return
             }
-            // The local index may be missing spots while a first sync still pages; the server's matches join it.
             guard query.count >= Self.shortestServerQuery,
                   let found = try? await spotsSession.searchServer(query, near: near, limit: Self.spotLimit),
                   !Task.isCancelled,

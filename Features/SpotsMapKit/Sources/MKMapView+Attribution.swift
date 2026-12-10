@@ -45,8 +45,7 @@ extension MKMapView {
             setAttributionMargins(width: width, top: top, trailing: trailing, bottom: bottom)
             return
         }
-        // Before MapKit's first layout Legal has no width: lay out with English's, then once more with the one measured,
-        // or a wider language's logo is dropped until something else lays the map out.
+        // WORKAROUND: Legal has no width before MapKit's first layout: English's first, or a wider language loses its logo.
         setAttributionMargins(width: Self.englishWidth, top: top, trailing: trailing, bottom: bottom)
         layoutIfNeeded()
         if let width = attributionWidth {

@@ -24,7 +24,6 @@ public struct ReviewQueue: Equatable, Codable, Sendable {
         cityIDs = try container.decodeIfPresent([String].self, forKey: .cityIDs)
         cards = try container.decode([ReviewCard].self, forKey: .cards)
         videos = try container.decode([VideoReviewCard].self, forKey: .videos)
-        // A queue cached by an earlier build has none.
         cities = try container.decodeIfPresent([ReviewCity].self, forKey: .cities) ?? []
     }
 }
@@ -276,7 +275,6 @@ extension ReviewCard.Photo {
 
 extension VideoReviewCard {
     init(_ card: Components.Schemas.VideoReviewCard) throws {
-        // `allOf`: the video in `value1`, its spot and sender in `value2` (as `ReviewCard`).
         let video = card.value1
         let context = card.value2
         guard let url = URL(string: video.url) else {

@@ -110,7 +110,7 @@ extension DatabaseSchema {
             try #sql(#"ALTER TABLE "draft_photo" ADD COLUMN "clip" TEXT"#).execute(db)
         }
         migrator.registerMigration("Outbox problems are kinds, not text") { db in
-            // Earlier rows hold free text (some of it the server's), which `OutboxProblem` can't read.
+            // INVARIANT: Earlier rows hold free text (some of it the server's), which `OutboxProblem` can't read.
             try #sql(#"UPDATE "submission_draft" SET "problem" = NULL"#).execute(db)
             try #sql(#"UPDATE "video_draft" SET "problem" = NULL"#).execute(db)
         }
@@ -188,7 +188,7 @@ extension DatabaseSchema {
         migrator.registerMigration("Contributor stats carry the server's weeks") { db in
             try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "weeks" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
         }
-        // Checks from before carry no account: they're forgotten, so a spot may ask once more.
+        // INVARIANT: Checks from before carry no account: they're forgotten, so a spot may ask once more.
         migrator.registerMigration("Spot checks name their account") { db in
             try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
         }

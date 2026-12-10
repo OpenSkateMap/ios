@@ -39,7 +39,7 @@ extension UINavigationItem {
         typealias SetHeight = @convention(c) (AnyObject, Selector, CGFloat) -> Void
         let applyHeight = unsafeBitCast(method_getImplementation(heightMethod), to: SetHeight.self)
         guard let allocated = (paletteClass as AnyObject).perform(NSSelectorFromString(Self.allocName))?.takeUnretainedValue(),
-              // `init` consumes the allocation and returns its own +1.
+              // SAFETY: `init` consumes the allocation and returns its own +1.
               let palette = allocated.perform(create, with: contentView)?.takeRetainedValue() else {
             return false
         }

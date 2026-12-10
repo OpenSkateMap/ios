@@ -28,7 +28,7 @@ private final class ApplicationBackgroundTask {
     // MARK: Lifecycle
 
     init(expired: @escaping @MainActor () -> Void) {
-        // The expiration handler runs on the main thread and must end the task before it returns, or the system kills the app.
+        // SAFETY: The expiration handler runs on main and must end the task before it returns, or the system kills the app.
         id = UIApplication.shared.beginBackgroundTask(withName: "Contributions outbox") { [weak self] in
             MainActor.assumeIsolated {
                 self?.end()

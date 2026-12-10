@@ -151,7 +151,6 @@ private final class FiltersView: UIView {
                 .sizeToFit(.width)
             top = chips.frame.maxY + 24
         }
-        // As tall as a tap target, its title where a fitted button's would be.
         let fitted = clearButton.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         let height = max(fitted.height, Self.tapTarget)
         clearButton.pin

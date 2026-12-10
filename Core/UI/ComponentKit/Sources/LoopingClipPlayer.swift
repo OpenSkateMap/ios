@@ -59,7 +59,7 @@ public final class LoopingClipPlayer: NSObject {
             let asset = await asset.value
             self?.loop(asset)
         }
-        // The looper makes its items after a moment, so each gets its frame output once the player moves to one.
+        // WORKAROUND: The looper makes its items after a moment, so each gets its frame output once the player moves to one.
         itemObservation = player.observe(\.currentItem, options: [.initial, .new]) { @Sendable [weak self] _, _ in
             Task { @MainActor in
                 self?.addFrameOutputs()
@@ -78,7 +78,7 @@ public final class LoopingClipPlayer: NSObject {
         ClipSound.playerStopped(ObjectIdentifier(self))
         if let cache {
             Task { [asset, url] in
-                // After the asset, so the cache hears the play begin before it ends.
+                // INVARIANT: After the asset, so the cache hears the play begin before it ends.
                 _ = await asset.value
                 await cache.endPlaying(url)
             }

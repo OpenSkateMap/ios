@@ -44,7 +44,7 @@ final class FromYourPhotosModel {
             return .hidden
         }
         return switch phase {
-        // Their photos can't show without access, and before it's read (or after it narrowed) they may not be shared.
+        // INVARIANT: Their photos can't show without access, and before it's read (or after it narrowed) they may not be shared.
         case .unknown, .notAsked, .denied, .validating, .off: .hidden
         case .limited: .matches(matches, isLimited: true)
         case .scanning, .ready: .matches(matches, isLimited: false)

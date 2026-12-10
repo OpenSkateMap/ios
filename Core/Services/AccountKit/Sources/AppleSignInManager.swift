@@ -87,7 +87,7 @@ extension AppleSignInManager {
     }, credentialState: { userID in
         try await withCheckedThrowingContinuation { continuation in
             ASAuthorizationAppleIDProvider().getCredentialState(forUserID: userID) { state, error in
-                // `.notFound` always comes with an error; the async form would throw it and hide the state.
+                // WORKAROUND: `.notFound` always comes with an error; the async form would throw it and hide the state.
                 if let error, state != .notFound {
                     continuation.resume(throwing: error)
                 } else {

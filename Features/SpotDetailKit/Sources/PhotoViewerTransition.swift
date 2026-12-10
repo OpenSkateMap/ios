@@ -94,7 +94,6 @@ private final class Flight: NSObject, UIViewControllerAnimatedTransitioning {
         photo.layer.cornerCurve = .continuous
         photo.frame = opening ? cardFrame : photoFrame
         photo.layer.cornerRadius = opening ? cardRadius : 0
-        // The clip itself flies over its frame, so it never stops on the way.
         let clip = viewer.clipPlayer.map { player in
             let view = ClipLayerView(revealDuration: 0)
             view.player = player
@@ -134,7 +133,6 @@ private final class Flight: NSObject, UIViewControllerAnimatedTransitioning {
             viewer.isPhotoHidden = false
             photo.removeFromSuperview()
             context.completeTransition(!context.transitionWasCancelled)
-            // The flying copy covers the card until here, so the card's controls come back as it lands.
             if !self.opening {
                 UIView.animate(withDuration: Self.controlsReturnDuration) { Self.setCardControls(of: viewer, hidden: false) }
             }

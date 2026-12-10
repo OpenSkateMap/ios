@@ -151,7 +151,6 @@ final class ReorderableCollectionView: UICollectionView {
         self.lift = nil
         let place = layoutAttributesForItem(at: lift.indexPath)?.frame
         reorderDelegate?.collectionView(self, didEndReorderingItemAt: lift.indexPath)
-        // The item's own cell stays empty until its copy has landed.
         UIView.animate(springDuration: 0.35, bounce: 0.1) {
             if let place {
                 lift.view.transform = .identity
@@ -271,7 +270,6 @@ final class ReorderableCollectionView: UICollectionView {
         guard offset != contentOffset else {
             return stopAutoscroll()
         }
-        // The finger stays put on screen while the content moves under it.
         lift.location.x += offset.x - contentOffset.x
         lift.location.y += offset.y - contentOffset.y
         contentOffset = offset

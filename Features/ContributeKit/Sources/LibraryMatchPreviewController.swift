@@ -171,12 +171,10 @@ final class LibraryMatchPreviewController: UIViewController {
         guard let photo = imageView.image?.size, photo.width > 0, photo.height > 0, stage.width > 0, stage.height > 0 else {
             return
         }
-        // The sharp photo has the thumbnail's shape, so it takes its place without undoing a zoom.
         let shape = CGSize(width: 1, height: (photo.height / photo.width * 100).rounded() / 100)
         if let fitted, fitted.stage == stage, fitted.photo == shape {
             return
         }
-        // A sharper photo never moves a zoom or a pinch in progress; the image view keeps its frame meanwhile.
         if let fitted, fitted.stage == stage, isZoomedIn {
             refitsWhenZoomedOut = true
             return

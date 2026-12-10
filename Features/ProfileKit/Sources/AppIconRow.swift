@@ -97,7 +97,7 @@ final class AppIconRow: UIControl {
         }
         isAccessibilityElement = true
         accessibilityLabel = "\(icon.title), \(icon.detail)"
-        // A plain UIControl never sends its primary action itself.
+        // WORKAROUND: A plain UIControl never sends its primary action itself.
         addAction(UIAction { [weak self] _ in self?.sendActions(for: .primaryActionTriggered) }, for: .touchUpInside)
         updateAppearance()
     }

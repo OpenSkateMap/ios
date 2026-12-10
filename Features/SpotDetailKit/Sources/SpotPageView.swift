@@ -87,7 +87,7 @@ final class SpotPageView: UIView {
             starButton.isHidden = isStarred == nil
             let color: UIColor = isStarred == true ? .systemYellow : .label
             starButton.configuration?.image = UIImage(systemName: isStarred == true ? "star.fill" : "star")
-            // Glass draws its own foreground; the image keeps the star's colour.
+            // WORKAROUND: Glass draws its own foreground; the image keeps the star's colour.
             starButton.configuration?.imageColorTransformer = UIConfigurationColorTransformer { _ in color }
             starButton.accessibilityLabel = isStarred == true
                 ? SpotDetailKitStrings.Spot.Star.remove
@@ -245,7 +245,6 @@ final class SpotPageView: UIView {
         aboutLabel.isHidden = detail?.about.isEmpty ?? true
         if let name = detail?.addedByName {
             var title = AttributedString(SpotDetailKitStrings.Spot.addedBy(name))
-            // Searched from the end, where English puts the name, in case the sentence's own words contain it.
             if let person = title.range(of: name, options: .backwards) {
                 title[person].foregroundColor = detail?.addedByID == nil ? .sheetSecondaryLabel : .tintColor
             }

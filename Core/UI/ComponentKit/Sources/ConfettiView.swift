@@ -76,7 +76,7 @@ public final class ConfettiView: UIView {
         private init?() {
             let selector = NSSelectorFromString(#Obfuscate("behaviorWithType:"))
             let setter = NSSelectorFromString(#Obfuscate("setEmitterBehaviors:"))
-            // `+ (instancetype)behaviorWithType:(NSString *)` and `- (void)setEmitterBehaviors:(NSArray *)`, as of iOS 27.
+            // SOURCE: `+behaviorWithType:(NSString *)` and `-setEmitterBehaviors:(NSArray *)`, as of iOS 27.
             guard let behaviorClass = NSClassFromString(#Obfuscate("CAEmitterBehavior")),
                   let method = class_getClassMethod(behaviorClass, selector),
                   method_getTypeEncoding(method).map({ String(cString: $0) }) == "@24@0:8@16",
@@ -224,7 +224,7 @@ public final class ConfettiView: UIView {
                 emitter.opacity = Tuning.backOpacity
                 emitter.speed = Tuning.backSpeed
             }
-            // Without it the emitter simulates from the layer's time origin and starts with pieces already mid-air.
+            // WORKAROUND: Without it the emitter simulates from the layer's time origin and starts with pieces already mid-air.
             emitter.beginTime = now
             emitter.birthRate = 0
             addAnimations(to: emitter)

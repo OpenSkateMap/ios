@@ -85,7 +85,6 @@ public final class ActionPopoverController: UIViewController {
             content.imageProperties.tintColor = .label
             cell.contentConfiguration = content
             cell.accessibilityTraits = .button
-            // The popover's glass shows through every row but the one being touched.
             cell.configurationUpdateHandler = { cell, state in
                 var background = UIBackgroundConfiguration.listCell().updated(for: state)
                 if !state.isHighlighted, !state.isSelected {

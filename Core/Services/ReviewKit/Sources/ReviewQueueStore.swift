@@ -35,7 +35,7 @@ extension ReviewQueueStore {
             generation: { generation.withLock { $0 } },
             load: {
                 do {
-                    // Decoded on the database's queue: this closure runs on its caller's actor, the main one.
+                    // SAFETY: Decoded on the database's queue: this closure runs on its caller's actor, the main one.
                     return try await database.read { db in
                         try ReviewQueueCache.find(ReviewQueueCache.rowID).fetchOne(db)
                             .map { try JSONDecoder().decode(ReviewQueue.self, from: $0.payload) }
@@ -47,8 +47,7 @@ extension ReviewQueueStore {
             },
             save: { queue, from in
                 do {
-                    // Checked inside the write, which clear() also goes through, so none lands after a clear. Encoded
-                    // there too, off the caller's actor.
+                    // SAFETY: Checked and encoded in the write clear() also uses: none lands after a clear or encodes on the caller.
                     try await database.write { db in
                         guard generation.withLock({ $0 }) == from else {
                             return

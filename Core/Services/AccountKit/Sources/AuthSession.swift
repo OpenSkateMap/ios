@@ -97,7 +97,7 @@ public final class AuthSession {
         do {
             data = try keychain.load(storageKey)
         } catch {
-            // Unreadable now (the device is still locked, say) isn't gone: a later launch reads it.
+            // INVARIANT: Unreadable now (the device is still locked, say) isn't gone: a later launch reads it.
             logger.error("The stored session couldn't be read: \(describe(error), privacy: .public)")
             return nil
         }

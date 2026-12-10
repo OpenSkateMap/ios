@@ -24,8 +24,7 @@ public final class ClipLayerView: UIView {
     }
 
     private var playerLayer: AVPlayerLayer {
-        // `layerClass` makes this layer an `AVPlayerLayer`.
-        // swiftlint:disable:next force_cast
+        // swiftlint:disable:next force_cast - `layerClass` makes this layer an `AVPlayerLayer`
         layer as! AVPlayerLayer
     }
 

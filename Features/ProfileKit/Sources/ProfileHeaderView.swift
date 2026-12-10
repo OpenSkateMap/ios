@@ -267,7 +267,7 @@ private final class StatTile: UIView {
 
         layer.cornerRadius = 14
         layer.cornerCurve = .continuous
-        // Title 2's default size, in SF Pro Rounded.
+        // SOURCE: Title 2's default size, in SF Pro Rounded.
         let bold = UIFont.systemFont(ofSize: 22, weight: .bold)
         let rounded = bold.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 22) } ?? bold
         valueLabel.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: rounded)

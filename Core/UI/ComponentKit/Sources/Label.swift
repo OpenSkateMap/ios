@@ -96,7 +96,7 @@ open class Label: UILabel {
     // MARK: Overrides
 
     override open func sizeThatFits(_ size: CGSize) -> CGSize {
-        // One line reports its whole width, as UILabel does: PinLayout's sizeToFit() asks at the current frame.
+        // WORKAROUND: One line reports its whole width, as UILabel does: PinLayout's sizeToFit() asks at the current frame.
         let width = numberOfLines == 1 ? 0 : size.width
         if let measured, measured.width == width {
             return measured.size

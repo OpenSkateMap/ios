@@ -100,7 +100,7 @@ final class SheetEdgeTracker: NSObject {
               let window = container.window else {
             return nil
         }
-        // The frame, not the bounds: a floating sheet is its full-width view scaled down by a transform.
+        // WORKAROUND: The frame, not the bounds: a floating sheet is its full-width view scaled down by a transform.
         let bounds = container.convert(container.bounds, to: window)
         let size = view.frame.size
         let inset = max(0, (bounds.width - size.width) / 2)

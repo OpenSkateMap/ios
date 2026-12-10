@@ -39,7 +39,6 @@ final class StatsExplainerView: UIView {
             nameLabel.font = .preferredFont(forTextStyle: .body)
             nameLabel.adjustsFontForContentSizeCategory = true
             nameLabel.numberOfLines = 0
-            // The row is one element: "New spot, 25".
             nameLabel.accessibilityLabel = "\(name), \(points)"
             let pointsLabel = Label()
             pointsLabel.text = points
@@ -94,7 +93,6 @@ final class StatsExplainerView: UIView {
     // MARK: Functions
 
     private func layout(width: CGFloat) -> CGFloat {
-        // One column for the numbers, as wide as the widest, so they line up down the trailing edge.
         let pointsWidth = rows.map { ceil($0.points.sizeThatFits(.zero).width) }.max() ?? 0
         var bottom: CGFloat = 0
         for (index, (name, points)) in rows.enumerated() {

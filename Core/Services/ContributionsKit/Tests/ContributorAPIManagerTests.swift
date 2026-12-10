@@ -100,7 +100,7 @@ private struct RecordingTransport: ClientTransport {
               operationID _: String) async throws -> (HTTPResponse, HTTPBody?) {
         var sent = ""
         if let body {
-            // The encoder writes keys in no fixed order; sorted, bodies compare by what they say.
+            // WORKAROUND: The encoder writes keys in no fixed order; sorted, bodies compare by what they say.
             let object = try await JSONSerialization.jsonObject(with: Data(String(collecting: body, upTo: 1 << 16).utf8))
             sent = try String(
                 decoding: JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]),

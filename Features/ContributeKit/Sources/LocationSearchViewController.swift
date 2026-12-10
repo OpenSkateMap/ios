@@ -223,9 +223,7 @@ final class LocationSearchViewController: UIViewController {
                 }
                 lookup = nil
                 error.show(from: self)
-            } catch {
-                // Cancelled by a newer choice.
-            }
+            } catch { }
         }
     }
 
@@ -234,7 +232,7 @@ final class LocationSearchViewController: UIViewController {
         lookup = .place(completion)
         resolving = Task { [weak self] in
             let search = MKLocalSearch(request: MKLocalSearch.Request(completion: completion))
-            // MKLocalSearch doesn't stop when its task is cancelled: a newer choice replaced this one.
+            // WORKAROUND: MKLocalSearch doesn't stop when its task is cancelled: a newer choice replaced this one.
             let item = try? await search.start().mapItems.first
             guard !Task.isCancelled, let self else {
                 return

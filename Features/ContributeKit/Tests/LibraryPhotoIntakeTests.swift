@@ -77,7 +77,6 @@ struct LibraryPhotoIntakeTests {
             for await isReady in Observations({ model.form.photos.first?.added?.prepared != nil }) where isReady {
                 break
             }
-            // A scan gave the slot another photo meanwhile: the one sent still decides it.
             try await database.write { db in
                 try LibraryMatch.find(match.id).update { $0.assetID = "asset-2" }.execute(db)
             }
@@ -89,7 +88,11 @@ struct LibraryPhotoIntakeTests {
             }
             let stored = try await database.read { db in try LibraryMatch.find(match.id).fetchOne(db) }
             expectNoDifference(stored?.state, .used)
-            expectNoDifference(stored?.assetID, "asset-1")
+            expectNoDifference(
+                stored?.assetID,
+                "asset-1",
+                "A scan gave the slot another photo meanwhile: the one sent still decides it",
+            )
         }
     }
 

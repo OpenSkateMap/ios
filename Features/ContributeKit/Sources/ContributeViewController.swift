@@ -122,7 +122,6 @@ public final class ContributeViewController: UIViewController {
                 self?.showWhatWaited()
             }
         }
-        // The row tiles are images drawn at the text size.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             guard let dataSource = self.dataSource else {
                 return
@@ -382,7 +381,6 @@ public final class ContributeViewController: UIViewController {
             elementKind: UICollectionView.elementKindSectionHeader
         ) { [weak self] header, _, indexPath in
             let section = self?.dataSource?.sectionIdentifier(for: indexPath.section)
-            // These headers sit inside their section's insets, already on the margin.
             let isInset = section == .ways || section == .photoMatches
                 || (section == .nearYou && self?.content.nearYouSpots.isEmpty == false)
             var content = UIListContentConfiguration.header()
@@ -481,7 +479,7 @@ public final class ContributeViewController: UIViewController {
             snapshot.appendItems(block.items)
         }
         snapshot.reconfigureItems(content.changedItems(since: old, shown: Set(snapshot.itemIdentifiers)))
-        // The empty state lays Near You out as a list, whose header keeps the margins a rail's insets gave it.
+        // WORKAROUND: The empty state lays Near You out as a list, whose header keeps the margins a rail's insets gave it.
         if content.headersChanged(since: old), let current = dataSource?.snapshot() {
             let kept = Set(current.sectionIdentifiers).intersection(snapshot.sectionIdentifiers)
             snapshot.reloadSections([Section.nearYou, .yourSpots].filter(kept.contains))
@@ -749,7 +747,7 @@ private final class DismissalSentinel: UIView {
             return
         }
         self.onLeave = nil
-        // A turn later: the presenter clears `presentedViewController` once the dismissal finishes.
+        // WORKAROUND: A turn later: the presenter clears `presentedViewController` once the dismissal finishes.
         Task { @MainActor in onLeave() }
     }
 }

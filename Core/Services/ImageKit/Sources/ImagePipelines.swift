@@ -21,13 +21,13 @@ public enum ImagePipelines {
 
     public static func make(caches: ImageCaches) -> ImagePipeline {
         var configuration = ImagePipeline.Configuration()
-        // As `withDataCache` sets it up: the disk cache stands in for the URL cache.
+        // SOURCE: As `withDataCache` sets it up: the disk cache stands in for the URL cache.
         let session = URLSessionConfiguration.default
         session.urlCache = nil
         configuration.dataLoader = DataLoader(configuration: session)
         configuration.dataCache = caches.disk
         configuration.dataCachePolicy = .automatic
-        // Nuke decodes thumbnails on this queue one at a time by default; three leaves headroom for MapKit and the main thread.
+        // SOURCE: Nuke decodes one image at a time by default; three leaves headroom for MapKit and the main thread.
         configuration.imageDecodingQueue.maxConcurrentOperationCount = 3
         configuration.imageDecompressingQueue.maxConcurrentOperationCount = 2
         #if DEBUG

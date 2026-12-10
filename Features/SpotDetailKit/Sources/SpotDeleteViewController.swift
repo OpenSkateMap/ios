@@ -71,7 +71,6 @@ final class SpotDeleteViewController: UIViewController {
 
         deleteItem.isEnabled = model.canDelete
         navigationItem.showRightItem(model.isDeleting ? deletingItem : deleteItem)
-        // Read here so a new choice moves the checkmark.
         _ = model.reason
         var snapshot = dataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
@@ -150,7 +149,6 @@ final class SpotDeleteViewController: UIViewController {
                 ToastView.showFailure(SpotDetailKitStrings.Spot.Delete.failed)
                 return
             }
-            // The spot sheet closes as its spot leaves the index, taking this screen with it, so Undo lives in a toast.
             ToastView.show(
                 .icon(predefinedIcon: .success, title: SpotDetailKitStrings.Spot.Delete.done),
                 actionTitle: SpotDetailKitStrings.Spot.Delete.undo,

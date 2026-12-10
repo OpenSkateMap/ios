@@ -216,7 +216,7 @@ final class LibraryMatchSessionTests {
             break
         }
 
-        // Each tap runs up to its wait for the clearing, which waits for the held read.
+        // SAFETY: Each tap runs up to its wait for the clearing, which waits for the held read.
         let off = Task.immediate { await self.session.setEnabled(false) }
         let on = Task.immediate { await self.session.setEnabled(true) }
         let offAgain = Task.immediate { await self.session.setEnabled(false) }
@@ -299,8 +299,11 @@ final class LibraryMatchSessionTests {
         let relaunched = LibraryMatchSession(engine: engine, library: photos.library, defaults: defaults) { "skater" }
         await relaunched.setEnabled(true)
         expectNoDifference(relaunched.isEnabled, true)
-        // Cleared with the last scan's cursor, so the library is read whole again.
-        expectNoDifference(photos.reads, ["all", "all"])
+        expectNoDifference(
+            photos.reads,
+            ["all", "all"],
+            "Cleared with the last scan's cursor, so the library is read whole again",
+        )
     }
 
     private func matchCount() throws -> Int {

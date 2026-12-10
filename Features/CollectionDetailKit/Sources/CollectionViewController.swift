@@ -160,7 +160,7 @@ final class CollectionViewController: UIViewController {
         collectionView.delegate = self
         view.addSubview(collectionView)
         hero.pageOverlap = Self.pageCornerRadius
-        // Right to left the list unflips only its background view; a plain subview draws mirrored.
+        // WORKAROUND: Right to left the list unflips only its background view; a plain subview draws mirrored.
         let heroBackground = UIView()
         heroBackground.addSubview(hero)
         collectionView.backgroundView = heroBackground
@@ -181,7 +181,6 @@ final class CollectionViewController: UIViewController {
             .start()
             .width(collectionView.bounds.width)
             .height(height + max(0, -scrolled) + Self.pageCornerRadius)
-        // Round at rest, square as its top reaches the screen's top, in step with the scroll in between.
         hero.pageCornerRadius = Self.pageCornerRadius * min(1, max(0, 1 - scrolled / height))
         let titleBelowBar = height - scrolled - hero.titleRise - view.safeAreaInsets.top
         hero.textAlpha = min(1, max(0, titleBelowBar / 32))
@@ -538,7 +537,6 @@ final class CollectionViewController: UIViewController {
         cell.contentConfiguration = content
         cell.accessories = model.removing.contains(spot.id) ? [.spinner()] : []
         cell.accessibilityLabel = CollectionDetailKitStrings.Collection.Spot.a11y(spot.title, detail)
-        // Without a chevron the row no longer says it opens something.
         cell.accessibilityTraits.insert(.button)
         guard spot.coverKey != nil else {
             return

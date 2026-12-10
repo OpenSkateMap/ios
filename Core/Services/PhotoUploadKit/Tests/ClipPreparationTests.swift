@@ -164,7 +164,7 @@ private struct TestVideo {
             AVVideoHeightKey: height,
         ])
         if turned {
-            // What a phone held upright writes: the pixels stay landscape, the matrix turns them.
+            // SOURCE: What a phone held upright writes: the pixels stay landscape, the matrix turns them.
             video.transform = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: CGFloat(height), ty: 0)
         }
         let audio = AVAssetWriterInput(mediaType: .audio, outputSettings: [
@@ -177,7 +177,7 @@ private struct TestVideo {
         try writer.start()
         writer.startSession(atSourceTime: .zero)
 
-        // Fed side by side: an input ahead of the other waits for it to interleave, past the encoders' delay.
+        // SAFETY: Fed side by side: an input ahead of the other waits for it to interleave, past the encoders' delay.
         async let pictures: Void = feed(frames)
         async let soundtrack: Void = feed(silence)
         _ = try await (pictures, soundtrack)

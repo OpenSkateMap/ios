@@ -132,7 +132,6 @@ public final class SpotCheckView: UIView {
             } catch {
                 sent = .failure(error)
             }
-            // A send replaced by the next spot's says nothing.
             guard let self, !Task.isCancelled else {
                 return
             }
@@ -167,7 +166,6 @@ public final class SpotCheckView: UIView {
             height: .greatestFiniteMagnitude,
         )) }
         let room = width - Self.spacing * CGFloat(buttons.count - 1) - fitted.reduce(0) { $0 + ceil($1.width) }
-        // Each answer is its title's width plus an even share; they stack when one won't fit or at accessibility sizes.
         let stacks = room < 0 || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         var frames = [CGRect]()
         var x: CGFloat = 0

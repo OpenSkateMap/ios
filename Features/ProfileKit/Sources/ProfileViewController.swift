@@ -105,7 +105,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         snapshot.appendItems([.rate, .github], toSection: .resources)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
-        // The row tiles are images drawn at the text size.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             var snapshot = self.dataSource.snapshot()
             snapshot.reconfigureItems(snapshot.itemIdentifiers)
@@ -117,7 +116,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         super.viewWillAppear(animated)
 
         reload()
-        // The color scheme isn't observable: it's chosen a screen away, and read again on the way back.
+        // INVARIANT: The color scheme isn't observable: it's chosen a screen away, and read again on the way back.
         applyRowStates()
         Task { [model] in await model.refreshSettings() }
     }
@@ -257,7 +256,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 do {
                     try await model.deleteAccount()
                 } catch AuthAPIError.unauthorized {
-                    // The session already ended; sign-in says so.
                 } catch {
                     ToastView.showFailure(
                         ProfileKitStrings.Profile.DeleteAccount.Failed.title,
@@ -296,7 +294,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 guard self?.dataSource.sectionIdentifier(for: index) == .profile else {
                     return list
                 }
-                // Not a list section: inset-grouped lists clip a cell to the card's corners, which cut into the stat tiles.
+                // WORKAROUND: Not a list section: inset-grouped lists clip a cell to the card's corners, cutting the stat tiles.
                 let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(240))
                 let profile = NSCollectionLayoutSection(group: .vertical(
                     layoutSize: size,

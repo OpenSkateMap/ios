@@ -183,7 +183,6 @@ final class ContributeHeroView: UIControl {
         let besideWidth = inner - pillSize.width - Self.pillGap
         let messageLines = messageLabel.sizeThatFits(CGSize(width: max(besideWidth, 1), height: .greatestFiniteMagnitude)).height
             / messageLabel.font.lineHeight
-        // A long message beside the pill would make a tall, narrow column: the pill goes under it instead.
         let stacks = besideWidth < 150 || messageLines > 2.5 || traitCollection.preferredContentSizeCategory
             .isAccessibilityCategory
         let textWidth = stacks ? inner : besideWidth
