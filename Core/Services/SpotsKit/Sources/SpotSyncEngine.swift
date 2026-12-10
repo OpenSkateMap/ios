@@ -292,7 +292,6 @@ public actor SpotSyncEngine {
 
     private func pass() async -> Outcome {
         let generation = generation
-        // INVARIANT: They don't depend on the pages, so they load alongside them; they're still written after the last one.
         async let cities = fetched("Refreshing cities") { [api] in try await api.cities() }
         async let scores = fetched("Refreshing scores") { [api] in try await api.scores() }
         do {
@@ -307,8 +306,8 @@ public actor SpotSyncEngine {
                     return .cancelled
                 }
                 if page.resetRequired {
-                    // INVARIANT: Cursor 0 can never be ahead of the server; if it still says reset, retrying won't help.
-                    guard !(reindexing && cursor == 0) else {
+                    let resetFromTheStartFailed = reindexing && cursor == 0
+                    guard !resetFromTheStartFailed else {
                         return .failed(.rejected)
                     }
                     try await database.write { db in try Self.beginReindex(expecting: state, db) }

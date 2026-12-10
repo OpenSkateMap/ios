@@ -223,9 +223,7 @@ final class LocationSearchViewController: UIViewController {
                 }
                 lookup = nil
                 error.show(from: self)
-            } catch {
-                // INVARIANT: Cancelled by a newer choice.
-            }
+            } catch { }
         }
     }
 

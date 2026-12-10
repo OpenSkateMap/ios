@@ -91,7 +91,6 @@ nonisolated struct Celebration: Equatable {
         next.invitedCityName = input.invitedCityName ?? (baseline.role == mark.role ? mark.invitedCityName : nil)
         let quiet = new.filter { $0.id != named?.id }
         guard !moments.isEmpty || !quiet.isEmpty else {
-            // INVARIANT: Points gained with nothing to announce wait for the next notice, which says them all.
             next.points = mark.points
             return (nil, next)
         }

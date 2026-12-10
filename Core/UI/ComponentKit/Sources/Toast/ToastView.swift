@@ -162,7 +162,6 @@ public final class ToastView: UIView {
         toast.isUserInteractionEnabled = true
         toast.actionButton.configuration?.title = actionTitle
         toast.actionButton.isHidden = false
-        // INVARIANT: Reaching the button takes VoiceOver longer.
         let shown = UIAccessibility.isVoiceOverRunning ? duration * 2 : duration
         Task { await toast.show(event, for: shown) }
     }
@@ -286,7 +285,6 @@ public final class ToastView: UIView {
                 self.updateLayout(animated: false)
             }
             if action != nil {
-                // INVARIANT: The button is in a window of its own, out of VoiceOver's way unless focus goes there.
                 actionButton.accessibilityValue = title
                 UIAccessibility.post(notification: .layoutChanged, argument: actionButton)
             }

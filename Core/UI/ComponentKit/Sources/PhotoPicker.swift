@@ -171,7 +171,7 @@ public final class PhotoPicker: NSObject {
     }
 
     private func chooseFiles() {
-        // SAFETY: A copy, so the file stays readable after the picker closes without a security scope.
+        // INVARIANT: A copy, so the file stays readable after the picker closes without a security scope.
         let picker = UIDocumentPickerViewController(
             forOpeningContentTypes: allowsVideos ? [.image, .movie] : [.image],
             asCopy: true,
@@ -226,7 +226,6 @@ extension PhotoPicker: UIDocumentPickerDelegate {
         let deliver = { self.deliver(kinds, from: .files) { index in
             switch kinds[index] {
             case .photo: await Self.load { try await Self.read(files[index]) }
-            // INVARIANT: The picker's copy is already the app's own.
             case .video: .video(files[index])
             }
         } }

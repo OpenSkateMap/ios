@@ -172,7 +172,6 @@ final class NewSpotCoverView: UIView {
             setArranging(false)
         }
         addButton.isHidden = photos.isEmpty || !canAddMore
-        // INVARIANT: A drag under way keeps its own order; the photos settle once it ends.
         if !photosView.isReordering {
             let shown = Set(dataSource.snapshot().itemIdentifiers)
             var snapshot = NSDiffableDataSourceSnapshot<Int, UUID>()

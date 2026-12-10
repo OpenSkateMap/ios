@@ -71,10 +71,10 @@ extension Container: @retroactive AutoRegistering {
                 AccountEndHandler {
                     Container.shared.notificationsManager().signOut()
                     Container.shared.analyticsManager().reset()
-                    // SAFETY: API answers, images and clips (private spots', collections') are per account; never serve the next one.
+                    // INVARIANT: API answers, images and clips (private spots', collections') are per account; never serve the next one.
                     URLCache.shared.removeAllCachedResponses()
                     Container.shared.imageCaches().removeAll()
-                    // SAFETY: Taken before the account scope resets: the ended account's writes still on the way are fenced off.
+                    // INVARIANT: Taken before the account scope resets: the ended account's writes still on the way are fenced off.
                     let contributor = Container.shared.contributorSession()
                     Task {
                         await Container.shared.clipCache().removeAll()

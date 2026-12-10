@@ -173,7 +173,7 @@ public actor CollectionsSync {
             try await database.write { db in try Self.replace(with: snapshot, db) }
             return .synced
         } catch let error as CollectionsAPIError {
-            // SAFETY: A refusal's message is the server's text; only its kind goes to the log.
+            // INVARIANT: A refusal's message is the server's text; only its kind goes to the log.
             let kind =
                 if case .refused = error {
                     "refused"

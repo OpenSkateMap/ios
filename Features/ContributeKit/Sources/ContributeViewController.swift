@@ -122,7 +122,6 @@ public final class ContributeViewController: UIViewController {
                 self?.showWhatWaited()
             }
         }
-        // INVARIANT: The row tiles are images drawn at the text size.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             guard let dataSource = self.dataSource else {
                 return

@@ -122,11 +122,10 @@ extension PhotoLibrary {
             let assets = changed.isEmpty
                 ? []
                 : located(PHAsset.fetchAssets(withLocalIdentifiers: Array(changed), options: fetchOptions(imagesOnly: true)))
-            // INVARIANT: A photo changed out of what's read (its location removed) is gone as much as a deleted one.
-            deleted.formUnion(changed.subtracting(assets.map(\.id)))
+            let noLongerLocated = changed.subtracting(assets.map(\.id))
+            deleted.formUnion(noLongerLocated)
             return LibraryChanges(isComplete: false, assets: assets, deletedIDs: deleted, token: newToken)
         } catch {
-            // INVARIANT: An expired token or missing history: the caller reads the whole library instead.
             logger.notice("Library changes unavailable, reading every photo: \(String(describing: error), privacy: .public)")
             return nil
         }

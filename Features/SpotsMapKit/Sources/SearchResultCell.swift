@@ -132,7 +132,6 @@ final class SearchResultCell: CardListCell {
         accessibilityLabel = SpotsMapKitStrings.Search.Result.a11y(spot.title, detail)
         accessibilityUserInputLabels = [spot.title]
         thumbnailView.backgroundColor = spot.kind.tint
-        // INVARIANT: A place row before reuse made it a circle.
         thumbnailView.layer.cornerRadius = 10
         glyphView.image = nil
         if spot.coverKey == nil, spot.coverThumbhash == nil {

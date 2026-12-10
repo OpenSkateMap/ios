@@ -553,7 +553,6 @@ public final class SpotsMapViewController: UIViewController {
 
     private func show(_ notice: MapNotice) {
         model.dismissNotice()
-        // INVARIANT: Only the denied notice needs a button (Settings), which a toast can't take.
         guard notice.offersSettings else {
             let failure = ToastViewEvent.icon(predefinedIcon: .failure, title: notice.title, subtitle: notice.message)
             let toast = linkToast ?? ToastView()

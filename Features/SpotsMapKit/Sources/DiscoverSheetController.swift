@@ -284,7 +284,6 @@ final class DiscoverSheetController: UIViewController {
 
         let edge = search == nil ? filterBar.frame : field.frame
         if isBesideMap {
-            // INVARIANT: As tall as the card at its highest, so a drag that resizes the card doesn't lay the list out again.
             listContainer.pin
                 .top(edge.minY)
                 .horizontally()
@@ -990,7 +989,6 @@ final class DiscoverSheetController: UIViewController {
             configuration.headerMode = section == nil ? .none : .supplementary
             configuration.headerTopPadding = 8
             let list = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
-            // WORKAROUND: Headers scroll away with their rows; a plain list pins them by default.
             for header in list.boundarySupplementaryItems {
                 header.pinToVisibleBounds = false
             }

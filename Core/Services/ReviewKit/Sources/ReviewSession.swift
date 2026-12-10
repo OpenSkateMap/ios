@@ -240,7 +240,6 @@ public final class ReviewSession {
                 self[keyPath: list].insert(card, at: min(index, self[keyPath: list].count))
 
             case .conflict, .forbidden:
-                // INVARIANT: The server's queue says if it's still this reviewer's: a pin moved outside their cities leaves it.
                 deciding.remove(id)
                 await reloadAfterRefusal()
                 if case .forbidden = error, case .failed = phase {

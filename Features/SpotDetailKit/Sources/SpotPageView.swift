@@ -245,7 +245,6 @@ final class SpotPageView: UIView {
         aboutLabel.isHidden = detail?.about.isEmpty ?? true
         if let name = detail?.addedByName {
             var title = AttributedString(SpotDetailKitStrings.Spot.addedBy(name))
-            // INVARIANT: Searched from the end, where English puts the name, in case the sentence's own words contain it.
             if let person = title.range(of: name, options: .backwards) {
                 title[person].foregroundColor = detail?.addedByID == nil ? .sheetSecondaryLabel : .tintColor
             }

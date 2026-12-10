@@ -396,7 +396,6 @@ public final class OptionSheetViewController: UIViewController {
                 try await onConfirm()
                 self?.dismiss(animated: true)
             } catch is CancellationError {
-                // INVARIANT: Cancelled by the person: the sheet stays as it was.
             } catch {
                 ToastView.showFailure(failureTitle, subtitle: ComponentKitStrings.OptionSheet.Failure.message)
             }

@@ -537,7 +537,6 @@ final class CollectionViewController: UIViewController {
         cell.contentConfiguration = content
         cell.accessories = model.removing.contains(spot.id) ? [.spinner()] : []
         cell.accessibilityLabel = CollectionDetailKitStrings.Collection.Spot.a11y(spot.title, detail)
-        // INVARIANT: Without a chevron the row no longer says it opens something.
         cell.accessibilityTraits.insert(.button)
         guard spot.coverKey != nil else {
             return

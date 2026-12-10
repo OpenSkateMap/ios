@@ -14,7 +14,6 @@ extension Container {
     public var clipCache: Factory<ClipCache> {
         self {
             let configuration = URLSessionConfiguration.default
-            // INVARIANT: The cache's files are the only copy; URLCache would keep a second one.
             configuration.urlCache = nil
             return ClipCache(
                 directory: .cachesDirectory.appending(path: "clips", directoryHint: .isDirectory),

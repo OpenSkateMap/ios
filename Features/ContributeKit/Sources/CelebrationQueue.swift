@@ -81,7 +81,6 @@ final class CelebrationQueue {
         do {
             mark = try await sources.mark()
         } catch {
-            // INVARIANT: Without the mark, a new one would announce everything again.
             Self.logger.error("The celebration mark didn't read: \(String(describing: type(of: error)), privacy: .public)")
             return nil
         }
@@ -91,7 +90,6 @@ final class CelebrationQueue {
                 input = sources.input() ?? input
             }
         } else {
-            // INVARIANT: A baseline from a history that hasn't loaded would announce all of it later.
             guard await sources.pullHistory() else {
                 return nil
             }

@@ -10,7 +10,6 @@ public final class PhotoPrefetcher {
 
     // MARK: Properties
 
-    // INVARIANT: Resolved on the first prefetch, not when the view is made: the first resolution builds the pipeline.
     @LazyInjected(\.imagePipeline) private var pipeline
     @LazyInjected(\.photoURLBuilder) private var urls
     @LazyInjected(\.clipCache) private var clips

@@ -97,7 +97,6 @@ struct LibraryMatcherTests {
 
     @Test
     func `the day is the device calendar's, not UTC's`() throws {
-        // SOURCE: 23:30 and 00:30 in London in summer, both on the same UTC day.
         let lateEvening = try #require(ISO8601DateFormatter().date(from: "2026-07-01T22:30:00Z"))
         let afterMidnight = try #require(ISO8601DateFormatter().date(from: "2026-07-01T23:30:00Z"))
 

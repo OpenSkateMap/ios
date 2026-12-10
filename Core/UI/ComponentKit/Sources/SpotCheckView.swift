@@ -132,7 +132,6 @@ public final class SpotCheckView: UIView {
             } catch {
                 sent = .failure(error)
             }
-            // INVARIANT: A send replaced by the next spot's says nothing.
             guard let self, !Task.isCancelled else {
                 return
             }

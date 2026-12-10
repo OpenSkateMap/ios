@@ -229,7 +229,6 @@ struct LibraryMatchEngineTests {
         }
 
         async let reset: Void = engine.reset()
-        // SAFETY: The reset has cancelled the first scan, whose read stays held: the reset can't clear until it's let go.
         for await _ in photos.heldReadCancelled {
             break
         }

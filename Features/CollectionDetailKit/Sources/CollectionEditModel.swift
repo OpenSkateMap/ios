@@ -101,8 +101,8 @@ final class CollectionEditModel {
         isPreparingPhoto = true
         defer { isPreparingPhoto = false }
         let prepared = try await session.prepare(photo: imageData)
-        // INVARIANT: The hero spans the screen, wider than 2048 px on its side, so the whole photo, decoded off the main thread.
-        guard let preview = await prepared.preview(maxPixelSide: CGFloat(max(prepared.width, prepared.height))) else {
+        let wholePhoto = CGFloat(max(prepared.width, prepared.height))
+        guard let preview = await prepared.preview(maxPixelSide: wholePhoto) else {
             throw PhotoError.unreadable
         }
         photo = .new(prepared, preview: preview)

@@ -148,7 +148,6 @@ final class NewSpotVideoIntake {
                 return
             }
         } else {
-            // INVARIANT: Without the trimmer the clip is the video's first seconds, up to the longest a clip runs.
             source = file
         }
         await chooseCover(of: id, in: source)
@@ -179,7 +178,6 @@ final class NewSpotVideoIntake {
             do {
                 try await model.fillClip(id, from: source, duration: duration, coverAt: cover)
             } catch is CancellationError {
-                // INVARIANT: The photo was removed meanwhile.
             } catch {
                 Self.showFailure(error)
             }

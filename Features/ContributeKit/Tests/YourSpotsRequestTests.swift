@@ -83,7 +83,6 @@ struct YourSpotsRequestTests {
             YourSpot.WayBack(line: strings.wrongLocation, action: .suggestEdit(spotID: "spot-1")),
             YourSpot.WayBack(line: strings.photoRights, action: .newSpot),
             YourSpot.WayBack(line: strings.notASpot, action: .newSpot),
-            // INVARIANT: Private property isn't fixed by editing the same place.
             YourSpot.WayBack(line: strings.privateProperty, action: .newSpot),
             YourSpot.WayBack(line: strings.other, action: .suggestEdit(spotID: "spot-3")),
             YourSpot.WayBack(line: strings.other, action: .newSpot),
@@ -99,7 +98,6 @@ struct YourSpotsRequestTests {
                 Self.rejected("far", reason: "duplicate", metresNorth: 2000),
                 Self.rejected("edit", reason: "duplicate", editing: "spot-1"),
             ],
-            // INVARIANT: More private and demolished spots nearer than the list holds: left out before the limit.
             spots: (1...6).flatMap { index in
                 [
                     Self.spot("hidden-\(index)", metresNorth: Double(index), isPrivate: true),

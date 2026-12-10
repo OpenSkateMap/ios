@@ -105,7 +105,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         snapshot.appendItems([.rate, .github], toSection: .resources)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
-        // INVARIANT: The row tiles are images drawn at the text size.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             var snapshot = self.dataSource.snapshot()
             snapshot.reconfigureItems(snapshot.itemIdentifiers)
@@ -257,7 +256,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
                 do {
                     try await model.deleteAccount()
                 } catch AuthAPIError.unauthorized {
-                    // INVARIANT: The session already ended; sign-in says so.
                 } catch {
                     ToastView.showFailure(
                         ProfileKitStrings.Profile.DeleteAccount.Failed.title,

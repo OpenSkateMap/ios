@@ -293,7 +293,6 @@ public final class SpotSheetViewController: UIViewController {
 
     /// "Still skateable?" only when location is already allowed, at the spot, and not checked this week.
     private func decideCheck(for spot: SpotIndex, myLastCheck: Date?) {
-        // INVARIANT: Details can land after the prompt was decided, saying this account checked it on another device.
         if ContributorSession.isRecentCheck(myLastCheck, now: Date()) {
             checkSpotID = spot.id
             decidingCheck?.cancel()
@@ -382,7 +381,6 @@ public final class SpotSheetViewController: UIViewController {
                 try await collections.setStarred(tap.isStarred, spotID: spot.id)
             } catch {
                 Self.logger.error("A star didn't go through: \(String(describing: type(of: error)), privacy: .public)")
-                // SAFETY: A newer tap owns the star now; only this one's own state goes back.
                 if let self, tappedStar?.spotID == tap.spotID, tappedStar?.isStarred == tap.isStarred {
                     tappedStar = nil
                     pageView.isStarred = before

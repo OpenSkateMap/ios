@@ -24,7 +24,6 @@ public struct ReviewQueue: Equatable, Codable, Sendable {
         cityIDs = try container.decodeIfPresent([String].self, forKey: .cityIDs)
         cards = try container.decode([ReviewCard].self, forKey: .cards)
         videos = try container.decode([VideoReviewCard].self, forKey: .videos)
-        // INVARIANT: A queue cached by an earlier build has none.
         cities = try container.decodeIfPresent([ReviewCity].self, forKey: .cities) ?? []
     }
 }

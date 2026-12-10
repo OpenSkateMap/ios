@@ -31,7 +31,7 @@ extension UITabBarController {
         guard traitCollection.userInterfaceIdiom == .phone else {
             return
         }
-        // INVARIANT: Only an iPhone on its side whose bar UIKit keeps at the bottom: a foldable's displays move it to a side.
+        // WORKAROUND: A foldable's displays move the bar to a side; only a bar UIKit keeps at the bottom goes up.
         let wantsTopBar = traitCollection.verticalSizeClass == .compact
             && [.left, .right].contains(view.window?.deviceTopEdge)
             && placesBarAtBottom

@@ -227,8 +227,9 @@ public actor ClipCache {
         downloads[url] = nil
         if case .failure(let error) = outcome {
             let wasLimited = download.task.originalRequest?.allowsExpensiveNetworkAccess == false
-            if download.purpose == .playback, wasLimited, (error as? URLError)?.networkUnavailableReason != nil {
-                // INVARIANT: A play raised a prefetch that only the network it may not use could finish.
+            let playNeedsTheLimitedNetwork = download.purpose == .playback && wasLimited
+                && (error as? URLError)?.networkUnavailableReason != nil
+            if playNeedsTheLimitedNetwork {
                 self.download(url, for: .playback)
             } else if Self.isRoutine(error) {
                 Self.logger.debug("A clip didn't download: \(String(describing: error), privacy: .public)")

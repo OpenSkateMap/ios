@@ -109,8 +109,9 @@ extension DatabaseSchema {
         migrator.registerMigration("Draft photos carry their clips") { db in
             try #sql(#"ALTER TABLE "draft_photo" ADD COLUMN "clip" TEXT"#).execute(db)
         }
+        // swiftlint:disable noise_comment - applied migrations and their comments stay as shipped
         migrator.registerMigration("Outbox problems are kinds, not text") { db in
-            // INVARIANT: Earlier rows hold free text (some of it the server's), which `OutboxProblem` can't read.
+            // Earlier rows hold free text (some of it the server's), which `OutboxProblem` can't read.
             try #sql(#"UPDATE "submission_draft" SET "problem" = NULL"#).execute(db)
             try #sql(#"UPDATE "video_draft" SET "problem" = NULL"#).execute(db)
         }
@@ -188,10 +189,11 @@ extension DatabaseSchema {
         migrator.registerMigration("Contributor stats carry the server's weeks") { db in
             try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "weeks" TEXT NOT NULL DEFAULT '[]'"#).execute(db)
         }
-        // INVARIANT: Checks from before carry no account: they're forgotten, so a spot may ask once more.
+        // Checks from before carry no account: they're forgotten, so a spot may ask once more.
         migrator.registerMigration("Spot checks name their account") { db in
             try #sql(#"ALTER TABLE "my_spot_check" ADD COLUMN "accountID" TEXT NOT NULL DEFAULT ''"#).execute(db)
         }
+        // swiftlint:enable noise_comment
         migrator.registerMigration("Contributor stats count the checks sent") { db in
             try #sql(#"ALTER TABLE "contributor_stats" ADD COLUMN "checksSent" INTEGER"#).execute(db)
         }

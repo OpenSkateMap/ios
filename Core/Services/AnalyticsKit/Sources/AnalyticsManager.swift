@@ -40,7 +40,7 @@ extension AnalyticsManager {
     public static let live: AnalyticsManager = {
         // WORKAROUND: Identify is dropped while opted out, so turning Share Analytics back on identifies again.
         let identifiedAccount = Mutex<String?>(nil)
-        // SAFETY: Captured like any event, so Share Analytics off drops these too.
+        // INVARIANT: Diagnostics go through `capture`, so Share Analytics off drops them too.
         let diagnostics = DiagnosticsForwarder { report, timestamp in
             PostHogSDK.shared.capture("$exception", properties: report.properties, timestamp: timestamp)
         }
@@ -54,8 +54,8 @@ extension AnalyticsManager {
                 return
             }
             #if DEBUG
-            // SAFETY: Simulators and dev phones stay out of the production project unless launched with `-OSMAnalytics YES`.
-            guard UserDefaults.standard.bool(forKey: "OSMAnalytics") else {
+            let sendsFromDevelopmentBuild = UserDefaults.standard.bool(forKey: "OSMAnalytics")
+            guard sendsFromDevelopmentBuild else {
                 return
             }
             #endif
@@ -63,7 +63,7 @@ extension AnalyticsManager {
             // INVARIANT: A state the SDK stored wins over this, but only our setEnabled writes one, so they agree.
             config.optOut = UserDefaults.standard.bool(forKey: disabledKey)
             config.preloadFeatureFlags = false
-            // INVARIANT: Push belongs to BuzzKit (NotificationsKit); PostHog would swizzle the token and taps.
+            // WORKAROUND: PostHog would swizzle the push token and taps, which BuzzKit (NotificationsKit) owns.
             config.capturePushNotificationSubscriptions = false
             config.capturePushNotificationOpened = false
             config.setBeforeSend { event in

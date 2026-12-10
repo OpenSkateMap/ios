@@ -56,7 +56,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
 
         setupViews()
         applySnapshot()
-        // INVARIANT: Tiles are drawn for the text size and appearance; the state moves under the text at accessibility sizes.
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) { (self: Self, _) in
             var snapshot = self.dataSource.snapshot()
             snapshot.reconfigureItems(snapshot.itemIdentifiers)
@@ -248,7 +247,6 @@ final class PermissionsViewController: UIViewController, UICollectionViewDelegat
             cell.onChange = { [weak self, model] isOn in
                 Task {
                     await model.setLibraryEnabled(isOn)
-                    // INVARIANT: Turning it on waits for the last clearing; if that still fails, the switch goes back.
                     if model.isLibraryEnabled != isOn {
                         self?.reconfigure(.fromYourPhotos)
                     }

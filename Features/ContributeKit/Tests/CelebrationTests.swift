@@ -56,6 +56,19 @@ struct CelebrationTests {
     }
 
     @Test
+    func `points gained with nothing to announce are counted in the next celebration`() {
+        let mark = CelebrationMark(id: "rider", approvedIDs: [], level: 1, streakWeeks: 1, points: 30)
+        let (silent, carried) = Celebration.evaluate(Self.input(Self.stats(points: 40)), since: mark)
+        let (celebration, _) = Celebration.evaluate(
+            Self.input(Self.stats(points: 55), [Self.spot("a", "Bercy")]),
+            since: carried,
+        )
+
+        #expect(silent == nil)
+        expectNoDifference(celebration?.points, 25)
+    }
+
+    @Test
     func `moments that land together merge under the highest: curator, level, milestone, then a spot`() {
         let mark = CelebrationMark(
             id: "rider",

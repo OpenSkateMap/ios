@@ -274,9 +274,7 @@ public final class LibraryMatchSession {
         let done: Phase = scan.isLimited ? .limited : .ready
         switch outcome {
         case .scanned: phase = done
-        // INVARIANT: A failure keeps the matches found before (the engine logs it), unless they were never checked.
         case .failed: phase = phase == .validating ? .unknown : done
-        // INVARIANT: Cancelled from outside (the account ended): the next refresh reads access and scans again.
         case .cancelled: phase = .unknown
         }
         if rescanAfter, outcome != .cancelled {
@@ -290,7 +288,6 @@ public final class LibraryMatchSession {
         }
         watching?.task.cancel()
         let task = Task { [weak self, engine] in
-            // INVARIANT: The first read is what the scan under way, or the next, looks at anyway.
             for await _ in engine.spotPhotoChanges(account: account).dropFirst() {
                 self?.spotPhotosChanged()
             }
