@@ -21,7 +21,7 @@ class CardListCell: UICollectionViewListCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        // A rotation lays cells out before their size classes change; the new safe area alone doesn't lay them out again.
+        // WORKAROUND: A rotation lays cells out before their size classes change; the new safe area alone doesn't again.
         registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]) { (cell: CardListCell, _) in
             cell.setNeedsLayout()
         }

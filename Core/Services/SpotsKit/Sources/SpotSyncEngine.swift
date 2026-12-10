@@ -68,7 +68,7 @@ public actor SpotSyncEngine {
             rows[index].reindexEpoch = state.reindexEpoch
         }
         if !reindexing {
-            // Only rows that move forward: a stale page can't take a spot back, and unchanged rows don't wake the map.
+            // INVARIANT: Only rows that move forward: a stale page can't take a spot back, and unchanged rows don't wake the map.
             let stored = try Dictionary(
                 SpotIndex.where { $0.id.in(rows.map(\.id)) }.select { ($0.id, $0.version) }.fetchAll(db),
                 uniquingKeysWith: { first, _ in first },
@@ -134,7 +134,7 @@ public actor SpotSyncEngine {
         await passes.cancel()
         do {
             try await database.write { db in
-                // First, so the index's delete trigger has nothing left to look through for each spot.
+                // INVARIANT: First, so the index's delete trigger has nothing left to look through for each spot.
                 try SpotSearchText.delete().execute(db)
                 try SpotIndex.delete().execute(db)
                 try City.delete().execute(db)
@@ -160,7 +160,7 @@ public actor SpotSyncEngine {
             for index in rows.indices {
                 rows[index].isPrivate = true
             }
-            // The photo count too: rows stored before it existed keep their version but count no photos.
+            // INVARIANT: The photo count too: rows stored before it existed keep their version but count no photos.
             let changed = rows.filter { row in
                 stored[row.id].map { $0.version != row.version || $0.photoCount != row.photoCount } ?? true
             }
@@ -236,7 +236,7 @@ public actor SpotSyncEngine {
                     row.setVotes(SpotVoteTotals(kept))
                 }
                 try SpotDetail.upsert { row }.execute(db)
-                // Compared, not keyed on the version: credits follow renames and blocks without one.
+                // INVARIANT: Compared, not keyed on the version: credits follow renames and blocks without one.
                 let photos = detail.photoRows().sorted { ($0.position, $0.id) < ($1.position, $1.id) }
                 let storedPhotos = try SpotPhoto.where { $0.spotID.eq(detail.id) }.order { ($0.position, $0.id) }.fetchAll(db)
                 if storedPhotos != photos {
@@ -292,7 +292,7 @@ public actor SpotSyncEngine {
 
     private func pass() async -> Outcome {
         let generation = generation
-        // They don't depend on the pages, so they load alongside them; they're still written after the last one.
+        // INVARIANT: They don't depend on the pages, so they load alongside them; they're still written after the last one.
         async let cities = fetched("Refreshing cities") { [api] in try await api.cities() }
         async let scores = fetched("Refreshing scores") { [api] in try await api.scores() }
         do {
@@ -307,7 +307,7 @@ public actor SpotSyncEngine {
                     return .cancelled
                 }
                 if page.resetRequired {
-                    // Cursor 0 can never be ahead of the server; if it still says reset, retrying won't help.
+                    // INVARIANT: Cursor 0 can never be ahead of the server; if it still says reset, retrying won't help.
                     guard !(reindexing && cursor == 0) else {
                         return .failed(.rejected)
                     }

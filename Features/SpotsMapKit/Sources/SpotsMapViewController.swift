@@ -250,7 +250,7 @@ public final class SpotsMapViewController: UIViewController {
     private func setupMap() {
         mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .realistic, emphasisStyle: .muted)
         isGlobe = MapGlobeProjection.apply(to: mapView)
-        // An appearance change can rebuild MapKit's configuration, flat again; the globe goes back on.
+        // WORKAROUND: An appearance change can rebuild MapKit's configuration, flat again; the globe goes back on.
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: Self, _) in
             controller.isGlobe = MapGlobeProjection.apply(to: controller.mapView)
         }
@@ -291,8 +291,6 @@ public final class SpotsMapViewController: UIViewController {
         let safeArea = view.pin.safeArea
         let height = view.bounds.height
         if discover.isBesideMap {
-            // The logo and Legal sit in the trailing corner under locate, clear of the cards on the leading edge, with the
-            // cards' margins.
             let edges = discover.besideMapEdges
             let trailing = view.effectiveUserInterfaceLayoutDirection == .leftToRight ? edges.right : edges.left
             mapView.placeAttributionInTrailingCorner(top: safeArea.top + 4, trailing: trailing, bottom: edges.bottom)
@@ -412,7 +410,7 @@ public final class SpotsMapViewController: UIViewController {
         }
         followedSpotID = spotID
         model.selectionChanged(spotID)
-        // A change made inside this pass doesn't schedule another; the pins may change with the selection.
+        // WORKAROUND: A change made inside this pass doesn't schedule another; the pins may change with the selection.
         setNeedsUpdateProperties()
         guard let spotID else {
             for annotation in mapView.selectedAnnotations {
@@ -427,13 +425,13 @@ public final class SpotsMapViewController: UIViewController {
                         return
                     }
                     self.sheet = nil
-                    // Beside the map the logo made room for the sheet; after a swipe nothing else lays it out again.
+                    // WORKAROUND: Beside the map the logo made room for the sheet; after a swipe nothing else lays it out again.
                     UIView.animate(withDuration: 0.25) { self.relayoutChrome() }
                 }
                 spotEdge.dismissing()
             } else {
                 self.sheet = nil
-                // The sheet dismissing itself would close only a sheet it presents; its presenter closes both.
+                // WORKAROUND: The sheet dismissing itself would close only a sheet it presents; its presenter closes both.
                 sheet.presentingViewController?.dismiss(animated: true)
                 spotEdge.dismissing()
             }
@@ -520,7 +518,7 @@ public final class SpotsMapViewController: UIViewController {
         fit()
         let fitted = mapView.camera.copy() as? MKMapCamera ?? mapView.camera
         if framing != margins {
-            // MapKit centres the camera within the layout margins, so it's re-centred for the margins put back.
+            // WORKAROUND: MapKit centres the camera within the layout margins, so it's re-centred for the margins put back.
             let center = mapView.bounds.inset(by: margins)
             fitted.centerCoordinate = mapView.convert(CGPoint(x: center.midX, y: center.midY), toCoordinateFrom: mapView)
         }
@@ -555,7 +553,7 @@ public final class SpotsMapViewController: UIViewController {
 
     private func show(_ notice: MapNotice) {
         model.dismissNotice()
-        // Only the denied notice needs a button (Settings), which a toast can't take.
+        // INVARIANT: Only the denied notice needs a button (Settings), which a toast can't take.
         guard notice.offersSettings else {
             let failure = ToastViewEvent.icon(predefinedIcon: .failure, title: notice.title, subtitle: notice.message)
             let toast = linkToast ?? ToastView()
@@ -650,8 +648,7 @@ extension SpotsMapViewController: MKMapViewDelegate {
     }
 
     public func mapView(_: MKMapView, didAdd views: [MKAnnotationView]) {
-        // Selected, MapKit's user location raises a contact photo balloon over the dot; disabled, it stays the dot,
-        // and a tap on it reaches the pin beneath.
+        // WORKAROUND: A selected user location raises a contact balloon; disabled, it stays a dot and taps reach the pin beneath.
         for view in views where view.annotation is MKUserLocation {
             view.isEnabled = false
             view.isUserInteractionEnabled = false
@@ -680,7 +677,7 @@ extension SpotsMapViewController: MKMapViewDelegate {
         guard annotation is SpotAnnotation else {
             return
         }
-        // Moving between pins deselects first; only a deselection that leaves nothing selected closes the spot.
+        // WORKAROUND: Moving between pins deselects first; only a deselection that leaves nothing selected closes the spot.
         Task { [weak self] in
             guard let self, mapView.selectedAnnotations.isEmpty else {
                 return
@@ -693,7 +690,7 @@ extension SpotsMapViewController: MKMapViewDelegate {
         guard !isMeasuring else {
             return
         }
-        // MapKit doesn't say who moved the map; a gesture recognizer in flight means a person did.
+        // WORKAROUND: MapKit doesn't say who moved the map; a gesture recognizer in flight means a person did.
         regionChangeIsUser = mapView.subviews.first?.gestureRecognizers?
             .contains { $0.state == .began || $0.state == .changed } ?? false
         if regionChangeIsUser, flight.isFlying {
@@ -709,7 +706,7 @@ extension SpotsMapViewController: MKMapViewDelegate {
     }
 
     public func mapViewDidFinishRenderingMap(_: MKMapView, fullyRendered _: Bool) {
-        // Annotations added before the first render get no views; start drawing pins only once it has happened.
+        // WORKAROUND: Annotations added before the first render get no views; start drawing pins only once it has happened.
         guard !isMapReady else {
             return
         }

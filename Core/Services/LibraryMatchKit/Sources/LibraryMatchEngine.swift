@@ -434,7 +434,7 @@ public actor LibraryMatchEngine {
                 photos.add(print, for: done)
             }
         }
-        // A cancelled download reads as a photo that couldn't be loaded.
+        // INVARIANT: A cancelled download reads as a photo that couldn't be loaded.
         try Task.checkCancellation()
         return photos
     }

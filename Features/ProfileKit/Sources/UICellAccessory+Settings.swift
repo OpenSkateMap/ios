@@ -7,7 +7,7 @@ extension UICellAccessory {
         arrow.tintColor = .tertiaryLabel
         arrow.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote, scale: .medium)
             .applying(UIImage.SymbolConfiguration(weight: .semibold))
-        // Nearest the edge, so a value label sits before it.
+        // INVARIANT: Nearest the edge, so a value label sits before it.
         return .customView(configuration: .init(customView: arrow, placement: .trailing(at: { $0.count })))
     }
 }

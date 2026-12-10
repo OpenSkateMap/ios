@@ -138,7 +138,6 @@ final class PublicProfileViewController: UIViewController {
             statusLabel.isHidden = true
             retryButton.isHidden = true
         }
-        // A first load spins where More will appear, so nothing moves once it does.
         let isFirstLoad = profile == nil && model.phase == .loading
         let showsMore = profile != nil && !model.isYou && model.phase != .unavailable
         let rightItem: UIBarButtonItem? =

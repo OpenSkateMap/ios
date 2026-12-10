@@ -32,7 +32,7 @@ public struct CoordinateBox: Equatable, Sendable {
     /// `radiusMeters` either side of `center`, wrapped past ±180°; all longitudes when that's wider than the world.
     public init(around center: CLLocationCoordinate2D, radiusMeters: Double) {
         let reach = radiusMeters / Self.metersPerDegreeLatitude
-        // Clamped so a box near a pole stays finite.
+        // INVARIANT: Clamped so a box near a pole stays finite.
         let eastReach = reach / max(cos(center.latitude * .pi / 180), 0.1)
         let south = max(center.latitude - reach, -90)
         let north = min(center.latitude + reach, 90)

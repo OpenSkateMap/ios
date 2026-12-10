@@ -7,7 +7,7 @@ public final class PhotoLoader {
 
     // MARK: Properties
 
-    // Resolved on the first photo, not when the view is made: the first resolution builds the pipeline.
+    // INVARIANT: Resolved on the first photo, not when the view is made: the first resolution builds the pipeline.
     @LazyInjected(\.imagePipeline) private var pipeline
     @LazyInjected(\.photoURLBuilder) private var urls
     @LazyInjected(\.thumbHashRenderer) private var renderer

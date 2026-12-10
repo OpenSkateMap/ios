@@ -89,15 +89,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard case .signedIn(let account) = authSession.phase else {
                 return
             }
-            // Alongside: the syncs don't need the refreshed account, and if it ends the session their answers go with it.
+            // INVARIANT: Alongside: the syncs don't need the refreshed account, and if it ends the session their answers go too.
             async let refreshed: Void = authSession.refreshAccount()
             async let contributions: Void = Container.shared.contributionsSession().refresh()
             async let stats = Container.shared.contributorSession().refresh()
             async let collections: Void = Container.shared.collectionsSession().syncNow(joining: true)
-            // Warms Profile's cache for offline; the tab reports its own failures.
+            // INVARIANT: Warms Profile's cache for offline; the tab reports its own failures.
             async let profile = try? Container.shared.profileSession().load(account.id)
             await Container.shared.spotsSession().syncNow(joining: true)
-            // After the spots, so new ones are matched too; never asks for access.
+            // INVARIANT: After the spots, so new ones are matched too; never asks for access.
             async let libraryMatches: Void = Container.shared.libraryMatchSession().refresh()
             await refreshed
             await contributions

@@ -113,7 +113,7 @@ final class ReviewTimelineView: UIView {
             element.accessibilityValue =
                 switch row.step.state {
                 case .done: strings.State.done
-                // Its title already says it was sent back.
+                // INVARIANT: Its title already says it was sent back.
                 case .declined: nil
                 case .current: strings.State.current
                 case .upcoming: strings.State.upcoming

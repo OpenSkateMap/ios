@@ -61,7 +61,7 @@ final class CollectionCardsCell: UICollectionViewCell {
             for card in cards { card.view.removeFromSuperview() }
             cards = shown.map { card in
                 let view = CollectionCardView()
-                // A plain UIControl never sends its primary action itself.
+                // WORKAROUND: A plain UIControl never sends its primary action itself.
                 view.addAction(UIAction { [weak self] _ in self?.onPick?(card.id) }, for: .touchUpInside)
                 view.addInteraction(UIContextMenuInteraction(delegate: self))
                 scrollView.addSubview(view)

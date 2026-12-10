@@ -70,7 +70,7 @@ final class SpotAnnotationView: MKAnnotationView {
     override func prepareForReuse() {
         super.prepareForReuse()
 
-        // MKAnnotationView's prepareForReuse() puts the cluster id and display priority back to their defaults.
+        // WORKAROUND: MKAnnotationView's prepareForReuse() puts the cluster id and display priority back to their defaults.
         joinClusters()
         card.reset()
         card.isSelected = false
@@ -86,13 +86,13 @@ final class SpotAnnotationView: MKAnnotationView {
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)
 
-        // The cluster id stays put: changing it here makes MapKit re-cluster and drop the selection the tap just made.
+        // WORKAROUND: The cluster id stays put: changing it here re-clusters and drops the selection the tap just made.
         guard animated else {
             card.isSelected = selected
             transform = selected ? Self.selectedScale : .identity
             return
         }
-        // A swipe on the spot sheet deselects with UIKit's animations off; the pin then animates on the next turn.
+        // WORKAROUND: A swipe on the spot sheet deselects with UIKit's animations off; the pin then animates on the next turn.
         guard UIView.areAnimationsEnabled else {
             Task { @MainActor [weak self] in
                 self?.animateSelection()

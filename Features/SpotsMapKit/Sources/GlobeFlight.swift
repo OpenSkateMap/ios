@@ -123,7 +123,7 @@ enum GlobeCameraMath {
     // MARK: Static Functions
 
     static func orbitCamera(longitude: CLLocationDegrees) -> MKMapCamera {
-        // MapKit throws on an invalid coordinate: wrap the longitude here, once.
+        // WORKAROUND: MapKit throws on an invalid coordinate: wrap the longitude here, once.
         let wrapped = (longitude + 180).truncatingRemainder(dividingBy: 360)
         let normalized = (wrapped < 0 ? wrapped + 360 : wrapped) - 180
         return MKMapCamera(

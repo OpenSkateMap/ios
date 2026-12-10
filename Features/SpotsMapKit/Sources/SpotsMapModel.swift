@@ -364,7 +364,7 @@ final class SpotsMapModel {
                 if spot == nil {
                     isOpeningLink = true
                     await spotsSession.syncNow()
-                    // A newer link owns the flag once this one is cancelled.
+                    // SAFETY: A newer link owns the flag once this one is cancelled.
                     if !Task.isCancelled {
                         isOpeningLink = false
                     }
@@ -466,7 +466,7 @@ final class SpotsMapModel {
     /// Only the locate button asks; once allowed, the map opens on the person, with the dot.
     private func placeLaunchCamera(showingUser: Bool, lastFix: CLLocationCoordinate2D?) {
         showsUserLocation = showingUser
-        // The person, or a link, may have moved the map while Core Location answered.
+        // INVARIANT: The person, or a link, may have moved the map while Core Location answered.
         guard !hasCamera else {
             return
         }

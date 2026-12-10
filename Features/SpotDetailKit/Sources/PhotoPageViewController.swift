@@ -176,7 +176,7 @@ final class PhotoPageViewController: UIViewController {
             self?.view.setNeedsLayout()
             self?.onLayoutChange?()
         }
-        // Inside the photo, so it zooms with it and leaves with it when the photo flies back to the card.
+        // INVARIANT: Inside the photo, so it zooms with it and leaves with it when the photo flies back to the card.
         imageView.addSubview(clipView)
         scrollView.addSubview(imageView)
         view.addSubview(scrollView)

@@ -71,7 +71,7 @@ public final class TextViewListCell: UICollectionViewListCell, UITextViewDelegat
     public func textViewDidChange(_ textView: UITextView) {
         placeholderLabel.isHidden = !textView.text.isEmpty
         onChange?(textView.text)
-        // The list re-measures the cell (`selfSizingInvalidation`), so a description grows as it's typed.
+        // INVARIANT: The list re-measures the cell (`selfSizingInvalidation`), so a description grows as it's typed.
         invalidateIntrinsicContentSize()
     }
 

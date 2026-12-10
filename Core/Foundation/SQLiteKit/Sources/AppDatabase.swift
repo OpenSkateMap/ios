@@ -77,7 +77,7 @@ public enum AppDatabase {
     }
 
     private static func lastResort(schemas: [DatabaseSchema]) -> any DatabaseWriter {
-        // In memory this only fails on a migration bug or an allocation failure; nothing is left to fall back to.
+        // SAFETY: In memory this only fails on a migration bug or an allocation failure; nothing is left to fall back to.
         try! inMemory(schemas: schemas)
     }
 

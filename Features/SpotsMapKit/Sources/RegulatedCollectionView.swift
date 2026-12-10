@@ -39,7 +39,7 @@ final class RegulatedCollectionView: UICollectionView {
     private static func installHooks() -> Bool {
         let panSelector = NSSelectorFromString(#Obfuscate("handlePan:"))
         let endSelector = NSSelectorFromString(#Obfuscate("_scrollViewWillEndDraggingWithDeceleration:"))
-        // `void handlePan:(UIPanGestureRecognizer *)` and `BOOL …WithDeceleration:(BOOL)`, as of iOS 27.
+        // SOURCE: `void handlePan:(UIPanGestureRecognizer *)` and `BOOL …WithDeceleration:(BOOL)`, as of iOS 27.
         let panEncoding = "v24@0:8@16"
         let endEncoding = "B20@0:8B16"
         guard let panMethod = class_getInstanceMethod(UICollectionView.self, panSelector),

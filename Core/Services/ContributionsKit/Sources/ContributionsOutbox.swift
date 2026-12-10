@@ -244,7 +244,7 @@ public actor ContributionsOutbox {
         }
         let generation = generation
         draining = Task {
-            // A submit made just before leaving the app still goes out.
+            // INVARIANT: A submit made just before leaving the app still goes out.
             if showingProgress {
                 await backgroundTime.run(shownAs: ContributionsKitStrings.Outbox.Upload.title) { progress in
                     await self.drainLoop(generation, progress: progress)
@@ -388,7 +388,7 @@ public actor ContributionsOutbox {
                 if !gone.isEmpty {
                     try MySubmission.where { $0.id.in(gone) }.delete().execute(db)
                 }
-                // Only what changed, so an unchanged history doesn't wake Contribute's list.
+                // INVARIANT: Only what changed, so an unchanged history doesn't wake Contribute's list.
                 let stored = try MySubmission.where { $0.id.in(rows.map(\.id)) }.fetchAll(db)
                 let changed = rows.filter { !stored.contains($0) }
                 if !changed.isEmpty {
@@ -397,7 +397,7 @@ public actor ContributionsOutbox {
                 return true
             }
         } catch {
-            // A refusal's message is the server's text, and a ClientError describes the request, its token included.
+            // SAFETY: A refusal's message is the server's text, and a ClientError describes the request, its token included.
             let kind =
                 switch error {
                 case ContributionsAPIError.rejected: "rejected"
@@ -447,7 +447,7 @@ public actor ContributionsOutbox {
             guard generation == self.generation else {
                 return false
             }
-            // An entry being added writes its photos before its rows; a file that new may still get one.
+            // SAFETY: An entry being added writes its photos before its rows; a file that new may still get one.
             files.removeOrphans(keeping: kept, olderThan: now().addingTimeInterval(-Self.orphanAge))
             return true
         } catch {
@@ -605,7 +605,7 @@ public actor ContributionsOutbox {
             try await write(generation) { db in
                 try SubmissionDraft.find(draft.id).update { $0.status = #bind(OutboxStatus.uploading) }.execute(db)
             }
-            // Each photo, then its clip: the two are one progress step.
+            // INVARIANT: Each photo, then its clip: the two are one progress step.
             for photo in photos where !photo.isFullyUploaded {
                 if !photo.isUploaded {
                     try await upload(refusedAs: .photo) { try await self.photos.upload(photo.id, files.read(photo.fileName)) }

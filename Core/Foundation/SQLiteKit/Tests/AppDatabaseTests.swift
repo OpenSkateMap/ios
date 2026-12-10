@@ -69,7 +69,7 @@ struct AppDatabaseTests {
         try migrator.migrate(other)
         try other.write { db in try db.execute(sql: #"INSERT INTO "note" ("text") VALUES ('unsent')"#) }
 
-        // Another connection's exclusive lock makes SQLite answer busy, a failure of the moment like a full disk.
+        // WORKAROUND: Another connection's exclusive lock makes SQLite answer busy, a failure of the moment like a full disk.
         let database = try other.inDatabase { db in
             try db.execute(sql: "BEGIN EXCLUSIVE")
             defer { try? db.execute(sql: "ROLLBACK") }

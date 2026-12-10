@@ -34,14 +34,14 @@ final class VideoTrimmer: NSObject {
             editor.videoMaximumDuration = ClipPreparer.durations.upperBound
             editor.videoQuality = .typeHigh
             editor.delegate = self
-            // Only Cancel and Save close it: a swipe down would leave the delegate unanswered.
+            // WORKAROUND: Only Cancel and Save close it: a swipe down would leave the delegate unanswered.
             editor.modalPresentationStyle = .fullScreen
             presenter.present(editor, animated: true)
         }
     }
 
     private func finish(_ editor: UIVideoEditorController, with outcome: Outcome) {
-        // Save can be reported twice.
+        // WORKAROUND: Save can be reported twice.
         guard let continuation else {
             return
         }

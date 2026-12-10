@@ -1,11 +1,12 @@
 // swift-tools-version: 6.2
+// swiftlint:disable:previous noise_comment - SwiftPM reads the tools version from the manifest's first line
 import PackageDescription
 
 #if TUIST
 import ProjectDescription
 
 let packageSettings = PackageSettings(
-    // Shared runtime state (Factory's container, IssueReporting) must exist once per process, so these link as frameworks.
+    // INVARIANT: Shared runtime state (Factory's container, IssueReporting) exists once per process: these link as frameworks.
     productTypes: [
         "FactoryKit": .framework,
         "CustomDump": .framework,
@@ -31,7 +32,7 @@ let package = Package(
 
         .package(url: "https://github.com/hmlongco/Factory", from: "3.5.0"),
 
-        // Minor-pinned: the generator in .mise/tasks/ios/generate-api is pinned to 1.14.1.
+        // INVARIANT: Minor-pinned: the generator in .mise/tasks/ios/generate-api is pinned to 1.14.1.
         .package(url: "https://github.com/apple/swift-openapi-runtime", .upToNextMinor(from: "1.13.1")),
         .package(url: "https://github.com/apple/swift-openapi-urlsession", .upToNextMinor(from: "1.3.2")),
         .package(url: "https://github.com/apple/swift-http-types", from: "1.8.0"),

@@ -34,7 +34,7 @@ extension PeopleAPIManager {
                 })
             },
             updateMyProfile: { update in
-                // The one conflict a profile save meets is a username someone else has.
+                // INVARIANT: The one conflict a profile save meets is a username someone else has.
                 try await PublicProfile(authorized(credentials, makeClient, failure: { failure in
                     failure.status == 409 ? PeopleAPIError.usernameUnavailable : PeopleAPIError(failure)
                 }) {

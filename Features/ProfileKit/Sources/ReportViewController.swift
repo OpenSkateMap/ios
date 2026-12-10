@@ -74,7 +74,7 @@ final class ReportViewController: UIViewController {
 
         sendItem.isEnabled = model.canSend
         navigationItem.showRightItem(model.isSending ? sendingItem : sendItem)
-        // Read here so a new choice moves the checkmark.
+        // INVARIANT: Read here so a new choice moves the checkmark.
         _ = model.reason
         var snapshot = dataSource.snapshot()
         guard snapshot.sectionIdentifiers.contains(.reasons) else {

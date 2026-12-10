@@ -23,7 +23,7 @@ import UIKit
 
 extension Container: @retroactive AutoRegistering {
     public nonisolated func autoRegister() {
-        // FactoryKit calls this inside the first resolution, which is launch, on the main thread.
+        // SAFETY: FactoryKit calls this inside the first resolution, which is launch, on the main thread.
         MainActor.assumeIsolated {
             userProfileScreen.register { ProfileScreens.publicProfile(userID: $0) }
             spotReportScreen.register { ProfileScreens.reportSpot(id: $0) }
@@ -71,11 +71,10 @@ extension Container: @retroactive AutoRegistering {
                 AccountEndHandler {
                     Container.shared.notificationsManager().signOut()
                     Container.shared.analyticsManager().reset()
-                    // API answers, images and clips (private spots', collections') are per account; the next one on
-                    // this device must never be served them.
+                    // SAFETY: API answers, images and clips (private spots', collections') are per account; never serve the next one.
                     URLCache.shared.removeAllCachedResponses()
                     Container.shared.imageCaches().removeAll()
-                    // Taken before the account scope resets: the ended account's writes still on the way are fenced off.
+                    // SAFETY: Taken before the account scope resets: the ended account's writes still on the way are fenced off.
                     let contributor = Container.shared.contributorSession()
                     Task {
                         await Container.shared.clipCache().removeAll()
@@ -85,7 +84,7 @@ extension Container: @retroactive AutoRegistering {
                         await Container.shared.collectionsSync().reset()
                         await Container.shared.peopleStore().reset()
                         await Container.shared.reviewQueueStore().clear()
-                        // A failure leaves rows no other account reads, and the next scan deletes them.
+                        // INVARIANT: A failure leaves rows no other account reads, and the next scan deletes them.
                         try? await Container.shared.libraryMatchEngine().reset()
                     }
                 }

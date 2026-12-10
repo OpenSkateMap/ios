@@ -109,7 +109,7 @@ final class SpotMapCardView: UIControl {
             guard let self, !Task.isCancelled else {
                 return
             }
-            // A failed one (offline, throttled) is asked for again at the next layout.
+            // INVARIANT: A failed one (offline, throttled) is asked for again at the next layout.
             requested = nil
             guard let snapshot else {
                 return

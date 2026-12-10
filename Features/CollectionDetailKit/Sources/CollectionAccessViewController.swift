@@ -120,7 +120,7 @@ final class CollectionAccessViewController: UIViewController {
             snapshot.appendItems([.copyLink, .shareLink], toSection: .link)
         }
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
-        // Footers aren't items: a snapshot never reconfigures them, so the visible ones are set again.
+        // WORKAROUND: Footers aren't items: a snapshot never reconfigures them, so the visible ones are set again.
         dataSource.apply(snapshot, animatingDifferences: view.window != nil) { [weak self] in self?.refreshFooters() }
     }
 

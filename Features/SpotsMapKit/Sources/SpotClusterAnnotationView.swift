@@ -53,7 +53,7 @@ final class SpotClusterAnnotationView: MKAnnotationView {
     override func prepareForReuse() {
         super.prepareForReuse()
 
-        // MKAnnotationView's prepareForReuse() puts the display priority back to its default, .required.
+        // WORKAROUND: MKAnnotationView's prepareForReuse() puts the display priority back to its default, .required.
         displayPriority = .defaultHigh
         for card in cards {
             card.reset()

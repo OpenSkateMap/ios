@@ -9,9 +9,6 @@ parent_config: https://raw.githubusercontent.com/ertembiyik/lint-config/v0.2.0/s
 # A cold CI runner's first fetch can take longer than the 2 s default.
 remote_timeout: 10
 
-# Comments from before lint-config v0.2.0's noise_comment rule; new code must pass it. Refresh only to drop fixed entries.
-baseline: .swiftlint-baseline.json
-
 # A commit that stages only excluded files passes explicit paths that --force-exclude removes;
 # without this SwiftLint exits 1 with "No lintable files found".
 allow_zero_lintable_files: true

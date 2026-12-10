@@ -115,7 +115,7 @@ final class FilmGrainView: UIView {
         animation.calculationMode = .discrete
         animation.duration = Double(Self.offsets.count) / Self.framesPerSecond
         animation.repeatCount = .infinity
-        // Kept across the app going to the background and back.
+        // WORKAROUND: Kept across the app going to the background and back.
         animation.isRemovedOnCompletion = false
         grainLayer.add(animation, forKey: key)
     }

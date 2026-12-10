@@ -173,7 +173,6 @@ final class PhotoViewerController: UIViewController {
         isClosing = true
         endSlowMotion()
         applySound()
-        // The card loops on, whatever was paused here.
         currentPage?.clipPlayer?.play()
     }
 
@@ -402,7 +401,7 @@ final class PhotoViewerController: UIViewController {
         clipPosition = player.observePosition(every: 1.0 / 30) { [weak self] seconds in
             self?.clipControls.show(position: seconds)
         }
-        // New players start muted; the audio stays until the answer, so paging between clips with sound keeps it.
+        // INVARIANT: New players start muted; the audio stays until the answer, so paging between clips with sound keeps it.
         clipControls.show(sound: .none)
         let request = index
         soundRequest = request

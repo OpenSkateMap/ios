@@ -107,8 +107,11 @@ struct NearYouRequestTests {
         ])
 
         expectNoDifference(nearYou.spots.map(\.id), ["bare-near", "bare-far", "photo-near"])
-        // To 10 m: the request measures on the globe, the test placed the spots on a flat one.
-        expectNoDifference(nearYou.spots.map { $0.distanceMeters.map { ($0 + 5) / 10 * 10 } }, [300, 2000, 100])
+        expectNoDifference(
+            nearYou.spots.map { $0.distanceMeters.map { ($0 + 5) / 10 * 10 } },
+            [300, 2000, 100],
+            "To 10 m: the request measures on the globe, the test placed the spots on a flat one",
+        )
         expectNoDifference(nearYou.cityName, "Saint Petersburg")
     }
 
@@ -122,8 +125,11 @@ struct NearYouRequestTests {
         let nearYou = try Self.fetch(origin, spots: [across])
 
         expectNoDifference(nearYou.spots.map(\.id), ["across"])
-        // 0.02° of longitude at 16.79° S, to 100 m.
-        expectNoDifference(nearYou.spots.map { $0.distanceMeters.map { ($0 + 50) / 100 * 100 } }, [2100])
+        expectNoDifference(
+            nearYou.spots.map { $0.distanceMeters.map { ($0 + 50) / 100 * 100 } },
+            [2100],
+            "0.02° of longitude at 16.79° S, to 100 m",
+        )
     }
 
     @Test

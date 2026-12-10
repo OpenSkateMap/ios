@@ -65,7 +65,7 @@ final class YourSpotsViewController: UIViewController {
         super.init(nibName: nil, bundle: nil)
 
         title = ContributeKitStrings.Contribute.YourSpots.header
-        // `.inline` turns into `.always` once there's a back button, so Your Spots grew a large title on a pull.
+        // WORKAROUND: `.inline` turns into `.always` once there's a back button, so Your Spots grew a large title on a pull.
         navigationItem.largeTitleDisplayMode = .never
     }
 

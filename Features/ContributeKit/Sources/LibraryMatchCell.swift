@@ -255,7 +255,6 @@ final class LibraryMatchCell: UICollectionViewCell {
             .marginTop(10)
             .sizeToFit(.width)
         let buttonHeight = buttonHeight(fitting: width)
-        // At the card's foot, so every card in the row lines its button up whatever its question.
         addButton.pin
             .top(max(questionLabel.frame.maxY + Self.buttonSpacing, contentView.bounds.height - inset - buttonHeight))
             .start(inset)

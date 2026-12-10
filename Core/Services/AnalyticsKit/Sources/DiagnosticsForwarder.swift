@@ -54,7 +54,7 @@ final class DiagnosticsForwarder: NSObject, MXMetricManagerSubscriber, Sendable 
         return ExceptionReport(
             level: .fatal,
             type: reason?.exceptionName ?? signal ?? machException ?? "Crash",
-            // The format string, not the composed message: its arguments can carry values the app was handling.
+            // SAFETY: The format string, not the composed message: its arguments can carry values the app was handling.
             value: reason?.formatString ?? crash.terminationReason ?? (summary.isEmpty ? "Crash" : summary),
             mechanism: "metrickit_crash",
             stack: stack(crash.callStackTree),

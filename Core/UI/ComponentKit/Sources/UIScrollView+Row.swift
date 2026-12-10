@@ -1,4 +1,4 @@
-// The assertion reads `Pin.layoutDirection`, a static var from before Swift concurrency.
+// WORKAROUND: The assertion reads `Pin.layoutDirection`, a static var from before Swift concurrency.
 @preconcurrency import PinLayout
 public import UIKit
 

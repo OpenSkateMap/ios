@@ -107,7 +107,7 @@ public final class ToastView: UIView {
                 .marginStart(8)
                 .sizeToFit()
         } else {
-            // `wrapContent` wraps hidden subviews too: anywhere but on the icon, the button would stretch the capsule.
+            // WORKAROUND: `wrapContent` wraps hidden subviews too: off the icon, the button would stretch the capsule.
             actionButton.pin
                 .center(to: iconImageView.anchor.center)
                 .size(0)
@@ -122,7 +122,7 @@ public final class ToastView: UIView {
             .top(top)
             .hCenter()
             .size(size)
-        // Glass doesn't draw at partial alpha, so it fades by its effect.
+        // WORKAROUND: Glass doesn't draw at partial alpha, so it fades by its effect.
         if fades, isOnScreen != (glassView.effect != nil) {
             glassView.effect = isOnScreen ? Self.glass : nil
             glassView.contentView.alpha = isOnScreen && depth == 0 ? 1 : 0
@@ -162,7 +162,7 @@ public final class ToastView: UIView {
         toast.isUserInteractionEnabled = true
         toast.actionButton.configuration?.title = actionTitle
         toast.actionButton.isHidden = false
-        // Reaching the button takes VoiceOver longer.
+        // INVARIANT: Reaching the button takes VoiceOver longer.
         let shown = UIAccessibility.isVoiceOverRunning ? duration * 2 : duration
         Task { await toast.show(event, for: shown) }
     }
@@ -223,7 +223,6 @@ public final class ToastView: UIView {
         glassView.cornerConfiguration = .capsule()
         glassView.clipsToBounds = true
         iconImageView.contentMode = .scaleAspectFit
-        // VoiceOver announces the title; the icon and spinner are decoration.
         iconImageView.isAccessibilityElement = false
         spinner.isAccessibilityElement = false
         spinner.hidesWhenStopped = true
@@ -287,7 +286,7 @@ public final class ToastView: UIView {
                 self.updateLayout(animated: false)
             }
             if action != nil {
-                // The button is in a window of its own, out of VoiceOver's way unless focus goes there.
+                // INVARIANT: The button is in a window of its own, out of VoiceOver's way unless focus goes there.
                 actionButton.accessibilityValue = title
                 UIAccessibility.post(notification: .layoutChanged, argument: actionButton)
             }
@@ -301,7 +300,6 @@ public final class ToastView: UIView {
             }
 
         case (.hidden, .hidden):
-            // Ended before it ever showed.
             removeFromSuperview()
 
         case (.icon, .icon(let icon, let title, let subtitle)):

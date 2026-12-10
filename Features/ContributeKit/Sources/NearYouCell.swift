@@ -225,7 +225,6 @@ final class NearYouCell: UICollectionViewCell {
             .marginTop(4)
             .sizeToFit(.width)
         let buttonHeight = max(36, ceil(addButton.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude)).height))
-        // At the card's foot, so every card in the row lines its button up whatever its text.
         addButton.pin
             .top(max(askLabel.frame.maxY + 8, contentView.bounds.height - inset - buttonHeight))
             .start(inset)

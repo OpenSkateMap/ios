@@ -116,7 +116,6 @@ final class LevelBarItemView: UIControl {
             }
             return
         }
-        // Rare and earned, so slower than a control's feedback: the sweep lands on a strong ease-out.
         withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: levelUp ? 1.1 : 0.6)) {
             badgeState.position = Self.position(of: level)
         }

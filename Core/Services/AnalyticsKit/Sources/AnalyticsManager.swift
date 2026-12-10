@@ -38,9 +38,9 @@ extension AnalyticsManager {
     private static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "analytics")
 
     public static let live: AnalyticsManager = {
-        // Identify is dropped while opted out, so turning Share Analytics back on identifies again.
+        // WORKAROUND: Identify is dropped while opted out, so turning Share Analytics back on identifies again.
         let identifiedAccount = Mutex<String?>(nil)
-        // Captured like any event, so Share Analytics off drops these too.
+        // SAFETY: Captured like any event, so Share Analytics off drops these too.
         let diagnostics = DiagnosticsForwarder { report, timestamp in
             PostHogSDK.shared.capture("$exception", properties: report.properties, timestamp: timestamp)
         }
@@ -54,22 +54,22 @@ extension AnalyticsManager {
                 return
             }
             #if DEBUG
-            // Simulators and dev phones stay out of the production project unless launched with `-OSMAnalytics YES`.
+            // SAFETY: Simulators and dev phones stay out of the production project unless launched with `-OSMAnalytics YES`.
             guard UserDefaults.standard.bool(forKey: "OSMAnalytics") else {
                 return
             }
             #endif
             let config = PostHogConfig(projectToken: projectToken, host: "https://us.i.posthog.com")
-            // A state the SDK stored wins over this, but only our setEnabled writes one, so they agree.
+            // INVARIANT: A state the SDK stored wins over this, but only our setEnabled writes one, so they agree.
             config.optOut = UserDefaults.standard.bool(forKey: disabledKey)
             config.preloadFeatureFlags = false
-            // Push belongs to BuzzKit (NotificationsKit); PostHog would swizzle the token and taps.
+            // INVARIANT: Push belongs to BuzzKit (NotificationsKit); PostHog would swizzle the token and taps.
             config.capturePushNotificationSubscriptions = false
             config.capturePushNotificationOpened = false
-            // UIKit's own screens (the share sheet's host, alerts) aren't ours.
             config.setBeforeSend { event in
                 let screen = event.properties["$screen_name"] as? String ?? ""
-                return event.event == "$screen" && (screen.hasPrefix("_") || screen.hasPrefix("UI")) ? nil : event
+                let isUIKitScreen = event.event == "$screen" && (screen.hasPrefix("_") || screen.hasPrefix("UI"))
+                return isUIKitScreen ? nil : event
             }
             PostHogSDK.shared.setup(config)
             MXMetricManager.shared.add(diagnostics)

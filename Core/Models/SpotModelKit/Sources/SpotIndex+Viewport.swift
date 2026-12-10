@@ -59,7 +59,7 @@ extension SpotIndex {
     }
 
     private static func ranked(_ spots: Where<SpotIndex>) -> some Statement<CitySpot> {
-        // Typed step by step: the chain in one expression takes the type checker minutes.
+        // WORKAROUND: Typed step by step: the chain in one expression takes the type checker minutes.
         let scored: Select<Void, SpotIndex, SpotScore?> = spots.leftJoin(SpotScore.all) {
             (spot: SpotIndex.TableColumns, score: SpotScore.TableColumns) in spot.id.eq(score.id)
         }

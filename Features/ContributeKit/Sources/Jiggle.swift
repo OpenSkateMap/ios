@@ -68,7 +68,7 @@ enum Jiggle {
             animation.fromValue = -amount
             animation.toValue = amount
             animation.duration = track.duration
-            // A begin time in the past: a random phase, not a delay.
+            // WORKAROUND: A begin time in the past: a random phase, not a delay.
             animation.beginTime = Double.random(in: 0..<1)
             animation.timingFunction = timing
             animation.autoreverses = true

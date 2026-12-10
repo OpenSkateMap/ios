@@ -88,7 +88,7 @@ public enum ThumbHash {
             }
             return ac
         }
-        // Saturation is boosted by 1.25 to make up for quantization, as the reference decoder does.
+        // SOURCE: Saturation is boosted by 1.25 to make up for quantization, as the reference decoder does.
         guard let lAC = decodeChannel(lx, ly, lScale),
               let pAC = decodeChannel(3, 3, pScale * 1.25),
               let qAC = decodeChannel(3, 3, qScale * 1.25) else {

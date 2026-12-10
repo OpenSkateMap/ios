@@ -58,7 +58,7 @@ extension NotificationsManager {
             },
             permission: { NotificationPermission(await BuzzKit.notificationPermission()) },
             requestPermission: {
-                // Registers the device even when the answer is no, so turning notifications on in Settings later works.
+                // INVARIANT: Registers the device even on a no, so turning notifications on in Settings later works.
                 _ = try? await BuzzKit.registerForPush()
                 return NotificationPermission(await BuzzKit.notificationPermission())
             },

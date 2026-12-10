@@ -43,7 +43,7 @@ enum ClipPreparation {
         let fps = frameRate > 0 ? min(frameRate, maxFrameRate) : maxFrameRate
 
         let reader = try AVAssetReader(asset: asset)
-        // A read window past the composition's end is refused (-11841), so it never runs past the asset.
+        // WORKAROUND: A read window past the composition's end is refused (-11841), so it never runs past the asset.
         reader.timeRange = CMTimeRangeGetIntersection(window, otherRange: CMTimeRange(start: .zero, duration: length))
         let output = AVAssetReaderVideoCompositionOutput(
             videoTracks: [track],
@@ -54,7 +54,7 @@ enum ClipPreparation {
 
         let file = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mp4")
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
-        // The index (moov) goes before the media, as the server requires; no metadata is written.
+        // INVARIANT: The index (moov) goes before the media, as the server requires; no metadata is written.
         writer.shouldOptimizeForNetworkUse = true
         writer.metadata = []
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -72,7 +72,7 @@ enum ClipPreparation {
         input.expectsMediaDataInRealTime = false
         let sound = try await Sound(of: asset, reader: reader, writer: writer)
 
-        // These attach the outputs and the inputs; adding them as well leaves the receivers waiting forever.
+        // WORKAROUND: These attach the outputs and the inputs; adding them as well leaves the receivers waiting forever.
         let pictures = reader.outputProvider(for: output)
         let pictureReceiver = writer.inputReceiver(for: input)
         var sounds: Samples?
@@ -85,7 +85,7 @@ enum ClipPreparation {
             try reader.start()
             try writer.start()
             writer.startSession(atSourceTime: window.start)
-            // Fed side by side: the writer interleaves, so an input ahead of the other waits for it.
+            // SAFETY: Fed side by side: the writer interleaves, so an input ahead of the other waits for it.
             async let picture: Void = copy(pictures, into: pictureReceiver)
             async let soundtrack: Void = copy(sounds, into: soundReceiver)
             _ = try await (picture, soundtrack)
@@ -167,7 +167,7 @@ enum ClipPreparation {
             layerInstructions: [AVVideoCompositionLayerInstruction(configuration: layer)],
             timeRange: CMTimeRange(start: .zero, duration: length),
         ))
-        // Rec. 709 throughout, so HDR footage is tone mapped rather than written as washed-out SDR.
+        // INVARIANT: Rec. 709 throughout, so HDR footage is tone mapped rather than written as washed-out SDR.
         return AVVideoComposition(configuration: .init(
             colorPrimaries: AVVideoColorPrimaries_ITU_R_709_2,
             colorTransferFunction: AVVideoTransferFunction_ITU_R_709_2,
@@ -193,7 +193,7 @@ extension ClipPreparation {
         // MARK: Lifecycle
 
         init?(of asset: AVURLAsset, reader: AVAssetReader, writer: AVAssetWriter) async throws {
-            // A phone's spatial recording adds a four-channel track that's switched off; the stereo one is on.
+            // WORKAROUND: A phone's spatial recording adds a four-channel track that's switched off; the stereo one is on.
             var enabled: AVAssetTrack?
             for track in try await asset.loadTracks(withMediaType: .audio) {
                 if try await track.load(.isEnabled) {

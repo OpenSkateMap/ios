@@ -134,7 +134,6 @@ final class ReviewQueueViewController: UIViewController {
         render(cards: model.cards)
         let hasTop = topCard.map { !model.isDeciding($0.id) } ?? false
         let isEmpty = model.cards.isEmpty && !model.hasDecisionsInFlight && leavingCardIDs.isEmpty
-        // The last card is away and its decision isn't back yet: the stack waits on it.
         let isSettling = model.cards.isEmpty && model.hasDecisionsInFlight && leavingCardIDs.isEmpty
         for button in [rejectButton, approveButton] {
             button.isEnabled = hasTop
@@ -181,7 +180,6 @@ final class ReviewQueueViewController: UIViewController {
     private func setupActions() {
         rejectButton.addAction(UIAction { [weak self] _ in self?.askRejectReason() }, for: .primaryActionTriggered)
         approveButton.addAction(UIAction { [weak self] _ in self?.approveTopCard() }, for: .primaryActionTriggered)
-        // A long press offers a note; a tap or a swipe approves without one.
         approveButton.menu = noteMenu()
         toast.onUndo = { [weak self] in
             Task { [weak self] in

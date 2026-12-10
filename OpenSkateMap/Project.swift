@@ -3,7 +3,7 @@ import ProjectDescriptionHelpers
 
 let project = Project(
     name: "OpenSkateMap",
-    // No automatic schemes: one named OpenSkateMap would make the workspace's `xcodebuild -scheme OpenSkateMap` ambiguous.
+    // WORKAROUND: No automatic schemes: one named OpenSkateMap makes the workspace's `-scheme OpenSkateMap` ambiguous.
     options: projectOptions(),
     settings: .settings(
         base: projectSettings,
@@ -21,21 +21,21 @@ let project = Project(
             deploymentTargets: deploymentTargets,
             infoPlist: .extendingDefault(with: [
                 "CFBundleDisplayName": "$(BUNDLE_DISPLAY_NAME)",
-                // Releases set both from the tag (`ios:release`); the xcconfig holds the defaults for other builds.
+                // INVARIANT: Releases set both from the tag (`ios:release`); the xcconfig holds the defaults for other builds.
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "ITSAppUsesNonExemptEncryption": false,
                 "NSLocationWhenInUseUsageDescription": "OpenSkateMap shows skate spots near you and centers the map on your location.",
                 "NSCameraUsageDescription": "OpenSkateMap uses the camera to take photos of the spots you add.",
                 "NSPhotoLibraryUsageDescription": "OpenSkateMap looks for photos you took at spots on the map. They stay on your iPhone; only a photo you choose to add to a spot is sent.",
-                // Widening a limited selection is offered where it's useful (From Your Photos' note, Permissions).
+                // INVARIANT: Widening a limited selection is offered where it's useful (From Your Photos' note, Permissions).
                 "PHPhotoLibraryPreventAutomaticLimitedAccessAlert": true,
                 "UILaunchScreen": [:],
-                // Without it Core Animation caps display links at 60 Hz on iPhone; the globe flights ask for 120.
+                // WORKAROUND: Without it Core Animation caps display links at 60 Hz on iPhone; the globe flights ask for 120.
                 "CADisableMinimumFrameDurationOnPhone": true,
-                // Continued-processing uploads a person starts (`BackgroundTime.application`); each run adds a suffix.
+                // INVARIANT: Continued-processing uploads a person starts (`BackgroundTime.application`); each run adds a suffix.
                 "BGTaskSchedulerPermittedIdentifiers": ["$(BUNDLE_ID).upload.*"],
-                // Opens the app from Speedflight's install page (`ios:speedflight`); links themselves are universal links.
+                // INVARIANT: Opens the app from Speedflight's install page (`ios:speedflight`); links are universal links.
                 "CFBundleURLTypes": [
                     ["CFBundleURLName": "$(BUNDLE_ID)", "CFBundleURLSchemes": ["openskatemap"]]
                 ],

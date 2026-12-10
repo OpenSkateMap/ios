@@ -61,7 +61,7 @@ public actor ClipCache {
             throw URLError(.badServerResponse)
         }
         let files = FileManager.default
-        // The session's queue is serial, so no other download writes these names meanwhile.
+        // SAFETY: The session's queue is serial, so no other download writes these names meanwhile.
         try? files.removeItem(at: part)
         try files.moveItem(at: location, to: part)
         do {
@@ -228,7 +228,7 @@ public actor ClipCache {
         if case .failure(let error) = outcome {
             let wasLimited = download.task.originalRequest?.allowsExpensiveNetworkAccess == false
             if download.purpose == .playback, wasLimited, (error as? URLError)?.networkUnavailableReason != nil {
-                // A play raised a prefetch that only the network it may not use could finish.
+                // INVARIANT: A play raised a prefetch that only the network it may not use could finish.
                 self.download(url, for: .playback)
             } else if Self.isRoutine(error) {
                 Self.logger.debug("A clip didn't download: \(String(describing: error), privacy: .public)")

@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 struct PhotoPreparationTests {
     @Test
     func `a sideways photo comes out upright, with no location or device metadata`() async throws {
-        // 40×20 pixels stored sideways: EXIF orientation 6 means "rotate 90° clockwise to show".
+        // SOURCE: 40×20 pixels stored sideways: EXIF orientation 6 means "rotate 90° clockwise to show".
         let source = try jpeg(width: 40, height: 20, properties: [
             kCGImagePropertyOrientation: 6,
             kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 51.5066, kCGImagePropertyGPSLongitude: 0.1169],

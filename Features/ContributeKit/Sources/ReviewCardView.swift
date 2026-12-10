@@ -116,7 +116,7 @@ final class ReviewCardView: UIView {
         }
 
         clipBadge.isHidden = true
-        // The page label says it's a video, playing or not.
+        // INVARIANT: The page label says it's a video, playing or not.
         clipBadge.isAccessibilityElement = false
         addSubview(scrollView)
         scrollView.addSubview(photoPager)
@@ -454,7 +454,7 @@ final class ReviewCardView: UIView {
             guard let self, !Task.isCancelled else {
                 return
             }
-            // A failed one (offline, throttled) is asked for again at the next layout.
+            // INVARIANT: A failed one (offline, throttled) is asked for again at the next layout.
             requestedSnapshotSize = .zero
             guard let snapshot else {
                 return

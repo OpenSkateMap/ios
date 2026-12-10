@@ -55,7 +55,6 @@ final class NewSpotViewController: UIViewController {
     private let locationMap = SpotLocationMapView()
     private let nearbyLabel = InsetLabel()
     private let descriptionRow = FormRowButton(
-        // It shows which way text runs, so it mirrors right to left.
         glyph: UIImage(systemName: "text.alignleft")?.imageFlippedForRightToLeftLayoutDirection(),
         title: ContributeKitStrings.NewSpot.Description.row,
         accessory: .none,

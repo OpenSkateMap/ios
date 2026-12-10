@@ -179,7 +179,7 @@ final class AppearanceViewController: UIViewController {
         let change = iconChanges
         Task { [weak self] in
             do {
-                // The system tells the person with its own alert.
+                // INVARIANT: The system tells the person with its own alert.
                 try await UIApplication.shared.setAlternateIconName(icon.alternateIconName)
             } catch {
                 guard let self else {

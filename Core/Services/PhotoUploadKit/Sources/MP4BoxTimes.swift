@@ -36,7 +36,7 @@ enum MP4BoxTimes {
             if containers.contains(type) {
                 clear(&data, in: offset + 8..<end)
             } else if headers.contains(type), offset + 9 <= end {
-                // A full box: after its version and flags, version 1 holds 64-bit times and version 0 32-bit ones.
+                // SOURCE: A full box: after its version and flags, version 1 holds 64-bit times and version 0 32-bit ones.
                 let times = offset + 12..<offset + 12 + (data[offset + 8] == 1 ? 16 : 8)
                 if times.upperBound <= end {
                     data.replaceSubrange(times, with: repeatElement(0, count: times.count))

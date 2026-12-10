@@ -228,7 +228,7 @@ final class NewSpotModel {
                     $0.clip = prepared
                 }
             } catch {
-                // A cancelled encode may fail with an error of its own.
+                // WORKAROUND: A cancelled encode may fail with an error of its own.
                 if error is CancellationError || Task.isCancelled {
                     throw CancellationError()
                 }

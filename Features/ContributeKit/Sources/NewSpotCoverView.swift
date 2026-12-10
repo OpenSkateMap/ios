@@ -172,7 +172,7 @@ final class NewSpotCoverView: UIView {
             setArranging(false)
         }
         addButton.isHidden = photos.isEmpty || !canAddMore
-        // A drag under way keeps its own order; the photos settle once it ends.
+        // INVARIANT: A drag under way keeps its own order; the photos settle once it ends.
         if !photosView.isReordering {
             let shown = Set(dataSource.snapshot().itemIdentifiers)
             var snapshot = NSDiffableDataSourceSnapshot<Int, UUID>()
@@ -271,7 +271,6 @@ final class NewSpotCoverView: UIView {
             return
         }
         isArranging = arranging
-        // Arranging, a photo lifts as soon as it's touched, as on the Home Screen.
         photosView.pressDuration = arranging ? 0.15 : 0.5
         for case let cell as NewSpotPhotoCell in photosView.visibleCells {
             cell.setArranging(arranging, animated: true)

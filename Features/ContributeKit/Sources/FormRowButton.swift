@@ -162,7 +162,7 @@ final class FormRowButton: UIControl {
         }
         isAccessibilityElement = true
         accessibilityTraits = .button
-        // A control has no primary action of its own: a tap is it, as on a button, unless the tap opens the menu.
+        // WORKAROUND: A control has no primary action of its own: a tap is it, as on a button, unless the tap opens the menu.
         addAction(UIAction { [weak self] _ in
             guard let self, menu == nil || !showsMenuAsPrimaryAction else {
                 return
@@ -210,7 +210,6 @@ final class FormRowButton: UIControl {
         let inset: CGFloat = 16
         let isAccessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         let hasGlyph = glyphView.image != nil
-        // One scaled slot for every row at accessibility sizes, so the titles line up whatever the symbol's width.
         let glyphSide = isAccessibilitySize
             ? UIFontMetrics(forTextStyle: .body).scaledValue(for: 28, compatibleWith: traitCollection).rounded(.up)
             : 24

@@ -113,7 +113,7 @@ public actor CollectionsSync {
         guard generation == self.generation else {
             return
         }
-        // One transaction: between two, the collection's page would see neither and say it's no longer available.
+        // INVARIANT: One transaction: between two, the collection's page would see neither and say it's no longer available.
         try await database.write { db in
             try CollectionInvitation.find(collectionID).delete().execute(db)
             if let collection {
@@ -168,12 +168,12 @@ public actor CollectionsSync {
             guard requested == generation, !Task.isCancelled else {
                 return .cancelled
             }
-            // Spots first: a collection written before its private spots would show without them.
+            // INVARIANT: Spots first: a collection written before its private spots would show without them.
             try await spots.replacePrivateSpots(with: snapshot.privateSpots, requestedIn: spotGeneration)
             try await database.write { db in try Self.replace(with: snapshot, db) }
             return .synced
         } catch let error as CollectionsAPIError {
-            // A refusal's message is the server's text; only its kind goes to the log.
+            // SAFETY: A refusal's message is the server's text; only its kind goes to the log.
             let kind =
                 if case .refused = error {
                     "refused"

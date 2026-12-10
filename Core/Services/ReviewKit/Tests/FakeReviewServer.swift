@@ -41,7 +41,7 @@ final class FakeReviewServer: Sendable {
                     return (ReviewQueue(cityIDs: state.cityIDs, cards: state.queue, videos: state.videos), holds)
                 }
                 if holds {
-                    // Held first, then reported, so a release right after the report always finds it.
+                    // SAFETY: Held first, then reported, so a release right after the report always finds it.
                     await withCheckedContinuation { continuation in
                         state.withLock { $0.heldQueue = continuation }
                         queueRequests.continuation.yield()

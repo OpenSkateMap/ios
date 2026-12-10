@@ -164,7 +164,7 @@ public final class SignInViewController: UIViewController {
                     oneLine: isHeadlineOneLine,
                 )
             }
-            // The label keeps the font's descent under the caps, so the gap is measured from the baseline.
+            // WORKAROUND: The label keeps the font's descent under the caps, so the gap is measured from the baseline.
             let descent = -Self.headlineFont(pointSize: pointSize).descender
             headlineLabel.pin
                 .above(of: subtitleLabel)
@@ -256,7 +256,7 @@ public final class SignInViewController: UIViewController {
                 context: nil,
             ).size
         }
-        // SF tracks tighter as it grows, so the estimate from one size is checked at its own size and stepped down.
+        // WORKAROUND: SF tracks tighter as it grows, so the estimate from one size is checked at its own size and stepped down.
         let reference = measure(100)
         var pointSize = floor(min(maximum, 100 * room.width / reference.width, 100 * room.height / reference.height))
         while pointSize >= 34 {
@@ -325,7 +325,7 @@ public final class SignInViewController: UIViewController {
         )
 
         var credit = UIButton.Configuration.plain()
-        // Caption text, but a 44 pt touch area (HIG); the layout pulls it up by the inset.
+        // SOURCE: Caption text, but a 44 pt touch area (HIG); the layout pulls it up by the inset.
         credit.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0)
         credit.attributedTitle = AttributedString(
             SignInKitStrings.SignIn.footageCredit(Self.footageAuthor),

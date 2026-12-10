@@ -276,7 +276,7 @@ public final class OptionSheetViewController: UIViewController {
         edgeEffect.scrollView = scrollView
         edgeEffect.edge = .bottom
         confirmBar.addInteraction(edgeEffect)
-        // Content scrolls under the bar, so its capsules are solid in every state; UIKit's disabled look is see-through.
+        // WORKAROUND: Content scrolls under the bar, so its capsules stay solid; UIKit's disabled look is see-through.
         secondaryButton.configuration?.baseBackgroundColor = Self.barFill
         for button in [confirmButton, secondaryButton] {
             button.configuration?.background.backgroundColorTransformer = UIConfigurationColorTransformer { [weak button] color in
@@ -396,7 +396,7 @@ public final class OptionSheetViewController: UIViewController {
                 try await onConfirm()
                 self?.dismiss(animated: true)
             } catch is CancellationError {
-                // Cancelled by the person: the sheet stays as it was.
+                // INVARIANT: Cancelled by the person: the sheet stays as it was.
             } catch {
                 ToastView.showFailure(failureTitle, subtitle: ComponentKitStrings.OptionSheet.Failure.message)
             }

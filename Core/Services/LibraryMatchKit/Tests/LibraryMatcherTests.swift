@@ -97,7 +97,7 @@ struct LibraryMatcherTests {
 
     @Test
     func `the day is the device calendar's, not UTC's`() throws {
-        // 23:30 and 00:30 in London in summer, both on the same UTC day.
+        // SOURCE: 23:30 and 00:30 in London in summer, both on the same UTC day.
         let lateEvening = try #require(ISO8601DateFormatter().date(from: "2026-07-01T22:30:00Z"))
         let afterMidnight = try #require(ISO8601DateFormatter().date(from: "2026-07-01T23:30:00Z"))
 
@@ -137,7 +137,7 @@ struct LibraryMatcherTests {
 
     @Test
     func `a skater mid-air, seen only as people, stays`() {
-        // Vision's answer for the dark test photo of a skater in the air, the board out of frame.
+        // SOURCE: Vision's answer for the dark test photo of a skater in the air, the board out of frame.
         #expect(Self.score(["people": 0.91, "adult": 0.91, "structure": 0.02], largestFace: 0.005) != nil)
     }
 

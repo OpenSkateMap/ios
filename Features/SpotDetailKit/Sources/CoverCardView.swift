@@ -236,7 +236,7 @@ final class CoverCardView: UIView {
             return
         }
         let pageView = slots[currentPage].imageView
-        // Inside the photo, so it leaves the slot with it while the photo is out in the viewer.
+        // INVARIANT: Inside the photo, so it leaves the slot with it while the photo is out in the viewer.
         if clipView.superview !== pageView {
             pageView.addSubview(clipView)
             clipView.frame = pageView.bounds

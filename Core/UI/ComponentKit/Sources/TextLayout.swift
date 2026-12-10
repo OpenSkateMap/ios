@@ -50,7 +50,7 @@ public struct TextLayout {
         storage.addLayoutManager(layoutManager)
         layoutManager.ensureLayout(for: container)
         let used = layoutManager.usedRect(for: container)
-        // The width alone: centered or trailing text starts partway in.
+        // INVARIANT: The width alone: centered or trailing text starts partway in.
         return CGSize(width: ceil(used.width), height: ceil(used.maxY))
     }
 
