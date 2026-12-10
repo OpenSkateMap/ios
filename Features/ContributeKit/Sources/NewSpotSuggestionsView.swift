@@ -172,7 +172,7 @@ private final class SuggestionTile: UIControl {
         previewButton.configuration?.contentInsets = .zero
         previewButton.accessibilityLabel = ContributeKitStrings.Contribute.FromYourPhotos.viewPhoto
         previewButton.addAction(UIAction { [weak self] _ in self?.preview() }, for: .primaryActionTriggered)
-        addAction(UIAction { [weak self] _ in self?.add() }, for: .primaryActionTriggered)
+        addAction(UIAction { [weak self] _ in self?.add() }, for: .touchUpInside)
         for view in [photoView, plusView, previewButton] {
             addSubview(view)
         }
@@ -196,6 +196,11 @@ private final class SuggestionTile: UIControl {
     }
 
     // MARK: Overrides
+
+    override func accessibilityActivate() -> Bool {
+        add()
+        return true
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
