@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "ŞEHRİN\nHER YERİNDE";
 "signIn.subtitle" = "Yerel kaykaycıların derlediği bir kaykay haritası";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "Devam ederek OpenSkateMap'in %1$@ ve %2$@ metinlerini kabul edersin.";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "Görüntü: %@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "Şehrin her yerinde";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "Apple ile giriş yapılıyor";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */
@@ -27,3 +23,26 @@
 "signIn.notice.sessionExpired" = "Oturumun kapandı. Devam etmek için tekrar giriş yap.";
 "signIn.notice.accountDisabled" = "Bu hesap devre dışı bırakıldı";
 "signIn.notice.accountDeleted" = "Hesabın silindi";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Google ile Devam Et";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "E-posta ile Devam Et";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Google ile giriş yapılıyor";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Google ile giriş tamamlanmadı. Tekrar deneyin.";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "Önceki gibi giriş yapın, ardından Ayarlar'dan Google'ı bağlayın.";
+/* The email sheet's title. */
+"signIn.email.title" = "E-posta ile Devam Et";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "Giriş yapmanız için size e-postayla bir kod göndereceğiz";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "Giriş Yap";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "Giriş Yapılamadı";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "Önceki gibi giriş yapın, ardından Ayarlar'dan e-postayı bağlayın.";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "Adresi veya kodu kontrol edip tekrar deneyin.";

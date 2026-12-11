@@ -342,7 +342,6 @@ final class ReviewQueueViewController: UIViewController {
             title: ContributeKitStrings.ReviewQueue.Note.sheetTitle,
             message: ContributeKitStrings.ReviewQueue.Note.sheetMessage,
             content: editor,
-            tint: nil,
             confirmTitle: ContributeKitStrings.ReviewQueue.Note.confirm,
         ) { [weak self, editor] in
             let note = editor.text.trimmingCharacters(in: .whitespacesAndNewlines)

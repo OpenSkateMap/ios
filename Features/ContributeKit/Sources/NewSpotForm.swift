@@ -256,10 +256,6 @@ struct NewSpotForm: Equatable {
         }
     }
 
-    var coverThumbhash: String? {
-        photos.first?.thumbhash
-    }
-
     /// Approving can't upload, so review adds none.
     var photosLeft: Int {
         if case .review = mode {

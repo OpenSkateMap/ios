@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "ПО ВСЬОМУ\nМІСТУ";
 "signIn.subtitle" = "Скейт-мапа, яку ведуть місцеві скейтери";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "Продовжуючи, ви приймаєте документи OpenSkateMap: %1$@ та %2$@.";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "Відео: %@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "По всьому місту";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "Вхід з Apple";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */
@@ -27,3 +23,26 @@
 "signIn.notice.sessionExpired" = "Ви вийшли з акаунта. Увійдіть знову, щоб продовжити.";
 "signIn.notice.accountDisabled" = "Цей акаунт вимкнено";
 "signIn.notice.accountDeleted" = "Ваш акаунт видалено";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Продовжити з Google";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "Продовжити з ел. поштою";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Вхід через Google";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Вхід через Google не завершено. Спробуйте ще раз.";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "Увійдіть так само, як раніше, а потім підключіть Google у налаштуваннях.";
+/* The email sheet's title. */
+"signIn.email.title" = "Продовжити з ел. поштою";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "Ми надішлемо код для входу на пошту";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "Увійти";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "Не вдалося увійти";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "Увійдіть так само, як раніше, а потім підключіть пошту в налаштуваннях.";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "Перевірте адресу або код і спробуйте ще раз.";

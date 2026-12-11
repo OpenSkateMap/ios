@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "टिप लोड नहीं हो सकीं";
 "profile.support.loadFailed.message" = "अपना कनेक्शन जाँचें और फिर से कोशिश करें।";
 "profile.feedback.title" = "फ़ीडबैक भेजें";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "परिचय दोबारा देखें";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "कोई मेल खाता नहीं";
 /* %@ is the feedback email address. */
@@ -34,9 +36,7 @@
 "profile.feedback.noMail.copy" = "पता कॉपी करें";
 /* When Mail couldn't send the feedback email. */
 "profile.feedback.failed" = "आपका फ़ीडबैक भेजा नहीं जा सका";
-/* The account row: how you're signed in (your email shows under it). */
-"profile.account.title" = "Apple से साइन इन का उपयोग हो रहा है";
-/* The Sign in with Apple row's popover: copies the account's email, then its id. */
+/* The Account row's popover in Sign-In Methods: copies the account's email, then its id. */
 "profile.account.copyEmail" = "ईमेल कॉपी करें";
 "profile.account.copyUserID" = "यूज़र ID कॉपी करें";
 /* VoiceOver action on a profile's @username, which a long press offers to copy. */
@@ -247,3 +247,92 @@
 /* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
 "profile.rate.title" = "OpenSkateMap को रेट करें";
 "profile.github.title" = "GitHub पर OpenSkateMap";
+
+/* Sign-In Methods: the Profile row and the screen it opens, which lists the ways into the account (your email shows under the row). */
+"signInMethods.title" = "साइन-इन के तरीके";
+/* A sign-in method's name: Sign in with Apple. */
+"signInMethods.provider.apple" = "Apple";
+/* A sign-in method's name: Google. */
+"signInMethods.provider.google" = "Google";
+/* A sign-in method's name: a code sent by email. */
+"signInMethods.provider.email" = "ईमेल";
+/* On a connected method's trailing side, before its ⋯ menu. */
+"signInMethods.connected" = "कनेक्टेड";
+/* VoiceOver: a connected method's state, with the address it signs in with. */
+"signInMethods.connectedAs" = "कनेक्टेड, %@";
+/* VoiceOver: a method that isn't connected. */
+"signInMethods.notConnected" = "कनेक्ट नहीं है";
+/* The trailing button on a method that isn't connected yet. */
+"signInMethods.connect" = "कनेक्ट करें";
+/* The menu item and the confirming button that remove a sign-in method or an agent. */
+"signInMethods.disconnect" = "डिस्कनेक्ट करें";
+/* Footer under the methods when only one is connected, so it can't be disconnected (two lines at most). */
+"signInMethods.lastMethod" = "साइन इन का यही एक तरीका है। इसे हटाने से पहले कोई दूसरा कनेक्ट करें।";
+/* The failure toast's line when the server refuses to remove the last method. */
+"signInMethods.lastMethodShort" = "साइन इन का कम से कम एक तरीका रखें।";
+/* The last row: the account (its email shows under it); a tap offers Copy Email and Copy User ID. */
+"signInMethods.account" = "खाता";
+/* VoiceOver: the ⋯ button on a row. %@ is the method's or agent's name. */
+"signInMethods.a11y.more" = "%@ के लिए और";
+/* Confirmation title before disconnecting. %@ is the method's or agent's name. */
+"signInMethods.confirmDisconnect.title" = "%@ डिस्कनेक्ट करें?";
+/* Its message for a sign-in method. %@ is the method's name (Apple, Google, Email). */
+"signInMethods.confirmDisconnect.message" = "आप अब %@ से साइन इन नहीं कर पाएंगे।";
+/* Failure toast title when connecting failed. */
+"signInMethods.connectFailed.title" = "कनेक्ट नहीं हो सका";
+/* Failure toast title when disconnecting failed. */
+"signInMethods.disconnectFailed.title" = "डिस्कनेक्ट नहीं हो सका";
+/* The email sheet's title when connecting an address. */
+"signInMethods.email.title" = "ईमेल कनेक्ट करें";
+/* The line under it. */
+"signInMethods.email.message" = "पता पक्का करने के लिए हम आपको एक कोड भेजेंगे";
+/* Failure toast line: the Apple, Google or email account already signs in to another OpenSkateMap account. */
+"signInMethods.error.alreadyLinked" = "यह खाता पहले से किसी दूसरे OpenSkateMap खाते में इस्तेमाल हो रहा है।";
+/* Failure toast line when there's no connection. */
+"signInMethods.error.offline" = "अपना कनेक्शन जांचें और फिर से कोशिश करें।";
+/* Failure toast line when the server refused the address or the code. */
+"signInMethods.error.rejected" = "जो लिखा है उसे जांचें और फिर से कोशिश करें।";
+/* Failure toast line when Apple's or Google's sign-in sheet failed. */
+"signInMethods.error.providerFailed" = "साइन इन पूरा नहीं हुआ। फिर से कोशिश करें।";
+/* Header over the agents (AI assistants) connected through MCP. */
+"signInMethods.agents.title" = "एजेंट";
+/* Footer under the agents (one line). */
+"signInMethods.agents.footer" = "MCP से कनेक्ट एजेंट आपके लिए स्पॉट जोड़ और बदल सकते हैं।";
+/* Under an agent's name. %@ is the date it was connected. */
+"signInMethods.agents.connectedOn" = "%@ को कनेक्ट किया गया";
+/* The agents row while they load the first time. */
+"signInMethods.agents.loading" = "एजेंट लोड हो रहे हैं";
+/* The agents row when none is connected. */
+"signInMethods.agents.none" = "कोई एजेंट कनेक्ट नहीं है";
+/* Confirmation message before disconnecting an agent. %@ is its name. */
+"signInMethods.agents.confirmMessage" = "%@ अब आपके लिए स्पॉट नहीं जोड़ या बदल पाएगा।";
+/* Connect Agent: the sheet a connect link opens, where an agent asks to act for you. Its title while it loads. */
+"connectAgent.title" = "एजेंट कनेक्ट करें";
+/* Its title once loaded. %@ is the agent's name. */
+"connectAgent.asking" = "%@ आपके लिए स्पॉट जोड़ना और बदलना चाहता है";
+/* The line under it. */
+"connectAgent.askingMessage" = "यह MCP के ज़रिए आपकी ओर से काम करता है। आप इसे कभी भी साइन-इन के तरीके में डिस्कनेक्ट कर सकते हैं।";
+/* The sheet's button that lets the agent in. */
+"connectAgent.allow" = "अनुमति दें";
+/* The sheet's button that refuses it. */
+"connectAgent.deny" = "अनुमति न दें";
+/* Title once allowed. %@ is the agent's name. */
+"connectAgent.allowed" = "%@ कनेक्ट हो गया";
+/* The line under it. */
+"connectAgent.allowedMessage" = "आप इसे कभी भी प्रोफ़ाइल में साइन-इन के तरीके से डिस्कनेक्ट कर सकते हैं।";
+/* Title once refused. */
+"connectAgent.denied" = "कनेक्ट नहीं किया गया";
+/* The line under it. %@ is the agent's name. */
+"connectAgent.deniedMessage" = "%@ आपके लिए स्पॉट नहीं जोड़ या बदल सकता।";
+/* Title when the connect code is unknown or expired. */
+"connectAgent.expired" = "लिंक की समय-सीमा खत्म";
+/* The line under it. */
+"connectAgent.expiredMessage" = "कनेक्ट करने के लिए एजेंट से नया लिंक मांगें।";
+/* Title when the request couldn't load. */
+"connectAgent.loadFailed" = "लोड नहीं हो सका";
+/* Failure toast title when Allow or Don't Allow didn't go through. */
+"connectAgent.failed" = "कनेक्ट नहीं हो सका";
+/* The sheet's button after a failed load. */
+"connectAgent.tryAgain" = "फिर से कोशिश करें";
+/* The sheet's button once it's decided. */
+"connectAgent.done" = "हो गया";

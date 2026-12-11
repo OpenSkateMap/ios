@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "无法载入打赏选项";
 "profile.support.loadFailed.message" = "请检查网络连接后重试。";
 "profile.feedback.title" = "发送反馈";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "重看介绍";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "没有邮件账户";
 /* %@ is the feedback email address. */
@@ -34,9 +36,7 @@
 "profile.feedback.noMail.copy" = "拷贝地址";
 /* When Mail couldn't send the feedback email. */
 "profile.feedback.failed" = "无法发送你的反馈";
-/* The account row: how you're signed in (your email shows under it). */
-"profile.account.title" = "已通过 Apple 登录";
-/* The Sign in with Apple row's popover: copies the account's email, then its id. */
+/* The Account row's popover in Sign-In Methods: copies the account's email, then its id. */
 "profile.account.copyEmail" = "复制邮箱";
 "profile.account.copyUserID" = "复制用户 ID";
 /* VoiceOver action on a profile's @username, which a long press offers to copy. */
@@ -247,3 +247,92 @@
 /* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
 "profile.rate.title" = "为 OpenSkateMap 评分";
 "profile.github.title" = "GitHub 上的 OpenSkateMap";
+
+/* Sign-In Methods: the Profile row and the screen it opens, which lists the ways into the account (your email shows under the row). */
+"signInMethods.title" = "登录方式";
+/* A sign-in method's name: Sign in with Apple. */
+"signInMethods.provider.apple" = "Apple";
+/* A sign-in method's name: Google. */
+"signInMethods.provider.google" = "Google";
+/* A sign-in method's name: a code sent by email. */
+"signInMethods.provider.email" = "电子邮件";
+/* On a connected method's trailing side, before its ⋯ menu. */
+"signInMethods.connected" = "已关联";
+/* VoiceOver: a connected method's state, with the address it signs in with. */
+"signInMethods.connectedAs" = "已关联，%@";
+/* VoiceOver: a method that isn't connected. */
+"signInMethods.notConnected" = "未关联";
+/* The trailing button on a method that isn't connected yet. */
+"signInMethods.connect" = "关联";
+/* The menu item and the confirming button that remove a sign-in method or an agent. */
+"signInMethods.disconnect" = "取消关联";
+/* Footer under the methods when only one is connected, so it can't be disconnected (two lines at most). */
+"signInMethods.lastMethod" = "这是你唯一的登录方式。请先关联其他方式再取消关联。";
+/* The failure toast's line when the server refuses to remove the last method. */
+"signInMethods.lastMethodShort" = "请至少保留一种登录方式。";
+/* The last row: the account (its email shows under it); a tap offers Copy Email and Copy User ID. */
+"signInMethods.account" = "账户";
+/* VoiceOver: the ⋯ button on a row. %@ is the method's or agent's name. */
+"signInMethods.a11y.more" = "%@ 的更多选项";
+/* Confirmation title before disconnecting. %@ is the method's or agent's name. */
+"signInMethods.confirmDisconnect.title" = "取消关联 %@？";
+/* Its message for a sign-in method. %@ is the method's name (Apple, Google, Email). */
+"signInMethods.confirmDisconnect.message" = "你将无法再使用 %@ 登录。";
+/* Failure toast title when connecting failed. */
+"signInMethods.connectFailed.title" = "无法关联";
+/* Failure toast title when disconnecting failed. */
+"signInMethods.disconnectFailed.title" = "无法取消关联";
+/* The email sheet's title when connecting an address. */
+"signInMethods.email.title" = "关联电子邮件";
+/* The line under it. */
+"signInMethods.email.message" = "我们会发送验证码以确认该地址";
+/* Failure toast line: the Apple, Google or email account already signs in to another OpenSkateMap account. */
+"signInMethods.error.alreadyLinked" = "此账户已被另一个 OpenSkateMap 账户使用。";
+/* Failure toast line when there's no connection. */
+"signInMethods.error.offline" = "请检查网络连接后重试。";
+/* Failure toast line when the server refused the address or the code. */
+"signInMethods.error.rejected" = "请检查输入内容后重试。";
+/* Failure toast line when Apple's or Google's sign-in sheet failed. */
+"signInMethods.error.providerFailed" = "登录未完成。请重试。";
+/* Header over the agents (AI assistants) connected through MCP. */
+"signInMethods.agents.title" = "智能体";
+/* Footer under the agents (one line). */
+"signInMethods.agents.footer" = "通过 MCP 关联的智能体可以替你添加和编辑地点。";
+/* Under an agent's name. %@ is the date it was connected. */
+"signInMethods.agents.connectedOn" = "关联于 %@";
+/* The agents row while they load the first time. */
+"signInMethods.agents.loading" = "正在加载智能体";
+/* The agents row when none is connected. */
+"signInMethods.agents.none" = "未关联任何智能体";
+/* Confirmation message before disconnecting an agent. %@ is its name. */
+"signInMethods.agents.confirmMessage" = "%@ 将无法再替你添加或编辑地点。";
+/* Connect Agent: the sheet a connect link opens, where an agent asks to act for you. Its title while it loads. */
+"connectAgent.title" = "关联智能体";
+/* Its title once loaded. %@ is the agent's name. */
+"connectAgent.asking" = "%@ 想替你添加和编辑地点";
+/* The line under it. */
+"connectAgent.askingMessage" = "它会通过 MCP 以你的身份操作。你可以随时在“登录方式”中取消关联。";
+/* The sheet's button that lets the agent in. */
+"connectAgent.allow" = "允许";
+/* The sheet's button that refuses it. */
+"connectAgent.deny" = "不允许";
+/* Title once allowed. %@ is the agent's name. */
+"connectAgent.allowed" = "%@ 已关联";
+/* The line under it. */
+"connectAgent.allowedMessage" = "你可以随时在“个人资料”的“登录方式”中取消关联。";
+/* Title once refused. */
+"connectAgent.denied" = "未关联";
+/* The line under it. %@ is the agent's name. */
+"connectAgent.deniedMessage" = "%@ 无法替你添加或编辑地点。";
+/* Title when the connect code is unknown or expired. */
+"connectAgent.expired" = "链接已过期";
+/* The line under it. */
+"connectAgent.expiredMessage" = "请向智能体索取新链接以关联。";
+/* Title when the request couldn't load. */
+"connectAgent.loadFailed" = "无法加载";
+/* Failure toast title when Allow or Don't Allow didn't go through. */
+"connectAgent.failed" = "无法关联";
+/* The sheet's button after a failed load. */
+"connectAgent.tryAgain" = "重试";
+/* The sheet's button once it's decided. */
+"connectAgent.done" = "完成";

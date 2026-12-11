@@ -34,6 +34,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case permissions
         case support
         case feedback
+        case replayIntroduction
         case rate
         case github
         case signOut
@@ -101,7 +102,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         snapshot.appendItems([.profile], toSection: .profile)
         snapshot.appendItems([.collections, .privacy], toSection: .yours)
         snapshot.appendItems([.appearance, .notifications, .permissions], toSection: .preferences)
-        snapshot.appendItems([.support, .feedback], toSection: .app)
+        snapshot.appendItems([.support, .feedback, .replayIntroduction], toSection: .app)
         snapshot.appendItems([.rate, .github], toSection: .resources)
         snapshot.appendItems([.account, .signOut, .deleteAccount], toSection: .account)
         dataSource.apply(snapshot, animatingDifferences: false)
@@ -155,7 +156,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
     public func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
         case .profile, nil: false
-        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback, .rate, .github,
+        case .account, .collections, .privacy, .appearance, .notifications, .permissions, .support, .feedback,
+             .replayIntroduction,
+             .rate, .github,
              .signOut,
              .deleteAccount:
             !model.isDeletingAccount
@@ -190,6 +193,9 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case .feedback:
             openFeedback()
 
+        case .replayIntroduction:
+            replayIntroduction()
+
         case .rate:
             open(Self.writeReviewURL)
 
@@ -203,7 +209,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             confirmAccountDeletion()
 
         case .account:
-            openAccountActions(at: indexPath)
+            navigationController?.pushViewController(SignInMethodsViewController(), animated: true)
 
         case .profile, nil:
             break
@@ -360,12 +366,13 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
 
         case .account:
             content = .subtitleCell()
-            content.image = .symbolTile(systemName: "apple.logo", color: .black, traitCollection: cell.traitCollection)
-            content.text = ProfileKitStrings.Profile.Account.title
+            content.image = .symbolTile(systemName: "key.fill", color: .black, traitCollection: cell.traitCollection)
+            content.text = ProfileKitStrings.SignInMethods.title
             content.textProperties.font = .preferredFont(forTextStyle: .body)
             content.secondaryText = model.account?.email
             content.secondaryTextProperties.color = .secondaryLabel
             content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
+            accessories = [.disclosureIndicator()]
 
         case .collections:
             content = .cell()
@@ -426,6 +433,11 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             if preparingFeedback != nil {
                 accessories = [.spinner()]
             }
+
+        case .replayIntroduction:
+            content = .cell()
+            content.text = ProfileKitStrings.Profile.ReplayIntroduction.title
+            content.image = .symbolTile(systemName: "play.fill", color: .systemPurple, traitCollection: cell.traitCollection)
 
         case .rate:
             content = .cell()
@@ -508,17 +520,6 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
-    private func openAccountActions(at indexPath: IndexPath) {
-        guard let account = model.account, let row = collectionView.cellForItem(at: indexPath) else {
-            return
-        }
-        let actions: [ActionPopoverController.Action] = [
-            .init(title: ProfileKitStrings.Profile.Account.copyEmail) { UIPasteboard.general.string = account.email },
-            .init(title: ProfileKitStrings.Profile.Account.copyUserID) { UIPasteboard.general.string = account.id },
-        ]
-        present(ActionPopoverController(actions: actions, from: row), animated: true)
-    }
-
     private func openSupport() {
         guard loadingTips == nil else {
             return
@@ -540,6 +541,13 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
             self?.reconfigure(.support)
         }
         reconfigure(.support)
+    }
+
+    private func replayIntroduction() {
+        guard let introduction = Container.shared.introductionScreen() else {
+            return
+        }
+        present(introduction, animated: true)
     }
 
     private func openFeedback() {
@@ -619,7 +627,7 @@ public final class ProfileViewController: UIViewController, UICollectionViewDele
         case .profile: .profile
         case .collections, .privacy: .yours
         case .appearance, .notifications, .permissions: .preferences
-        case .support, .feedback: .app
+        case .support, .feedback, .replayIntroduction: .app
         case .rate, .github: .resources
         case .account, .signOut, .deleteAccount: .account
         }

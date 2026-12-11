@@ -1,15 +1,15 @@
 import PinLayout
-import UIKit
+public import UIKit
 
-final class FormFieldRowView: UIView {
+public final class FormFieldRowView: UIView {
 
     // MARK: Properties
 
-    let textField = UITextField()
+    public let textField = UITextField()
 
     // MARK: Lifecycle
 
-    init(placeholder: String) {
+    public init(placeholder: String) {
         super.init(frame: .zero)
 
         textField.placeholder = placeholder
@@ -29,7 +29,7 @@ final class FormFieldRowView: UIView {
 
     // MARK: Overrides
 
-    override func layoutSubviews() {
+    override public func layoutSubviews() {
         super.layoutSubviews()
 
         textField.pin
@@ -37,7 +37,7 @@ final class FormFieldRowView: UIView {
             .horizontally(16)
     }
 
-    override func sizeThatFits(_ size: CGSize) -> CGSize {
+    override public func sizeThatFits(_ size: CGSize) -> CGSize {
         CGSize(width: size.width, height: max(56, textField.sizeThatFits(.zero).height + 24))
     }
 }

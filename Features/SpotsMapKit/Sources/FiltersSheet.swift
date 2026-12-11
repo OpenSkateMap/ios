@@ -15,7 +15,6 @@ enum FiltersSheet {
             title: SpotsMapKitStrings.Filters.title,
             message: nil,
             content: filters,
-            tint: nil,
             confirmTitle: SpotsMapKitStrings.Filters.apply,
         ) { [filters] in apply(filters.filter) }
         var counting: Task<Void, Never>?

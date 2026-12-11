@@ -3,6 +3,7 @@ import AppLinkKit
 import ComponentKit
 import ContributionsKit
 import FactoryKit
+import LibraryMatchKit
 import PinLayout
 import SpotModelKit
 public import UIKit
@@ -627,7 +628,6 @@ public final class ContributeViewController: UIViewController {
             title: ContributeKitStrings.Contribute.CuratorApply.title(city.cityName),
             message: ContributeKitStrings.Contribute.CuratorApply.message,
             content: editor,
-            tint: nil,
             confirmTitle: ContributeKitStrings.Contribute.CuratorApply.confirm,
             failureTitle: ContributeKitStrings.Contribute.CuratorApply.failed,
         ) { [model, editor] in

@@ -40,14 +40,12 @@ final class PhotoCreditReview {
     /// Presents the sheet; the review returned refreshes it as the photos finish preparing.
     static func present(for ids: [UUID],
                         model: NewSpotModel,
-                        tint: UIColor?,
                         from presenter: UIViewController) -> PhotoCreditReview {
         let review = PhotoCreditReview(ids: ids, model: model)
         let sheet = OptionSheetViewController(
             title: PhotoCreditEditorView.title(isVideo: review.isVideo(ids[0])),
             message: ContributeKitStrings.PhotoCredit.message,
             content: review.step,
-            tint: tint,
             confirmTitle: ContributeKitStrings.PhotoCredit.Review.next,
         ) {
             review.next()

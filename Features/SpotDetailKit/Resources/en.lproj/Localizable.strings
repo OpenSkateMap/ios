@@ -121,3 +121,9 @@
 "spot.checked" = "Checked %@";
 /* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
 "spot.cover.pending" = "Only you can see this until it's checked";
+
+/* The spot page's section header over the person's own photos of this spot, found in their library. */
+"spot.section.yourShots" = "Your Shots From Here";
+
+/* VoiceOver label of the ✕ that hides those photos for good: they aren't shots of this spot. */
+"spot.yourShots.skip" = "Not These";

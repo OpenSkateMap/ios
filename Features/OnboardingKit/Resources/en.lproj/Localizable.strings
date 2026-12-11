@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "Welcome to OpenSkateMap";
-"welcome.subtitle" = "An open map of skate spots, picked and checked by the skaters who know them";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "Every Spot on One Map";
-"welcome.map.detail" = "Plazas, parks, DIYs and street spots, all on one map. Zoom in and the clusters open up into spots.";
-"welcome.page.title" = "The Whole Story of a Spot";
-"welcome.page.detail" = "Photos, obstacles, directions and clips from sessions, on one page that rises from the map.";
-"welcome.newSpot.title" = "Add the Spots You Know";
-"welcome.newSpot.detail" = "Name it, pin it and add photos. Local curators check it before it goes on the map, credited to you.";
-
-"welcome.privacy" = "Photo locations are removed before upload, and your email is never shown to other skaters";
-"welcome.share" = "Share with Friends";
-/* The close button's VoiceOver label. */
-"welcome.close" = "Close";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "Skip";
+"onboarding.continue" = "Continue";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "Not Now";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "Street Spots, Checked by Skaters";
+"onboarding.welcome.find.title" = "Find Spots Near You";
+"onboarding.welcome.find.detail" = "Ledges, rails, plazas and DIYs on one map, with photos and directions.";
+"onboarding.welcome.add.title" = "Add Your Spots";
+"onboarding.welcome.add.detail" = "Pin it and add photos. Local curators check it, then it's on the map with your name.";
+"onboarding.welcome.fresh.title" = "Keep Them Fresh";
+"onboarding.welcome.fresh.detail" = "At a spot, tell us if it's still skateable, so nobody rolls up to a knobbed ledge.";
+"onboarding.location.title" = "Spots Around You";
+"onboarding.location.subtitle" = "We use your location to show the closest spots and how far away they are.";
+"onboarding.location.allow" = "Allow Location";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "No spots near you yet. Be the first to add one.";
+"onboarding.location.off" = "Location is off. You can still explore the whole map.";
+"onboarding.location.unavailable" = "We couldn't find you just now. The map will try again.";
+"onboarding.shots.title" = "Your Shots, Found";
+"onboarding.shots.subtitle" = "We can find the photos you took at spots, so adding them takes a tap.";
+"onboarding.shots.place.title" = "Matched by Place";
+"onboarding.shots.place.detail" = "Shots taken at a spot show up in Contribute, ready to add.";
+"onboarding.shots.private.title" = "Stays on Your Phone";
+"onboarding.shots.private.detail" = "We look on your phone. Nothing is sent unless you add it to a spot.";
+"onboarding.shots.find" = "Find My Shots";
+"onboarding.agent.title" = "Add Spots with Your Agent";
+"onboarding.agent.subtitle" = "Connect Claude, ChatGPT or any MCP client, then add spots just by asking.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "Copy";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "Copied";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "In Claude, open Settings → Connectors → Add Custom Connector and paste this link. You'll approve the connection here in the app.";
+"onboarding.notifications.title" = "Stay in the Loop";
+"onboarding.notifications.subtitle" = "We only ping you for these. Change them any time in Profile.";
+"onboarding.notifications.decisions.title" = "Curators' Decisions";
+"onboarding.notifications.decisions.detail" = "As soon as a curator decides on what you sent.";
+"onboarding.notifications.changes.title" = "Changes to Your Spots";
+"onboarding.notifications.changes.detail" = "Edits and clips on the spots you added.";
+"onboarding.notifications.nearby.title" = "New Spots Near You";
+"onboarding.notifications.nearby.detail" = "A weekly roundup where you skate.";
+"onboarding.notifications.turnOn" = "Turn On Notifications";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "Start Skating";

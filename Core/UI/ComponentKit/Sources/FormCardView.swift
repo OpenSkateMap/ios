@@ -1,7 +1,7 @@
 import PinLayout
-import UIKit
+public import UIKit
 
-final class FormCardView: UIView {
+public final class FormCardView: UIView {
 
     // MARK: Properties
 
@@ -10,7 +10,7 @@ final class FormCardView: UIView {
 
     // MARK: Lifecycle
 
-    init(rows: [UIView]) {
+    public init(rows: [UIView]) {
         self.rows = rows
         separators = rows.dropFirst().map { _ in
             let line = UIView()
@@ -35,13 +35,13 @@ final class FormCardView: UIView {
 
     // MARK: Overrides
 
-    override func layoutSubviews() {
+    override public func layoutSubviews() {
         super.layoutSubviews()
 
         layout(width: bounds.width)
     }
 
-    override func sizeThatFits(_ size: CGSize) -> CGSize {
+    override public func sizeThatFits(_ size: CGSize) -> CGSize {
         CGSize(width: size.width, height: layout(width: size.width))
     }
 

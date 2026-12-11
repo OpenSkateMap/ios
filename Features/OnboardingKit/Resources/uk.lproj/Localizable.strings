@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "Ласкаво просимо до OpenSkateMap";
-"welcome.subtitle" = "Відкрита мапа скейт-спотів, які добирають і перевіряють самі скейтери";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "Усі споти на одній мапі";
-"welcome.map.detail" = "Плази, парки, DIY і стріт-споти на одній мапі. Наближуйте мапу, і кластери розкриються в споти.";
-"welcome.page.title" = "Усе про спот";
-"welcome.page.detail" = "Фото, перешкоди, маршрут і кліпи з сесій на одній сторінці, що висувається з мапи.";
-"welcome.newSpot.title" = "Додавайте споти, які знаєте";
-"welcome.newSpot.detail" = "Назвіть спот, поставте мітку й додайте фото. Місцеві куратори перевірять його, і він з’явиться на мапі з вашим ім’ям.";
-
-"welcome.privacy" = "Геодані фото видаляються перед завантаженням, а вашу пошту ніколи не бачать інші скейтери";
-"welcome.share" = "Поділитися з друзями";
-/* The close button's VoiceOver label. */
-"welcome.close" = "Закрити";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "Пропустити";
+"onboarding.continue" = "Далі";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "Не зараз";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "Стріт-споти, перевірені скейтерами";
+"onboarding.welcome.find.title" = "Споти поруч";
+"onboarding.welcome.find.detail" = "Бордюри, перила, плази й DIY на одній карті, з фото й маршрутом.";
+"onboarding.welcome.add.title" = "Додавай свої споти";
+"onboarding.welcome.add.detail" = "Постав мітку й додай фото. Місцеві куратори перевірять спот, і він з'явиться на карті з твоїм ім'ям.";
+"onboarding.welcome.fresh.title" = "Тримай їх актуальними";
+"onboarding.welcome.fresh.detail" = "На споті скажи, чи там ще можна кататися, щоб ніхто не приїхав до заскейтстопленого бордюру.";
+"onboarding.location.title" = "Споти навколо тебе";
+"onboarding.location.subtitle" = "Ми використовуємо геопозицію, щоб показати найближчі споти й відстань до них.";
+"onboarding.location.allow" = "Дозволити геопозицію";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "Поруч поки немає спотів. Додай перший.";
+"onboarding.location.off" = "Геопозицію вимкнено. Усю карту однаково можна переглядати.";
+"onboarding.location.unavailable" = "Зараз не вдалося тебе знайти. Карта спробує ще раз.";
+"onboarding.shots.title" = "Твої кадри знайшлися";
+"onboarding.shots.subtitle" = "Ми можемо знайти фото, зняті на спотах, щоб додати їх одним дотиком.";
+"onboarding.shots.place.title" = "За місцем зйомки";
+"onboarding.shots.place.detail" = "Кадри зі спотів з'являться у вкладці «Внесок», готові до додавання.";
+"onboarding.shots.private.title" = "Усе лишається на телефоні";
+"onboarding.shots.private.detail" = "Шукаємо просто на телефоні. Нічого не надсилається, доки ти сам не додаси фото до спота.";
+"onboarding.shots.find" = "Знайти мої кадри";
+"onboarding.agent.title" = "Додавай споти через агента";
+"onboarding.agent.subtitle" = "Підключи Claude, ChatGPT або будь-який MCP-клієнт і додавай споти простим проханням.";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "Скопіювати";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "Скопійовано";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "У Claude відкрий «Налаштування» → «Конектори» → «Додати свій конектор» і встав це посилання. Підключення ти підтвердиш тут, у застосунку.";
+"onboarding.notifications.title" = "Будь у курсі";
+"onboarding.notifications.subtitle" = "Пишемо лише про це. Змінити можна будь-коли в профілі.";
+"onboarding.notifications.decisions.title" = "Рішення кураторів";
+"onboarding.notifications.decisions.detail" = "Щойно куратор вирішить щодо твоєї заявки.";
+"onboarding.notifications.changes.title" = "Зміни твоїх спотів";
+"onboarding.notifications.changes.detail" = "Правки й кліпи на спотах, які ти додав.";
+"onboarding.notifications.nearby.title" = "Нові споти поруч";
+"onboarding.notifications.nearby.detail" = "Раз на тиждень: що нового там, де ти катаєш.";
+"onboarding.notifications.turnOn" = "Увімкнути сповіщення";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "Погнали";

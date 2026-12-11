@@ -146,6 +146,9 @@ extension Components {
             case rateLimited = "rate_limited"
             case unavailable = "unavailable"
             case internalError = "internal_error"
+            case emailInUse = "email_in_use"
+            case alreadyLinkedElsewhere = "already_linked_elsewhere"
+            case lastMethod = "last_method"
         }
         /// - Remark: Generated from `#/components/schemas/SessionResponse`.
         public struct SessionResponse: Codable, Hashable, Sendable {
@@ -250,6 +253,10 @@ extension Components {
             public var curatorInvite: Components.Schemas.Me.CuratorInvitePayload?
             /// - Remark: Generated from `#/components/schemas/Me/curatorProgress`.
             public var curatorProgress: Components.Schemas.CuratorProgress?
+            /// Every way this account can sign in
+            ///
+            /// - Remark: Generated from `#/components/schemas/Me/signInMethods`.
+            public var signInMethods: [Components.Schemas.SignInMethod]?
             /// Creates a new `Me`.
             ///
             /// - Parameters:
@@ -261,6 +268,7 @@ extension Components {
             ///   - pushIdentity: Pass to BuzzKit's identify as `identityHash` (the id is `id`); null while push isn't set up
             ///   - curatorInvite: Set while you may apply to curate a city (`POST /v1/me/curator-applications`)
             ///   - curatorProgress:
+            ///   - signInMethods: Every way this account can sign in
             public init(
                 id: Swift.String,
                 name: Swift.String,
@@ -269,7 +277,8 @@ extension Components {
                 createdAt: Foundation.Date,
                 pushIdentity: Swift.String? = nil,
                 curatorInvite: Components.Schemas.Me.CuratorInvitePayload? = nil,
-                curatorProgress: Components.Schemas.CuratorProgress? = nil
+                curatorProgress: Components.Schemas.CuratorProgress? = nil,
+                signInMethods: [Components.Schemas.SignInMethod]? = nil
             ) {
                 self.id = id
                 self.name = name
@@ -279,6 +288,7 @@ extension Components {
                 self.pushIdentity = pushIdentity
                 self.curatorInvite = curatorInvite
                 self.curatorProgress = curatorProgress
+                self.signInMethods = signInMethods
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -289,6 +299,7 @@ extension Components {
                 case pushIdentity
                 case curatorInvite
                 case curatorProgress
+                case signInMethods
             }
         }
         /// - Remark: Generated from `#/components/schemas/Role`.
@@ -6250,6 +6261,296 @@ extension Components {
             public init(
                 ok: Swift.Bool,
                 data: Components.Schemas.GetUserCollectionsResponse.DataPayload
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SignInProvider`.
+        @frozen public enum SignInProvider: String, Codable, Hashable, Sendable, CaseIterable {
+            case apple = "apple"
+            case google = "google"
+            case email = "email"
+        }
+        /// - Remark: Generated from `#/components/schemas/SignInMethod`.
+        public struct SignInMethod: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SignInMethod/provider`.
+            public var provider: Components.Schemas.SignInProvider
+            /// The address this method signs in with, when it has one
+            ///
+            /// - Remark: Generated from `#/components/schemas/SignInMethod/email`.
+            public var email: Swift.String?
+            /// Creates a new `SignInMethod`.
+            ///
+            /// - Parameters:
+            ///   - provider:
+            ///   - email: The address this method signs in with, when it has one
+            public init(
+                provider: Components.Schemas.SignInProvider,
+                email: Swift.String? = nil
+            ) {
+                self.provider = provider
+                self.email = email
+            }
+            public enum CodingKeys: String, CodingKey {
+                case provider
+                case email
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SignInWithGoogleRequest`.
+        public struct SignInWithGoogleRequest: Codable, Hashable, Sendable {
+            /// Google's ID token (JWT) for the app's iOS client
+            ///
+            /// - Remark: Generated from `#/components/schemas/SignInWithGoogleRequest/idToken`.
+            public var idToken: Swift.String
+            /// The raw nonce the app sent to Google
+            ///
+            /// - Remark: Generated from `#/components/schemas/SignInWithGoogleRequest/nonce`.
+            public var nonce: Swift.String?
+            /// Creates a new `SignInWithGoogleRequest`.
+            ///
+            /// - Parameters:
+            ///   - idToken: Google's ID token (JWT) for the app's iOS client
+            ///   - nonce: The raw nonce the app sent to Google
+            public init(
+                idToken: Swift.String,
+                nonce: Swift.String? = nil
+            ) {
+                self.idToken = idToken
+                self.nonce = nonce
+            }
+            public enum CodingKeys: String, CodingKey {
+                case idToken
+                case nonce
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/EmailCodeRequest`.
+        public struct EmailCodeRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EmailCodeRequest/email`.
+            public var email: Swift.String
+            /// Creates a new `EmailCodeRequest`.
+            ///
+            /// - Parameters:
+            ///   - email:
+            public init(email: Swift.String) {
+                self.email = email
+            }
+            public enum CodingKeys: String, CodingKey {
+                case email
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SignInWithEmailRequest`.
+        public struct SignInWithEmailRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SignInWithEmailRequest/email`.
+            public var email: Swift.String
+            /// The code emailed by POST /v1/auth/email/code
+            ///
+            /// - Remark: Generated from `#/components/schemas/SignInWithEmailRequest/code`.
+            public var code: Swift.String
+            /// Creates a new `SignInWithEmailRequest`.
+            ///
+            /// - Parameters:
+            ///   - email:
+            ///   - code: The code emailed by POST /v1/auth/email/code
+            public init(
+                email: Swift.String,
+                code: Swift.String
+            ) {
+                self.email = email
+                self.code = code
+            }
+            public enum CodingKeys: String, CodingKey {
+                case email
+                case code
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LinkGoogleRequest`.
+        public struct LinkGoogleRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LinkGoogleRequest/idToken`.
+            public var idToken: Swift.String
+            /// Creates a new `LinkGoogleRequest`.
+            ///
+            /// - Parameters:
+            ///   - idToken:
+            public init(idToken: Swift.String) {
+                self.idToken = idToken
+            }
+            public enum CodingKeys: String, CodingKey {
+                case idToken
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LinkAppleRequest`.
+        public struct LinkAppleRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LinkAppleRequest/idToken`.
+            public var idToken: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LinkAppleRequest/nonce`.
+            public var nonce: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LinkAppleRequest/authorizationCode`.
+            public var authorizationCode: Swift.String?
+            /// Creates a new `LinkAppleRequest`.
+            ///
+            /// - Parameters:
+            ///   - idToken:
+            ///   - nonce:
+            ///   - authorizationCode:
+            public init(
+                idToken: Swift.String,
+                nonce: Swift.String,
+                authorizationCode: Swift.String? = nil
+            ) {
+                self.idToken = idToken
+                self.nonce = nonce
+                self.authorizationCode = authorizationCode
+            }
+            public enum CodingKeys: String, CodingKey {
+                case idToken
+                case nonce
+                case authorizationCode
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SignInMethodsResponse`.
+        public struct SignInMethodsResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SignInMethodsResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SignInMethodsResponse/data`.
+            public struct DataPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/SignInMethodsResponse/data/signInMethods`.
+                public var signInMethods: [Components.Schemas.SignInMethod]
+                /// Creates a new `DataPayload`.
+                ///
+                /// - Parameters:
+                ///   - signInMethods:
+                public init(signInMethods: [Components.Schemas.SignInMethod]) {
+                    self.signInMethods = signInMethods
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case signInMethods
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/SignInMethodsResponse/data`.
+            public var data: Components.Schemas.SignInMethodsResponse.DataPayload
+            /// Creates a new `SignInMethodsResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.SignInMethodsResponse.DataPayload
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConnectRequest`.
+        public struct ConnectRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConnectRequest/clientName`.
+            public var clientName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ConnectRequest/clientUri`.
+            public var clientUri: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConnectRequest/logoUri`.
+            public var logoUri: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConnectRequest/scopes`.
+            public var scopes: [Swift.String]
+            /// Creates a new `ConnectRequest`.
+            ///
+            /// - Parameters:
+            ///   - clientName:
+            ///   - clientUri:
+            ///   - logoUri:
+            ///   - scopes:
+            public init(
+                clientName: Swift.String,
+                clientUri: Swift.String? = nil,
+                logoUri: Swift.String? = nil,
+                scopes: [Swift.String]
+            ) {
+                self.clientName = clientName
+                self.clientUri = clientUri
+                self.logoUri = logoUri
+                self.scopes = scopes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case clientName
+                case clientUri
+                case logoUri
+                case scopes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConnectRequestResponse`.
+        public struct ConnectRequestResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConnectRequestResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConnectRequestResponse/data`.
+            public var data: Components.Schemas.ConnectRequest
+            /// Creates a new `ConnectRequestResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: Components.Schemas.ConnectRequest
+            ) {
+                self.ok = ok
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ok
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Connection`.
+        public struct Connection: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Connection/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Connection/clientName`.
+            public var clientName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Connection/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Creates a new `Connection`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - clientName:
+            ///   - createdAt:
+            public init(
+                id: Swift.String,
+                clientName: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.id = id
+                self.clientName = clientName
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case clientName
+                case createdAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConnectionsResponse`.
+        public struct ConnectionsResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConnectionsResponse/ok`.
+            public var ok: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConnectionsResponse/data`.
+            public var data: [Components.Schemas.Connection]
+            /// Creates a new `ConnectionsResponse`.
+            ///
+            /// - Parameters:
+            ///   - ok:
+            ///   - data:
+            public init(
+                ok: Swift.Bool,
+                data: [Components.Schemas.Connection]
             ) {
                 self.ok = ok
                 self.data = data

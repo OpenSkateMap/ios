@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "PO CAŁYM\nMIEŚCIE";
 "signIn.subtitle" = "Mapa skate’owa tworzona przez lokalnych skaterów";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "Kontynuując, akceptujesz dokumenty OpenSkateMap: %1$@ i %2$@.";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "Wideo: %@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "Po całym mieście";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "Logowanie przez Apple";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */
@@ -27,3 +23,26 @@
 "signIn.notice.sessionExpired" = "Sesja wygasła, nastąpiło wylogowanie. Zaloguj się ponownie, aby kontynuować.";
 "signIn.notice.accountDisabled" = "To konto zostało wyłączone";
 "signIn.notice.accountDeleted" = "Twoje konto zostało usunięte";
+
+/* The button under Sign in with Apple, beside Google's logo. */
+"signIn.continueWithGoogle" = "Kontynuuj z Google";
+/* A quiet text button under the two sign-in buttons; it opens the email sheet. */
+"signIn.continueWithEmail" = "Kontynuuj z e-mailem";
+/* VoiceOver: the spinner on the Google button while signing in. */
+"signIn.a11y.signingInWithGoogle" = "Logowanie przez Google";
+/* Notice above the buttons when Google's sign-in sheet failed. */
+"signIn.notice.googleSignInFailed" = "Logowanie przez Google nie zostało ukończone. Spróbuj ponownie.";
+/* Notice when another account already signs in with this Google address. */
+"signIn.notice.emailInUse" = "Zaloguj się tak jak wcześniej, a potem połącz Google w Ustawieniach.";
+/* The email sheet's title. */
+"signIn.email.title" = "Kontynuuj z e-mailem";
+/* The line under it, before the address is typed. */
+"signIn.email.message" = "Wyślemy Ci e-mailem kod do logowania";
+/* The sheet's button once the code is typed. */
+"signIn.email.signIn" = "Zaloguj się";
+/* The failure toast's title in the email sheet. */
+"signIn.email.failed" = "Nie udało się zalogować";
+/* The line under it when another account already signs in with this address. */
+"signIn.email.inUse" = "Zaloguj się tak jak wcześniej, a potem połącz e-mail w Ustawieniach.";
+/* The line under it when the server refused the address or the code. */
+"signIn.email.rejected" = "Sprawdź adres lub kod i spróbuj ponownie.";

@@ -119,3 +119,9 @@
 "spot.checked" = "Conferido %@";
 /* On the person's own photos on a spot, still waiting for a curator; nobody else sees them yet. */
 "spot.cover.pending" = "Só você vê até ser conferido";
+
+/* The spot page's section header over the person's own photos of this spot, found in their library. */
+"spot.section.yourShots" = "Suas fotos daqui";
+
+/* VoiceOver label of the ✕ that hides those photos for good: they aren't shots of this spot. */
+"spot.yourShots.skip" = "Não são estas";

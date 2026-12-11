@@ -1,17 +1,46 @@
-/* The welcome screen's header: the app and its version, e.g. "OpenSkateMap 1.0". */
-"welcome.version" = "OpenSkateMap %@";
-"welcome.title" = "OpenSkateMap में आपका स्वागत है";
-"welcome.subtitle" = "स्केट स्पॉट का एक खुला मैप, जिसे उन्हें जानने वाले स्केटर्स चुनते और जाँचते हैं";
-
-/* The cards: what the app has inside. */
-"welcome.map.title" = "हर स्पॉट एक मैप पर";
-"welcome.map.detail" = "प्लाज़ा, पार्क, DIY और स्ट्रीट स्पॉट, सब एक ही मैप पर। ज़ूम इन करें और क्लस्टर खुलकर स्पॉट बन जाते हैं।";
-"welcome.page.title" = "स्पॉट की पूरी कहानी";
-"welcome.page.detail" = "फ़ोटो, ऑब्स्टैकल, रास्ता और सेशन की क्लिप, एक ही पेज पर जो मैप से ऊपर उठता है।";
-"welcome.newSpot.title" = "अपने जाने-पहचाने स्पॉट जोड़ें";
-"welcome.newSpot.detail" = "नाम दें, पिन लगाएँ और फ़ोटो जोड़ें। स्थानीय क्यूरेटर इसे जाँचते हैं, फिर यह आपके नाम के साथ मैप पर आ जाता है।";
-
-"welcome.privacy" = "अपलोड से पहले फ़ोटो की लोकेशन हटा दी जाती है, और आपका ईमेल दूसरे स्केटर्स को कभी नहीं दिखता";
-"welcome.share" = "दोस्तों के साथ शेयर करें";
-/* The close button's VoiceOver label. */
-"welcome.close" = "बंद करें";
+/* Top corner of every introduction step: leaves the introduction. */
+"onboarding.skip" = "छोड़ें";
+"onboarding.continue" = "आगे बढ़ें";
+/* Under a step's main button: moves on without asking for the permission. */
+"onboarding.notNow" = "अभी नहीं";
+/* The introduction's first step: what the app is. */
+"onboarding.welcome.title" = "स्ट्रीट स्पॉट, स्केटर्स की जाँच के साथ";
+"onboarding.welcome.find.title" = "पास के स्पॉट ढूँढें";
+"onboarding.welcome.find.detail" = "लेज, रेल, प्लाज़ा और DIY एक ही मैप पर, फ़ोटो और रास्ते के साथ।";
+"onboarding.welcome.add.title" = "अपने स्पॉट जोड़ें";
+"onboarding.welcome.add.detail" = "पिन लगाएँ और फ़ोटो जोड़ें। लोकल क्यूरेटर जाँचते हैं, फिर यह आपके नाम से मैप पर आता है।";
+"onboarding.welcome.fresh.title" = "इन्हें ताज़ा रखें";
+"onboarding.welcome.fresh.detail" = "स्पॉट पर हों तो बताएँ कि वह अब भी स्केट करने लायक है, ताकि कोई नॉब लगे लेज पर न पहुँचे।";
+"onboarding.location.title" = "आपके आसपास के स्पॉट";
+"onboarding.location.subtitle" = "हम आपकी लोकेशन से सबसे पास के स्पॉट और उनकी दूरी दिखाते हैं।";
+"onboarding.location.allow" = "लोकेशन की अनुमति दें";
+/* The location step when no spots are near the person yet. */
+"onboarding.location.empty" = "आपके पास अभी कोई स्पॉट नहीं है। पहला आप जोड़ें।";
+"onboarding.location.off" = "लोकेशन बंद है। आप फिर भी पूरा मैप देख सकते हैं।";
+"onboarding.location.unavailable" = "अभी आपको ढूँढ नहीं पाए। मैप फिर कोशिश करेगा।";
+"onboarding.shots.title" = "आपके शॉट्स मिल गए";
+"onboarding.shots.subtitle" = "हम स्पॉट पर ली गई आपकी फ़ोटो ढूँढ सकते हैं, ताकि उन्हें एक टैप में जोड़ सकें।";
+"onboarding.shots.place.title" = "जगह से मिलान";
+"onboarding.shots.place.detail" = "किसी स्पॉट पर लिए गए शॉट्स योगदान में दिखते हैं, जोड़ने के लिए तैयार।";
+"onboarding.shots.private.title" = "आपके फ़ोन पर ही रहता है";
+"onboarding.shots.private.detail" = "हम आपके फ़ोन पर ही ढूँढते हैं। जब तक आप स्पॉट में न जोड़ें, कुछ नहीं भेजा जाता।";
+"onboarding.shots.find" = "मेरे शॉट्स ढूँढें";
+"onboarding.agent.title" = "अपने एजेंट से स्पॉट जोड़ें";
+"onboarding.agent.subtitle" = "Claude, ChatGPT या कोई भी MCP क्लाइंट जोड़ें, फिर बस कहकर स्पॉट जोड़ें।";
+/* Copies the MCP server link. */
+"onboarding.agent.copy" = "कॉपी करें";
+/* The Copy button right after a tap. */
+"onboarding.agent.copied" = "कॉपी हो गया";
+/* Where to paste the MCP server link in Claude. Keep the menu names as Claude shows them in the language. */
+"onboarding.agent.hint" = "Claude में सेटिंग्स → कनेक्टर्स → कस्टम कनेक्टर जोड़ें खोलें और यह लिंक पेस्ट करें। कनेक्शन आप यहीं ऐप में मंज़ूर करेंगे।";
+"onboarding.notifications.title" = "जुड़े रहें";
+"onboarding.notifications.subtitle" = "हम सिर्फ़ इन बातों के लिए सूचना भेजते हैं। प्रोफ़ाइल में कभी भी बदलें।";
+"onboarding.notifications.decisions.title" = "क्यूरेटर्स के फ़ैसले";
+"onboarding.notifications.decisions.detail" = "जैसे ही कोई क्यूरेटर आपकी भेजी चीज़ पर फ़ैसला करे।";
+"onboarding.notifications.changes.title" = "आपके स्पॉट में बदलाव";
+"onboarding.notifications.changes.detail" = "आपके जोड़े स्पॉट पर एडिट और क्लिप।";
+"onboarding.notifications.nearby.title" = "पास के नए स्पॉट";
+"onboarding.notifications.nearby.detail" = "जहाँ आप स्केट करते हैं, वहाँ का साप्ताहिक सार।";
+"onboarding.notifications.turnOn" = "सूचनाएँ चालू करें";
+/* The last step's button when notifications were already decided: goes into the app. */
+"onboarding.notifications.start" = "स्केटिंग शुरू करें";

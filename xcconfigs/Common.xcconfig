@@ -16,3 +16,7 @@ LOCALIZATION_PREFERS_STRING_CATALOGS = YES
 SWIFT_COMPILATION_MODE[config=Release] = wholemodule
 SWIFT_ENABLE_EXPLICIT_MODULES = YES
 COMPILATION_CACHE_ENABLE_CACHING[config=Debug] = YES
+
+// Google sign-in's iOS OAuth client (Google Cloud → Credentials), without ".apps.googleusercontent.com". The app reads
+// it as `GoogleClientID` and registers its reversed scheme; the server must accept ID tokens for the same client.
+GOOGLE_IOS_CLIENT_ID = 636424644662-dvjiko9tutmcc29gupvd5ugvii7mgo6f

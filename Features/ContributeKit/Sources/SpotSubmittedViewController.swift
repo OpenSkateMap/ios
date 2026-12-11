@@ -26,7 +26,6 @@ final class SpotSubmittedViewController: UIViewController {
     private let model: SpotSubmittedModel
     private let onViewInContribute: () -> Void
     private let onAddAnother: (() -> Void)?
-    private let background = TintedBackgroundView()
     private let scrollView = UIScrollView().softEdges()
     private let iconView = UIImageView()
     private let headlineLabel = Label()
@@ -50,14 +49,12 @@ final class SpotSubmittedViewController: UIViewController {
     // MARK: Lifecycle
 
     init(model: SpotSubmittedModel,
-         tint: UIColor?,
          onViewInContribute: @escaping () -> Void,
          onAddAnother: (() -> Void)?) {
         self.model = model
         self.onViewInContribute = onViewInContribute
         self.onAddAnother = onAddAnother
         super.init(nibName: nil, bundle: nil)
-        background.tint = tint
         navigationItem.hidesBackButton = true
     }
 
@@ -96,8 +93,6 @@ final class SpotSubmittedViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        background.pin
-            .all()
         let sides = UIEdgeInsets(top: 0, left: view.safeAreaInsets.left + 20, bottom: 0, right: view.safeAreaInsets.right + 20)
         let width = view.bounds.width - sides.left - sides.right
         if anotherButton.isHidden {
@@ -318,7 +313,7 @@ final class SpotSubmittedViewController: UIViewController {
         ] {
             scrollView.addSubview(subview)
         }
-        for subview in [background, scrollView, viewButton, anotherButton] {
+        for subview in [scrollView, viewButton, anotherButton] {
             view.addSubview(subview)
         }
     }

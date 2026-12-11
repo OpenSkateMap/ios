@@ -24,13 +24,17 @@ public final class OptionSheetViewController: UIViewController {
     }
 
     private var preferredHeight: CGFloat {
-        let width = view.bounds.width > 0 ? view.bounds.width : 393
         let keyboardHeight = view.window.map { $0.bounds.intersection(keyboardFrame).height } ?? 0
-        let content = layoutScrollingContent(width: width) + buttonsHeight(width: width - sideMargins.left - sideMargins.right)
+        let content = fittingHeight
         guard keyboardHeight == 0, isFloating else {
             return content + 16 + max(keyboardHeight - view.safeAreaInsets.bottom, 0)
         }
         return content + Self.inset - view.safeAreaInsets.bottom
+    }
+
+    private var fittingHeight: CGFloat {
+        let width = view.bounds.width > 0 ? view.bounds.width : 393
+        return layoutScrollingContent(width: width) + buttonsHeight(width: width - sideMargins.left - sideMargins.right)
     }
 
     /// iOS 26 floats a sheet below full height: there Confirm nests in its corners (HIG); else it clears the home indicator.
@@ -71,6 +75,13 @@ public final class OptionSheetViewController: UIViewController {
     /// closes it.
     public var closesOnConfirm = true
 
+    /// With `closesOnConfirm` off, Confirm still spins while it runs and a throw shows the failure toast: a step that
+    /// waits on the server before the sheet moves on.
+    public var waitsOnStep = false
+
+    /// The failure toast's line for an error; the generic line when it returns nil.
+    public var failureMessage: ((any Error) -> String?)?
+
     /// Runs once the sheet has closed, whether Confirm closed it or the person did.
     public var onClose: (() -> Void)?
 
@@ -94,7 +105,6 @@ public final class OptionSheetViewController: UIViewController {
     private let failureTitle: String
     private let onConfirm: () async throws -> Void
     private var confirming: Task<Void, Never>?
-    private let background = TintedBackgroundView()
     private let scrollView = UIScrollView().softEdges()
     private let closeButton = UIButton(configuration: .glass())
     private let titleLabel = Label()
@@ -108,7 +118,6 @@ public final class OptionSheetViewController: UIViewController {
     public init(title: String,
                 message: String?,
                 content: UIView,
-                tint: UIColor?,
                 confirmTitle: String = ComponentKitStrings.OptionSheet.confirm,
                 failureTitle: String = ComponentKitStrings.OptionSheet.Failure.title,
                 onConfirm: @escaping () async throws -> Void) {
@@ -117,7 +126,6 @@ public final class OptionSheetViewController: UIViewController {
         self.onConfirm = onConfirm
         confirmButton = UIButton(configuration: .primaryCapsule(title: confirmTitle))
         super.init(nibName: nil, bundle: nil)
-        background.tint = tint
         titleLabel.text = title
         messageLabel.text = message
         messageLabel.isHidden = message == nil
@@ -158,8 +166,6 @@ public final class OptionSheetViewController: UIViewController {
     override public func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        background.pin
-            .all()
         let sides = sideMargins
         closeButton.pin
             .top(Self.closeTop)
@@ -227,6 +233,12 @@ public final class OptionSheetViewController: UIViewController {
         view.setNeedsLayout()
     }
 
+    public func setMessage(_ message: String?) {
+        messageLabel.text = message
+        messageLabel.isHidden = message == nil
+        view.setNeedsLayout()
+    }
+
     public func setConfirmTitle(_ title: String) {
         confirmButton.configuration?.title = title
     }
@@ -247,6 +259,7 @@ public final class OptionSheetViewController: UIViewController {
     }
 
     private func resolveDetentIfStale(animated: Bool) {
+        fitFormSheet()
         guard view.bounds.width > 0, let resolvedHeight, abs(preferredHeight - resolvedHeight) >= 0.5,
               let sheet = sheetPresentationController else {
             return
@@ -258,7 +271,15 @@ public final class OptionSheetViewController: UIViewController {
         }
     }
 
+    private func fitFormSheet() {
+        guard UIDevice.current.userInterfaceIdiom == .pad, view.bounds.width > 0 else {
+            return
+        }
+        setFormSheetHeight(fittingHeight + Self.inset)
+    }
+
     private func setupViews() {
+        view.backgroundColor = .systemBackground
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.alwaysBounceVertical = false
         titleLabel.font = .preferredFont(forTextStyle: .title1, weight: .bold)
@@ -289,7 +310,7 @@ public final class OptionSheetViewController: UIViewController {
         for subview in [titleLabel, messageLabel, content] {
             scrollView.addSubview(subview)
         }
-        for subview in [background, scrollView, closeButton, confirmBar] {
+        for subview in [scrollView, closeButton, confirmBar] {
             view.addSubview(subview)
         }
     }
@@ -383,7 +404,8 @@ public final class OptionSheetViewController: UIViewController {
         guard isConfirmEnabled, confirming == nil else {
             return
         }
-        guard closesOnConfirm else {
+        let closes = closesOnConfirm
+        guard closes || waitsOnStep else {
             confirming = Task { [weak self, onConfirm] in
                 try? await onConfirm()
                 self?.confirming = nil
@@ -394,10 +416,15 @@ public final class OptionSheetViewController: UIViewController {
         confirming = Task { [weak self, onConfirm, failureTitle] in
             do {
                 try await onConfirm()
-                self?.dismiss(animated: true)
+                if closes {
+                    self?.dismiss(animated: true)
+                }
             } catch is CancellationError {
             } catch {
-                ToastView.showFailure(failureTitle, subtitle: ComponentKitStrings.OptionSheet.Failure.message)
+                ToastView.showFailure(
+                    failureTitle,
+                    subtitle: self?.failureMessage?(error) ?? ComponentKitStrings.OptionSheet.Failure.message,
+                )
             }
             self?.confirming = nil
             self?.isConfirming = false

@@ -82,7 +82,13 @@ struct ProfileModelTests {
         defer { container.manager.pop() }
         container.database.register { database }
         container.authSession.register {
-            AuthSession(apple: .preview, api: .preview, keychain: .preview(signedInAs: Self.account), endAccountScope: { })
+            AuthSession(
+                apple: .preview,
+                google: .preview,
+                api: .preview,
+                keychain: .preview(signedInAs: Self.account),
+                endAccountScope: { },
+            )
         }
         container.profileSession.register {
             ProfileSession(api: api, photos: .preview, store: store, viewerID: { Self.account.id })

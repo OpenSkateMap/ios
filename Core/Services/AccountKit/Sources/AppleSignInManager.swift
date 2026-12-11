@@ -163,10 +163,6 @@ extension AppleAuthorizationFlow: ASAuthorizationControllerDelegate {
 
 extension AppleAuthorizationFlow: ASAuthorizationControllerPresentationContextProviding {
     func presentationAnchor(for _: ASAuthorizationController) -> ASPresentationAnchor {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
-            preconditionFailure("Sign in with Apple starts from a visible screen, so a window scene exists")
-        }
-        return scene.keyWindow ?? scene.windows.first ?? UIWindow(windowScene: scene)
+        .foreground()
     }
 }

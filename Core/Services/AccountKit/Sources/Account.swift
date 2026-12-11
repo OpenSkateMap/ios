@@ -19,6 +19,8 @@ public struct Account: Codable, Equatable, Identifiable, Sendable {
     public var curatorInvite: CuratorCity?
     /// On the way to curating a city: at least 5 spots there, short of `needed`.
     public var curatorProgress: CuratorProgress?
+    /// Nil until the server first lists them (a session stored before they were kept).
+    public var signInMethods: [SignInMethod]?
 
     public init(id: String,
                 name: String,
@@ -27,7 +29,8 @@ public struct Account: Codable, Equatable, Identifiable, Sendable {
                 createdAt: Date,
                 pushIdentity: String? = nil,
                 curatorInvite: CuratorCity? = nil,
-                curatorProgress: CuratorProgress? = nil) {
+                curatorProgress: CuratorProgress? = nil,
+                signInMethods: [SignInMethod]? = nil) {
         self.id = id
         self.name = name
         self.email = email
@@ -36,6 +39,7 @@ public struct Account: Codable, Equatable, Identifiable, Sendable {
         self.pushIdentity = pushIdentity
         self.curatorInvite = curatorInvite
         self.curatorProgress = curatorProgress
+        self.signInMethods = signInMethods
     }
 }
 
@@ -74,5 +78,6 @@ extension Account {
         email: "preview@privaterelay.appleid.com",
         role: .user,
         createdAt: Date(timeIntervalSince1970: 1_791_590_400),
+        signInMethods: [SignInMethod(provider: .apple, email: "preview@privaterelay.appleid.com")],
     )
 }

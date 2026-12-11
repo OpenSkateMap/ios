@@ -89,13 +89,7 @@ final class MainTabBarController: UITabBarController {
         if appLinks.pending != nil {
             openPendingLink()
         } else if !hasAppeared {
-            if onboardingStore.isWelcomeSeen() {
-                askForNotifications()
-            } else {
-                OnboardingViewController.presentWelcomeIfNeeded(over: topPresented, store: onboardingStore) { [weak self] in
-                    self?.askForNotifications()
-                }
-            }
+            OnboardingViewController.presentIfNeeded(over: topPresented, store: onboardingStore)
         }
     }
 
@@ -257,15 +251,6 @@ final class MainTabBarController: UITabBarController {
         }
     }
 
-    private func askForNotifications() {
-        Task { [notifications] in
-            guard await notifications.permission() == .notAsked else {
-                return
-            }
-            _ = await notifications.requestPermission()
-        }
-    }
-
     private func open(_ link: AppLink) {
         switch link {
         case .spot(let id):
@@ -277,6 +262,9 @@ final class MainTabBarController: UITabBarController {
 
         case .collectionMap(let id):
             showCollectionOnMap(id)
+
+        case .connect(let code):
+            topPresented.present(ProfileScreens.connectAgent(code: code), animated: true)
         }
     }
 

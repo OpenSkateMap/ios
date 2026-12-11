@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "チップを読み込めませんでした";
 "profile.support.loadFailed.message" = "接続を確認して、もう一度お試しください。";
 "profile.feedback.title" = "フィードバックを送信";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "紹介をもう一度見る";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "メールアカウントがありません";
 /* %@ is the feedback email address. */
@@ -34,9 +36,7 @@
 "profile.feedback.noMail.copy" = "アドレスをコピー";
 /* When Mail couldn't send the feedback email. */
 "profile.feedback.failed" = "フィードバックを送信できませんでした";
-/* The account row: how you're signed in (your email shows under it). */
-"profile.account.title" = "Appleでサインイン中";
-/* The Sign in with Apple row's popover: copies the account's email, then its id. */
+/* The Account row's popover in Sign-In Methods: copies the account's email, then its id. */
 "profile.account.copyEmail" = "メールアドレスをコピー";
 "profile.account.copyUserID" = "ユーザIDをコピー";
 /* VoiceOver action on a profile's @username, which a long press offers to copy. */
@@ -247,3 +247,92 @@
 /* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
 "profile.rate.title" = "OpenSkateMapを評価";
 "profile.github.title" = "GitHubのOpenSkateMap";
+
+/* Sign-In Methods: the Profile row and the screen it opens, which lists the ways into the account (your email shows under the row). */
+"signInMethods.title" = "サインイン方法";
+/* A sign-in method's name: Sign in with Apple. */
+"signInMethods.provider.apple" = "Apple";
+/* A sign-in method's name: Google. */
+"signInMethods.provider.google" = "Google";
+/* A sign-in method's name: a code sent by email. */
+"signInMethods.provider.email" = "メール";
+/* On a connected method's trailing side, before its ⋯ menu. */
+"signInMethods.connected" = "接続済み";
+/* VoiceOver: a connected method's state, with the address it signs in with. */
+"signInMethods.connectedAs" = "接続済み、%@";
+/* VoiceOver: a method that isn't connected. */
+"signInMethods.notConnected" = "未接続";
+/* The trailing button on a method that isn't connected yet. */
+"signInMethods.connect" = "接続";
+/* The menu item and the confirming button that remove a sign-in method or an agent. */
+"signInMethods.disconnect" = "接続を解除";
+/* Footer under the methods when only one is connected, so it can't be disconnected (two lines at most). */
+"signInMethods.lastMethod" = "唯一のサインイン方法です。解除する前に別の方法を接続してください。";
+/* The failure toast's line when the server refuses to remove the last method. */
+"signInMethods.lastMethodShort" = "サインイン方法を少なくとも1つ残してください。";
+/* The last row: the account (its email shows under it); a tap offers Copy Email and Copy User ID. */
+"signInMethods.account" = "アカウント";
+/* VoiceOver: the ⋯ button on a row. %@ is the method's or agent's name. */
+"signInMethods.a11y.more" = "%@のその他の操作";
+/* Confirmation title before disconnecting. %@ is the method's or agent's name. */
+"signInMethods.confirmDisconnect.title" = "%@の接続を解除しますか？";
+/* Its message for a sign-in method. %@ is the method's name (Apple, Google, Email). */
+"signInMethods.confirmDisconnect.message" = "%@でサインインできなくなります。";
+/* Failure toast title when connecting failed. */
+"signInMethods.connectFailed.title" = "接続できませんでした";
+/* Failure toast title when disconnecting failed. */
+"signInMethods.disconnectFailed.title" = "接続を解除できませんでした";
+/* The email sheet's title when connecting an address. */
+"signInMethods.email.title" = "メールを接続";
+/* The line under it. */
+"signInMethods.email.message" = "アドレス確認用のコードをメールでお送りします";
+/* Failure toast line: the Apple, Google or email account already signs in to another OpenSkateMap account. */
+"signInMethods.error.alreadyLinked" = "このアカウントはすでに別のOpenSkateMapアカウントで使われています。";
+/* Failure toast line when there's no connection. */
+"signInMethods.error.offline" = "接続を確認して、もう一度お試しください。";
+/* Failure toast line when the server refused the address or the code. */
+"signInMethods.error.rejected" = "入力内容を確認して、もう一度お試しください。";
+/* Failure toast line when Apple's or Google's sign-in sheet failed. */
+"signInMethods.error.providerFailed" = "サインインが完了しませんでした。もう一度お試しください。";
+/* Header over the agents (AI assistants) connected through MCP. */
+"signInMethods.agents.title" = "エージェント";
+/* Footer under the agents (one line). */
+"signInMethods.agents.footer" = "MCPで接続したエージェントは、あなたの代わりにスポットを追加・編集できます。";
+/* Under an agent's name. %@ is the date it was connected. */
+"signInMethods.agents.connectedOn" = "%@に接続";
+/* The agents row while they load the first time. */
+"signInMethods.agents.loading" = "エージェントを読み込み中";
+/* The agents row when none is connected. */
+"signInMethods.agents.none" = "接続中のエージェントはありません";
+/* Confirmation message before disconnecting an agent. %@ is its name. */
+"signInMethods.agents.confirmMessage" = "%@はあなたの代わりにスポットを追加・編集できなくなります。";
+/* Connect Agent: the sheet a connect link opens, where an agent asks to act for you. Its title while it loads. */
+"connectAgent.title" = "エージェントを接続";
+/* Its title once loaded. %@ is the agent's name. */
+"connectAgent.asking" = "%@があなたの代わりにスポットの追加・編集を求めています";
+/* The line under it. */
+"connectAgent.askingMessage" = "MCPを通じてあなたとして動作します。「サインイン方法」からいつでも接続を解除できます。";
+/* The sheet's button that lets the agent in. */
+"connectAgent.allow" = "許可";
+/* The sheet's button that refuses it. */
+"connectAgent.deny" = "許可しない";
+/* Title once allowed. %@ is the agent's name. */
+"connectAgent.allowed" = "%@が接続されました";
+/* The line under it. */
+"connectAgent.allowedMessage" = "プロフィールの「サインイン方法」からいつでも接続を解除できます。";
+/* Title once refused. */
+"connectAgent.denied" = "接続しませんでした";
+/* The line under it. %@ is the agent's name. */
+"connectAgent.deniedMessage" = "%@はあなたの代わりにスポットを追加・編集できません。";
+/* Title when the connect code is unknown or expired. */
+"connectAgent.expired" = "リンクの有効期限切れ";
+/* The line under it. */
+"connectAgent.expiredMessage" = "接続するには、エージェントに新しいリンクを依頼してください。";
+/* Title when the request couldn't load. */
+"connectAgent.loadFailed" = "読み込めませんでした";
+/* Failure toast title when Allow or Don't Allow didn't go through. */
+"connectAgent.failed" = "接続できませんでした";
+/* The sheet's button after a failed load. */
+"connectAgent.tryAgain" = "再試行";
+/* The sheet's button once it's decided. */
+"connectAgent.done" = "完了";

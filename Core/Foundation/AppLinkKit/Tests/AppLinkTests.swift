@@ -34,6 +34,17 @@ struct AppLinkTests {
     }
 
     @Test
+    func `a connect code opens from the app's scheme and from the site`() throws {
+        let link = AppLink.connect(code: "k7Q2-x9")
+
+        expectNoDifference(link.url.absoluteString, "https://openskatemap.app/connect/k7Q2-x9")
+        expectNoDifference(AppLink(url: link.url), link)
+        expectNoDifference(AppLink(url: try #require(URL(string: "openskatemap://connect/k7Q2-x9"))), link)
+        expectNoDifference(AppLink(url: try #require(URL(string: "openskatemap://connect"))), nil)
+        expectNoDifference(AppLink(url: try #require(URL(string: "otherapp://connect/k7Q2-x9"))), nil)
+    }
+
+    @Test
     func `a spot link opens however it was written down`() throws {
         let addresses = [
             "https://openskatemap.app/spots/abc/",

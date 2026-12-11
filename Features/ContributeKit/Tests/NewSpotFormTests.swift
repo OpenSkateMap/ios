@@ -124,7 +124,7 @@ struct NewSpotFormTests {
         #expect(!form.hasChanges)
         #expect(form.suggestion() == nil)
         #expect(form.spot() == nil)
-        expectNoDifference(form.coverThumbhash, Self.wellLedges.photos[0].thumbhash)
+        expectNoDifference(form.photos.first?.thumbhash, Self.wellLedges.photos[0].thumbhash)
         expectNoDifference(NewSpotViewController.missingHint(form.missing), "To send, change something or add a photo")
     }
 
@@ -163,7 +163,7 @@ struct NewSpotFormTests {
 
         form.makeCover(second)
         expectNoDifference(form.changedFields, [.photos])
-        expectNoDifference(form.coverThumbhash, Self.wellLedges.photos[1].thumbhash)
+        expectNoDifference(form.photos.first?.thumbhash, Self.wellLedges.photos[1].thumbhash)
         form.makeCover(cover)
         expectNoDifference(form.changedFields, [])
 
@@ -313,7 +313,7 @@ struct NewSpotFormTests {
 
         #expect(form.canSubmit)
         expectNoDifference(try #require(form.spot()).photos, [])
-        expectNoDifference(form.coverThumbhash, nil)
+        expectNoDifference(form.photos.first?.thumbhash, nil)
     }
 
     @Test
@@ -447,7 +447,7 @@ struct NewSpotFormTests {
         form.makeCover(second.id)
 
         #expect(form.photos.map(\.id).first == second.id)
-        #expect(form.coverThumbhash == Self.prepared(2).thumbhash)
+        #expect(form.photos.first?.thumbhash == Self.prepared(2).thumbhash)
     }
 
     @Test

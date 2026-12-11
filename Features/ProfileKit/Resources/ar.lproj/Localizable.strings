@@ -26,6 +26,8 @@
 "profile.support.loadFailed.title" = "تعذّر تحميل خيارات الإكرامية";
 "profile.support.loadFailed.message" = "تحقق من اتصالك وحاول مرة أخرى.";
 "profile.feedback.title" = "إرسال ملاحظات";
+/* The Profile row that plays the introduction again. */
+"profile.replayIntroduction.title" = "إعادة عرض المقدمة";
 /* An alert when there's no way to send email from the device. */
 "profile.feedback.noMail.title" = "لا يوجد حساب بريد";
 /* %@ is the feedback email address. */
@@ -34,9 +36,7 @@
 "profile.feedback.noMail.copy" = "نسخ العنوان";
 /* When Mail couldn't send the feedback email. */
 "profile.feedback.failed" = "تعذّر إرسال ملاحظاتك";
-/* The account row: how you're signed in (your email shows under it). */
-"profile.account.title" = "باستخدام تسجيل الدخول باستخدام Apple";
-/* The Sign in with Apple row's popover: copies the account's email, then its id. */
+/* The Account row's popover in Sign-In Methods: copies the account's email, then its id. */
 "profile.account.copyEmail" = "نسخ البريد الإلكتروني";
 "profile.account.copyUserID" = "نسخ معرّف المستخدم";
 /* VoiceOver action on a profile's @username, which a long press offers to copy. */
@@ -247,3 +247,92 @@
 /* Profile rows: rate the app on the App Store (opens the review page), and the app's source code on GitHub (opens the page). OpenSkateMap and GitHub stay as they are. */
 "profile.rate.title" = "قيّم OpenSkateMap";
 "profile.github.title" = "OpenSkateMap على GitHub";
+
+/* Sign-In Methods: the Profile row and the screen it opens, which lists the ways into the account (your email shows under the row). */
+"signInMethods.title" = "طرق تسجيل الدخول";
+/* A sign-in method's name: Sign in with Apple. */
+"signInMethods.provider.apple" = "Apple";
+/* A sign-in method's name: Google. */
+"signInMethods.provider.google" = "Google";
+/* A sign-in method's name: a code sent by email. */
+"signInMethods.provider.email" = "البريد الإلكتروني";
+/* On a connected method's trailing side, before its ⋯ menu. */
+"signInMethods.connected" = "مرتبط";
+/* VoiceOver: a connected method's state, with the address it signs in with. */
+"signInMethods.connectedAs" = "مرتبط، %@";
+/* VoiceOver: a method that isn't connected. */
+"signInMethods.notConnected" = "غير مرتبط";
+/* The trailing button on a method that isn't connected yet. */
+"signInMethods.connect" = "ربط";
+/* The menu item and the confirming button that remove a sign-in method or an agent. */
+"signInMethods.disconnect" = "إلغاء الربط";
+/* Footer under the methods when only one is connected, so it can't be disconnected (two lines at most). */
+"signInMethods.lastMethod" = "هذه طريقتك الوحيدة لتسجيل الدخول. اربط طريقة أخرى قبل إلغاء ربطها.";
+/* The failure toast's line when the server refuses to remove the last method. */
+"signInMethods.lastMethodShort" = "احتفظ بطريقة واحدة على الأقل لتسجيل الدخول.";
+/* The last row: the account (its email shows under it); a tap offers Copy Email and Copy User ID. */
+"signInMethods.account" = "الحساب";
+/* VoiceOver: the ⋯ button on a row. %@ is the method's or agent's name. */
+"signInMethods.a11y.more" = "المزيد لـ %@";
+/* Confirmation title before disconnecting. %@ is the method's or agent's name. */
+"signInMethods.confirmDisconnect.title" = "هل تريد إلغاء ربط %@؟";
+/* Its message for a sign-in method. %@ is the method's name (Apple, Google, Email). */
+"signInMethods.confirmDisconnect.message" = "لن تتمكن من تسجيل الدخول باستخدام %@ بعد الآن.";
+/* Failure toast title when connecting failed. */
+"signInMethods.connectFailed.title" = "تعذّر الربط";
+/* Failure toast title when disconnecting failed. */
+"signInMethods.disconnectFailed.title" = "تعذّر إلغاء الربط";
+/* The email sheet's title when connecting an address. */
+"signInMethods.email.title" = "ربط البريد الإلكتروني";
+/* The line under it. */
+"signInMethods.email.message" = "سنرسل إليك رمزًا عبر البريد الإلكتروني لتأكيد العنوان";
+/* Failure toast line: the Apple, Google or email account already signs in to another OpenSkateMap account. */
+"signInMethods.error.alreadyLinked" = "هذا الحساب مستخدم بالفعل في حساب OpenSkateMap آخر.";
+/* Failure toast line when there's no connection. */
+"signInMethods.error.offline" = "تحقّق من اتصالك وحاول مرة أخرى.";
+/* Failure toast line when the server refused the address or the code. */
+"signInMethods.error.rejected" = "تحقّق مما كتبته وحاول مرة أخرى.";
+/* Failure toast line when Apple's or Google's sign-in sheet failed. */
+"signInMethods.error.providerFailed" = "لم يكتمل تسجيل الدخول. حاول مرة أخرى.";
+/* Header over the agents (AI assistants) connected through MCP. */
+"signInMethods.agents.title" = "الوكلاء";
+/* Footer under the agents (one line). */
+"signInMethods.agents.footer" = "يمكن للوكلاء المرتبطين عبر MCP إضافة السبوتات وتعديلها نيابةً عنك.";
+/* Under an agent's name. %@ is the date it was connected. */
+"signInMethods.agents.connectedOn" = "تم الربط في %@";
+/* The agents row while they load the first time. */
+"signInMethods.agents.loading" = "جارٍ تحميل الوكلاء";
+/* The agents row when none is connected. */
+"signInMethods.agents.none" = "لا يوجد وكلاء مرتبطون";
+/* Confirmation message before disconnecting an agent. %@ is its name. */
+"signInMethods.agents.confirmMessage" = "‏%@ لن يتمكن بعد الآن من إضافة السبوتات أو تعديلها نيابةً عنك.";
+/* Connect Agent: the sheet a connect link opens, where an agent asks to act for you. Its title while it loads. */
+"connectAgent.title" = "ربط وكيل";
+/* Its title once loaded. %@ is the agent's name. */
+"connectAgent.asking" = "‏%@ يريد إضافة السبوتات وتعديلها نيابةً عنك";
+/* The line under it. */
+"connectAgent.askingMessage" = "يعمل باسمك عبر MCP. يمكنك إلغاء ربطه في أي وقت من طرق تسجيل الدخول.";
+/* The sheet's button that lets the agent in. */
+"connectAgent.allow" = "السماح";
+/* The sheet's button that refuses it. */
+"connectAgent.deny" = "عدم السماح";
+/* Title once allowed. %@ is the agent's name. */
+"connectAgent.allowed" = "تم ربط %@";
+/* The line under it. */
+"connectAgent.allowedMessage" = "يمكنك إلغاء ربطه في أي وقت من الملف الشخصي، ضمن طرق تسجيل الدخول.";
+/* Title once refused. */
+"connectAgent.denied" = "لم يتم الربط";
+/* The line under it. %@ is the agent's name. */
+"connectAgent.deniedMessage" = "‏%@ لا يمكنه إضافة السبوتات أو تعديلها نيابةً عنك.";
+/* Title when the connect code is unknown or expired. */
+"connectAgent.expired" = "انتهت صلاحية الرابط";
+/* The line under it. */
+"connectAgent.expiredMessage" = "اطلب من الوكيل رابطًا جديدًا لربطه.";
+/* Title when the request couldn't load. */
+"connectAgent.loadFailed" = "تعذّر التحميل";
+/* Failure toast title when Allow or Don't Allow didn't go through. */
+"connectAgent.failed" = "تعذّر الربط";
+/* The sheet's button after a failed load. */
+"connectAgent.tryAgain" = "إعادة المحاولة";
+/* The sheet's button once it's decided. */
+"connectAgent.done" = "تم";

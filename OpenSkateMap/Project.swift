@@ -33,8 +33,11 @@ let project = Project(
                 "CADisableMinimumFrameDurationOnPhone": true,
                 "BGTaskSchedulerPermittedIdentifiers": ["$(BUNDLE_ID).upload.*"],
                 "CFBundleURLTypes": [
-                    ["CFBundleURLName": "$(BUNDLE_ID)", "CFBundleURLSchemes": ["openskatemap"]]
+                    ["CFBundleURLName": "$(BUNDLE_ID)", "CFBundleURLSchemes": ["openskatemap"]],
+                    // SOURCE: Google's iOS client redirects to its reversed client id.
+                    ["CFBundleURLName": "Google", "CFBundleURLSchemes": ["com.googleusercontent.apps.$(GOOGLE_IOS_CLIENT_ID)"]],
                 ],
+                "GoogleClientID": "$(GOOGLE_IOS_CLIENT_ID).apps.googleusercontent.com",
                 "UIApplicationSceneManifest": [
                     "UIApplicationSupportsMultipleScenes": false,
                     "UISceneConfigurations": [

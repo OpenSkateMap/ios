@@ -27,5 +27,55 @@
 			<string>%ld صوت</string>
 		</dict>
 	</dict>
+	<!-- Under Your Shots From Here: how many of the person's photos were found at this spot. -->
+	<key>spot.yourShots.found</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>وجدنا %ld صورة التقطتها في هذا السبوت</string>
+			<key>one</key>
+			<string>وجدنا صورة التقطتها في هذا السبوت</string>
+			<key>two</key>
+			<string>وجدنا صورتين التقطتهما في هذا السبوت</string>
+			<key>few</key>
+			<string>وجدنا %ld صور التقطتها في هذا السبوت</string>
+			<key>many</key>
+			<string>وجدنا %ld صورة التقطتها في هذا السبوت</string>
+			<key>other</key>
+			<string>وجدنا %ld صورة التقطتها في هذا السبوت</string>
+		</dict>
+	</dict>
+	<!-- Button under Your Shots From Here: opens Suggest an Edit with those photos added. The count is how many. -->
+	<key>spot.yourShots.add</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>أضف الصور</string>
+			<key>one</key>
+			<string>أضف الصورة</string>
+			<key>two</key>
+			<string>أضف الصورتين</string>
+			<key>few</key>
+			<string>أضف الصور</string>
+			<key>many</key>
+			<string>أضف الصور</string>
+			<key>other</key>
+			<string>أضف الصور</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

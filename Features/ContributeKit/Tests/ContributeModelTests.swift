@@ -118,7 +118,13 @@ struct ContributeModelTests {
         defer { container.manager.pop() }
         container.database.register { database }
         container.authSession.register {
-            AuthSession(apple: .preview, api: .preview, keychain: .preview(signedInAs: account), endAccountScope: { })
+            AuthSession(
+                apple: .preview,
+                google: .preview,
+                api: .preview,
+                keychain: .preview(signedInAs: account),
+                endAccountScope: { },
+            )
         }
         container.contributionsSession.register { ContributionsSession(outbox: outbox, photos: .preview) }
         container.reviewSession.register { ReviewSession(api: queue) }

@@ -17,5 +17,35 @@
 			<string>%ld 票</string>
 		</dict>
 	</dict>
+	<!-- Under Your Shots From Here: how many of the person's photos were found at this spot. -->
+	<key>spot.yourShots.found</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>other</key>
+			<string>我們找到了你在這裡拍的 %ld 張照片</string>
+		</dict>
+	</dict>
+	<!-- Button under Your Shots From Here: opens Suggest an Edit with those photos added. The count is how many. -->
+	<key>spot.yourShots.add</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@photos@</string>
+		<key>photos</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>other</key>
+			<string>新增照片</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

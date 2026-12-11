@@ -1,3 +1,4 @@
+import LibraryMatchKit
 import SpotModelKit
 
 // MARK: - ContributeContent

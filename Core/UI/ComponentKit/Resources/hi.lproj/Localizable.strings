@@ -87,3 +87,18 @@
 "spotCheck.noted" = "बताने के लिए शुक्रिया।";
 /* A failure toast when a check didn't go through. */
 "spotCheck.failed" = "जाँच नहीं भेजी जा सकी";
+
+/* The email sheet: an address, then the code emailed to it. The field's placeholder for the address. */
+"emailCode.emailPlaceholder" = "ईमेल पता";
+/* The field's placeholder for the emailed code. */
+"emailCode.codePlaceholder" = "कोड";
+/* The sheet's button that emails the code. */
+"emailCode.sendCode" = "कोड भेजें";
+/* The sheet's title once the code is on its way. */
+"emailCode.codeTitle" = "कोड डालें";
+/* The line under that title. %@ is the email address. */
+"emailCode.codeMessage" = "%@ पर भेजा गया कोड डालें";
+/* A button under the code field that emails a new code. */
+"emailCode.resend" = "कोड फिर से भेजें";
+/* The same button while it waits. %@ is the time left, such as 0:29. */
+"emailCode.resendIn" = "%@ में फिर से भेजें";

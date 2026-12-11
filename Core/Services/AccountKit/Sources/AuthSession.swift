@@ -50,6 +50,7 @@ public final class AuthSession {
     private var state: State
 
     @ObservationIgnored private let apple: AppleSignInManager
+    @ObservationIgnored private let google: GoogleSignInManager
     @ObservationIgnored private let api: AuthAPIManager
     @ObservationIgnored private let keychain: KeychainManager
     @ObservationIgnored private let endAccountScope: @MainActor () -> Void
@@ -59,10 +60,12 @@ public final class AuthSession {
     // MARK: Lifecycle
 
     public init(apple: AppleSignInManager,
+                google: GoogleSignInManager,
                 api: AuthAPIManager,
                 keychain: KeychainManager,
                 endAccountScope: @escaping @MainActor () -> Void) {
         self.apple = apple
+        self.google = google
         self.api = api
         self.keychain = keychain
         self.endAccountScope = endAccountScope
@@ -118,17 +121,20 @@ public final class AuthSession {
         switch error {
         case let error as AuthAPIError: "AuthAPIError.\(error)"
         case let error as KeychainError: "KeychainError(\(error.status))"
+        case let error as GoogleSignInError: "GoogleSignInError.\(error)"
         default: String(describing: type(of: error))
         }
     }
 
     private static func notice(forSignInError error: any Error) -> SignedOutNotice? {
         switch error {
-        case AppleSignInError.canceled, is CancellationError: nil
+        case AppleSignInError.canceled, GoogleSignInError.canceled, is CancellationError: nil
         case is AppleSignInError: .appleSignInFailed
+        case is GoogleSignInError: .googleSignInFailed
         case AuthAPIError.offline: .offline
         case AuthAPIError.unavailable: .serverUnavailable
         case AuthAPIError.forbidden: .accountDisabled
+        case AuthAPIError.emailInUse: .emailInUse
         default: .signInRejected
         }
     }
@@ -148,6 +154,88 @@ public final class AuthSession {
             state = .signedIn(session)
         } catch {
             state = .signedOut(notice: Self.notice(forSignInError: error))
+        }
+    }
+
+    public func signInWithGoogle() async {
+        guard case .signedOut = state else {
+            return
+        }
+        state = .signingIn
+        do {
+            let credential = try await google.signIn()
+            let session = try await api.signInWithGoogle(credential)
+            store(session)
+            state = .signedIn(session)
+        } catch {
+            state = .signedOut(notice: Self.notice(forSignInError: error))
+        }
+    }
+
+    /// Emails a sign-in code; failures go to the caller, which asked for the address.
+    public func sendEmailCode(to email: String) async throws {
+        try await api.sendEmailCode(email)
+    }
+
+    /// Throws to the email sheet instead of leaving a notice: it stays open to say why.
+    public func signInWithEmail(_ email: String, code: String) async throws {
+        guard case .signedOut = state else {
+            return
+        }
+        state = .signingIn
+        do {
+            let session = try await api.signInWithEmail(email, code)
+            store(session)
+            state = .signedIn(session)
+        } catch {
+            state = .signedOut(notice: nil)
+            throw error
+        }
+    }
+
+    public func connectApple() async throws {
+        let credential: AppleCredential
+        do {
+            credential = try await apple.signIn()
+        } catch AppleSignInError.canceled {
+            throw CancellationError()
+        }
+        try await changeSignInMethods { try await self.api.linkApple($0, credential) }
+    }
+
+    public func connectGoogle() async throws {
+        let credential: GoogleCredential
+        do {
+            credential = try await google.signIn()
+        } catch GoogleSignInError.canceled {
+            throw CancellationError()
+        }
+        try await changeSignInMethods { try await self.api.linkGoogle($0, credential) }
+    }
+
+    public func sendConnectEmailCode(to email: String) async throws {
+        guard case .signedIn(let session) = state else {
+            throw AuthAPIError.unauthorized
+        }
+        do {
+            try await api.sendLinkEmailCode(session.token, email)
+        } catch AuthAPIError.unauthorized {
+            endSession(ifCurrent: session.token, notice: .sessionExpired)
+            throw AuthAPIError.unauthorized
+        }
+    }
+
+    public func connectEmail(_ email: String, code: String) async throws {
+        try await changeSignInMethods { try await self.api.linkEmail($0, email, code) }
+    }
+
+    public func disconnect(_ provider: SignInMethod.Provider) async throws {
+        try await changeSignInMethods { try await self.api.unlink($0, provider) }
+        // INVARIANT: Apple can no longer end a session it doesn't sign in.
+        if provider == .apple, case .signedIn(var session) = state, session.appleUserID != nil {
+            session.appleUserID = nil
+            store(session)
+            state = .signedIn(session)
         }
     }
 
@@ -243,6 +331,26 @@ public final class AuthSession {
             Self.logger.notice("Server sign-out did not complete: \(Self.describe(error), privacy: .public)")
         }
         return true
+    }
+
+    /// A late answer changes only the session that asked; a `401` ends it.
+    private func changeSignInMethods(_ change: (String) async throws -> [SignInMethod]) async throws {
+        guard case .signedIn(let session) = state else {
+            throw AuthAPIError.unauthorized
+        }
+        let methods: [SignInMethod]
+        do {
+            methods = try await change(session.token)
+        } catch AuthAPIError.unauthorized {
+            endSession(ifCurrent: session.token, notice: .sessionExpired)
+            throw AuthAPIError.unauthorized
+        }
+        guard case .signedIn(var current) = state, current.token == session.token else {
+            return
+        }
+        current.account.signInMethods = methods
+        store(current)
+        state = .signedIn(current)
     }
 
     private func endSession(ifCurrent token: String, notice: SignedOutNotice) {
