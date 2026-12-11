@@ -44,7 +44,6 @@ final class NewSpotViewController: UIViewController {
     @Injected(\.geocodingManager) private var geocoding
 
     private let model: NewSpotModel
-    private let background = TintedBackgroundView()
     private let scrollView = UIScrollView().softEdges()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
@@ -144,8 +143,6 @@ final class NewSpotViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        background.pin
-            .all()
         scrollView.pin
             .all()
         let inset: CGFloat = 16
@@ -161,7 +158,6 @@ final class NewSpotViewController: UIViewController {
         super.updateProperties()
 
         let form = model.form
-        background.tint = tint
         cover.show(form.photos, canAddMore: form.canAddPhotos)
         suggestionsView.show(model.suggestions)
         creditReview?.refresh()
@@ -354,7 +350,6 @@ final class NewSpotViewController: UIViewController {
         form.add(curatorCard, spacingBefore: 10)
         form.add(curatorHint, spacingBefore: 8)
         scrollView.addSubview(form)
-        view.addSubview(background)
         view.addSubview(scrollView)
     }
 
