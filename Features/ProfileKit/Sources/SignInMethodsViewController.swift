@@ -60,6 +60,7 @@ final class SignInMethodsViewController: UIViewController, UICollectionViewDeleg
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        view.tintColor = .label
         collectionView.delegate = self
         view.addSubview(collectionView)
         Task { [model] in await model.refresh() }

@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "पूरे\nशहर में";
 "signIn.subtitle" = "स्थानीय स्केटर्स द्वारा तैयार किया गया स्केट मैप";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "जारी रखकर, आप OpenSkateMap के %1$@ और %2$@ से सहमत होते हैं।";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "फ़ुटेज: %@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "पूरे शहर में";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "Apple से साइन इन हो रहा है";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */

@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "في كل\nأنحاء المدينة";
 "signIn.subtitle" = "خريطة تزلج ينسّقها متزلجون محليون";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "بالمتابعة، فإنك توافق على %1$@ و%2$@ الخاصة بـ OpenSkateMap.";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "المقاطع: %@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "في كل أنحاء المدينة";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "جارٍ تسجيل الدخول باستخدام Apple";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */

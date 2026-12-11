@@ -1,13 +1,9 @@
-/* The headline over the footage, in capitals on two lines (the \n is the line break). */
-"signIn.headline" = "滿城\n都是";
 "signIn.subtitle" = "由在地滑手維護的滑板地圖";
 /* The line under the Sign in with Apple button. %1$@ is "Terms of Use" and %2$@ is "Privacy Policy"; both become links. */
 "signIn.legal" = "繼續即表示你同意 OpenSkateMap 的%1$@和%2$@。";
 /* The footage credit under the wordmark, a button that opens the filmer's YouTube channel. %@ is the filmer's name. */
 "signIn.footageCredit" = "影片：%@";
 
-/* VoiceOver: the headline, read as a sentence. */
-"signIn.a11y.headline" = "滿城都是";
 /* VoiceOver: the spinner on the button while signing in. */
 "signIn.a11y.signingIn" = "正在使用 Apple 登入";
 /* VoiceOver: the footage credit. %@ is the filmer's name. */
