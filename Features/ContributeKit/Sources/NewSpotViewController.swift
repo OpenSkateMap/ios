@@ -2,7 +2,6 @@ import ComponentKit
 import ContributionsKit
 import FactoryKit
 import IdentifiedCollections
-import ImageKit
 import LibraryMatchKit
 import LocationKit
 import PinLayout
@@ -20,10 +19,6 @@ final class NewSpotViewController: UIViewController {
         namePill.field
     }
 
-    private var tint: UIColor? {
-        model.form.coverThumbhash.flatMap { ThumbHashRenderer.averageColor(base64: $0) }
-    }
-
     private var trailingItem: UIBarButtonItem {
         if cover.isArranging {
             doneArrangingItem
@@ -37,7 +32,7 @@ final class NewSpotViewController: UIViewController {
     // MARK: Properties
 
     var onClose: (() -> Void)?
-    var onSubmitted: ((_ id: String, _ title: String, _ location: NewSpotForm.Location, _ tint: UIColor?, _ collection: String?)
+    var onSubmitted: ((_ id: String, _ title: String, _ location: NewSpotForm.Location, _ collection: String?)
         -> Void)?
     var onReviewEnded: (() -> Void)?
 
@@ -98,7 +93,7 @@ final class NewSpotViewController: UIViewController {
         systemItem: .done,
         primaryAction: UIAction { [weak self] _ in self?.cover.endArranging() },
     )
-    private lazy var videoIntake = NewSpotVideoIntake(model: model, presenter: self) { [weak self] in self?.tint }
+    private lazy var videoIntake = NewSpotVideoIntake(model: model, presenter: self)
     private lazy var photoPicker = PhotoPicker(
         presenter: self,
         limit: { [weak self] in self?.model.form.photosLeft ?? 0 },
@@ -523,7 +518,7 @@ final class NewSpotViewController: UIViewController {
         hasReviewedLibraryPhotos = true
         let ids = model.libraryPhotoTiles
         if !ids.isEmpty {
-            creditReview = PhotoCreditReview.present(for: ids, model: model, tint: tint, from: self)
+            creditReview = PhotoCreditReview.present(for: ids, model: model, from: self)
         }
     }
 
@@ -532,7 +527,7 @@ final class NewSpotViewController: UIViewController {
         guard let id = model.addSuggestion(card) else {
             return
         }
-        creditReview = PhotoCreditReview.present(for: [id], model: model, tint: tint, from: self)
+        creditReview = PhotoCreditReview.present(for: [id], model: model, from: self)
     }
 
     /// The suggestion large, growing out of its tile; its answers act only while it's still suggested.
@@ -564,7 +559,7 @@ final class NewSpotViewController: UIViewController {
             }
             let kept = ids.filter { self.model.form.photos[id: $0] != nil }
             if !kept.isEmpty {
-                creditReview = PhotoCreditReview.present(for: kept, model: model, tint: tint, from: self)
+                creditReview = PhotoCreditReview.present(for: kept, model: model, from: self)
             }
         }
         return { [weak self] index, pick in
@@ -598,7 +593,6 @@ final class NewSpotViewController: UIViewController {
             title: PhotoCreditEditorView.title(isVideo: added.isVideo),
             message: ContributeKitStrings.PhotoCredit.message,
             content: editor,
-            tint: tint,
         ) { [weak self, editor] in
             let credit = editor.draft
             self?.model.edit { $0.updateAddedPhoto(id) { $0.credit = credit } }
@@ -691,7 +685,7 @@ final class NewSpotViewController: UIViewController {
                           placeholder: String,
                           limit: Int) {
         let editor = SheetTextEditorView(text: model.form[keyPath: field], placeholder: placeholder, limit: limit)
-        let sheet = OptionSheetViewController(title: title, message: message, content: editor, tint: tint) { [
+        let sheet = OptionSheetViewController(title: title, message: message, content: editor) { [
             weak self,
             editor,
         ] in
@@ -707,7 +701,6 @@ final class NewSpotViewController: UIViewController {
             title: ContributeKitStrings.NewSpot.Obstacles.title,
             message: ContributeKitStrings.NewSpot.Obstacles.message,
             content: editor,
-            tint: tint,
         ) { [weak self, editor] in
             let selection = editor.selection
             self?.model.edit { $0.obstacles = selection }
@@ -760,7 +753,6 @@ final class NewSpotViewController: UIViewController {
         }
         nameField.resignFirstResponder()
         let title = model.form.trimmedTitle
-        let tint = tint
         let collection = model.destinationName
         Task { [weak self] in
             guard let self else {
@@ -769,7 +761,7 @@ final class NewSpotViewController: UIViewController {
             switch await model.submit() {
             case .saved(let id):
                 UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)
-                onSubmitted?(id, title, location, tint, collection)
+                onSubmitted?(id, title, location, collection)
 
             case .approved:
                 UINotificationFeedbackGenerator(view: view).notificationOccurred(.success)

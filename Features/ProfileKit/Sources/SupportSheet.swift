@@ -12,7 +12,6 @@ enum SupportSheet {
             title: ProfileKitStrings.Support.sheetTitle,
             message: ProfileKitStrings.Support.message,
             content: choice,
-            tint: nil,
             confirmTitle: confirmTitle(for: choice.selected),
             failureTitle: ProfileKitStrings.Support.failed,
         ) { [choice] in

@@ -18,7 +18,6 @@ public enum EmailCodeSheet {
             title: title,
             message: message,
             content: content,
-            tint: nil,
             confirmTitle: ComponentKitStrings.EmailCode.sendCode,
             failureTitle: failureTitle,
         ) { [weak content] in

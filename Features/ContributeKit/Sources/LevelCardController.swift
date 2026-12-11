@@ -78,7 +78,6 @@ final class LevelCardController: UIViewController {
             title: strings.title,
             message: strings.message,
             content: StatsExplainerView(),
-            tint: nil,
             confirmTitle: strings.confirm,
         ) { }
         present(sheet, animated: true)

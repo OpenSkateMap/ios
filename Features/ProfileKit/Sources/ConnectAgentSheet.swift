@@ -45,7 +45,6 @@ final class ConnectAgentSheet {
             title: ProfileKitStrings.ConnectAgent.title,
             message: nil,
             content: content,
-            tint: nil,
             confirmTitle: ProfileKitStrings.ConnectAgent.allow,
             failureTitle: ProfileKitStrings.ConnectAgent.failed,
         ) {

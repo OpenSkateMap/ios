@@ -134,7 +134,6 @@ final class YourSpotRows {
                 stage: .withReviewers,
                 typicalWait: YourSpotGroup.typicalWait(hours: model.typicalReviewHours),
             ),
-            tint: nil,
             confirmTitle: ContributeKitStrings.ReviewTimeline.close,
         ) { }
         host?.present(sheet, animated: true)

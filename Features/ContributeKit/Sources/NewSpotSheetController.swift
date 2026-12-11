@@ -71,8 +71,8 @@ public final class NewSpotSheetController: UINavigationController {
 
     private func setupFormCallbacks() {
         form.onClose = { [unowned self] in close() }
-        form.onSubmitted = { [unowned self] id, title, location, tint, collection in
-            showSubmitted(id: id, title: title, location: location, tint: tint, collection: collection)
+        form.onSubmitted = { [unowned self] id, title, location, collection in
+            showSubmitted(id: id, title: title, location: location, collection: collection)
         }
         form.onReviewEnded = { [weak self] in
             self?.hasSubmitted = true
@@ -103,7 +103,7 @@ public final class NewSpotSheetController: UINavigationController {
         topViewController?.present(sheet, animated: true)
     }
 
-    private func showSubmitted(id: String, title: String, location: NewSpotForm.Location, tint: UIColor?, collection: String?) {
+    private func showSubmitted(id: String, title: String, location: NewSpotForm.Location, collection: String?) {
         hasSubmitted = true
         let editedSpotID: String? =
             if case .edit(let spot) = model.form.mode {
@@ -122,7 +122,6 @@ public final class NewSpotSheetController: UINavigationController {
                 editedSpotID: editedSpotID,
                 photoCount: model.form.photos.count,
             ),
-            tint: tint,
             onViewInContribute: { [unowned self] in viewInContribute() },
             onAddAnother: model.isEditing ? nil : { [unowned self] in addAnother() },
         )

@@ -33,7 +33,6 @@ final class NewSpotVideoIntake {
 
     private weak var presenter: UIViewController?
     private let model: NewSpotModel
-    private let tint: () -> UIColor?
     private var batches = [Batch]()
     /// Files that arrived for videos still waiting their turn; nil for one that couldn't be read.
     private var arrived = [UUID: URL?]()
@@ -41,10 +40,9 @@ final class NewSpotVideoIntake {
 
     // MARK: Lifecycle
 
-    init(model: NewSpotModel, presenter: UIViewController, tint: @escaping () -> UIColor?) {
+    init(model: NewSpotModel, presenter: UIViewController) {
         self.model = model
         self.presenter = presenter
-        self.tint = tint
     }
 
     isolated deinit {
@@ -197,7 +195,6 @@ final class NewSpotVideoIntake {
                 title: ContributeKitStrings.NewSpot.CoverFrame.title,
                 message: ContributeKitStrings.NewSpot.CoverFrame.message,
                 content: picker,
-                tint: tint(),
                 confirmTitle: ContributeKitStrings.NewSpot.CoverFrame.confirm,
             ) { [weak picker] in
                 chosen = picker?.time

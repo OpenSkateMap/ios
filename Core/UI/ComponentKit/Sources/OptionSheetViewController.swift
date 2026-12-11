@@ -105,7 +105,6 @@ public final class OptionSheetViewController: UIViewController {
     private let failureTitle: String
     private let onConfirm: () async throws -> Void
     private var confirming: Task<Void, Never>?
-    private let background = TintedBackgroundView()
     private let scrollView = UIScrollView().softEdges()
     private let closeButton = UIButton(configuration: .glass())
     private let titleLabel = Label()
@@ -119,7 +118,6 @@ public final class OptionSheetViewController: UIViewController {
     public init(title: String,
                 message: String?,
                 content: UIView,
-                tint: UIColor?,
                 confirmTitle: String = ComponentKitStrings.OptionSheet.confirm,
                 failureTitle: String = ComponentKitStrings.OptionSheet.Failure.title,
                 onConfirm: @escaping () async throws -> Void) {
@@ -128,7 +126,6 @@ public final class OptionSheetViewController: UIViewController {
         self.onConfirm = onConfirm
         confirmButton = UIButton(configuration: .primaryCapsule(title: confirmTitle))
         super.init(nibName: nil, bundle: nil)
-        background.tint = tint
         titleLabel.text = title
         messageLabel.text = message
         messageLabel.isHidden = message == nil
@@ -169,8 +166,6 @@ public final class OptionSheetViewController: UIViewController {
     override public func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        background.pin
-            .all()
         let sides = sideMargins
         closeButton.pin
             .top(Self.closeTop)
@@ -284,6 +279,7 @@ public final class OptionSheetViewController: UIViewController {
     }
 
     private func setupViews() {
+        view.backgroundColor = .systemBackground
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.alwaysBounceVertical = false
         titleLabel.font = .preferredFont(forTextStyle: .title1, weight: .bold)
@@ -314,7 +310,7 @@ public final class OptionSheetViewController: UIViewController {
         for subview in [titleLabel, messageLabel, content] {
             scrollView.addSubview(subview)
         }
-        for subview in [background, scrollView, closeButton, confirmBar] {
+        for subview in [scrollView, closeButton, confirmBar] {
             view.addSubview(subview)
         }
     }

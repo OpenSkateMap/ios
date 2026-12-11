@@ -19,7 +19,6 @@ public enum AddVideoSheet {
             title: ContributeKitStrings.AddVideo.title,
             message: ContributeKitStrings.AddVideo.message(spotTitle),
             content: content,
-            tint: nil,
             confirmTitle: ContributeKitStrings.AddVideo.send,
             failureTitle: ContributeKitStrings.AddVideo.saveFailed,
         ) { [content] in
