@@ -27,6 +27,14 @@ public final class NewSpotSheetController: UINavigationController {
         self.init(model: NewSpotModel(editing: spot, libraryPhotoIDs: libraryPhotoIDs))
     }
 
+    override public func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+
+        if modalPresentationStyle == .formSheet, let window = view.window {
+            setFormSheetHeight(max(window.bounds.width, window.bounds.height))
+        }
+    }
+
     /// Edit Before Approving: the ✓ approves the card with the curator's changes.
     convenience init(reviewing card: ReviewCard) {
         self.init(model: NewSpotModel(reviewing: card))
@@ -44,16 +52,6 @@ public final class NewSpotSheetController: UINavigationController {
         super.init(rootViewController: form)
         setupPresentation()
         setupFormCallbacks()
-    }
-
-    // MARK: Overrides
-
-    override public func viewIsAppearing(_ animated: Bool) {
-        super.viewIsAppearing(animated)
-
-        if modalPresentationStyle == .formSheet, let window = view.window {
-            setFormSheetHeight(max(window.bounds.width, window.bounds.height))
-        }
     }
 
     // MARK: Functions

@@ -206,7 +206,10 @@ public final class SignInViewController: UIViewController {
         guard let start = ranges.map(\.lowerBound).min(), let end = ranges.map(\.upperBound).max() else {
             return string
         }
-        return string.replacingCharacters(in: start ..< end, with: string[start ..< end].replacingOccurrences(of: " ", with: "\u{00A0}"))
+        return string.replacingCharacters(
+            in: start..<end,
+            with: string[start..<end].replacingOccurrences(of: " ", with: "\u{00A0}"),
+        )
     }
 
     private static func legalText() -> NSAttributedString {
