@@ -19,4 +19,4 @@ COMPILATION_CACHE_ENABLE_CACHING[config=Debug] = YES
 
 // Google sign-in's iOS OAuth client (Google Cloud → Credentials), without ".apps.googleusercontent.com". The app reads
 // it as `GoogleClientID` and registers its reversed scheme; the server must accept ID tokens for the same client.
-GOOGLE_IOS_CLIENT_ID = GOOGLE_IOS_CLIENT_ID_PLACEHOLDER
+GOOGLE_IOS_CLIENT_ID = 636424644662-dvjiko9tutmcc29gupvd5ugvii7mgo6f
