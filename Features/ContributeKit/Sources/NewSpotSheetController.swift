@@ -46,6 +46,16 @@ public final class NewSpotSheetController: UINavigationController {
         setupFormCallbacks()
     }
 
+    // MARK: Overrides
+
+    override public func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+
+        if modalPresentationStyle == .formSheet, let window = view.window {
+            setFormSheetHeight(max(window.bounds.width, window.bounds.height))
+        }
+    }
+
     // MARK: Functions
 
     private func setupPresentation() {

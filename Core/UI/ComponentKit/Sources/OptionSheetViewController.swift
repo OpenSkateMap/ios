@@ -24,13 +24,17 @@ public final class OptionSheetViewController: UIViewController {
     }
 
     private var preferredHeight: CGFloat {
-        let width = view.bounds.width > 0 ? view.bounds.width : 393
         let keyboardHeight = view.window.map { $0.bounds.intersection(keyboardFrame).height } ?? 0
-        let content = layoutScrollingContent(width: width) + buttonsHeight(width: width - sideMargins.left - sideMargins.right)
+        let content = fittingHeight
         guard keyboardHeight == 0, isFloating else {
             return content + 16 + max(keyboardHeight - view.safeAreaInsets.bottom, 0)
         }
         return content + Self.inset - view.safeAreaInsets.bottom
+    }
+
+    private var fittingHeight: CGFloat {
+        let width = view.bounds.width > 0 ? view.bounds.width : 393
+        return layoutScrollingContent(width: width) + buttonsHeight(width: width - sideMargins.left - sideMargins.right)
     }
 
     /// iOS 26 floats a sheet below full height: there Confirm nests in its corners (HIG); else it clears the home indicator.
@@ -260,6 +264,7 @@ public final class OptionSheetViewController: UIViewController {
     }
 
     private func resolveDetentIfStale(animated: Bool) {
+        fitFormSheet()
         guard view.bounds.width > 0, let resolvedHeight, abs(preferredHeight - resolvedHeight) >= 0.5,
               let sheet = sheetPresentationController else {
             return
@@ -269,6 +274,13 @@ public final class OptionSheetViewController: UIViewController {
         } else {
             sheet.invalidateDetents()
         }
+    }
+
+    private func fitFormSheet() {
+        guard UIDevice.current.userInterfaceIdiom == .pad, view.bounds.width > 0 else {
+            return
+        }
+        setFormSheetHeight(fittingHeight + Self.inset)
     }
 
     private func setupViews() {
