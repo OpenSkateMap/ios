@@ -69,6 +69,7 @@ cat > "$out/ExportOptions.plist" <<PLIST
 PLIST
 xcodebuild -exportArchive -archivePath "$out/App.xcarchive" -exportOptionsPlist "$out/ExportOptions.plist" \
     -exportPath "$out/export" "${auth[@]}" -quiet
+mise run -q ios:upload-dsyms -- "$out/App.xcarchive"
 
 echo
 echo "Uploaded OpenSkateMap $version ($build) to App Store Connect; it shows in TestFlight once Apple has processed it."

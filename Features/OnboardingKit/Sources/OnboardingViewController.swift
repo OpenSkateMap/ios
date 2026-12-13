@@ -1,6 +1,6 @@
 import ComponentKit
+import FactoryKit
 import PinLayout
-import SpotModelKit
 public import UIKit
 
 // MARK: - OnboardingViewController
@@ -42,20 +42,6 @@ public final class OnboardingViewController: UIViewController {
             detail: OnboardingKitStrings.Onboarding.Welcome.Fresh.detail,
         ),
     ]
-    private lazy var shotsRows = [
-        FeatureRowView(
-            symbolName: "mappin.and.ellipse",
-            color: .systemBlue,
-            title: OnboardingKitStrings.Onboarding.Shots.Place.title,
-            detail: OnboardingKitStrings.Onboarding.Shots.Place.detail,
-        ),
-        FeatureRowView(
-            symbolName: "lock.fill",
-            color: .systemGray,
-            title: OnboardingKitStrings.Onboarding.Shots.Private.title,
-            detail: OnboardingKitStrings.Onboarding.Shots.Private.detail,
-        ),
-    ]
     private lazy var notificationRows = [
         FeatureRowView(
             symbolName: "checkmark.seal.fill",
@@ -80,8 +66,14 @@ public final class OnboardingViewController: UIViewController {
         ServerLinkView(link: OnboardingModel.mcpServerURL?.absoluteString ?? ""),
         Self.noteLabel(OnboardingKitStrings.Onboarding.Agent.hint),
     ]
-    private let locationNote = OnboardingViewController.noteLabel("")
-    private var spotRows = [ClosestSpot.ID: SpotRowView]()
+    private lazy var mapDemo = DemoFrameView(
+        demo: Container.shared.introductionMapDemo(),
+        label: OnboardingKitStrings.Onboarding.Location.A11y.demo,
+    )
+    private lazy var newSpotDemo = DemoFrameView(
+        demo: Container.shared.introductionNewSpotDemo(),
+        label: OnboardingKitStrings.Onboarding.Shots.A11y.demo,
+    )
 
     // MARK: Lifecycle
 
@@ -103,7 +95,7 @@ public final class OnboardingViewController: UIViewController {
     override public func updateProperties() {
         super.updateProperties()
 
-        show(model.phase, spots: model.closestSpots)
+        show(model.phase, isLocating: model.isLocating)
     }
 
     override public func viewDidLayoutSubviews() {
@@ -159,13 +151,9 @@ public final class OnboardingViewController: UIViewController {
         return label
     }
 
-    private static func distance(_ meters: Int) -> String {
-        Measurement(value: Double(meters), unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road))
-    }
-
     // MARK: Functions
 
-    private func show(_ phase: OnboardingModel.Phase, spots: [ClosestSpot]) {
+    private func show(_ phase: OnboardingModel.Phase, isLocating: Bool) {
         guard let step = phase.step else {
             close()
             return
@@ -178,7 +166,7 @@ public final class OnboardingViewController: UIViewController {
             slide(to: page, forward: shownStep.map { model.index(of: step) > model.index(of: $0) } ?? true)
             shownStep = step
         }
-        configure(page, for: phase, spots: spots)
+        configure(page, for: phase, isLocating: isLocating)
     }
 
     private func makePage(for step: OnboardingModel.Step) -> OnboardingPageView {
@@ -194,18 +182,20 @@ public final class OnboardingViewController: UIViewController {
                 title: OnboardingKitStrings.Onboarding.Location.title,
                 subtitle: OnboardingKitStrings.Onboarding.Location.subtitle,
             )
+            page.setItems([mapDemo], top: 20)
 
         case .shots:
             page = OnboardingPageView(
                 title: OnboardingKitStrings.Onboarding.Shots.title,
                 subtitle: OnboardingKitStrings.Onboarding.Shots.subtitle,
             )
-            page.setItems(shotsRows)
+            page.setItems([newSpotDemo], top: 20)
 
         case .agent:
             page = OnboardingPageView(
                 title: OnboardingKitStrings.Onboarding.Agent.title,
                 subtitle: OnboardingKitStrings.Onboarding.Agent.subtitle,
+                header: AgentStackView(),
             )
             page.setItems(agentItems, top: 32, spacing: 12)
             page.setPrimary(OnboardingKitStrings.Onboarding.continue)
@@ -222,10 +212,14 @@ public final class OnboardingViewController: UIViewController {
         return page
     }
 
-    private func configure(_ page: OnboardingPageView, for phase: OnboardingModel.Phase, spots: [ClosestSpot]) {
+    private func configure(_ page: OnboardingPageView, for phase: OnboardingModel.Phase, isLocating: Bool) {
         switch phase {
-        case .location(let location):
-            configureLocation(page, location, spots: spots)
+        case .location(let canAsk):
+            page.setPrimary(
+                canAsk ? OnboardingKitStrings.Onboarding.Location.allow : OnboardingKitStrings.Onboarding.continue,
+                isBusy: isLocating,
+            )
+            page.setSecondary(canAsk ? OnboardingKitStrings.Onboarding.notNow : nil)
 
         case .shots(let canAsk):
             page.setPrimary(canAsk ? OnboardingKitStrings.Onboarding.Shots.find : OnboardingKitStrings.Onboarding.continue)
@@ -240,40 +234,6 @@ public final class OnboardingViewController: UIViewController {
         case .welcome, .agent, .finished:
             break
         }
-    }
-
-    private func configureLocation(_ page: OnboardingPageView, _ location: OnboardingModel.LocationStep, spots: [ClosestSpot]) {
-        switch location {
-        case .notAsked, .locating:
-            page.setPrimary(OnboardingKitStrings.Onboarding.Location.allow, isBusy: location == .locating)
-            page.setSecondary(OnboardingKitStrings.Onboarding.notNow)
-            page.setItems([])
-
-        case .located:
-            page.setPrimary(OnboardingKitStrings.Onboarding.continue)
-            page.setSecondary(nil)
-            if spots.isEmpty {
-                locationNote.text = OnboardingKitStrings.Onboarding.Location.empty
-                page.setItems([locationNote], top: 32)
-            } else {
-                page.setItems(spots.map(spotRow(for:)), top: 32, spacing: 16)
-            }
-
-        case .denied, .unavailable:
-            page.setPrimary(OnboardingKitStrings.Onboarding.continue)
-            page.setSecondary(nil)
-            locationNote.text = location == .denied
-                ? OnboardingKitStrings.Onboarding.Location.off
-                : OnboardingKitStrings.Onboarding.Location.unavailable
-            page.setItems([locationNote], top: 32)
-        }
-    }
-
-    private func spotRow(for spot: ClosestSpot) -> SpotRowView {
-        let row = spotRows[spot.id] ?? SpotRowView()
-        spotRows[spot.id] = row
-        row.show(spot.spot, detail: [Self.distance(spot.distanceMeters), spot.spot.kind.title].joined(separator: " · "))
-        return row
     }
 
     private func slide(to newPage: OnboardingPageView, forward: Bool) {
@@ -310,7 +270,7 @@ public final class OnboardingViewController: UIViewController {
 
     private func primaryTapped() {
         switch model.phase {
-        case .location(.notAsked):
+        case .location(canAsk: true):
             run { await $0.allowLocation() }
         case .shots(canAsk: true):
             run { await $0.findMyShots() }

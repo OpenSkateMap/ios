@@ -12,21 +12,17 @@
 "onboarding.welcome.fresh.title" = "Keep Them Fresh";
 "onboarding.welcome.fresh.detail" = "At a spot, tell us if it's still skateable, so nobody rolls up to a knobbed ledge.";
 "onboarding.location.title" = "Spots Around You";
-"onboarding.location.subtitle" = "We use your location to show the closest spots and how far away they are.";
+"onboarding.location.subtitle" = "Tap a photo pin to open the spot. Allow location and the map starts where you are.";
+/* VoiceOver: what the map step's demo shows. */
+"onboarding.location.a11y.demo" = "Map demo: a finger moves around Barcelona, taps a photo pin and opens the spot.";
 "onboarding.location.allow" = "Allow Location";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "No spots near you yet. Be the first to add one.";
-"onboarding.location.off" = "Location is off. You can still explore the whole map.";
-"onboarding.location.unavailable" = "We couldn't find you just now. The map will try again.";
 "onboarding.shots.title" = "Your Shots, Found";
-"onboarding.shots.subtitle" = "We can find the photos you took at spots, so adding them takes a tap.";
-"onboarding.shots.place.title" = "Matched by Place";
-"onboarding.shots.place.detail" = "Shots taken at a spot show up in Contribute, ready to add.";
-"onboarding.shots.private.title" = "Stays on Your Phone";
-"onboarding.shots.private.detail" = "We look on your phone. Nothing is sent unless you add it to a spot.";
+"onboarding.shots.subtitle" = "Drop a pin and add the shots we found from there. Nothing leaves your phone until you add it.";
+/* VoiceOver: what the shots step's demo shows. */
+"onboarding.shots.a11y.demo" = "New spot demo: a finger drops a pin, adds two shots from the phone and sends the spot.";
 "onboarding.shots.find" = "Find My Shots";
 "onboarding.agent.title" = "Add Spots with Your Agent";
-"onboarding.agent.subtitle" = "Connect Claude, ChatGPT or any MCP client, then add spots just by asking.";
+"onboarding.agent.subtitle" = "Connect Claude, ChatGPT, Grok or any MCP client, then add spots just by asking.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Copy";
 /* The Copy button right after a tap. */

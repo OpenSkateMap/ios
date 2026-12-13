@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "最新の状態に";
 "onboarding.welcome.fresh.detail" = "スポットにいるときは、まだ滑れるか教えてください。スケートストッパーだらけのレッジに誰も行かずに済みます。";
 "onboarding.location.title" = "周りのスポット";
-"onboarding.location.subtitle" = "位置情報を使って、いちばん近いスポットとその距離を表示します。";
+"onboarding.location.subtitle" = "写真ピンをタップするとスポットが開きます。位置情報を許可すると、マップが現在地から始まります。";
+"onboarding.location.a11y.demo" = "マップのデモ：指がバルセロナを動き、写真ピンをタップしてスポットを開きます。";
 "onboarding.location.allow" = "位置情報を許可";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "近くにはまだスポットがありません。最初の1つを追加しましょう。";
-"onboarding.location.off" = "位置情報がオフです。マップ全体はそのまま見られます。";
-"onboarding.location.unavailable" = "いまは現在地を見つけられませんでした。マップがもう一度試します。";
 "onboarding.shots.title" = "あなたのショットを発見";
-"onboarding.shots.subtitle" = "スポットで撮った写真を見つけて、タップひとつで追加できます。";
-"onboarding.shots.place.title" = "場所でマッチ";
-"onboarding.shots.place.detail" = "スポットで撮ったショットが「貢献」に表示され、すぐ追加できます。";
-"onboarding.shots.private.title" = "写真はiPhoneの中だけ";
-"onboarding.shots.private.detail" = "探すのはiPhoneの中だけ。スポットに追加しない限り何も送信しません。";
+"onboarding.shots.subtitle" = "ピンを置いて、その場所で見つけたショットを追加。追加するまで、何もiPhoneの外に出ません。";
+"onboarding.shots.a11y.demo" = "新しいスポットのデモ：指がピンを置き、iPhoneのショットを2枚追加してスポットを送ります。";
 "onboarding.shots.find" = "ショットを探す";
 "onboarding.agent.title" = "エージェントでスポットを追加";
-"onboarding.agent.subtitle" = "Claude、ChatGPT、または任意のMCPクライアントをつなげば、頼むだけでスポットを追加できます。";
+"onboarding.agent.subtitle" = "Claude、ChatGPT、Grok、または任意のMCPクライアントをつなげば、頼むだけでスポットを追加できます。";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "コピー";
 /* The Copy button right after a tap. */

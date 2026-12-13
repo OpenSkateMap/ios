@@ -1,5 +1,4 @@
 import ComponentKit
-import FactoryKit
 import LibraryMatchKit
 import PinLayout
 import SpotModelKit
@@ -26,11 +25,14 @@ final class NewSpotSuggestionsView: UIView {
     private let hint = FormText.hint(ContributeKitStrings.NewSpot.Suggestions.hint)
     private let row = UIScrollView().softEdges()
     private var tiles = [SuggestionTile]()
+    private let library: PhotoLibrary
 
     // MARK: Lifecycle
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    /// `library` is where the tiles' photos come from: the person's, or the introduction's demo shots.
+    init(library: PhotoLibrary) {
+        self.library = library
+        super.init(frame: .zero)
 
         row.showsHorizontalScrollIndicator = false
         row.alwaysBounceHorizontal = true
@@ -89,7 +91,7 @@ final class NewSpotSuggestionsView: UIView {
     }
 
     private func makeTile() -> SuggestionTile {
-        let tile = SuggestionTile()
+        let tile = SuggestionTile(library: library)
         tile.onAdd = { [weak self] card in self?.onAdd?(card) }
         tile.onPreview = { [weak self] card, photoView in self?.onPreview?(card, photoView) }
         row.addSubview(tile)
@@ -144,8 +146,7 @@ private final class SuggestionTile: UIControl {
 
     let photoView = UIImageView()
 
-    @Injected(\.photoLibrary) private var library
-
+    private let library: PhotoLibrary
     private let plusView = UIImageView(image: UIImage(systemName: "plus.circle.fill"))
     private let previewButton = UIButton(configuration: .glassIcon(
         "arrow.up.left.and.arrow.down.right",
@@ -156,8 +157,9 @@ private final class SuggestionTile: UIControl {
 
     // MARK: Lifecycle
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(library: PhotoLibrary) {
+        self.library = library
+        super.init(frame: .zero)
 
         layer.cornerRadius = 14
         layer.cornerCurve = .continuous

@@ -14,8 +14,9 @@ DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
 DEBUG_INFORMATION_FORMAT[config=Debug] = dwarf
 LOCALIZATION_PREFERS_STRING_CATALOGS = YES
 SWIFT_COMPILATION_MODE[config=Release] = wholemodule
+// INVARIANT: nothing links against the app binary (module tests aren't hosted by it), so it exports no symbols.
+LD_EXPORT_SYMBOLS[config=Release] = NO
 SWIFT_ENABLE_EXPLICIT_MODULES = YES
-COMPILATION_CACHE_ENABLE_CACHING[config=Debug] = YES
 
 // Google sign-in's iOS OAuth client (Google Cloud → Credentials), without ".apps.googleusercontent.com". The app reads
 // it as `GoogleClientID` and registers its reversed scheme; the server must accept ID tokens for the same client.

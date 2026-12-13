@@ -25,6 +25,7 @@ final class OnboardingPageView: UIView {
     private let scrollView = UIScrollView().softEdges()
     private let titleLabel = Label()
     private let subtitleLabel = Label()
+    private let header: UIView?
     private var items = [UIView]()
     private var itemsTop: CGFloat = 40
     private var itemSpacing: CGFloat = 28
@@ -33,7 +34,9 @@ final class OnboardingPageView: UIView {
 
     // MARK: Lifecycle
 
-    init(title: String, subtitle: String?) {
+    /// `header` sits over the title, such as the agents a step is about.
+    init(title: String, subtitle: String?, header: UIView? = nil) {
+        self.header = header
         super.init(frame: .zero)
 
         scrollView.alwaysBounceVertical = false
@@ -46,6 +49,10 @@ final class OnboardingPageView: UIView {
         titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
         scrollView.addSubview(titleLabel)
+        if let header {
+            header.alpha = 0
+            scrollView.addSubview(header)
+        }
 
         subtitleLabel.text = subtitle
         subtitleLabel.font = .preferredFont(forTextStyle: .body)
@@ -104,8 +111,17 @@ final class OnboardingPageView: UIView {
             .above(of: primaryButton)
             .marginBottom(12)
 
+        var titleTop: CGFloat = 8
+        if let header {
+            let size = header.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+            header.pin
+                .top(12)
+                .start(insets)
+                .size(size)
+            titleTop = header.frame.maxY + 20
+        }
         titleLabel.pin
-            .top(8)
+            .top(titleTop)
             .horizontally(insets)
             .sizeToFit(.width)
         subtitleLabel.pin
@@ -115,9 +131,12 @@ final class OnboardingPageView: UIView {
             .sizeToFit(.width)
         var bottom = subtitleLabel.isHidden ? titleLabel.frame.maxY : subtitleLabel.frame.maxY
         for (index, item) in items.enumerated() {
-            let height = item.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+            let top = bottom + (index == 0 ? itemsTop : itemSpacing)
+            let height = item is DemoFrameView
+                ? max(DemoFrameView.minimumHeight, scrollView.bounds.height - top - 16)
+                : item.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
             item.pin
-                .top(bottom + (index == 0 ? itemsTop : itemSpacing))
+                .top(top)
                 .horizontally(insets)
                 .height(height)
             bottom = item.frame.maxY
@@ -167,6 +186,12 @@ final class OnboardingPageView: UIView {
 
     /// Starts the items' entrance once the page is on screen.
     func playEntrance() {
+        if let header, header.alpha == 0 {
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Self.firstItemDelay - Self.itemInterval))
+                self?.show(header)
+            }
+        }
         stagger(after: Self.firstItemDelay)
     }
 

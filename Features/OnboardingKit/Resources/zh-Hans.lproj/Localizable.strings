@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "让信息保持新鲜";
 "onboarding.welcome.fresh.detail" = "在地形现场时，告诉我们是否还能滑，免得有人白跑到装了防滑钉的台阶。";
 "onboarding.location.title" = "你周围的地形";
-"onboarding.location.subtitle" = "我们用你的位置显示最近的地形和距离。";
+"onboarding.location.subtitle" = "轻点照片图钉即可打开地形。允许定位后，地图会从你所在的位置开始。";
+"onboarding.location.a11y.demo" = "地图演示：手指在巴塞罗那地图上移动，轻点照片图钉并打开地形。";
 "onboarding.location.allow" = "允许定位";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "附近还没有地形。来添加第一个吧。";
-"onboarding.location.off" = "定位已关闭。你仍然可以浏览整张地图。";
-"onboarding.location.unavailable" = "暂时找不到你的位置。地图会再试一次。";
 "onboarding.shots.title" = "找到你的照片";
-"onboarding.shots.subtitle" = "我们可以找出你在地形拍的照片，轻点一下就能添加。";
-"onboarding.shots.place.title" = "按地点匹配";
-"onboarding.shots.place.detail" = "在地形拍的照片会出现在「贡献」里，随时可以添加。";
-"onboarding.shots.private.title" = "只留在你的手机上";
-"onboarding.shots.private.detail" = "我们只在手机上查找。除非你把照片添加到地形，否则不会发送任何内容。";
+"onboarding.shots.subtitle" = "放下图钉，添加我们在那里找到的照片。在你添加之前，任何内容都不会离开你的手机。";
+"onboarding.shots.a11y.demo" = "新地形演示：手指放下图钉，从手机添加两张照片并提交地形。";
 "onboarding.shots.find" = "查找我的照片";
 "onboarding.agent.title" = "用你的智能体添加地形";
-"onboarding.agent.subtitle" = "连接 Claude、ChatGPT 或任意 MCP 客户端，开口就能添加地形。";
+"onboarding.agent.subtitle" = "连接 Claude、ChatGPT、Grok 或任意 MCP 客户端，开口就能添加地形。";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "拷贝";
 /* The Copy button right after a tap. */

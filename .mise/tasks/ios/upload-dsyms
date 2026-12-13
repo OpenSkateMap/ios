@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Upload an archive's dSYMs to PostHog, which symbolicates AnalyticsKit's MetricKit crash and hang reports"
+set -euo pipefail
+
+cd "$MISE_PROJECT_ROOT"
+
+#   mise run ios:upload-dsyms -- build/release/App.xcarchive
+# POSTHOG_CLI_API_KEY is a personal API key with error tracking write access (.env.speedflight locally, the release
+# environment's secret on CI). Without it the build still ships and its reports stay unsymbolicated.
+archive="${1:?usage: mise run ios:upload-dsyms -- <path to .xcarchive>}"
+if [[ -z "${POSTHOG_CLI_API_KEY:-}" ]]; then
+    echo "warning: POSTHOG_CLI_API_KEY isn't set, so this build's crash reports in PostHog stay unsymbolicated." >&2
+    exit 0
+fi
+export POSTHOG_CLI_PROJECT_ID=666695
+mise exec 'github:PostHog/posthog[version_prefix=posthog-cli/v,bin=posthog-cli]@0.20.2' -- \
+    posthog-cli --host https://us.posthog.com dsym upload --directory "$archive/dSYMs" \
+    --main-dsym OpenSkateMap.app.dSYM --info-plist "$archive/Products/Applications/OpenSkateMap.app/Info.plist"

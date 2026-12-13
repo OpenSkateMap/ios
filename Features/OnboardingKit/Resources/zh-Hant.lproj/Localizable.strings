@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "讓資訊保持新鮮";
 "onboarding.welcome.fresh.detail" = "在地形現場時，告訴我們還能不能滑，免得有人白跑到裝了防滑釘的階梯。";
 "onboarding.location.title" = "你周圍的地形";
-"onboarding.location.subtitle" = "我們用你的位置顯示最近的地形和距離。";
+"onboarding.location.subtitle" = "輕點照片圖釘即可打開地點。允許定位後，地圖會從你所在的位置開始。";
+"onboarding.location.a11y.demo" = "地圖示範：手指在巴塞隆納地圖上移動，輕點照片圖釘並打開地點。";
 "onboarding.location.allow" = "允許定位";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "附近還沒有地形。來新增第一個吧。";
-"onboarding.location.off" = "定位已關閉。你仍然可以瀏覽整張地圖。";
-"onboarding.location.unavailable" = "暫時找不到你的位置。地圖會再試一次。";
 "onboarding.shots.title" = "找到你的照片";
-"onboarding.shots.subtitle" = "我們可以找出你在地形拍的照片，點一下就能新增。";
-"onboarding.shots.place.title" = "依地點比對";
-"onboarding.shots.place.detail" = "在地形拍的照片會出現在「貢獻」裡，隨時可以新增。";
-"onboarding.shots.private.title" = "只留在你的手機上";
-"onboarding.shots.private.detail" = "我們只在手機上尋找。除非你把照片加到地形，否則不會傳送任何內容。";
+"onboarding.shots.subtitle" = "放下圖釘，加入我們在那裡找到的照片。在你加入之前，任何內容都不會離開你的手機。";
+"onboarding.shots.a11y.demo" = "新地點示範：手指放下圖釘，從手機加入兩張照片並送出地點。";
 "onboarding.shots.find" = "尋找我的照片";
 "onboarding.agent.title" = "用你的代理新增地形";
-"onboarding.agent.subtitle" = "連接 Claude、ChatGPT 或任何 MCP 用戶端，開口就能新增地形。";
+"onboarding.agent.subtitle" = "連接 Claude、ChatGPT、Grok 或任何 MCP 用戶端，開口就能新增地形。";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "拷貝";
 /* The Copy button right after a tap. */

@@ -81,6 +81,7 @@ cat > "$out/ExportOptions.plist" <<PLIST
 PLIST
 xcodebuild -exportArchive -archivePath "$out/App.xcarchive" -exportOptionsPlist "$out/ExportOptions.plist" \
     -exportPath "$out/export" "${auth[@]}" -quiet
+mise run -q ios:upload-dsyms -- "$out/App.xcarchive"
 mv "$out"/export/*.ipa "$out/signed.ipa"
 
 meta="$(jq -n --arg title "$title" --arg notes "$notes" --arg deepLink "$SPEEDFLIGHT_DEEP_LINK" \

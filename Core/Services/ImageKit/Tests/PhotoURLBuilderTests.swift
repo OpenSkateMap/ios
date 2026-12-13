@@ -24,4 +24,15 @@ struct PhotoURLBuilderTests {
             "https://images.openskatemap.app/cdn-cgi/image/width=2048,fit=scale-down,format=auto/photos/a.jpg",
         )
     }
+
+    @Test
+    func `a photo shipped with the app loads from its file, with or without an image domain`() {
+        let file = URL(filePath: "/app/Demo/macba.jpg")
+
+        expectNoDifference(PhotoURLBuilder(baseURL: nil).url(for: file.absoluteString, size: .pin, scale: 3), file)
+        expectNoDifference(
+            PhotoURLBuilder(baseURL: .openSkateMapImages).url(for: file.absoluteString, size: .card, scale: 2),
+            file,
+        )
+    }
 }

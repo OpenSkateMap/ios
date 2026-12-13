@@ -1,43 +1,56 @@
 import CustomDump
-import SpotModelKit
-import SQLiteData
-import SQLiteKit
+import FactoryKit
+import LocationKit
 import Testing
 @testable import OnboardingKit
 
 @MainActor
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct OnboardingModelTests {
-    @Test
-    func `the agent step is left out until the server is live`() throws {
-        let database = try AppDatabase.inMemory(schemas: [.spots])
-
-        withDependencies {
-            $0.defaultDatabase = database
-        } operation: {
-            let hidden = OnboardingModel(store: .inMemory(), offersAgentStep: false)
-            let shown = OnboardingModel(store: .inMemory(), offersAgentStep: true)
-
-            expectNoDifference(hidden.index(of: .notifications), 3)
-            expectNoDifference(shown.index(of: .agent), 3)
-            expectNoDifference(shown.index(of: .notifications), 4)
+    private static func location(_ permission: LocationPermission) -> LocationManager {
+        LocationManager {
+            permission
+        } currentFix: {
+            throw LocationError.denied
+        } lastLocation: {
+            nil
         }
     }
 
     @Test
-    func `skipping ends the introduction and marks it seen on this device`() throws {
-        let database = try AppDatabase.inMemory(schemas: [.spots])
-        let store = OnboardingStore.inMemory()
+    func `the agent step is left out until the server is live`() {
+        let hidden = OnboardingModel(store: .inMemory(), offersAgentStep: false)
+        let shown = OnboardingModel(store: .inMemory(), offersAgentStep: true)
 
-        withDependencies {
-            $0.defaultDatabase = database
-        } operation: {
-            let model = OnboardingModel(store: store)
+        expectNoDifference(hidden.index(of: .notifications), 3)
+        expectNoDifference(shown.index(of: .agent), 3)
+        expectNoDifference(shown.index(of: .notifications), 4)
+    }
 
-            model.finish()
+    @Test
+    func `the map step offers Allow Location only while iOS hasn't asked`() async {
+        Container.shared.manager.push()
+        defer { Container.shared.manager.pop() }
+        var phases = [OnboardingModel.Phase]()
 
-            expectNoDifference(model.phase, .finished)
-            expectNoDifference(store.isWelcomeSeen(), true)
+        for permission in [LocationPermission.notAsked, .allowed, .denied] {
+            Container.shared.locationManager.register { Self.location(permission) }
+            let model = OnboardingModel(store: .inMemory())
+            await model.next()
+            phases.append(model.phase)
         }
+
+        expectNoDifference(phases, [.location(canAsk: true), .location(canAsk: false), .location(canAsk: false)])
+    }
+
+    @Test
+    func `skipping ends the introduction and marks it seen on this device`() {
+        let store = OnboardingStore.inMemory()
+        let model = OnboardingModel(store: store)
+
+        model.finish()
+
+        expectNoDifference(model.phase, .finished)
+        expectNoDifference(store.isWelcomeSeen(), true)
     }
 }
