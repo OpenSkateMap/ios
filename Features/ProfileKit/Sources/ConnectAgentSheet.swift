@@ -192,6 +192,7 @@ final class ConnectAgentView: UIView {
     private let nameLabel = Label()
     private let siteLabel = Label()
     private let spinner = UIActivityIndicatorView(style: .medium)
+    private var shownBrand: AgentBrand?
     private var shownLogo: URL?
     private var loadingLogo: Task<Void, Never>?
 
@@ -213,6 +214,11 @@ final class ConnectAgentView: UIView {
         siteLabel.textColor = .secondaryLabel
         for view in [logoView, nameLabel, siteLabel, spinner] {
             addSubview(view)
+        }
+        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitDisplayScale.self]) { (view: Self, _) in
+            if view.shownLogo == nil, !view.logoView.isHidden {
+                view.drawLogo()
+            }
         }
     }
 
@@ -272,7 +278,7 @@ final class ConnectAgentView: UIView {
         nameLabel.text = request?.clientName
         siteLabel.text = request?.clientURL?.host()
         siteLabel.isHidden = isLoading || siteLabel.text == nil
-        showLogo(request?.logoURL)
+        showLogo(request)
         setNeedsLayout()
     }
 
@@ -281,18 +287,16 @@ final class ConnectAgentView: UIView {
         spinner.stopAnimating()
     }
 
-    private func showLogo(_ url: URL?) {
-        guard url != shownLogo || logoView.image == nil else {
+    private func showLogo(_ request: ConnectRequest?) {
+        let brand = request.flatMap { AgentBrand(clientName: $0.clientName, clientURL: $0.clientURL) }
+        let url = brand == nil ? request?.logoURL : nil
+        guard brand != shownBrand || url != shownLogo || logoView.image == nil else {
             return
         }
+        shownBrand = brand
         shownLogo = url
         loadingLogo?.cancel()
-        logoView.image = .symbolTile(
-            systemName: "sparkles",
-            color: .systemIndigo,
-            side: Self.logoSide,
-            traitCollection: traitCollection,
-        )
+        drawLogo()
         guard let url else {
             return
         }
@@ -303,5 +307,9 @@ final class ConnectAgentView: UIView {
             }
             self?.logoView.image = image
         }
+    }
+
+    private func drawLogo() {
+        logoView.image = .agentTile(shownBrand, side: Self.logoSide, traitCollection: traitCollection)
     }
 }

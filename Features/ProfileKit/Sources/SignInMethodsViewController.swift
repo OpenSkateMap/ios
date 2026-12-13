@@ -64,6 +64,11 @@ final class SignInMethodsViewController: UIViewController, UICollectionViewDeleg
         collectionView.delegate = self
         view.addSubview(collectionView)
         Task { [model] in await model.refresh() }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+            var snapshot = self.dataSource.snapshot()
+            snapshot.reconfigureItems(snapshot.itemIdentifiers)
+            self.dataSource.apply(snapshot, animatingDifferences: false)
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -216,7 +221,7 @@ final class SignInMethodsViewController: UIViewController, UICollectionViewDeleg
             content.secondaryText = ProfileKitStrings.SignInMethods.Agents.connectedOn(
                 connection.createdAt.formatted(date: .abbreviated, time: .omitted)
             )
-            content.image = .symbolTile(systemName: "sparkles", color: .systemIndigo, traitCollection: cell.traitCollection)
+            content.image = .agentTile(AgentBrand(clientName: connection.clientName), traitCollection: cell.traitCollection)
             accessories = model.pending.contains(.agent(id)) ? [.spinner()] : [agentMenuAccessory(for: connection)]
 
         case .agentsLoading:
