@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Tienili aggiornati";
 "onboarding.welcome.fresh.detail" = "Quando sei su uno spot, dicci se è ancora skateabile, così nessuno trova un ledge con gli antiskate.";
 "onboarding.location.title" = "Spot intorno a te";
-"onboarding.location.subtitle" = "Usiamo la tua posizione per mostrarti gli spot più vicini e quanto distano.";
+"onboarding.location.subtitle" = "Tocca un pin con foto per aprire lo spot. Consenti la posizione e la mappa parte da dove sei.";
+"onboarding.location.a11y.demo" = "Demo della mappa: un dito si muove su Barcellona, tocca un pin con foto e apre lo spot.";
 "onboarding.location.allow" = "Consenti posizione";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Ancora nessuno spot vicino a te. Aggiungi tu il primo.";
-"onboarding.location.off" = "La posizione è disattivata. Puoi comunque esplorare tutta la mappa.";
-"onboarding.location.unavailable" = "Non riusciamo a trovarti ora. La mappa riproverà.";
 "onboarding.shots.title" = "I tuoi scatti, trovati";
-"onboarding.shots.subtitle" = "Possiamo trovare le foto che hai fatto agli spot, così le aggiungi con un tocco.";
-"onboarding.shots.place.title" = "Trovati per luogo";
-"onboarding.shots.place.detail" = "Gli scatti fatti a uno spot compaiono in Contribuisci, pronti da aggiungere.";
-"onboarding.shots.private.title" = "Resta sul tuo telefono";
-"onboarding.shots.private.detail" = "Cerchiamo sul tuo telefono. Non inviamo nulla se non lo aggiungi a uno spot.";
+"onboarding.shots.subtitle" = "Metti un pin e aggiungi gli scatti che abbiamo trovato lì. Niente lascia il telefono finché non lo aggiungi.";
+"onboarding.shots.a11y.demo" = "Demo di un nuovo spot: un dito mette un pin, aggiunge due scatti dal telefono e invia lo spot.";
 "onboarding.shots.find" = "Trova i miei scatti";
 "onboarding.agent.title" = "Aggiungi spot con il tuo agente";
-"onboarding.agent.subtitle" = "Collega Claude, ChatGPT o qualsiasi client MCP e aggiungi spot semplicemente chiedendo.";
+"onboarding.agent.subtitle" = "Collega Claude, ChatGPT, Grok o qualsiasi client MCP e aggiungi spot semplicemente chiedendo.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Copia";
 /* The Copy button right after a tap. */

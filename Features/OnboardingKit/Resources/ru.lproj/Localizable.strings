@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Держи их в актуальном виде";
 "onboarding.welcome.fresh.detail" = "На споте скажи, катабельно ли там ещё, чтобы никто не приехал к заскейтстопленному поребрику.";
 "onboarding.location.title" = "Споты вокруг тебя";
-"onboarding.location.subtitle" = "Мы используем геопозицию, чтобы показать ближайшие споты и расстояние до них.";
+"onboarding.location.subtitle" = "Нажми на пин с фото, чтобы открыть спот. Разреши геопозицию, и карта начнётся там, где ты.";
+"onboarding.location.a11y.demo" = "Демо карты: палец двигает карту Барселоны, нажимает на пин с фото и открывает спот.";
 "onboarding.location.allow" = "Разрешить геопозицию";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Рядом пока нет спотов. Добавь первый.";
-"onboarding.location.off" = "Геопозиция выключена. Всю карту всё равно можно смотреть.";
-"onboarding.location.unavailable" = "Сейчас не получилось тебя найти. Карта попробует ещё раз.";
 "onboarding.shots.title" = "Твои кадры нашлись";
-"onboarding.shots.subtitle" = "Мы можем найти фото, снятые на спотах, чтобы добавить их одним касанием.";
-"onboarding.shots.place.title" = "По месту съёмки";
-"onboarding.shots.place.detail" = "Кадры со спотов появятся во вкладке «Вклад», готовые к добавлению.";
-"onboarding.shots.private.title" = "Всё остаётся на телефоне";
-"onboarding.shots.private.detail" = "Ищем прямо на телефоне. Ничего не отправляется, пока ты сам не добавишь фото к споту.";
+"onboarding.shots.subtitle" = "Поставь пин и добавь кадры, которые мы нашли оттуда. Ничего не уходит с телефона, пока ты сам не добавишь.";
+"onboarding.shots.a11y.demo" = "Демо нового спота: палец ставит пин, добавляет два кадра с телефона и отправляет спот.";
 "onboarding.shots.find" = "Найти мои кадры";
 "onboarding.agent.title" = "Добавляй споты через агента";
-"onboarding.agent.subtitle" = "Подключи Claude, ChatGPT или любой MCP-клиент и добавляй споты простой просьбой.";
+"onboarding.agent.subtitle" = "Подключи Claude, ChatGPT, Grok или любой MCP-клиент и добавляй споты простой просьбой.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Скопировать";
 /* The Copy button right after a tap. */

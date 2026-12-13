@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Mantenha tudo em dia";
 "onboarding.welcome.fresh.detail" = "No pico, diga se ainda dá para andar, para ninguém chegar numa borda com antiskate.";
 "onboarding.location.title" = "Picos perto de você";
-"onboarding.location.subtitle" = "Usamos sua localização para mostrar os picos mais próximos e a distância até eles.";
+"onboarding.location.subtitle" = "Toque num pino com foto para abrir o pico. Permita a localização e o mapa começa onde você está.";
+"onboarding.location.a11y.demo" = "Demo do mapa: um dedo percorre Barcelona, toca num pino com foto e abre o pico.";
 "onboarding.location.allow" = "Permitir localização";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Ainda não há picos perto de você. Seja o primeiro a adicionar um.";
-"onboarding.location.off" = "A localização está desligada. Você ainda pode explorar o mapa todo.";
-"onboarding.location.unavailable" = "Não conseguimos achar você agora. O mapa vai tentar de novo.";
 "onboarding.shots.title" = "Suas fotos, encontradas";
-"onboarding.shots.subtitle" = "Podemos achar as fotos que você tirou em picos, para adicionar com um toque.";
-"onboarding.shots.place.title" = "Pelo local";
-"onboarding.shots.place.detail" = "Fotos tiradas num pico aparecem em Contribuir, prontas para adicionar.";
-"onboarding.shots.private.title" = "Fica no seu celular";
-"onboarding.shots.private.detail" = "A busca é no seu celular. Nada é enviado, a não ser que você adicione a um pico.";
+"onboarding.shots.subtitle" = "Marque o pino e adicione as fotos que encontramos de lá. Nada sai do seu telefone até você adicionar.";
+"onboarding.shots.a11y.demo" = "Demo de um pico novo: um dedo marca o pino, adiciona duas fotos do telefone e envia o pico.";
 "onboarding.shots.find" = "Achar minhas fotos";
 "onboarding.agent.title" = "Adicione picos com seu agente";
-"onboarding.agent.subtitle" = "Conecte o Claude, o ChatGPT ou qualquer cliente MCP e adicione picos só pedindo.";
+"onboarding.agent.subtitle" = "Conecte o Claude, o ChatGPT, o Grok ou qualquer cliente MCP e adicione picos só pedindo.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Copiar";
 /* The Copy button right after a tap. */

@@ -7,4 +7,4 @@ public func projectOptions() -> Project.Options {
     .options(automaticSchemesOptions: .disabled, defaultKnownRegions: appLanguages + ["Base"], developmentRegion: "en")
 }
 
-public let resourceSynthesizers: [ResourceSynthesizer] = .default + [.files(extensions: ["mp4", "mov", "json"])]
+public let resourceSynthesizers: [ResourceSynthesizer] = .default + [.files(extensions: ["mp4", "mov", "json", "jpg"])]

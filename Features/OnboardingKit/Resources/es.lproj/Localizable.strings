@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Mantenlos al día";
 "onboarding.welcome.fresh.detail" = "En un spot, dinos si sigue patinable, para que nadie llegue a un bordillo con antiskate.";
 "onboarding.location.title" = "Spots a tu alrededor";
-"onboarding.location.subtitle" = "Usamos tu ubicación para mostrarte los spots más cercanos y a qué distancia están.";
+"onboarding.location.subtitle" = "Toca un pin con foto para abrir el spot. Permite la ubicación y el mapa empieza donde estás.";
+"onboarding.location.a11y.demo" = "Demo del mapa: un dedo recorre Barcelona, toca un pin con foto y abre el spot.";
 "onboarding.location.allow" = "Permitir ubicación";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Todavía no hay spots cerca. Sé el primero en añadir uno.";
-"onboarding.location.off" = "La ubicación está desactivada. Puedes explorar todo el mapa igualmente.";
-"onboarding.location.unavailable" = "Ahora no pudimos encontrarte. El mapa lo volverá a intentar.";
 "onboarding.shots.title" = "Tus fotos, encontradas";
-"onboarding.shots.subtitle" = "Podemos encontrar las fotos que hiciste en spots, para añadirlas con un toque.";
-"onboarding.shots.place.title" = "Por ubicación";
-"onboarding.shots.place.detail" = "Las fotos hechas en un spot aparecen en Contribuir, listas para añadir.";
-"onboarding.shots.private.title" = "Se queda en tu móvil";
-"onboarding.shots.private.detail" = "Buscamos en tu móvil. No se envía nada salvo que lo añadas a un spot.";
+"onboarding.shots.subtitle" = "Pon un pin y añade las fotos que encontramos de ahí. Nada sale de tu teléfono hasta que lo añades.";
+"onboarding.shots.a11y.demo" = "Demo de un spot nuevo: un dedo pone un pin, añade dos fotos del teléfono y envía el spot.";
 "onboarding.shots.find" = "Buscar mis fotos";
 "onboarding.agent.title" = "Añade spots con tu agente";
-"onboarding.agent.subtitle" = "Conecta Claude, ChatGPT o cualquier cliente MCP y añade spots solo con pedirlo.";
+"onboarding.agent.subtitle" = "Conecta Claude, ChatGPT, Grok o cualquier cliente MCP y añade spots solo con pedirlo.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Copiar";
 /* The Copy button right after a tap. */

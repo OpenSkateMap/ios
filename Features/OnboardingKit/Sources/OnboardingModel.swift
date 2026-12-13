@@ -1,19 +1,14 @@
-import CoreLocation
 import FactoryKit
 import Foundation
 import LibraryMatchKit
 import LocationKit
 import NotificationsKit
 import Observation
-import os
-import SQLiteData
-import SQLiteKit
 import UIKit
 
 // MARK: - OnboardingModel
 
-/// The introduction, one step at a time: what the app is, the spots around you, your shots, your agent and
-/// notifications. Each permission is asked only from its step's button, and the flow goes on whatever the answer.
+/// The introduction, one step at a time: what the app is, the map, adding a spot, your agent and notifications. Each permission is asked only from its step's button, and the flow goes on whatever the answer.
 @MainActor
 @Observable
 final class OnboardingModel {
@@ -30,13 +25,16 @@ final class OnboardingModel {
 
     enum Phase: Equatable {
         case welcome
-        case location(LocationStep)
+        /// `canAsk`: iOS hasn't asked about location yet.
+        case location(canAsk: Bool)
         /// `canAsk`: photo access hasn't been asked and From Your Photos is on.
         case shots(canAsk: Bool)
         case agent
         /// `canAsk`: iOS hasn't asked about notifications yet.
         case notifications(canAsk: Bool)
         case finished
+
+        // MARK: Computed Properties
 
         var step: Step? {
             switch self {
@@ -50,15 +48,6 @@ final class OnboardingModel {
         }
     }
 
-    enum LocationStep: Equatable {
-        case notAsked
-        case locating
-        /// The closest spots are in `closestSpots`, empty when none are near.
-        case located
-        case denied
-        case unavailable
-    }
-
     // MARK: Static Properties
 
     /// Off until the MCP server is live; the agent step is skipped while it is.
@@ -66,13 +55,11 @@ final class OnboardingModel {
 
     static let mcpServerURL = URL(string: "https://api.openskatemap.app/mcp")
 
-    private static let logger = Logger(subsystem: "com.ertembiyik.openskatemap", category: "onboarding")
-
     // MARK: Properties
 
     private(set) var phase = Phase.welcome
-
-    @ObservationIgnored @Fetch(ClosestSpotsRequest(origin: nil)) var closestSpots = [ClosestSpot]()
+    /// The location prompt is up: the step's button waits.
+    private(set) var isLocating = false
 
     @ObservationIgnored private let store: OnboardingStore
     @ObservationIgnored @LazyInjected(\.locationManager) private var locationManager
@@ -120,17 +107,12 @@ final class OnboardingModel {
         }
     }
 
-    /// Asks for location while in use (iOS prompts only the first time), then shows the closest spots.
+    /// Asks for location while in use (iOS prompts only the first time), then moves on whatever the answer.
     func allowLocation() async {
-        phase = .location(.locating)
-        do {
-            let fix = try await locationManager.currentLocation()
-            await showClosestSpots(around: ClosestSpotsRequest.Origin(latitude: fix.latitude, longitude: fix.longitude))
-        } catch LocationError.denied {
-            phase = .location(.denied)
-        } catch {
-            phase = .location(.unavailable)
-        }
+        isLocating = true
+        _ = try? await locationManager.currentLocation()
+        isLocating = false
+        await next()
     }
 
     /// Find My Shots: iOS asks for photo access; once answered the flow goes on while the library is scanned.
@@ -177,14 +159,7 @@ final class OnboardingModel {
             phase = .welcome
 
         case .location:
-            switch await locationManager.permission() {
-            case .notAsked:
-                phase = .location(.notAsked)
-            case .denied:
-                phase = .location(.denied)
-            case .allowed:
-                await allowLocation()
-            }
+            phase = .location(canAsk: await locationManager.permission() == .notAsked)
 
         case .shots:
             await libraryMatches.resolveAccess()
@@ -196,14 +171,5 @@ final class OnboardingModel {
         case .notifications:
             phase = .notifications(canAsk: await notifications.permission() == .notAsked)
         }
-    }
-
-    private func showClosestSpots(around origin: ClosestSpotsRequest.Origin) async {
-        do {
-            try await $closestSpots.load(ClosestSpotsRequest(origin: origin), scheduler: .backgroundRead)
-        } catch {
-            Self.logger.error("Closest spots couldn't load: \(String(describing: type(of: error)), privacy: .public)")
-        }
-        phase = .location(.located)
     }
 }

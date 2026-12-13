@@ -34,6 +34,8 @@ extension Container: @retroactive AutoRegistering {
             collectionPickerScreen.register { CollectionScreens.picker(spotID: $0) }
             collectionsListScreen.register { CollectionScreens.list() }
             introductionScreen.register { OnboardingViewController.make(store: Container.shared.onboardingStore()) }
+            introductionMapDemo.register { MapDemoView { SpotPageDemoView(spot: $0, detail: $1, city: $2) } }
+            introductionNewSpotDemo.register { NewSpotDemoView() }
             userCollectionsScreen.register { CollectionScreens.publicCollections(of: $0) }
             appLinkOpener.register { AppLinkOpener { Container.shared.appLinks().open($0) } }
             discoverCollectionsScreen.register { CollectionScreens.listSheet() }

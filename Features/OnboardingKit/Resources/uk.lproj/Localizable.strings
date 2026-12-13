@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Тримай їх актуальними";
 "onboarding.welcome.fresh.detail" = "На споті скажи, чи там ще можна кататися, щоб ніхто не приїхав до заскейтстопленого бордюру.";
 "onboarding.location.title" = "Споти навколо тебе";
-"onboarding.location.subtitle" = "Ми використовуємо геопозицію, щоб показати найближчі споти й відстань до них.";
+"onboarding.location.subtitle" = "Торкнися піна з фото, щоб відкрити спот. Дозволь геопозицію, і мапа почнеться там, де ти.";
+"onboarding.location.a11y.demo" = "Демо мапи: палець рухає мапу Барселони, торкається піна з фото й відкриває спот.";
 "onboarding.location.allow" = "Дозволити геопозицію";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Поруч поки немає спотів. Додай перший.";
-"onboarding.location.off" = "Геопозицію вимкнено. Усю карту однаково можна переглядати.";
-"onboarding.location.unavailable" = "Зараз не вдалося тебе знайти. Карта спробує ще раз.";
 "onboarding.shots.title" = "Твої кадри знайшлися";
-"onboarding.shots.subtitle" = "Ми можемо знайти фото, зняті на спотах, щоб додати їх одним дотиком.";
-"onboarding.shots.place.title" = "За місцем зйомки";
-"onboarding.shots.place.detail" = "Кадри зі спотів з'являться у вкладці «Внесок», готові до додавання.";
-"onboarding.shots.private.title" = "Усе лишається на телефоні";
-"onboarding.shots.private.detail" = "Шукаємо просто на телефоні. Нічого не надсилається, доки ти сам не додаси фото до спота.";
+"onboarding.shots.subtitle" = "Постав пін і додай кадри, які ми знайшли звідти. Ніщо не залишає телефон, поки ти сам не додаси.";
+"onboarding.shots.a11y.demo" = "Демо нового спота: палець ставить пін, додає два кадри з телефона й надсилає спот.";
 "onboarding.shots.find" = "Знайти мої кадри";
 "onboarding.agent.title" = "Додавай споти через агента";
-"onboarding.agent.subtitle" = "Підключи Claude, ChatGPT або будь-який MCP-клієнт і додавай споти простим проханням.";
+"onboarding.agent.subtitle" = "Підключи Claude, ChatGPT, Grok або будь-який MCP-клієнт і додавай споти простим проханням.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Скопіювати";
 /* The Copy button right after a tap. */

@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "Halte sie aktuell";
 "onboarding.welcome.fresh.detail" = "Sag uns vor Ort, ob der Spot noch fahrbar ist, damit keiner vor einer zugeknobbten Ledge steht.";
 "onboarding.location.title" = "Spots um dich herum";
-"onboarding.location.subtitle" = "Wir nutzen deinen Standort, um dir die nächsten Spots und ihre Entfernung zu zeigen.";
+"onboarding.location.subtitle" = "Tipp auf einen Foto-Pin, um den Spot zu öffnen. Mit Standort startet die Karte bei dir.";
+"onboarding.location.a11y.demo" = "Karten-Demo: Ein Finger bewegt sich durch Barcelona, tippt auf einen Foto-Pin und öffnet den Spot.";
 "onboarding.location.allow" = "Standort erlauben";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "Noch keine Spots in deiner Nähe. Füg als Erster einen hinzu.";
-"onboarding.location.off" = "Standort ist aus. Du kannst trotzdem die ganze Karte erkunden.";
-"onboarding.location.unavailable" = "Wir konnten dich gerade nicht finden. Die Karte versucht es noch mal.";
 "onboarding.shots.title" = "Deine Shots, gefunden";
-"onboarding.shots.subtitle" = "Wir finden die Fotos, die du an Spots gemacht hast, damit du sie mit einem Tipp hinzufügst.";
-"onboarding.shots.place.title" = "Nach Ort erkannt";
-"onboarding.shots.place.detail" = "Shots von einem Spot tauchen in „Beitragen“ auf, bereit zum Hinzufügen.";
-"onboarding.shots.private.title" = "Bleibt auf deinem Handy";
-"onboarding.shots.private.detail" = "Wir suchen auf deinem Handy. Nichts wird gesendet, außer du fügst es einem Spot hinzu.";
+"onboarding.shots.subtitle" = "Setz einen Pin und füg die Shots hinzu, die wir dort gefunden haben. Nichts verlässt dein Handy, bis du es hinzufügst.";
+"onboarding.shots.a11y.demo" = "Demo für einen neuen Spot: Ein Finger setzt einen Pin, fügt zwei Shots vom Handy hinzu und sendet den Spot.";
 "onboarding.shots.find" = "Meine Shots finden";
 "onboarding.agent.title" = "Spots mit deinem Agenten hinzufügen";
-"onboarding.agent.subtitle" = "Verbinde Claude, ChatGPT oder einen anderen MCP-Client und füg Spots einfach per Frage hinzu.";
+"onboarding.agent.subtitle" = "Verbinde Claude, ChatGPT, Grok oder einen anderen MCP-Client und füg Spots einfach per Frage hinzu.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "Kopieren";
 /* The Copy button right after a tap. */

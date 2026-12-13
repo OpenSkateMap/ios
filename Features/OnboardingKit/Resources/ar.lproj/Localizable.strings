@@ -12,21 +12,15 @@
 "onboarding.welcome.fresh.title" = "حافظ على حداثتها";
 "onboarding.welcome.fresh.detail" = "عندما تكون في سبوت، أخبرنا إن كان لا يزال صالحًا للتزلج، كي لا يصل أحد إلى حافة عليها موانع.";
 "onboarding.location.title" = "سبوتات من حولك";
-"onboarding.location.subtitle" = "نستخدم موقعك لنعرض أقرب السبوتات وبعدها عنك.";
+"onboarding.location.subtitle" = "المس دبوس صورة لفتح السبوت. اسمح بالموقع لتبدأ الخريطة من مكانك.";
+"onboarding.location.a11y.demo" = "عرض الخريطة: إصبع يتنقل في برشلونة، يلمس دبوس صورة ويفتح السبوت.";
 "onboarding.location.allow" = "السماح بالموقع";
-/* The location step when no spots are near the person yet. */
-"onboarding.location.empty" = "لا توجد سبوتات قربك بعد. كن أول من يضيف واحدًا.";
-"onboarding.location.off" = "الموقع متوقف. لا يزال بإمكانك استكشاف الخريطة كلها.";
-"onboarding.location.unavailable" = "تعذّر العثور عليك الآن. ستحاول الخريطة مجددًا.";
 "onboarding.shots.title" = "عثرنا على لقطاتك";
-"onboarding.shots.subtitle" = "يمكننا العثور على الصور التي التقطتها في السبوتات، لتضيفها بلمسة.";
-"onboarding.shots.place.title" = "حسب المكان";
-"onboarding.shots.place.detail" = "تظهر اللقطات المأخوذة في سبوت ضمن «ساهم»، جاهزة للإضافة.";
-"onboarding.shots.private.title" = "تبقى على هاتفك";
-"onboarding.shots.private.detail" = "نبحث على هاتفك. لا يُرسل شيء ما لم تضفه إلى سبوت.";
+"onboarding.shots.subtitle" = "ضع دبوسًا وأضف اللقطات التي وجدناها من هناك. لا يغادر شيء هاتفك حتى تضيفه.";
+"onboarding.shots.a11y.demo" = "عرض سبوت جديد: إصبع يضع دبوسًا، يضيف لقطتين من الهاتف ويرسل السبوت.";
 "onboarding.shots.find" = "اعثر على لقطاتي";
 "onboarding.agent.title" = "أضف سبوتات عبر وكيلك";
-"onboarding.agent.subtitle" = "اربط Claude أو ChatGPT أو أي عميل MCP، ثم أضف السبوتات بمجرد الطلب.";
+"onboarding.agent.subtitle" = "اربط Claude أو ChatGPT أو Grok أو أي عميل MCP، ثم أضف السبوتات بمجرد الطلب.";
 /* Copies the MCP server link. */
 "onboarding.agent.copy" = "نسخ";
 /* The Copy button right after a tap. */

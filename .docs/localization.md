@@ -45,7 +45,7 @@ Acknowledgements (`OpenSkateMap/Resources/Settings.bundle`) ship the same set.
 
 - Images live in a module's `Resources/Assets.xcassets` and are used through `<Module>Asset.<name>.image`
   (`"instagram-glyph"` is `instagramGlyph`). A clip's poster is an image set too.
-- Clips and other loose files are used through `<Module>Files.<name>.url` (`WelcomeMap.mp4` is
+- Clips, JPEGs and other loose files are used through `<Module>Files.<name>.url` (`WelcomeMap.mp4` is
   `OnboardingKitFiles.welcomeMap`): the project's own template, `Tuist/ResourceSynthesizers/Files.stencil`, makes one
   flat, module-prefixed enum, so two modules' accessors never clash.
 - Fonts (none yet) are used through `<Module>FontFamily`.

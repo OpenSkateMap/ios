@@ -10,7 +10,11 @@ public struct PhotoURLBuilder: Sendable {
         self.baseURL = baseURL
     }
 
+    /// A key that is a file URL is a photo shipped with the app (the introduction's demo spots) and loads as it is.
     public func url(for key: String, size: PhotoSize, scale: CGFloat) -> URL? {
+        if let file = URL(string: key), file.isFileURL {
+            return file
+        }
         guard let baseURL else {
             return nil
         }

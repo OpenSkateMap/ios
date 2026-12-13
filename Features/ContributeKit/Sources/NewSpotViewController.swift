@@ -37,12 +37,13 @@ final class NewSpotViewController: UIViewController {
     var onReviewEnded: (() -> Void)?
 
     @Injected(\.geocodingManager) private var geocoding
+    @Injected(\.photoLibrary) private var photoLibrary
 
     private let model: NewSpotModel
     private let scrollView = UIScrollView().softEdges()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
-    private let suggestionsView = NewSpotSuggestionsView()
+    private lazy var suggestionsView = NewSpotSuggestionsView(library: photoLibrary)
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(
         glyph: UIImage(systemName: "mappin.and.ellipse"),
