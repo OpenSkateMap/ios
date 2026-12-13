@@ -12,6 +12,7 @@ public let projectSettings: SettingsDictionary = [
 
 public let debugBuildPerformanceSettings: SettingsDictionary = [
     "CLANG_ENABLE_MODULE_DEBUGGING": "NO",
+    "COMPILATION_CACHE_ENABLE_CACHING": "YES",
     "EAGER_LINKING": "YES",
     "ONLY_ACTIVE_ARCH": "YES",
 ]
