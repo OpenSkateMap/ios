@@ -1,3 +1,4 @@
+import ComponentKit
 import PinLayout
 import UIKit
 
@@ -14,11 +15,7 @@ final class AgentStackView: UIView {
 
     // MARK: Properties
 
-    private let agents: [(name: String, icon: UIImage)] = [
-        ("Claude", OnboardingKitAsset.claudeIcon.image),
-        ("ChatGPT", OnboardingKitAsset.chatgptIcon.image),
-        ("Grok", OnboardingKitAsset.grokIcon.image),
-    ]
+    private let agents = AgentBrand.allCases
     private lazy var tiles = agents.map { _ in UIImageView() }
     private lazy var rings = agents.map { _ in UIView() }
 

@@ -7,6 +7,7 @@
 **Entry points:**
 - `FormCardView` + `FormFieldRowView` — a card of field rows (24 pt corners, tertiary fill, hairlines between rows) and its one-line text field row: Add Video, photo credits, New Spot's fields, the email sheet.
 - `EmailCodeSheet` — an option sheet for an address, then the code emailed to it (`.oneTimeCode`, a number pad, Resend Code after 30 s): Send Code spins while `sendCode` runs and moves on; the last step's Confirm runs `verify` and closes; failures are toasts with `failureMessage`'s line. Sign-in's Continue with Email and Sign-In Methods' Connect Email use it.
+- `AgentBrand` — Claude, ChatGPT and Grok: each one's name and app icon (`Resources/Assets.xcassets`, `claude-icon`, `chatgpt-icon`, `grok-icon`), and `init?(clientName:clientURL:)`, the one place an MCP client is recognised: its home page's host first (claude.ai, claude.com, anthropic.com; chatgpt.com, openai.com; grok.com, x.ai, and their subdomains), then a host or a word in its name (Claude, Anthropic; ChatGPT, OpenAI; Grok, xAI). Anything else (Cursor, an unknown client) is nil. The introduction's Your Agent and Profile's agent connections show these icons.
 - `UIImage.googleMark` — Google's four-color "G" (`Resources/Assets.xcassets/google-mark`, a vector PDF of Google's sign-in branding mark), for the Google sign-in button and the Google tile.
 - `FormStackView` — views one under another at full width, each as tall as `sizeThatFits` says (or a fixed height); the short forms (the New Spot sheet, review edits, Edit Profile, reports) lay out with it.
 - `UIButton.Configuration.primaryCapsule(title:)` — the one primary action on a screen: a label-colored capsule (white in dark mode, black in light). `secondaryCapsule(title:)` is its partner on a gray fill (Add Another, the credit editor). `glassCapsule(title:)` is the quieter answer on glass beside a primary one over a photo or a card (the review queue's Reject, a photo match's Not This One). `UIButton.capsuleHeight(fitting:)` sizes either: 52 pt, taller when Dynamic Type wraps the title; lay capsules out with it, never a fixed 52.
@@ -62,3 +63,11 @@
 - Add a component here only when a second screen needs it; until then it stays in its feature.
 - System colors only (`.label`, `.systemOrange`, …), `UIColor.brand` where the brand is the point, and `SpotKind`'s palette for a spot without a photo. Resolve dynamic colors per trait before handing them to a layer.
 - Decorative views hide themselves from VoiceOver.
+
+## Agent icons
+
+`AgentBrand`'s three icons in `Resources/Assets.xcassets` are the companies' own marks from their brand kits, never redrawn: vector PDFs made with `rsvg-convert -f pdf` from an SVG that places the unaltered mark file, as a nested `<svg>`, on its app's tile (128 pt square, 28.6 pt corners). Brand rules for all three: use a mark only to refer to that company's product, unaltered (no recolouring, cropping or added effects), and never so it suggests they endorse us.
+
+- `claude-icon`: Anthropic's media resources (https://www.anthropic.com/press-kit, a zip), `Claude logos/4 Claude icon/SVG/ClaudeIcon-Rounded.svg`, as it is.
+- `chatgpt-icon`: OpenAI's brand page (https://openai.com/brand/, `https://cdn.openai.com/brand/openai-logos.zip`), `SVGs/OAI_OpenAI-Blossom_Black.svg`, the Blossom in black on white at 115% of its file's box (the file pads the mark), as the ChatGPT app shows it. The page's rules: the Blossom in black or white only, with room around it.
+- `grok-icon`: xAI's brand guidelines (https://x.ai/legal/brand-guidelines, now spacexsi.com; the Grok zip `https://data.x.ai/logos/SpaceXAI_Grok_Assets.zip` sits behind a browser check, so download it in a browser), `Grok_Logomark_Light.svg`, the white mark at 56% on black, as the Grok app shows it. The guidelines ask for the logos exactly as provided, used only to refer to Grok.
