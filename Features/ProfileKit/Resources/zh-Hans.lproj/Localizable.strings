@@ -200,12 +200,8 @@
 "appearance.appIcon.simple.detail" = "刚开箱";
 "appearance.appIcon.clear" = "透明";
 "appearance.appIcon.clear.detail" = "透明聚氨酯";
-"appearance.appIcon.black" = "黑色";
-"appearance.appIcon.black.detail" = "低调模式";
 "appearance.appIcon.swirl" = "漩涡";
 "appearance.appIcon.swirl.detail" = "每一次蹬地都骄傲";
-"appearance.appIcon.conical" = "锥形";
-"appearance.appIcon.conical.detail" = "老派聚氨酯";
 "appearance.appIcon.failed" = "无法更改 App 图标";
 
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */

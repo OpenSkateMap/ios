@@ -33,10 +33,15 @@ names. CI picks its simulator with `mise run -q ios:simulator-id`: an iPhone on 
 
 Media: the sign-in footage (Romain Batard's, `Features/SignInKit/AGENTS.md`) isn't in this repo. `mise run
 ios:fetch-assets` downloads it from the private R2 bucket `openskatemap-ios-assets` into `Features/SignInKit/Resources`
-(gitignored) with wrangler's login (`bunx wrangler login`) or `CLOUDFLARE_API_TOKEN`; `ios:run`, `ios:install-device`,
-`ios:speedflight` and `ios:release` run it first, and the last two fail without it. Without access it skips, and the
-sign-in screen is plain dark. `mise run ios:render-sign-in-loop` renders the footage (the phone's cut and iPad's
-landscape and portrait cuts; `-- pad-landscape` and the like render only those) and uploads it to the bucket.
+(gitignored). Use `cf auth login`, `bunx wrangler login` or `CLOUDFLARE_API_TOKEN`. The `ios:run`, `ios:install-device`,
+`ios:speedflight` and `ios:release` tasks fetch it first. The last two require it. Without credentials, a fresh
+checkout shows a dark sign-in screen.
+The fetch checks cached files against `Features/SignInKit/Media.sha256` and downloads missing or changed
+files from `<sha256>/<filename>` before replacing any local files.
+
+`mise run ios:render-sign-in-loop` renders the phone and both iPad cuts and uploads them with Wrangler.
+Pass `-- pad-landscape` to render only that cut. Commit the checksum file
+after the uploads succeed. The previous keys remain available for older builds.
 
 Every scheme's tests run in English (UK) (`testActionOptions` in `Tuist/ProjectDescriptionHelpers/Settings.swift`), so the dates and text they compare are the same whatever the simulator's language and region.
 
@@ -110,7 +115,14 @@ Without the Mac: Actions → **speedflight** → Run workflow (or `gh workflow r
 mise run ios:app-icons
 ```
 
-The Wheel family (Ertem's picks, 2026-10-16): `Design/AppIcons/<key>.png` are the chosen images (generated with Codex), and the task cuts each into an Icon Composer file, `OpenSkateMap/Resources/<name>.icon`. The layers are a background (the wheel painted out), the urethane (the fitted ellipse) and the hub (by its colour). All three carry the source's own pixels, so the default render is the source. iOS builds dark, clear and tinted from the layers: the background image is hidden in tinted (and Black's in dark too, where a dark fill replaces its paper). The task also renders the App Icon picker's previews with Icon Composer's `ictool` at the row's size (60 pt at @2x and @3x, light and dark, PNG: a 1024 px render drawn at 60 pt is sampled without mipmaps and speckles the edges) and fails when a default render drifts below 40 dB from its source. Simple is the primary; the alternates are listed in `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` (`xcconfigs/Common.xcconfig`) and ProfileKit's `AppIcon`, so change all three together. To check any appearance: `ictool <name>.icon --export-image --output-file out.png --platform iOS --rendition TintedDark --width 1024 --height 1024 --scale 1` (renditions: Default, Dark, ClearLight, ClearDark, TintedLight, TintedDark).
+The generator cuts Simple, Clear and Swirl from `Design/AppIcons/<key>.png` into Icon Composer files in
+`OpenSkateMap/Resources`. It rounds RGB values to steps of six on the background, urethane and hub layers
+while retaining the alpha channel. The background is hidden in tinted mode. iOS derives the other appearances.
+The task checks that each default render stays above 40 dB PSNR against the source. It generates the light
+and dark picker previews at 60 pt (@2x and @3x) to avoid speckled edges from downsampling at runtime.
+
+Simple is the primary icon. Keep the generator, `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`
+(`xcconfigs/Common.xcconfig`) and ProfileKit's `AppIcon` in sync. To check any appearance: `ictool <name>.icon --export-image --output-file out.png --platform iOS --rendition TintedDark --width 1024 --height 1024 --scale 1` (renditions: Default, Dark, ClearLight, ClearDark, TintedLight, TintedDark).
 
 ## Releases: a tag is a version
 

@@ -39,17 +39,12 @@ class Icon:
     name: str
     hub: str  # "orange", or "light" for a white or cream hub
     fill: str  # what shows where the background image is hidden
-    hidden_in: tuple[str, ...] = ("tinted",)
-    dark_fill: str | None = None
 
 
 FAMILY = [
     Icon("simple", "AppIcon", "orange", "#222121"),
     Icon("clear", "AppIcon-Clear", "orange", "#151516"),
-    # Black's paper would glare in dark mode, so there its background gives way to a dark fill.
-    Icon("black", "AppIcon-Black", "orange", "#FEFBF5", ("dark", "tinted"), "#2C2C2E"),
     Icon("swirl", "AppIcon-Swirl", "light", "#1C1C1F"),
-    Icon("conical", "AppIcon-Conical", "light", "#351907"),
 ]
 
 
@@ -96,18 +91,23 @@ def cut(source: np.ndarray, hub_kind: str) -> dict[str, tuple[np.ndarray, np.nda
     return {"0-background": (background, None), "1-urethane": (source, wheel_alpha), "2-hub": (source, hub_alpha)}
 
 
+def quantize(rgb: np.ndarray) -> np.ndarray:
+    # Six levels per step suppress grain in the compiled renditions without quantizing alpha.
+    return np.clip(np.rint(rgb / 6) * 6, 0, 255).astype(np.uint8)
+
+
 def save_layer(path: Path, color: np.ndarray, alpha: np.ndarray | None) -> None:
     """Shrinks to 1024 premultiplied, so soft edges keep their own colour and never pick up a fringe."""
     color = color.astype(np.float32)
     if alpha is None:
         small = cv2.resize(color, (SIZE, SIZE), interpolation=cv2.INTER_LANCZOS4)
-        Image.fromarray(np.clip(small + 0.5, 0, 255).astype(np.uint8)).save(path, optimize=True)
+        Image.fromarray(quantize(small)).save(path, optimize=True)
         return
     a = alpha.astype(np.float32) / 255
     premultiplied = cv2.resize(color * a[..., None], (SIZE, SIZE), interpolation=cv2.INTER_LANCZOS4)
     small_a = np.clip(cv2.resize(a, (SIZE, SIZE), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     rgb = premultiplied / np.maximum(small_a, 1e-4)[..., None]
-    rgba = np.dstack([np.clip(rgb + 0.5, 0, 255), np.clip(small_a * 255 + 0.5, 0, 255)]).astype(np.uint8)
+    rgba = np.dstack([quantize(rgb), np.rint(small_a * 255).astype(np.uint8)])
     Image.fromarray(rgba).save(path, optimize=True)
 
 
@@ -120,15 +120,12 @@ def document(icon: Icon) -> dict:
     def group(name: str) -> dict:
         layer = {"glass": False, "image-name": f"{name}.png", "name": name}
         if name == "0-background":
-            layer["hidden-specializations"] = [{"appearance": a, "value": True} for a in icon.hidden_in]
+            layer["hidden-specializations"] = [{"appearance": "tinted", "value": True}]
         # The art carries its own light and shadow; the system adds its own only where the art is replaced.
         return {"layers": [layer], "shadow": {"kind": "none", "opacity": 0.5},
                 "translucency": {"enabled": False, "value": 0.5}}
 
-    fill = {"solid": srgb(icon.fill)}
-    fills = ({"fill-specializations": [{"value": fill}, {"appearance": "dark", "value": {"solid": srgb(icon.dark_fill)}}]}
-             if icon.dark_fill else {"fill": fill})
-    return {**fills, "groups": [group("2-hub"), group("1-urethane"), group("0-background")],
+    return {"fill": {"solid": srgb(icon.fill)}, "groups": [group("2-hub"), group("1-urethane"), group("0-background")],
             "supported-platforms": {"squares": ["iOS"]}}
 
 
