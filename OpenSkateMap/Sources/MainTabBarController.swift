@@ -13,6 +13,8 @@ import SpotDetailKit
 import SpotsMapKit
 import UIKit
 
+// MARK: - MainTabBarController
+
 final class MainTabBarController: UITabBarController {
 
     // MARK: Static Properties
@@ -43,6 +45,7 @@ final class MainTabBarController: UITabBarController {
         super.init(nibName: nil, bundle: nil)
 
         tabs = makeTabs()
+        delegate = self
         Container.shared.contributeTabOpener.register { [weak self] in
             { self?.showContribute() }
         }
@@ -296,5 +299,21 @@ final class MainTabBarController: UITabBarController {
             selectedTab = mapTab
             map?.showCollection(focus)
         }
+    }
+}
+
+// MARK: UITabBarControllerDelegate
+
+extension MainTabBarController: UITabBarControllerDelegate {
+    func tabBarController(_: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
+        guard selectedTab === mapTab, tab !== mapTab, let map, let sheet = map.topSheet, !sheet.isBeingDismissed else {
+            return true
+        }
+        // WORKAROUND: The vertical bar stays interactive beside the undimmed spot sheet.
+        guard sheet.presentedViewController == nil else {
+            return false
+        }
+        map.closeSpot { }
+        return true
     }
 }

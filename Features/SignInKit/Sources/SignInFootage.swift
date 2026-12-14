@@ -1,3 +1,4 @@
+import ComponentKit
 import UIKit
 
 /// Romain Batard's footage, in the bundle only when `mise run ios:fetch-assets` fetched it before the build.
@@ -53,9 +54,9 @@ struct SignInFootage {
 
     // MARK: Functions
 
-    /// The cut that fills `size` with the least cropped away: on iPad the one nearest its shape, on iPhone the phone's.
-    func cut(filling size: CGSize, idiom: UIUserInterfaceIdiom) -> Cut {
-        guard idiom == .pad, size.width > 0, size.height > 0 else {
+    func cut(filling size: CGSize, traits: UITraitCollection) -> Cut {
+        let expanded = traits.horizontalSizeClass == .regular && traits.verticalSizeClass == .regular
+        guard traits.userInterfaceIdiom == .pad || traits.prefersVerticalBar || expanded, size.width > 0, size.height > 0 else {
             return phone
         }
         let aspect = size.width / size.height

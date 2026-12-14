@@ -21,7 +21,8 @@ struct SignInFootageTests {
     }
 
     private static func name(filling size: CGSize, idiom: UIUserInterfaceIdiom) -> String {
-        footage.cut(filling: size, idiom: idiom).video.deletingPathExtension().lastPathComponent
+        footage.cut(filling: size, traits: UITraitCollection { $0.userInterfaceIdiom = idiom }).video.deletingPathExtension()
+            .lastPathComponent
     }
 
     // MARK: Functions
@@ -34,12 +35,24 @@ struct SignInFootageTests {
     }
 
     @Test
-    func `an iPhone keeps the phone's cut, and an iPad without its cuts falls back to it`() {
+    func `an unfolded phone uses the cut nearest its window shape`() {
+        let traits = UITraitCollection {
+            $0.userInterfaceIdiom = .phone
+            $0.horizontalSizeClass = .regular
+            $0.verticalSizeClass = .regular
+        }
+        let wide = Self.footage.cut(filling: CGSize(width: 951, height: 669), traits: traits)
+        let tall = Self.footage.cut(filling: CGSize(width: 669, height: 951), traits: traits)
+        expectNoDifference(wide.video.lastPathComponent, "landscape.mp4")
+        expectNoDifference(tall.video.lastPathComponent, "portrait.mp4")
+    }
+
+    @Test
+    func `a compact iPhone keeps the phone's cut, and an iPad without its cuts falls back to it`() {
         expectNoDifference(Self.name(filling: CGSize(width: 874, height: 402), idiom: .phone), "phone")
         let phoneOnly = SignInFootage(phone: Self.cut("phone", aspect: 9 / 16))
-        expectNoDifference(
-            phoneOnly.cut(filling: CGSize(width: 1376, height: 1032), idiom: .pad).video.lastPathComponent,
-            "phone.mp4",
-        )
+        let pad = UITraitCollection { $0.userInterfaceIdiom = .pad }
+        let cut = phoneOnly.cut(filling: CGSize(width: 1376, height: 1032), traits: pad)
+        expectNoDifference(cut.video.lastPathComponent, "phone.mp4")
     }
 }
