@@ -48,7 +48,6 @@ final class DiscoverSheetController: UIViewController {
 
     // MARK: Static Properties
 
-    private static let margin: CGFloat = 16
     private static let sideInset: CGFloat = 8
     /// The system map card keeps this far from the screen's edges in landscape (iOS 27, measured).
     private static let besideMapMargin: CGFloat = 23
@@ -231,10 +230,8 @@ final class DiscoverSheetController: UIViewController {
             .hCenter()
             .width(36)
             .height(5)
-        // INVARIANT: Beside the map the card's place already clears the sensor housing (`CardListCell`).
-        let safeArea = isBesideMap ? .zero : view.safeAreaInsets
         collectionView.insetsLayoutMarginsFromSafeArea = !isBesideMap
-        let sides = UIEdgeInsets(top: 0, left: Self.margin + safeArea.left, bottom: 0, right: Self.margin + safeArea.right)
+        let sides = view.discoverMargins
         trailingButton.pin
             .top(Self.grabberBand)
             .end(sides)
@@ -267,11 +264,10 @@ final class DiscoverSheetController: UIViewController {
             .width(width)
             .height(chipHeight)
             .marginTop(12)
-        let (leading, trailing) = filterBar.isLTR() ? (sides.left, sides.right) : (sides.right, sides.left)
         filterBar.layoutRow(
             barChips,
             spacing: 8,
-            insets: NSDirectionalEdgeInsets(top: 0, leading: leading, bottom: 0, trailing: trailing),
+            insets: view.discoverRowInsets,
         ) { chip in
             CGSize(
                 width: chip.sizeThatFits(CGSize(width: .greatestFiniteMagnitude, height: chipHeight)).width,
