@@ -264,6 +264,9 @@ public final class ContributeViewController: UIViewController {
                     return self?.spotRows.swipeActions(for: id)
                 }
                 let layoutSection = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+                if environment.traitCollection.prefersVerticalBar, Self.headerless.contains(section) {
+                    layoutSection.contentInsetsReference = .safeArea
+                }
                 layoutSection.contentInsets.top = 0
                 layoutSection.contentInsets.bottom = 0
                 return layoutSection
