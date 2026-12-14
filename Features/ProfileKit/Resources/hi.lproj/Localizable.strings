@@ -200,12 +200,8 @@
 "appearance.appIcon.simple.detail" = "बिल्कुल नया, डिब्बे से निकला";
 "appearance.appIcon.clear" = "क्लियर";
 "appearance.appIcon.clear.detail" = "पारदर्शी यूरीथेन";
-"appearance.appIcon.black" = "ब्लैक";
-"appearance.appIcon.black.detail" = "स्टेल्थ मोड";
 "appearance.appIcon.swirl" = "स्वर्ल";
 "appearance.appIcon.swirl.detail" = "हर पुश में प्राइड";
-"appearance.appIcon.conical" = "कोनिकल";
-"appearance.appIcon.conical.detail" = "ओल्ड-स्कूल यूरीथेन";
 "appearance.appIcon.failed" = "ऐप आइकन बदला नहीं जा सका";
 
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */

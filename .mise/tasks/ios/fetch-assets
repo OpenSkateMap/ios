@@ -2,57 +2,51 @@
 #MISE description="Fetch the sign-in footage from the private R2 bucket (maintainers); skips without Cloudflare credentials"
 set -euo pipefail
 
-cd "$MISE_PROJECT_ROOT"
+cd "$MISE_PROJECT_ROOT/Features/SignInKit/Resources"
 
-# Romain Batard's footage may ship in the app but not in this repo, so it lives in a private R2 bucket under its repo
-# path. Builds without it show a dark sign-in screen. Credentials: wrangler's own login (`bunx wrangler login`) or
-# CLOUDFLARE_API_TOKEN (CI's release environment). --require fails instead of skipping: App Store and Speedflight builds.
-#   mise run ios:fetch-assets [-- --require]
+# The footage may ship in the app but must stay out of the public repository.
 require=false
 [[ "${1:-}" == --require ]] && require=true
 
 bucket=openskatemap-ios-assets
-paths=(
-    Features/SignInKit/Resources/SignInLoop.mp4
-    Features/SignInKit/Resources/SignInPoster.jpg
-    Features/SignInKit/Resources/SignInLoopPadLandscape.mp4
-    Features/SignInKit/Resources/SignInPosterPadLandscape.jpg
-    Features/SignInKit/Resources/SignInLoopPadPortrait.mp4
-    Features/SignInKit/Resources/SignInPosterPadPortrait.jpg
-)
+manifest="$MISE_PROJECT_ROOT/Features/SignInKit/Media.sha256"
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-c9c7c46abcf1e3b57e5f03f53028ec46}"
 
-missing=()
-for path in "${paths[@]}"; do
-    [[ -f "$path" ]] || missing+=("$path")
-done
-[[ ${#missing[@]} -gt 0 ]] || exit 0
+shasum -a 256 -c "$manifest" >/dev/null 2>&1 && exit 0
 
 skip() {
     if $require; then
         echo "ios:fetch-assets: $1" >&2
         exit 1
     fi
-    echo "Sign-in footage not fetched ($1); the sign-in screen stays dark." >&2
+    echo "Sign-in footage not fetched ($1). Keeping any cached files." >&2
     exit 0
 }
 
-if [[ -z "${CLOUDFLARE_API_TOKEN:-}" && ! -f "$HOME/Library/Preferences/.wrangler/config/default.toml" &&
-    ! -f "$HOME/.wrangler/config/default.toml" ]]; then
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]] && command -v cf >/dev/null && cf auth whoami >/dev/null 2>&1; then
+    download() { cf r2 objects get "$1" --bucket-name "$bucket" > "$2"; }
+elif [[ -n "${CLOUDFLARE_API_TOKEN:-}" || -f "$HOME/Library/Preferences/.wrangler/config/default.toml" ||
+    -f "$HOME/.wrangler/config/default.toml" ]]; then
+    download() { mise exec bun@1.4.4 -- bunx wrangler@4.158.0 r2 object get "$bucket/$1" --file "$2" --remote; }
+else
     skip "no Cloudflare credentials"
 fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-for index in "${!missing[@]}"; do
-    if ! mise exec bun@1.4.4 -- bunx wrangler@4.158.0 r2 object get "$bucket/${missing[$index]}" \
-        --file "$work/$index" --remote > "$work/log" 2>&1; then
-        $require && cat "$work/log" >&2
-        skip "couldn't download ${missing[$index]}"
+while read -r hash file; do
+    if [[ -f "$file" ]] && [[ "$(shasum -a 256 "$file")" == "$hash  $file" ]]; then
+        cp "$file" "$work/$file"
+        continue
     fi
-done
-# All or nothing: a cut shows only with its loop and poster, and the iPad cuts only beside the phone's.
-for index in "${!missing[@]}"; do
-    mv "$work/$index" "${missing[$index]}"
-done
+    if ! download "$hash/$file" "$work/$file" </dev/null > "$work/log" 2>&1; then
+        $require && cat "$work/log" >&2
+        skip "couldn't download $file"
+    fi
+done < "$manifest"
+# Verify all three cuts and posters before replacing any cached files.
+(cd "$work" && shasum -a 256 -c "$manifest")
+while read -r _ file; do
+    mv "$work/$file" "$file"
+done < "$manifest"
 echo "Fetched the sign-in footage from $bucket."

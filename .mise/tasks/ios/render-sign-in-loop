@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Render SignInKit's background loops and posters from Romain Batard's Giddy footage and upload them to the private bucket (needs yt-dlp, ffmpeg with libx265, wrangler login)"
 # Romain Batard's footage, used with his permission: not covered by this repo's licence, not for reuse, and never
-# committed. The output goes to the private bucket ios:fetch-assets reads, under the same repo paths.
+# committed. Each version in the private bucket keeps its own key so older releases remain reproducible.
 # G07 is 25p VX1000 fisheye, so it slows by doubling frames: motion interpolation warps fisheye footage.
 # Sources: G07 tops out at 1080p on YouTube (a 1440×1080 4:3 picture, name supers from line 968 at x 280–630); G13 at 2160p.
 #   mise run ios:render-sign-in-loop [-- phone|pad-landscape|pad-portrait …]   (every cut when none is named)
@@ -30,6 +30,7 @@ cut_spec() {
     esac
 }
 OUT="$MISE_PROJECT_ROOT/Features/SignInKit/Resources"
+MANIFEST="$MISE_PROJECT_ROOT/Features/SignInKit/Media.sha256"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -65,18 +66,22 @@ render() {
     # HEVC tagged hvc1 so AVFoundation plays it; no audio track, so it never interrupts other apps' audio.
     ffmpeg -v error -y "${inputs[@]}" \
         -filter_complex "${filters}${labels}concat=n=${#SHOTS[@]}:v=1:a=0[out]" -map "[out]" -an \
-        -c:v libx265 -preset slow -crf 25 -tag:v hvc1 -pix_fmt yuv420p -x265-params "log-level=error:keyint=60" \
+        -c:v libx265 -preset slow -crf 29 -tag:v hvc1 -pix_fmt yuv420p -x265-params "log-level=error:keyint=60:pools=5" \
         -movflags +faststart "$OUT/SignInLoop$suffix.mp4"
 
     read -r name at <<<"$POSTER"
     ffmpeg -v error -y -ss "$at" -i "$(source_file G07 1080)" -frames:v 1 \
         -vf "$vx,scale=$poster_size:flags=lanczos" -q:v 3 "$OUT/SignInPoster$suffix.jpg"
 
-    local file
+    local file hash
     for file in "SignInLoop$suffix.mp4" "SignInPoster$suffix.jpg"; do
+        hash=$(shasum -a 256 "$OUT/$file" | cut -d ' ' -f 1)
         CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-c9c7c46abcf1e3b57e5f03f53028ec46}" \
             mise exec bun@1.4.4 -- bunx wrangler@4.158.0 r2 object put \
-            "openskatemap-ios-assets/Features/SignInKit/Resources/$file" --file "$OUT/$file" --remote
+            "openskatemap-ios-assets/$hash/$file" --file "$OUT/$file" --remote
+        awk -v file="$file" -v hash="$hash" '$2 == file { $0 = hash "  " file } { print }' \
+            "$WORK/Media.sha256" > "$WORK/updated"
+        mv "$WORK/updated" "$WORK/Media.sha256"
     done
 }
 
@@ -84,7 +89,9 @@ render() {
 for cut in "$@"; do
     cut_spec "$cut" > /dev/null || { echo "Unknown cut: $cut (phone, pad-landscape, pad-portrait)" >&2; exit 1; }
 done
+cp "$MANIFEST" "$WORK/Media.sha256"
 for cut in "$@"; do
     render "$cut"
 done
+mv "$WORK/Media.sha256" "$MANIFEST"
 ls -l "$OUT"/SignIn*

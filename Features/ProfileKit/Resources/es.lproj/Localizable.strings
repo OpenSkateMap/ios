@@ -200,12 +200,8 @@
 "appearance.appIcon.simple.detail" = "Recién salida de la caja";
 "appearance.appIcon.clear" = "Transparente";
 "appearance.appIcon.clear.detail" = "Uretano transparente";
-"appearance.appIcon.black" = "Negro";
-"appearance.appIcon.black.detail" = "Modo sigilo";
 "appearance.appIcon.swirl" = "Remolino";
 "appearance.appIcon.swirl.detail" = "Orgullo en cada impulso";
-"appearance.appIcon.conical" = "Cónica";
-"appearance.appIcon.conical.detail" = "Uretano de la vieja escuela";
 "appearance.appIcon.failed" = "No se pudo cambiar el icono de la app";
 
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */

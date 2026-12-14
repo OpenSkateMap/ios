@@ -2,7 +2,7 @@
 // Tuist/ProjectDescriptionHelpers/Settings.swift.
 ASSETCATALOG_COMPILER_APPICON_NAME = $(APP_ICON_ASSET_NAME)
 // Drawn by `mise run ios:app-icons`; ProfileKit's `AppIcon` lists the same names.
-ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIcon-Clear AppIcon-Black AppIcon-Swirl AppIcon-Conical
+ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIcon-Clear AppIcon-Swirl
 // Ertem Biyik's personal team.
 DEVELOPMENT_TEAM = MD55Y22MQS
 CODE_SIGN_STYLE = Automatic

@@ -200,12 +200,8 @@
 "appearance.appIcon.simple.detail" = "Прямо из коробки";
 "appearance.appIcon.clear" = "Прозрачный";
 "appearance.appIcon.clear.detail" = "Прозрачный уретан";
-"appearance.appIcon.black" = "Чёрный";
-"appearance.appIcon.black.detail" = "Режим невидимки";
 "appearance.appIcon.swirl" = "Вихрь";
 "appearance.appIcon.swirl.detail" = "Гордость в каждом толчке";
-"appearance.appIcon.conical" = "Конический";
-"appearance.appIcon.conical.detail" = "Олдскульный уретан";
 "appearance.appIcon.failed" = "Не удалось сменить значок приложения";
 
 /* A settings row's value on its trailing side, as iOS Settings shows one (Profile → Notifications: On or Off). Short. */
