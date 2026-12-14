@@ -9,7 +9,6 @@ final class CollectionCardsCell: UICollectionViewCell {
     // MARK: Static Properties
 
     private static let spacing: CGFloat = 12
-    private static let inset: CGFloat = 16
 
     // MARK: Properties
 
@@ -43,7 +42,7 @@ final class CollectionCardsCell: UICollectionViewCell {
         scrollView.layoutRow(
             cards.map(\.view),
             spacing: Self.spacing,
-            insets: NSDirectionalEdgeInsets(top: 0, leading: Self.inset, bottom: 0, trailing: Self.inset),
+            insets: discoverRowInsets,
         ) { $0.sizeThatFits(unbounded) }
     }
 

@@ -48,7 +48,6 @@ final class DiscoverSheetController: UIViewController {
 
     // MARK: Static Properties
 
-    private static let margin: CGFloat = 16
     private static let sideInset: CGFloat = 8
     /// The system map card keeps this far from the screen's edges in landscape (iOS 27, measured).
     private static let besideMapMargin: CGFloat = 23
@@ -63,15 +62,11 @@ final class DiscoverSheetController: UIViewController {
         traitCollection.placesCardBesideMap
     }
 
-    /// How far the card, locate and the map's logo keep from the screen's edges beside the map. In landscape iOS
-    /// reports the sensor housing's inset on both sides; it's kept only on the housing's side.
     var besideMapEdges: UIEdgeInsets {
-        let housing = view.window?.deviceTopEdge
-        return UIEdgeInsets(
-            top: safeArea.top,
-            left: housing == .right ? Self.besideMapMargin : max(safeArea.left, Self.besideMapMargin),
-            bottom: max(safeArea.bottom, Self.besideMapMargin),
-            right: housing == .left ? Self.besideMapMargin : max(safeArea.right, Self.besideMapMargin),
+        Self.mapEdges(
+            safeArea: safeArea,
+            deviceTop: view.window?.deviceTopEdge,
+            verticalBar: traitCollection.prefersVerticalBar,
         )
     }
 
@@ -235,10 +230,8 @@ final class DiscoverSheetController: UIViewController {
             .hCenter()
             .width(36)
             .height(5)
-        // INVARIANT: Beside the map the card's place already clears the sensor housing (`CardListCell`).
-        let safeArea = isBesideMap ? .zero : view.safeAreaInsets
         collectionView.insetsLayoutMarginsFromSafeArea = !isBesideMap
-        let sides = UIEdgeInsets(top: 0, left: Self.margin + safeArea.left, bottom: 0, right: Self.margin + safeArea.right)
+        let sides = view.discoverMargins
         trailingButton.pin
             .top(Self.grabberBand)
             .end(sides)
@@ -258,6 +251,7 @@ final class DiscoverSheetController: UIViewController {
             .after(of: fieldGlyph)
             .end(10)
             .marginStart(8)
+        showPlaceholder()
 
         cityLabel.pin
             .top(headerHeight + 4)
@@ -270,11 +264,10 @@ final class DiscoverSheetController: UIViewController {
             .width(width)
             .height(chipHeight)
             .marginTop(12)
-        let (leading, trailing) = filterBar.isLTR() ? (sides.left, sides.right) : (sides.right, sides.left)
         filterBar.layoutRow(
             barChips,
             spacing: 8,
-            insets: NSDirectionalEdgeInsets(top: 0, leading: leading, bottom: 0, trailing: trailing),
+            insets: view.discoverRowInsets,
         ) { chip in
             CGSize(
                 width: chip.sizeThatFits(CGSize(width: .greatestFiniteMagnitude, height: chipHeight)).width,
@@ -308,6 +301,17 @@ final class DiscoverSheetController: UIViewController {
     }
 
     // MARK: Static Functions
+
+    static func mapEdges(safeArea: UIEdgeInsets, deviceTop: UIRectEdge?, verticalBar: Bool) -> UIEdgeInsets {
+        // WORKAROUND: Landscape iPhones mirror the camera inset, but a vertical bar can reserve either side.
+        let housing = !verticalBar && safeArea.left == safeArea.right ? deviceTop : nil
+        return UIEdgeInsets(
+            top: safeArea.top,
+            left: housing == .right ? besideMapMargin : max(safeArea.left, besideMapMargin),
+            bottom: max(safeArea.bottom, besideMapMargin),
+            right: housing == .left ? besideMapMargin : max(safeArea.right, besideMapMargin),
+        )
+    }
 
     /// UIKit's sheet settle spring, measured on iOS 27.
     private static func settleSpring(velocity: CGFloat) -> UISpringTimingParameters {
@@ -400,9 +404,15 @@ final class DiscoverSheetController: UIViewController {
     }
 
     private func showPlaceholder() {
-        textField.placeholder = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-            ? SpotsMapKitStrings.Search.placeholderShort
-            : SpotsMapKitStrings.Search.placeholder
+        let full = SpotsMapKitStrings.Search.placeholder
+        let available = textField.placeholderRect(forBounds: textField.bounds).width
+        let width = (full as NSString).size(withAttributes: [.font: textField.font ?? UIFont.preferredFont(forTextStyle: .body)])
+            .width
+        let compact = traitCollection.preferredContentSizeCategory.isAccessibilityCategory || ceil(width) > available
+        let placeholder = compact ? SpotsMapKitStrings.Search.placeholderShort : full
+        if textField.placeholder != placeholder {
+            textField.placeholder = placeholder
+        }
     }
 
     private func setupViews() {
@@ -430,8 +440,6 @@ final class DiscoverSheetController: UIViewController {
         // SOURCE: Capped as the system's bars are; past that a field this wide shrinks its placeholder to fit.
         textField.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17), maximumPointSize: 34)
         textField.adjustsFontForContentSizeCategory = true
-        showPlaceholder()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.showPlaceholder() }
         textField.returnKeyType = .search
         textField.clearButtonMode = .whileEditing
         textField.autocorrectionType = .no

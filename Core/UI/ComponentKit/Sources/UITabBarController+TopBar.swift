@@ -14,7 +14,6 @@ extension UITabBarController {
     private static let floatingKey = #Obfuscate("supportsFloatingTabBar")
     private static let setFloatingName = #Obfuscate("setSupportsFloatingTabBar:")
     private static let updateAvailabilityName = #Obfuscate("_updateBarAvailabilityAnimated:")
-    private static let positionName = #Obfuscate("_effectiveTabBarPosition")
 
     // MARK: Computed Properties
 
@@ -31,10 +30,9 @@ extension UITabBarController {
         guard traitCollection.userInterfaceIdiom == .phone else {
             return
         }
-        // WORKAROUND: A foldable's displays move the bar to a side; only a bar UIKit keeps at the bottom goes up.
         let wantsTopBar = traitCollection.verticalSizeClass == .compact
             && [.left, .right].contains(view.window?.deviceTopEdge)
-            && placesBarAtBottom
+            && !traitCollection.prefersVerticalBar
         guard setSupportsFloatingTabBar(wantsTopBar) else {
             return
         }
@@ -53,16 +51,6 @@ extension UITabBarController {
         }
         setTabBarHidden(true, animated: false)
         setTabBarHidden(false, animated: false)
-    }
-
-    /// UIKit's own placement of the bar: 1 and below are the bottom, 3 and 4 the sides.
-    private var placesBarAtBottom: Bool {
-        guard let method = class_getInstanceMethod(UITabBarController.self, NSSelectorFromString(Self.positionName)),
-              method_getTypeEncoding(method).map({ String(cString: $0) }) == "q16@0:8",
-              let position = value(forKey: Self.positionName) as? Int else {
-            return true
-        }
-        return position <= 1
     }
 
     private func setSupportsFloatingTabBar(_ isOn: Bool) -> Bool {

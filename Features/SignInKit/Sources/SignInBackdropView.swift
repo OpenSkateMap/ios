@@ -89,7 +89,7 @@ final class SignInBackdropView: UIView {
         guard let footage else {
             return
         }
-        let next = footage.cut(filling: bounds.size, idiom: traitCollection.userInterfaceIdiom)
+        let next = footage.cut(filling: bounds.size, traits: traitCollection)
         guard next != cut else {
             return
         }
