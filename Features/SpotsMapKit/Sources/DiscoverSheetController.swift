@@ -254,6 +254,7 @@ final class DiscoverSheetController: UIViewController {
             .after(of: fieldGlyph)
             .end(10)
             .marginStart(8)
+        showPlaceholder()
 
         cityLabel.pin
             .top(headerHeight + 4)
@@ -407,9 +408,15 @@ final class DiscoverSheetController: UIViewController {
     }
 
     private func showPlaceholder() {
-        textField.placeholder = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-            ? SpotsMapKitStrings.Search.placeholderShort
-            : SpotsMapKitStrings.Search.placeholder
+        let full = SpotsMapKitStrings.Search.placeholder
+        let available = textField.placeholderRect(forBounds: textField.bounds).width
+        let width = (full as NSString).size(withAttributes: [.font: textField.font ?? UIFont.preferredFont(forTextStyle: .body)])
+            .width
+        let compact = traitCollection.preferredContentSizeCategory.isAccessibilityCategory || ceil(width) > available
+        let placeholder = compact ? SpotsMapKitStrings.Search.placeholderShort : full
+        if textField.placeholder != placeholder {
+            textField.placeholder = placeholder
+        }
     }
 
     private func setupViews() {
@@ -437,8 +444,6 @@ final class DiscoverSheetController: UIViewController {
         // SOURCE: Capped as the system's bars are; past that a field this wide shrinks its placeholder to fit.
         textField.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17), maximumPointSize: 34)
         textField.adjustsFontForContentSizeCategory = true
-        showPlaceholder()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.showPlaceholder() }
         textField.returnKeyType = .search
         textField.clearButtonMode = .whileEditing
         textField.autocorrectionType = .no
