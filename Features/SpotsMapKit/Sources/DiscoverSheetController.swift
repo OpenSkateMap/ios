@@ -63,15 +63,11 @@ final class DiscoverSheetController: UIViewController {
         traitCollection.placesCardBesideMap
     }
 
-    /// How far the card, locate and the map's logo keep from the screen's edges beside the map. In landscape iOS
-    /// reports the sensor housing's inset on both sides; it's kept only on the housing's side.
     var besideMapEdges: UIEdgeInsets {
-        let housing = view.window?.deviceTopEdge
-        return UIEdgeInsets(
-            top: safeArea.top,
-            left: housing == .right ? Self.besideMapMargin : max(safeArea.left, Self.besideMapMargin),
-            bottom: max(safeArea.bottom, Self.besideMapMargin),
-            right: housing == .left ? Self.besideMapMargin : max(safeArea.right, Self.besideMapMargin),
+        Self.mapEdges(
+            safeArea: safeArea,
+            deviceTop: view.window?.deviceTopEdge,
+            verticalBar: traitCollection.prefersVerticalBar,
         )
     }
 
@@ -308,6 +304,17 @@ final class DiscoverSheetController: UIViewController {
     }
 
     // MARK: Static Functions
+
+    static func mapEdges(safeArea: UIEdgeInsets, deviceTop: UIRectEdge?, verticalBar: Bool) -> UIEdgeInsets {
+        // WORKAROUND: Landscape iPhones mirror the camera inset, but a vertical bar can reserve either side.
+        let housing = !verticalBar && safeArea.left == safeArea.right ? deviceTop : nil
+        return UIEdgeInsets(
+            top: safeArea.top,
+            left: housing == .right ? besideMapMargin : max(safeArea.left, besideMapMargin),
+            bottom: max(safeArea.bottom, besideMapMargin),
+            right: housing == .left ? besideMapMargin : max(safeArea.right, besideMapMargin),
+        )
+    }
 
     /// UIKit's sheet settle spring, measured on iOS 27.
     private static func settleSpring(velocity: CGFloat) -> UISpringTimingParameters {

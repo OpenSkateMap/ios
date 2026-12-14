@@ -202,31 +202,33 @@ final class PhotoViewerController: UIViewController {
             .end(safe)
             .size(44)
             .marginEnd(Self.margin)
-        let width = view.bounds.width - (safe.left + Self.margin + 44 + 12) * 2
+        let center = (safe.left - safe.right) / 2
+        let safeWidth = view.bounds.width - safe.left - safe.right
+        let width = max(0, safeWidth - (Self.margin + 44 + 12) * 2)
         titleView.pin
             .top(closeButton.frame.minY)
-            .hCenter()
+            .hCenter(center)
             .maxWidth(width)
             .sizeToFit(.widthFlexible)
         if titleView.isHidden {
             counter.pin
                 .vCenter(to: closeButton.edge.vCenter)
-                .hCenter()
+                .hCenter(center)
                 .maxWidth(width)
                 .sizeToFit(.widthFlexible)
         } else {
             counter.pin
                 .below(of: titleView)
-                .hCenter()
+                .hCenter(center)
                 .maxWidth(width)
                 .sizeToFit(.widthFlexible)
                 .marginTop(Self.titleSpacing)
         }
-        layoutSlowMotionCaption(width: width)
+        layoutSlowMotionCaption(width: width, center: center)
         clipControls.pin
             .bottom(safe.bottom + 12)
-            .hCenter()
-            .width(min(view.bounds.width - safe.left - safe.right - Self.margin * 2, 500))
+            .hCenter(center)
+            .width(min(safeWidth - Self.margin * 2, 500))
             .height(ClipControlsView.height)
     }
 
@@ -257,18 +259,18 @@ final class PhotoViewerController: UIViewController {
         setupClipControls()
     }
 
-    private func layoutSlowMotionCaption(width: CGFloat) {
+    private func layoutSlowMotionCaption(width: CGFloat, center: CGFloat) {
         guard let above = [counter, titleView].first(where: { !$0.isHidden }) else {
             slowMotionCaption.pin
                 .vCenter(to: closeButton.edge.vCenter)
-                .hCenter()
+                .hCenter(center)
                 .maxWidth(width)
                 .sizeToFit(.widthFlexible)
             return
         }
         slowMotionCaption.pin
             .below(of: above)
-            .hCenter()
+            .hCenter(center)
             .maxWidth(width)
             .sizeToFit(.widthFlexible)
             .marginTop(Self.titleSpacing)

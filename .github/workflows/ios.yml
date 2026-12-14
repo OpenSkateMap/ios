@@ -13,8 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Xcode 27.0, as locally: the image's default Xcode moves on.
-  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
   gate:

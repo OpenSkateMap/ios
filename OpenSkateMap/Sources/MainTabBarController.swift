@@ -65,8 +65,13 @@ final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        registerForTraitChanges([UITraitVerticalSizeClass.self, UITraitHorizontalSizeClass.self]) { (controller: Self, _) in
+        var traits: [UITrait] = [UITraitVerticalSizeClass.self, UITraitHorizontalSizeClass.self]
+        if #available(iOS 27.1, *) {
+            traits += UITraitCollection.systemTraitsAffectingVerticalBarEdge
+        }
+        registerForTraitChanges(traits) { (controller: Self, _) in
             controller.updateTabBarPlacement()
+            controller.map?.viewIfLoaded?.setNeedsLayout()
         }
         observeLinks()
     }
