@@ -40,9 +40,10 @@ runs:
     - name: Let the build reuse the cached DerivedData
       shell: bash
       run: mise run ios:ci-reuse-build
-    # In the background, beside the build; after the restore: a boot beside it slowed unpacking from under a minute to ten.
+    # In the background beside a build on the same manifests' DerivedData (under a minute); after the restore, which a
+    # boot beside slowed from under a minute to ten. A longer build would share the runner's three cores with the boot.
     - name: Start booting the simulator
-      if: inputs.tests != ''
+      if: inputs.tests != '' && startsWith(steps.derived-data.outputs.cache-matched-key, format('derived-data-{0}-{1}-{2}-', steps.keys.outputs.xcode, steps.keys.outputs.install, steps.keys.outputs.manifests))
       shell: bash
       run: nohup xcrun simctl boot "$SIMULATOR_ID" > "$RUNNER_TEMP/boot.log" 2>&1 &
     # Tuist reads CI from the environment and turns Swift warnings into errors for this build.
@@ -62,8 +63,9 @@ runs:
           ${{ runner.temp }}/DerivedData
           !${{ runner.temp }}/DerivedData/Logs
         key: ${{ steps.derived-data.outputs.cache-primary-key }}
-    # A fresh simulator starts ~180 background services (Siri, Spotlight, photo analysis); the unit tests need none.
-    - name: Wait for the simulator and turn off its background services
+    # Boots it if the build didn't run beside it. A fresh simulator starts ~180 background services (Siri, Spotlight,
+    # photo analysis); the unit tests need none.
+    - name: Boot the simulator and turn off its background services
       if: inputs.tests != ''
       shell: bash
       run: |
