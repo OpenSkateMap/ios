@@ -44,7 +44,7 @@ let package = Package(
 
         .package(url: "https://github.com/kean/Nuke", from: "13.2.0"),
 
-        .package(url: "https://github.com/RevenueCat/purchases-ios", from: "5.96.0"),
+        .package(url: "https://github.com/RevenueCat/purchases-ios-spm", from: "5.96.0"),
         .package(url: "https://github.com/ivanvorobei/SPConfetti", from: "1.4.2"),
         .package(url: "https://github.com/buzzkit-dev/buzzkit-ios", from: "1.2.0"),
         .package(url: "https://github.com/PostHog/posthog-ios", from: "3.92.0"),

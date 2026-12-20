@@ -39,6 +39,15 @@ jobs:
       - uses: jdx/mise-action@7a4e45a543138629540c9a1616d08632b893e492 # v5.0.1
         with:
           version: 2026.10.8 # pinned: the same mise everywhere, not whatever is newest
+      # A pull request runs only the tests its files can reach; main and manual runs run every test.
+      - name: The tests this change can reach
+        id: affected
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            mise run -q ios:affected-tests >> "$GITHUB_OUTPUT"
+          else
+            printf 'build=true\ntests=all\n' >> "$GITHUB_OUTPUT"
+          fi
       - name: Lint (custom rules, proven against the fixtures)
         run: mise run ios:lint
       - name: Format
@@ -56,3 +65,6 @@ jobs:
         if: steps.changes.outputs.api
         run: mise run ios:generate-api -- --check
       - uses: ./.github/actions/build-and-test
+        if: steps.affected.outputs.build == 'true'
+        with:
+          tests: ${{ steps.affected.outputs.tests }}
