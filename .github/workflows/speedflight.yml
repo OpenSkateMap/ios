@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # hog trades the job's OIDC token for a short-lived PostHog token
 
 concurrency:
   group: speedflight-${{ github.ref }}
@@ -29,7 +30,6 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      HOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
       SPEEDFLIGHT_SECRET: ${{ secrets.SPEEDFLIGHT_SECRET }}
       SPEEDFLIGHT_DEEP_LINK: ${{ vars.SPEEDFLIGHT_DEEP_LINK }}
       SPEEDFLIGHT_AUTHOR: ${{ github.actor }}
