@@ -5,13 +5,11 @@ set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 
 #   mise run ios:upload-dsyms -- build/release/App.xcarchive
-# hog logs in with HOG_PERSONAL_API_KEY, a personal API key with error tracking write access (the release environment's
-# secret on CI), or else with `hog auth login` on the Mac. Without a login the build still ships and its reports stay
-# unsymbolicated.
+# On CI hog logs in with the job's OIDC token (`hog ci setup` trusts the release environment); on the Mac, with
+# `hog auth login`. posthog.json names the project. A Mac without a login still ships, unsymbolicated.
 archive="${1:?usage: mise run ios:upload-dsyms -- <path to .xcarchive>}"
-export HOG_PROJECT_ID=666695 HOG_HOST=https://us.posthog.com
 hog() { mise exec 'github:PostHog/hog@1.3.4' -- hog "$@"; }
-if [[ -z "${HOG_PERSONAL_API_KEY:-}" ]] && ! hog auth status >/dev/null 2>&1; then
+if [[ -z "${CI:-}" ]] && ! hog auth status >/dev/null 2>&1; then
     echo "warning: hog isn't logged in to PostHog, so this build's crash reports in PostHog stay unsymbolicated." >&2
     exit 0
 fi
