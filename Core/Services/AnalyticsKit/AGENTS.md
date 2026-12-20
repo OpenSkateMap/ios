@@ -21,4 +21,4 @@
 - The project token (`phc_`) is public by design and lives in `AnalyticsManager` (project OpenSkateMap, 666695); empty, nothing is sent and Debug builds log a fault saying so. Never a personal key (`phx_`) in the app.
 - Debug builds send nothing unless launched with `-OSMAnalytics YES`, so simulators and dev phones never mix into the production numbers.
 - Push belongs to BuzzKit: `capturePushNotificationSubscriptions` and `capturePushNotificationOpened` stay off, or PostHog would swizzle the token and taps. Feature flags aren't used (`preloadFeatureFlags` off).
-- PostHog's agent skills (`integration-swift`, `posthog-best-practices`) are in `.agents/skills`, installed with `posthog-cli api skill install <id>`. This file wins over them.
+- PostHog's agent skills (`integration-swift`, `posthog-best-practices`) are in `.agents/skills`, installed with `hog skills add <skill>`. This file wins over them.

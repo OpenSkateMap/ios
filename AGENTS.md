@@ -74,7 +74,7 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning. Read 
 
 ## Agent Harnesses
 
-Vendor agent skills live in `.agents/skills` (`.claude/skills/<name>` link to them): PostHog's `integration-swift` and `posthog-best-practices` (`posthog-cli api skill install <id>`). AGENTS.md files win over them.
+Vendor agent skills live in `.agents/skills` (`.claude/skills/<name>` link to them): PostHog's `integration-swift` and `posthog-best-practices` (`hog skills add <skill>`). AGENTS.md files win over them.
 
 
 `AGENTS.md` files are the only instruction source. Every directory with an `AGENTS.md` has `CLAUDE.md` as a symlink to it, and the index above lists every module and every `.docs` page; `mise run repo:verify-docs` enforces both.
