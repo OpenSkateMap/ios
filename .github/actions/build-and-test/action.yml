@@ -24,7 +24,7 @@ runs:
       id: packages
       with:
         path: |
-          Tuist/.build
+          Tuist/.build/*
           !Tuist/.build/repositories
         key: packages-${{ steps.keys.outputs.xcode }}-${{ hashFiles('.mise.toml', 'Tuist/Package.swift', 'Tuist/Package.resolved') }}
     # Tuist's compiled manifests, each keyed by its content: only the changed ones compile again.
