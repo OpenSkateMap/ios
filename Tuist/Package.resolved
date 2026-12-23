@@ -1,5 +1,5 @@
 {
-  "originHash" : "bb36786ba74bd19025363d0d5d1b07d34fa1568d31c14a6dc34ce70929b0e5a2",
+  "originHash" : "c4501ae581b82545610c824f533e9bf69fe819e252864263bb404e4d5f0c4117",
   "pins" : [
     {
       "identity" : "buzzkit-ios",
@@ -65,11 +65,11 @@
       }
     },
     {
-      "identity" : "purchases-ios",
+      "identity" : "purchases-ios-spm",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/RevenueCat/purchases-ios",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm",
       "state" : {
-        "revision" : "62df33e85b1aefaecbf7f19e89e71e2322ec15ac",
+        "revision" : "3e2866fe33fa345e20467e61b3da30ec439ac74c",
         "version" : "5.96.0"
       }
     },
