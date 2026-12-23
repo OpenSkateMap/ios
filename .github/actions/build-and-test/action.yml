@@ -74,7 +74,8 @@ runs:
       shell: bash
       run: |
         set -o pipefail
-        (for i in 1 2 3 4 5 6; do sleep 9; { date +%T; uptime; ps -Aro %cpu,time,comm | head -12; } >> "$RUNNER_TEMP/top.log"; p=$(pgrep -n xcodebuild); sudo sample "$p" 1 -file "$RUNNER_TEMP/sample-$i.txt" >/dev/null 2>&1; done) &
+        (set +e +o pipefail; xcrun simctl bootstatus "$SIMULATOR_ID" -b 2>&1 | perl -ne 'BEGIN{$|=1} my @t=localtime; printf "%02d:%02d:%02d %s",@t[2,1,0],$_' > "$RUNNER_TEMP/bootstatus.log") &
+        (set +e +o pipefail; for i in 1 2 3 4 5; do sleep 7; { date +%T; uptime; ps -Aro %cpu,time,comm | head -8 | cut -c1-200; } >> "$RUNNER_TEMP/top.log" 2>&1; sudo sample "$(pgrep -x xcodebuild | tail -1)" 1 -file "$RUNNER_TEMP/sample-$i.txt" >> "$RUNNER_TEMP/top.log" 2>&1; sudo chmod a+r "$RUNNER_TEMP"/sample-*.txt; done) &
         # A fixed environment: GitHub's per-run variables (run id, sha) reach every task as build settings and re-run them.
         env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" DEVELOPER_DIR="$DEVELOPER_DIR" LANG=en_US.UTF-8 \
           xcodebuild -workspace OpenSkateMap.xcworkspace -scheme OpenSkateMap -destination "id=$SIMULATOR_ID" \
@@ -86,6 +87,7 @@ runs:
         path: |
           ${{ runner.temp }}/build.log
           ${{ runner.temp }}/top.log
+          ${{ runner.temp }}/bootstatus.log
           ${{ runner.temp }}/sample-*.txt
     # main keeps the cache current; a pull request saves only when it found none, so it never evicts main's.
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
