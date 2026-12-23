@@ -25,6 +25,7 @@ extension UIButton.Configuration {
     private static func capsule(title: String, base: UIButton.Configuration = .filled()) -> UIButton.Configuration {
         var configuration = base
         configuration.title = title
+        configuration.titleAlignment = .center
         configuration.cornerStyle = .capsule
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 24, bottom: 15, trailing: 24)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
