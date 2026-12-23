@@ -25,12 +25,14 @@ extension UIButton.Configuration {
     private static func capsule(title: String, base: UIButton.Configuration = .filled()) -> UIButton.Configuration {
         var configuration = base
         configuration.title = title
-        configuration.titleAlignment = .center
         configuration.cornerStyle = .capsule
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 24, bottom: 15, trailing: 24)
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: .current)
+            attributes.merge(AttributeContainer([.paragraphStyle: centered]))
             return attributes
         }
         return configuration
