@@ -7,6 +7,7 @@ public enum AnalyticsEvent: Equatable, Sendable {
     case directionsOpened(spotID: String, app: String)
     case spotShared(spotID: String, activity: String?)
     case filtersChanged(kinds: Int, conditions: Int, obstacles: Int)
+    case signIn(method: String, step: SignInStep)
 
     // MARK: Types
 
@@ -19,6 +20,13 @@ public enum AnalyticsEvent: Equatable, Sendable {
         case link
     }
 
+    /// Success isn't one: the person is identified then.
+    public enum SignInStep: Equatable, Sendable {
+        case started
+        case canceled
+        case failed(reason: String)
+    }
+
     // MARK: Computed Properties
 
     var name: String {
@@ -28,6 +36,7 @@ public enum AnalyticsEvent: Equatable, Sendable {
         case .directionsOpened: "directions_opened"
         case .spotShared: "spot_shared"
         case .filtersChanged: "filters_changed"
+        case .signIn: "sign_in"
         }
     }
 
@@ -39,6 +48,9 @@ public enum AnalyticsEvent: Equatable, Sendable {
         case .spotShared(let spotID, let activity): ["spot_id": spotID, "activity": activity ?? "unknown"]
         case .filtersChanged(let kinds, let conditions, let obstacles):
             ["kinds": kinds, "conditions": conditions, "obstacles": obstacles]
+        case .signIn(let method, .started): ["method": method, "step": "started"]
+        case .signIn(let method, .canceled): ["method": method, "step": "canceled"]
+        case .signIn(let method, .failed(let reason)): ["method": method, "step": "failed", "reason": reason]
         }
     }
 }
