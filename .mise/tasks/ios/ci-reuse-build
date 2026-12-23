@@ -12,8 +12,9 @@ import sys
 if not os.environ.get("CI"):
     sys.exit("ios:ci-reuse-build changes Xcode's build-system defaults; it runs on CI only.")
 
-# Not build inputs: git's objects, SwiftPM's bare clones, the API generator's own build.
-SKIPPED = {".git", "Tuist/.build/repositories", ".swift-openapi-generator"}
+# Not build inputs: git's objects, SwiftPM's bare clones, the API generator's own build, and Tuist's package
+# descriptions, which it reads again when they look older than their Package.swift.
+SKIPPED = {".git", "Tuist/.build/repositories", "Tuist/.build/swifterpm", ".swift-openapi-generator"}
 # A day in 2020 plus up to ~208 days: in the past, and 54 bits of the hash.
 BASE_NS = 1_577_836_800 * 1_000_000_000
 SPAN_NS = 1 << 54
