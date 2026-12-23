@@ -41,11 +41,7 @@ runs:
       run: tuist install
     - name: Generate the workspace
       shell: bash
-      run: |
-        set -o pipefail
-        nohup bash -c 'while sleep 0.7; do date +%T; ps -Awwo pid=,ppid=,command= | grep -E "xcrun|xcodebuild|swift|/ld " | grep -v grep | cut -c1-420; done' > "$RUNNER_TEMP/ps.log" 2>&1 &
-        tuist generate --no-open --verbose | perl -ne 'BEGIN{$|=1} my @t=localtime; printf "%02d:%02d:%02d %s",@t[2,1,0],$_' > "$RUNNER_TEMP/generate.log"
-        kill %1
+      run: tuist generate --no-open
     # Every key starts with the Xcode build, so one Xcode never builds on another's products. Then its install: each
     # runner image installs Xcode anew, and a build on another install's file times rebuilds most of what it holds.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -81,15 +77,7 @@ runs:
         # A fixed environment: GitHub's per-run variables (run id, sha) reach every task as build settings and re-run them.
         env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" DEVELOPER_DIR="$DEVELOPER_DIR" LANG=en_US.UTF-8 \
           xcodebuild -workspace OpenSkateMap.xcworkspace -scheme OpenSkateMap -destination "id=$SIMULATOR_ID" \
-          -derivedDataPath "$DERIVED_DATA" -showBuildTimingSummary build-for-testing COMPILER_INDEX_STORE_ENABLE=NO | perl -ne 'BEGIN{$|=1} my @t=localtime; printf "%02d:%02d:%02d %s",@t[2,1,0],$_'  > "$RUNNER_TEMP/build.log"
-    - if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: build-log
-        path: |
-          ${{ runner.temp }}/build.log
-          ${{ runner.temp }}/ps.log
-          ${{ runner.temp }}/generate.log
+          -derivedDataPath "$DERIVED_DATA" -quiet build-for-testing COMPILER_INDEX_STORE_ENABLE=NO
     # main keeps the cache current; a pull request saves only when it found none, so it never evicts main's.
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: github.event_name != 'pull_request' || steps.derived-data.outputs.cache-matched-key == ''
