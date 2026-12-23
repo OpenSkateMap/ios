@@ -14,6 +14,7 @@ runs:
       env:
         MANIFESTS: ${{ hashFiles('.mise.toml', 'Tuist.swift', 'Workspace.swift', '**/Project.swift', 'Tuist/Package.swift', 'Tuist/Package.resolved', 'Tuist/ProjectDescriptionHelpers/**', 'Tuist/ResourceSynthesizers/**', 'xcconfigs/**', '!Tuist/.build/**') }}
       run: |
+        nohup bash -c 'while sleep 4; do date +%T; uptime; ps -Aro %cpu=,time=,comm= | head -9 | awk "{n=split(\$0,a,\"/\"); print \$1,\$2,a[n-1]\"/\"a[n]}"; done' > "$RUNNER_TEMP/top.log" 2>&1 &
         echo "xcode=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
         echo "install=$(stat -f %m "$DEVELOPER_DIR/../Info.plist")" >> "$GITHUB_OUTPUT"
         echo "manifests=$MANIFESTS" >> "$GITHUB_OUTPUT"
@@ -41,7 +42,9 @@ runs:
       run: tuist install
     - name: Generate the workspace
       shell: bash
-      run: tuist generate --no-open
+      run: |
+        set -o pipefail
+        tuist generate --no-open --verbose | perl -ne 'BEGIN{$|=1} my @t=localtime; printf "%02d:%02d:%02d %s",@t[2,1,0],$_' > "$RUNNER_TEMP/generate.log"
     # Every key starts with the Xcode build, so one Xcode never builds on another's products. Then its install: each
     # runner image installs Xcode anew, and a build on another install's file times rebuilds most of what it holds.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -58,24 +61,11 @@ runs:
     - name: Let the build reuse the cached DerivedData
       shell: bash
       run: mise run ios:ci-reuse-build
-    # A fresh simulator starts ~180 background services (Siri, Spotlight, photo analysis) that thrash the runner for
-    # minutes; launchd_sim reads its disable overrides from this host file when it starts, so it boots without them
-    # (the list is simslim's). Slim, it boots beside the build; after the restore, which a boot beside slowed tenfold.
-    - name: Start booting the simulator without its background services
-      if: inputs.tests != ''
-      shell: bash
-      run: |
-        store="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$SIMULATOR_ID"
-        mkdir -p "$store"
-        cp .github/simulator-disabled-services.plist "$store/disabled.plist"
-        nohup xcrun simctl boot "$SIMULATOR_ID" > "$RUNNER_TEMP/boot.log" 2>&1 &
     # Tuist reads CI from the environment and turns Swift warnings into errors for this build.
     - name: Build for testing
       shell: bash
       run: |
         set -o pipefail
-        (set +e +o pipefail; xcrun simctl bootstatus "$SIMULATOR_ID" -b 2>&1 | perl -ne 'BEGIN{$|=1} my @t=localtime; printf "%02d:%02d:%02d %s",@t[2,1,0],$_' > "$RUNNER_TEMP/bootstatus.log") &
-        (set +e +o pipefail; for i in 1 2 3 4 5; do sleep 7; { date +%T; uptime; ps -Aro %cpu,time,comm | head -8 | cut -c1-200; } >> "$RUNNER_TEMP/top.log" 2>&1; sudo sample "$(pgrep -x xcodebuild | tail -1)" 1 -file "$RUNNER_TEMP/sample-$i.txt" >> "$RUNNER_TEMP/top.log" 2>&1; sudo chmod a+r "$RUNNER_TEMP"/sample-*.txt; done) &
         # A fixed environment: GitHub's per-run variables (run id, sha) reach every task as build settings and re-run them.
         env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" DEVELOPER_DIR="$DEVELOPER_DIR" LANG=en_US.UTF-8 \
           xcodebuild -workspace OpenSkateMap.xcworkspace -scheme OpenSkateMap -destination "id=$SIMULATOR_ID" \
@@ -87,8 +77,7 @@ runs:
         path: |
           ${{ runner.temp }}/build.log
           ${{ runner.temp }}/top.log
-          ${{ runner.temp }}/bootstatus.log
-          ${{ runner.temp }}/sample-*.txt
+          ${{ runner.temp }}/generate.log
     # main keeps the cache current; a pull request saves only when it found none, so it never evicts main's.
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: github.event_name != 'pull_request' || steps.derived-data.outputs.cache-matched-key == ''
@@ -97,10 +86,17 @@ runs:
           ${{ runner.temp }}/DerivedData
           !${{ runner.temp }}/DerivedData/Logs
         key: ${{ steps.derived-data.outputs.cache-primary-key }}
-    - name: Wait for the simulator
+    # A fresh simulator starts ~180 background services (Siri, Spotlight, photo analysis) that thrash the runner for
+    # minutes; launchd_sim reads its disable overrides from this host file when it starts, so it boots without them
+    # (the list is simslim's). After the build: side by side on the runner's three cores, each took about a minute longer.
+    - name: Boot the simulator without its background services
       if: inputs.tests != ''
       shell: bash
-      run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
+      run: |
+        store="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$SIMULATOR_ID"
+        mkdir -p "$store"
+        cp .github/simulator-disabled-services.plist "$store/disabled.plist"
+        xcrun simctl bootstatus "$SIMULATOR_ID" -b
     - name: Test
       if: inputs.tests != ''
       shell: bash
