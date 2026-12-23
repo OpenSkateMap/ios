@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "Изменить спот";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "Закрыть";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "Отправить спот";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "Отправить на публичную карту";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "Добавить на публичную карту";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "Сохранить в «%@»";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "Отправить правку на проверку";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "Выбрать место";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "Взять место из фото";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "Изменить место";
 "newSpot.location.adjustPin" = "Поправить метку";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "Приватные коллекции";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "Кураторы проверят спот, прежде чем он попадёт на карту";
+"newSpot.visibility.publicHint" = "Спот увидят все, как только его одобрит куратор";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "Его видят только участники этой коллекции, и он не проверяется";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "Чтобы отправить, добавьте: %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "Почти готово";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "автора каждого фото";
 "newSpot.missing.name" = "название";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "Удалить фото";
 "photoCredit.video.remove" = "Удалить видео";
 "photoCredit.review.previous" = "Назад";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "Все мои";
 "photoCredit.review.next" = "Далее";
 "photoCredit.review.done" = "Готово";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "Выполняется";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "Обязательно";
 "contribute.refreshFailed.title" = "Не удалось обновить ваши споты";
 "contribute.refreshFailed.message" = "Проверьте подключение и попробуйте ещё раз";
 "contribute.yourSpots.retryFailed" = "Не удалось повторить";

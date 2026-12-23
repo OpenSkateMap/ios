@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "Редагувати спот";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "Закрити";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "Надіслати спот";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "Надіслати на публічну карту";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "Додати на публічну карту";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "Зберегти в «%@»";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "Надіслати правку на перевірку";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "Вибрати місце";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "Узяти місце з фото";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "Змінити місце";
 "newSpot.location.adjustPin" = "Поправити мітку";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "Приватні колекції";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "Куратори перевірять спот, перш ніж він потрапить на мапу";
+"newSpot.visibility.publicHint" = "Спот побачать усі, щойно його схвалить куратор";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "Його бачать лише учасники цієї колекції, і він не перевіряється";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "Щоб надіслати, додайте: %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "Майже готово";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "автора кожного фото";
 "newSpot.missing.name" = "назву";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "Видалити фото";
 "photoCredit.video.remove" = "Видалити відео";
 "photoCredit.review.previous" = "Назад";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "Усі мої";
 "photoCredit.review.next" = "Далі";
 "photoCredit.review.done" = "Готово";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "Виконується";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "Обов’язково";
 "contribute.refreshFailed.title" = "Не вдалося оновити ваші споти";
 "contribute.refreshFailed.message" = "Перевірте з’єднання й спробуйте ще раз";
 "contribute.yourSpots.retryFailed" = "Не вдалося повторити";

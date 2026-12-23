@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "Spotu düzenle";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "Kapat";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "Spotu gönder";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "Herkese açık haritaya gönder";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "Herkese açık haritaya ekle";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "Şuraya kaydet: %@";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "Düzenlemeyi incelemeye gönder";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "Konum seç";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "Fotoğrafın konumunu kullan";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "Konumu değiştir";
 "newSpot.location.adjustPin" = "Pini ayarla";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "Gizli koleksiyonlar";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "Haritaya girmeden önce küratörler kontrol eder";
+"newSpot.visibility.publicHint" = "Bir küratör onaylayınca herkes görebilir";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "Yalnızca bu koleksiyondaki kişiler görebilir ve incelenmez";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "Göndermek için şunu ekle: %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "Neredeyse tamam";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "her fotoğrafı kimin çektiği";
 "newSpot.missing.name" = "ad";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "Fotoğrafı kaldır";
 "photoCredit.video.remove" = "Videoyu kaldır";
 "photoCredit.review.previous" = "Önceki";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "Hepsini ben çektim";
 "photoCredit.review.next" = "Sonraki";
 "photoCredit.review.done" = "Bitti";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "Sürüyor";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "Gerekli";
 "contribute.refreshFailed.title" = "Spotların yenilenemedi";
 "contribute.refreshFailed.message" = "Bağlantını kontrol edip tekrar dene";
 "contribute.yourSpots.retryFailed" = "Tekrar denenemedi";

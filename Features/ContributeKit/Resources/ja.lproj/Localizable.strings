@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "スポットを編集";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "閉じる";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "スポットを送信";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "公開マップに送信";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "公開マップに追加";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "%@に保存";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "編集を審査用に送信";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "場所を選択";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "写真の位置情報を使用";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "場所を変更";
 "newSpot.location.adjustPin" = "ピンを調整";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "非公開コレクション";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "地図に載る前にキュレーターがチェックします";
+"newSpot.visibility.publicHint" = "キュレーターが承認すると、全員に表示されます";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "このコレクションのメンバーだけが見られ、審査はありません";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "送信するには、%@を追加してください";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "あと少しです";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "各写真の撮影者";
 "newSpot.missing.name" = "名前";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "写真を削除";
 "photoCredit.video.remove" = "ビデオを削除";
 "photoCredit.review.previous" = "前へ";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "すべて自分で撮影";
 "photoCredit.review.next" = "次へ";
 "photoCredit.review.done" = "完了";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "処理中";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "必須";
 "contribute.refreshFailed.title" = "自分のスポットを更新できませんでした";
 "contribute.refreshFailed.message" = "接続を確認して、もう一度お試しください";
 "contribute.yourSpots.retryFailed" = "再試行できませんでした";

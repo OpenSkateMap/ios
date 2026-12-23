@@ -204,11 +204,13 @@ final class NewSpotModel {
     }
 
     /// Tiles for photos still loading from the picker, as many as fit; each shows as preparing until `fillPhoto`, or
-    /// `fillClip` for those at `videos`.
-    func beginPhotos(_ count: Int, videos: IndexSet = []) -> [UUID] {
+    /// `fillClip` for those at `videos`. `credit` is theirs already when it needs no question, as with the camera's.
+    func beginPhotos(_ count: Int,
+                     videos: IndexSet = [],
+                     credit: NewSpotForm.Credit = NewSpotForm.Credit()) -> [UUID] {
         var ids = [UUID]()
         for index in 0..<count {
-            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(isVideo: videos.contains(index)))
+            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(credit: credit, isVideo: videos.contains(index)))
             guard form.append(photo) else {
                 break
             }
@@ -225,7 +227,12 @@ final class NewSpotModel {
             form.updateAddedPhoto(id) { $0.state = .failed }
             return
         }
+        let readsLocation = form.mode == .new
         preparing[id] = Task<Void, any Error> { [session] in
+            if readsLocation, let coordinate = await PhotoFileLocation.read(from: data) {
+                let name = ContributeKitStrings.NewSpot.Location.droppedPin
+                self.form.updateAddedPhoto(id) { $0.takenPlace = NewSpotForm.Location(coordinate: coordinate, name: name) }
+            }
             let state: NewSpotForm.Photo.Added.State
             do {
                 state = try await .ready(session.prepare(data))

@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "編輯場地";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "關閉";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "提交場地";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "提交到公開地圖";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "加入公開地圖";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "儲存到「%@」";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "傳送修改以供審核";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "選擇位置";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "使用照片的位置";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "更改位置";
 "newSpot.location.adjustPin" = "調整標記";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "私密收藏夾";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "上地圖前需要審核員確認";
+"newSpot.visibility.publicHint" = "管理員通過後，所有人都能看到";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "只有此收藏夾中的人可以查看，無需審核";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "要提交，請新增%@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "就差一點";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "每張照片的拍攝者";
 "newSpot.missing.name" = "名稱";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "移除照片";
 "photoCredit.video.remove" = "移除影片";
 "photoCredit.review.previous" = "上一張";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "全是我拍的";
 "photoCredit.review.next" = "下一張";
 "photoCredit.review.done" = "完成";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "進行中";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "必填";
 "contribute.refreshFailed.title" = "無法重新整理我的場地";
 "contribute.refreshFailed.message" = "請檢查網路連線後再試一次";
 "contribute.yourSpots.retryFailed" = "無法重試";

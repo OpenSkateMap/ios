@@ -79,6 +79,9 @@ final class FormRowButton: UIControl {
 
     var glyph: UIImage? {
         didSet {
+            guard !isMissing else {
+                return
+            }
             glyphView.image = glyph
             setNeedsLayout()
         }
@@ -100,6 +103,16 @@ final class FormRowButton: UIControl {
                 addSubview(attachedView)
             }
             setNeedsLayout()
+        }
+    }
+
+    /// Asked for after a try to submit without it: red, with a mark for its glyph, so it doesn't rest on colour alone.
+    var isMissing = false {
+        didSet {
+            if isMissing != oldValue {
+                glyphView.image = isMissing ? UIImage(systemName: "exclamationmark.circle") : glyph
+                updateText()
+            }
         }
     }
 
@@ -259,13 +272,13 @@ final class FormRowButton: UIControl {
 
     private func updateText() {
         rowTitleLabel.text = title
-        rowTitleLabel.textColor = isDimmed ? .tertiaryLabel : isPlaceholder ? .secondaryLabel : .label
+        rowTitleLabel.textColor = isDimmed ? .tertiaryLabel : isMissing ? .systemRed : isPlaceholder ? .secondaryLabel : .label
         secondLineLabel.text = subtitle
         secondLineLabel.isHidden = subtitle == nil
         secondLineLabel.textColor = isDimmed ? .tertiaryLabel : .secondaryLabel
         valueLabel.text = value
         valueLabel.textColor = isDimmed ? .tertiaryLabel : .secondaryLabel
-        glyphView.tintColor = isDimmed ? .tertiaryLabel : .secondaryLabel
+        glyphView.tintColor = isDimmed ? .tertiaryLabel : isMissing ? .systemRed : .secondaryLabel
         accessoryView.tintColor = .tertiaryLabel
         accessoryView.isHidden = isBusy || isDimmed
         attachedView?.alpha = isDimmed ? 0.4 : 1
@@ -275,8 +288,12 @@ final class FormRowButton: UIControl {
             accessibilityTraits.remove(.notEnabled)
         }
         accessibilityLabel = title
-        accessibilityValue = [subtitle, value, isBusy ? ContributeKitStrings.FormRow.busy : nil].compactMap(\.self)
-            .joined(separator: ", ")
+        accessibilityValue = [
+            subtitle,
+            value,
+            isMissing ? ContributeKitStrings.FormRow.missing : nil,
+            isBusy ? ContributeKitStrings.FormRow.busy : nil,
+        ].compactMap(\.self).joined(separator: ", ")
         setNeedsLayout()
     }
 }

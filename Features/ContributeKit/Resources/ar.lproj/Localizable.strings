@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "تعديل السبوت";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "إغلاق";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "إرسال السبوت";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "إرسال إلى الخريطة العامة";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "إضافة إلى الخريطة العامة";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "حفظ في %@";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "إرسال التعديل للمراجعة";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "اختيار الموقع";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "استخدام موقع الصورة";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "تغيير الموقع";
 "newSpot.location.adjustPin" = "ضبط الدبوس";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "المجموعات الخاصة";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "يراجعه المشرفون قبل ظهوره على الخريطة";
+"newSpot.visibility.publicHint" = "يراه الجميع بعد موافقة أحد المشرفين عليه";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "لا يراه إلا من في هذه المجموعة، ولا تتم مراجعته";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "للإرسال، أضف %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "أوشكت على الانتهاء";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "من التقط كل صورة";
 "newSpot.missing.name" = "اسمًا";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "إزالة الصورة";
 "photoCredit.video.remove" = "إزالة الفيديو";
 "photoCredit.review.previous" = "السابق";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "كلها من تصويري";
 "photoCredit.review.next" = "التالي";
 "photoCredit.review.done" = "تم";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "قيد التنفيذ";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "مطلوب";
 "contribute.refreshFailed.title" = "تعذّر تحديث سبوتاتك";
 "contribute.refreshFailed.message" = "تحقق من اتصالك وحاول مرة أخرى";
 "contribute.yourSpots.retryFailed" = "تعذّرت إعادة المحاولة";

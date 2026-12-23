@@ -51,9 +51,6 @@ final class PhotoCreditReview {
             review.next()
         }
         sheet.closesOnConfirm = false
-        sheet.secondaryAction = UIAction(title: ContributeKitStrings.PhotoCredit.Review.previous) { [weak review] _ in
-            review?.previous()
-        }
         review.sheet = sheet
         review.step.onChange = { [weak review] in review?.creditChanged() }
         review.decodeImages()
@@ -114,8 +111,19 @@ final class PhotoCreditReview {
         sheet?.setConfirmTitle(
             index == ids.count - 1 ? ContributeKitStrings.PhotoCredit.Review.done : ContributeKitStrings.PhotoCredit.Review.next
         )
-        sheet?.isSecondaryEnabled = index > 0
+        sheet?.secondaryAction = secondaryAction()
         creditChanged()
+    }
+
+    /// The first of several photos answers for all of them at once; the ones after it go back.
+    private func secondaryAction() -> UIAction? {
+        if index > 0 {
+            return UIAction(title: ContributeKitStrings.PhotoCredit.Review.previous) { [weak self] _ in self?.previous() }
+        }
+        guard ids.count > 1 else {
+            return nil
+        }
+        return UIAction(title: ContributeKitStrings.PhotoCredit.Review.allMine) { [weak self] _ in self?.takeAll() }
     }
 
     private func showImage() {
@@ -143,7 +151,7 @@ final class PhotoCreditReview {
 
     private func creditChanged() {
         let credit = step.editor.draft
-        sheet?.isConfirmEnabled = credit.isComplete
+        sheet?.isConfirmEnabled = credit.isValid
         guard credit.takenBySubmitter == showsSomeoneElse else {
             return
         }
@@ -151,14 +159,26 @@ final class PhotoCreditReview {
         sheet?.contentDidChange()
     }
 
-    private func save() {
+    /// `answers`: moving on confirms the choice shown; going back only keeps it.
+    private func save(answers: Bool) {
         let id = ids[index]
-        let credit = step.editor.draft
+        var credit = step.editor.draft
+        credit.isAnswered = credit.isAnswered || answers
         model.edit { $0.updateAddedPhoto(id) { $0.credit = credit } }
     }
 
+    private func takeAll() {
+        let ids = ids
+        model.edit { form in
+            for id in ids {
+                form.updateAddedPhoto(id) { $0.credit = .mine }
+            }
+        }
+        sheet?.dismiss(animated: true)
+    }
+
     private func next() {
-        save()
+        save(answers: true)
         guard index < ids.count - 1 else {
             sheet?.dismiss(animated: true)
             return
@@ -168,7 +188,7 @@ final class PhotoCreditReview {
     }
 
     private func previous() {
-        save()
+        save(answers: false)
         index -= 1
         showStep()
     }

@@ -65,7 +65,7 @@ public final class NewSpotDemoView: UIView {
     private let dimming = UIView()
     private let sheet = UIView()
     private let formBar = UINavigationBar()
-    private let submitItem = UIBarButtonItem(image: UIImage(systemName: "checkmark"), style: .prominent, target: nil, action: nil)
+    private let submitButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.NewSpot.Submit.publicMap))
     private let content = UIView()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
@@ -140,15 +140,9 @@ public final class NewSpotDemoView: UIView {
     private static func photo(of file: ContributeKitFile) -> NewSpotForm.Photo {
         let jpeg = (try? Data(contentsOf: file.url)) ?? Data()
         let size = UIImage(data: jpeg)?.size ?? CGSize(width: 900, height: 1200)
-        var added = NewSpotForm.Photo.Added()
+        var added = NewSpotForm.Photo.Added(credit: .mine)
         added.state = .ready(PreparedPhoto(jpeg: jpeg, width: Int(size.width), height: Int(size.height), thumbhash: ""))
         return NewSpotForm.Photo(added)
-    }
-
-    private static func barButton(_ item: UIBarButtonItem) -> UINavigationItem {
-        let navigationItem = UINavigationItem()
-        navigationItem.rightBarButtonItem = item
-        return navigationItem
     }
 
     // MARK: Functions
@@ -183,8 +177,6 @@ public final class NewSpotDemoView: UIView {
         sheet.clipsToBounds = true
         let item = UINavigationItem(title: ContributeKitStrings.NewSpot.title)
         item.leftBarButtonItem = UIBarButtonItem(systemItem: .close)
-        submitItem.tintColor = .label
-        item.rightBarButtonItem = submitItem
         formBar.items = [item]
         namePill.field.text = "Fòrum"
         locationRow.title = "Fòrum"
@@ -201,6 +193,8 @@ public final class NewSpotDemoView: UIView {
         form.add(FormCardView(rows: [kindRow]), spacingBefore: 12)
         content.addSubview(form)
         sheet.addSubview(content)
+        submitButton.isUserInteractionEnabled = false
+        content.addSubview(submitButton)
         sheet.addSubview(formBar)
     }
 
@@ -262,6 +256,10 @@ public final class NewSpotDemoView: UIView {
             .top(4)
             .horizontally(16)
             .sizeToFit(.width)
+        submitButton.pin
+            .bottom(24)
+            .horizontally(16)
+            .height(submitButton.capsuleHeight(fitting: content.bounds.width - 32))
     }
 
     private func layoutSubmitted() {
@@ -338,7 +336,6 @@ public final class NewSpotDemoView: UIView {
     private func showPhotos(_ count: Int) {
         cover.show(IdentifiedArray(uniqueElements: photos.prefix(count)), canAddMore: true)
         suggestions.show(Array(cards.dropFirst(count)))
-        submitItem.isEnabled = count > 0
         layoutForm()
     }
 
@@ -365,7 +362,7 @@ public final class NewSpotDemoView: UIView {
             }
             try await stage.wait(0.9)
         }
-        try await stage.tap(at: barButtonPoint(in: formBar, size: size)) {
+        try await stage.tap(at: submitPoint()) {
             submit(on: stage)
         }
         try await stage.hideFinger()
@@ -469,6 +466,10 @@ public final class NewSpotDemoView: UIView {
         let inset: CGFloat = 40
         let x = effectiveUserInterfaceLayoutDirection == .rightToLeft ? inset : size.width - inset
         return CGPoint(x: x, y: center.y)
+    }
+
+    private func submitPoint() -> CGPoint {
+        submitButton.convert(CGPoint(x: submitButton.bounds.midX, y: submitButton.bounds.midY), to: stage.screen)
     }
 
     private func tilePoint(of card: LibraryMatchCard) -> CGPoint? {

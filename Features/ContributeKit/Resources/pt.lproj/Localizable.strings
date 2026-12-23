@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "Editar spot";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "Fechar";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "Enviar pico";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "Enviar para o mapa público";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "Adicionar ao mapa público";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "Salvar em %@";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "Enviar edição para revisão";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "Escolher local";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "Usar a localização da foto";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "Mudar local";
 "newSpot.location.adjustPin" = "Ajustar pino";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "Coleções privadas";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "Os curadores conferem antes de ele entrar no mapa";
+"newSpot.visibility.publicHint" = "Todos poderão vê-lo quando um curador aprovar";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "Só quem está nesta coleção pode ver, e ele não passa por revisão";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "Para enviar, adicione %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "Quase lá";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "quem tirou cada foto";
 "newSpot.missing.name" = "um nome";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "Remover foto";
 "photoCredit.video.remove" = "Remover vídeo";
 "photoCredit.review.previous" = "Anterior";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "Todas são minhas";
 "photoCredit.review.next" = "Seguinte";
 "photoCredit.review.done" = "OK";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "Em andamento";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "Obrigatório";
 "contribute.refreshFailed.title" = "Não foi possível atualizar seus picos";
 "contribute.refreshFailed.message" = "Verifique sua conexão e tente novamente";
 "contribute.yourSpots.retryFailed" = "Não foi possível tentar de novo";
