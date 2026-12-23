@@ -57,7 +57,7 @@ struct NewSpotForm: Equatable {
             var isVideo = false
             /// Plays in the photo's place, the prepared photo being its poster.
             var clip: PreparedClip?
-            /// The PhotoKit local identifier of the library photo it came from (a From Your Photos match).
+            /// The PhotoKit local identifier of the library photo it came from, suggested or picked.
             var libraryAssetID: String?
             /// Where its file says it was taken; only offered as the spot's location, never sent with the photo.
             var takenPlace: Location?

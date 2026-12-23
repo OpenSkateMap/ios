@@ -164,6 +164,11 @@ public final class LibraryMatchSession {
         await apply(library.requestAccess(), scans: true)
     }
 
+    /// The system asks for access when it hasn't been answered; scanning is left to `refresh()`.
+    public func requestAccess() async {
+        await apply(library.requestAccess(), scans: false)
+    }
+
     /// With limited access, the system's picker of the photos the person shares; the library is looked at again after.
     /// The system's own prompt to do so at launch is turned off (`PHPhotoLibraryPreventAutomaticLimitedAccessAlert`).
     public func editSharedPhotos(from presenter: UIViewController) async {

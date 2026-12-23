@@ -50,7 +50,10 @@ final class NewSpotViewController: UIViewController {
     private let scrollView = UIScrollView().softEdges()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
-    private lazy var suggestionsView = NewSpotSuggestionsView(library: photoLibrary)
+    private lazy var suggestionsView = NewSpotSuggestionsView(
+        title: isNewSpot ? ContributeKitStrings.NewSpot.PlacePhotos.title : ContributeKitStrings.Contribute.FromYourPhotos.header,
+        library: photoLibrary,
+    )
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(
         glyph: UIImage(systemName: "mappin.and.ellipse"),
@@ -118,7 +121,7 @@ final class NewSpotViewController: UIViewController {
         presenter: self,
         limit: { [weak self] in self?.model.form.photosLeft ?? 0 },
         allowsVideos: true,
-        onStart: { [weak self] kinds, source in self?.beginPick(kinds, from: source) ?? { _, _ in } },
+        onStart: { [weak self] items, source in self?.beginPick(items, from: source) ?? { _, _ in } },
     )
 
     // MARK: Lifecycle
@@ -176,7 +179,7 @@ final class NewSpotViewController: UIViewController {
 
         let form = model.form
         cover.show(form.photos, canAddMore: form.canAddPhotos)
-        suggestionsView.show(model.suggestions)
+        suggestionsView.show(model.suggestionsContent)
         creditReview?.refresh()
         if !nameField.isEditing, nameField.text != form.title {
             nameField.text = form.title
@@ -375,8 +378,11 @@ final class NewSpotViewController: UIViewController {
         cover.onSelectPhoto = { [weak self] id, cell in self?.editCredit(of: id, from: cell) }
         cover.onMovePhoto = { [weak self] id, index in self?.model.edit { $0.movePhoto(id, to: index) } }
         cover.onRemovePhoto = { [weak self] in self?.model.removePhoto($0) }
-        suggestionsView.onAdd = { [weak self] card in self?.addSuggestion(card) }
-        suggestionsView.onPreview = { [weak self] card, photoView in self?.previewSuggestion(card, from: photoView) }
+        suggestionsView.onAdd = { [weak self] photo in self?.addSuggestion(photo) }
+        suggestionsView.onPreview = { [weak self] photo, photoView in self?.previewSuggestion(photo, from: photoView) }
+        suggestionsView.onAct = { [weak self] invitation in self?.act(on: invitation) }
+        suggestionsView.onChooseMore = { [weak self] in self?.choosePhotosToShare() }
+        suggestionsView.onDismiss = { [weak self] in self?.model.placePhotos?.dismiss() }
         cover.onArrangingChange = { [weak self] in
             guard let self else {
                 return
@@ -630,40 +636,65 @@ final class NewSpotViewController: UIViewController {
     }
 
     /// A suggestion joins as a library photo tile and asks who took it, as the ones the edit opened with do.
-    private func addSuggestion(_ card: LibraryMatchCard) {
-        guard let id = model.addSuggestion(card) else {
+    private func addSuggestion(_ photo: SuggestedPhoto) {
+        let id = isNewSpot ? model.addPlacePhoto(photo.assetID) : suggestedCard(photo).flatMap(model.addSuggestion)
+        guard let id else {
             return
         }
         creditReview = PhotoCreditReview.present(for: [id], model: model, from: self)
     }
 
     /// The suggestion large, growing out of its tile; its answers act only while it's still suggested.
-    private func previewSuggestion(_ card: LibraryMatchCard, from photoView: UIImageView) {
-        let assetID = card.match.assetID
-        let preview = LibraryMatchPreviewController(card: card, placeholder: photoView.image)
+    private func previewSuggestion(_ photo: SuggestedPhoto, from photoView: UIImageView) {
+        let assetID = photo.assetID
+        let preview: LibraryMatchPreviewController
+        if let card = suggestedCard(photo) {
+            preview = LibraryMatchPreviewController(card: card, placeholder: photoView.image)
+            preview.onSkip = { [weak self] in
+                self?.dismiss(animated: true) {
+                    Task { await self?.model.skipSuggestion(card) }
+                }
+            }
+        } else {
+            let day = photo.takenAt.formatted(date: .long, time: .omitted)
+            preview = LibraryMatchPreviewController(assetID: assetID, title: day, placeholder: photoView.image)
+        }
         preview.onAdd = { [weak self] in
             self?.dismiss(animated: true) {
-                self?.addSuggestion(card)
-            }
-        }
-        preview.onSkip = { [weak self] in
-            self?.dismiss(animated: true) {
-                Task { await self?.model.skipSuggestion(card) }
+                self?.addSuggestion(photo)
             }
         }
         preview.preferredTransition = .zoom { [weak self] _ in self?.suggestionsView.photoView(of: assetID) }
         present(preview, animated: true)
     }
 
+    /// The match behind an edit's suggestion, while it's still suggested.
+    private func suggestedCard(_ photo: SuggestedPhoto) -> LibraryMatchCard? {
+        model.suggestions.first { $0.match.assetID == photo.assetID }
+    }
+
+    private func act(on invitation: NewSpotSuggestionsView.Invitation) {
+        switch invitation {
+        case .ask: Task { [model] in await model.placePhotos?.askForAccess() }
+        case .denied: photoPicker.pickPhotos()
+        case .noneShared: choosePhotosToShare()
+        case .looking, .none: break
+        }
+    }
+
+    private func choosePhotosToShare() {
+        Task { [model] in await model.placePhotos?.editSharedPhotos(from: self) }
+    }
+
     /// Each pick shows as a preparing tile at once; its videos go through the trimmer and the cover frame first, then
     /// who took each photo is asked for the whole pick, except for the camera's, which is the person's own.
-    private func beginPick(_ kinds: [PhotoPicker.Kind], from source: PhotoPicker.Source) -> PhotoPicker.Receiver {
+    private func beginPick(_ items: [PhotoPicker.Item], from source: PhotoPicker.Source) -> PhotoPicker.Receiver {
+        let kinds = items.map(\.kind)
         let ids = model.beginPhotos(
-            kinds.count,
+            items.count,
             videos: IndexSet(kinds.indices.filter { kinds[$0] == .video }),
-            credit: source == .camera
-                ? .mine
-                : NewSpotForm.Credit(),
+            assetIDs: items.map(\.assetID),
+            credit: source == .camera ? .mine : NewSpotForm.Credit(),
         )
         let videos = zip(ids, kinds).filter { $0.1 == .video }.map(\.0)
         videoIntake.begin(videos) { [weak self] in

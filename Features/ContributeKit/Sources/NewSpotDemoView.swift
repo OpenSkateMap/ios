@@ -69,7 +69,10 @@ public final class NewSpotDemoView: UIView {
     private let content = UIView()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
-    private let suggestions = NewSpotSuggestionsView(library: NewSpotDemoView.library)
+    private let suggestions = NewSpotSuggestionsView(
+        title: ContributeKitStrings.NewSpot.PlacePhotos.title,
+        library: NewSpotDemoView.library,
+    )
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(glyph: UIImage(systemName: "mappin.and.ellipse"), title: "")
     private let locationMap = SpotLocationMapView()
@@ -85,7 +88,10 @@ public final class NewSpotDemoView: UIView {
     private let messageLabel = Label()
     private var timeline = ReviewTimelineView(isEdit: false, stage: .sending, typicalWait: nil)
 
-    private lazy var cards = Self.shots.indices.map { Self.card(at: $0) }
+    private let suggested = NewSpotDemoView.shots.indices.map { index in
+        SuggestedPhoto(assetID: String(index), takenAt: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86400))
+    }
+
     private lazy var photos = Self.shots.map { Self.photo(of: $0) }
 
     // MARK: Lifecycle
@@ -121,21 +127,6 @@ public final class NewSpotDemoView: UIView {
     }
 
     // MARK: Static Functions
-
-    private static func card(at index: Int) -> LibraryMatchCard {
-        LibraryMatchCard(
-            match: LibraryMatch(
-                account: "demo",
-                assetID: String(index),
-                spotID: "demo-forum",
-                day: "2026-06-0\(index + 1)",
-                takenAt: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86400),
-                distanceMeters: 20,
-                score: 1,
-            ),
-            spotTitle: "Fòrum",
-        )
-    }
 
     private static func photo(of file: ContributeKitFile) -> NewSpotForm.Photo {
         let jpeg = (try? Data(contentsOf: file.url)) ?? Data()
@@ -335,7 +326,8 @@ public final class NewSpotDemoView: UIView {
 
     private func showPhotos(_ count: Int) {
         cover.show(IdentifiedArray(uniqueElements: photos.prefix(count)), canAddMore: true)
-        suggestions.show(Array(cards.dropFirst(count)))
+        let left = Array(suggested.dropFirst(count))
+        suggestions.show(left.isEmpty ? .hidden : .photos(left, isLimited: false))
         layoutForm()
     }
 
@@ -356,7 +348,7 @@ public final class NewSpotDemoView: UIView {
         }
         try await stage.wait(1.2)
         for added in 1...2 {
-            let tile = tilePoint(of: cards[added - 1]) ?? CGPoint(x: size.width / 2, y: size.height / 2)
+            let tile = tilePoint(of: suggested[added - 1]) ?? CGPoint(x: size.width / 2, y: size.height / 2)
             try await stage.tap(at: tile) {
                 addPhotos(added, on: stage)
             }
@@ -472,10 +464,10 @@ public final class NewSpotDemoView: UIView {
         submitButton.convert(CGPoint(x: submitButton.bounds.midX, y: submitButton.bounds.midY), to: stage.screen)
     }
 
-    private func tilePoint(of card: LibraryMatchCard) -> CGPoint? {
-        guard let photo = suggestions.photoView(of: card.match.assetID) else {
+    private func tilePoint(of photo: SuggestedPhoto) -> CGPoint? {
+        guard let view = suggestions.photoView(of: photo.assetID) else {
             return nil
         }
-        return photo.convert(CGPoint(x: photo.bounds.midX, y: photo.bounds.midY), to: stage.screen)
+        return view.convert(CGPoint(x: view.bounds.midX, y: view.bounds.midY), to: stage.screen)
     }
 }

@@ -701,3 +701,21 @@
 
 /* VoiceOver label of one of those photos; the value is the day it was taken. */
 "newSpot.suggestions.add" = "%@の写真を追加";
+/* New Spot, under the photos once there's a pin: the person's own photos taken there. */
+"newSpot.placePhotos.title" = "ここで撮った写真";
+/* Under it before photo access was asked for. */
+"newSpot.placePhotos.ask.hint" = "このスポットで撮った写真を表示します。検索はデバイス上で行われ、追加した写真だけが送信されます。";
+/* Its button: the system then asks for photo access. */
+"newSpot.placePhotos.ask.button" = "写真を見る";
+/* Under the title when photo access is off. */
+"newSpot.placePhotos.denied.hint" = "写真へのアクセスがオフのため、自動では探せません。自分で選ぶことはできます。";
+/* Its button: opens the system's photo picker, which needs no access. */
+"newSpot.placePhotos.denied.button" = "写真を選択";
+/* Under the title while the photo library is read. */
+"newSpot.placePhotos.looking" = "ここで撮った写真を探しています";
+/* Under the title when there are none. */
+"newSpot.placePhotos.none" = "ここで撮った写真はありません";
+/* The same when the person shares only some photos with the app; a button to change them is under it. */
+"newSpot.placePhotos.noneShared" = "OpenSkateMapに共有した写真に、ここで撮ったものはありません";
+/* VoiceOver: the small x that puts this away for good. */
+"newSpot.placePhotos.dismiss" = "今後表示しない";

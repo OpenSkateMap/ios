@@ -701,3 +701,21 @@
 
 /* VoiceOver label of one of those photos; the value is the day it was taken. */
 "newSpot.suggestions.add" = "Aggiungi la foto del %@";
+/* New Spot, under the photos once there's a pin: the person's own photos taken there. */
+"newSpot.placePhotos.title" = "Le tue foto di qui";
+/* Under it before photo access was asked for. */
+"newSpot.placePhotos.ask.hint" = "Guarda cosa hai scattato in questo spot. La ricerca resta sul dispositivo e vengono inviate solo le foto che aggiungi.";
+/* Its button: the system then asks for photo access. */
+"newSpot.placePhotos.ask.button" = "Vedi le tue foto";
+/* Under the title when photo access is off. */
+"newSpot.placePhotos.denied.hint" = "L'accesso alle foto è disattivato, quindi non possiamo trovarle per te. Puoi comunque sceglierle tu.";
+/* Its button: opens the system's photo picker, which needs no access. */
+"newSpot.placePhotos.denied.button" = "Scegli foto";
+/* Under the title while the photo library is read. */
+"newSpot.placePhotos.looking" = "Cerco le foto che hai scattato qui";
+/* Under the title when there are none. */
+"newSpot.placePhotos.none" = "Nessuna delle tue foto è stata scattata qui";
+/* The same when the person shares only some photos with the app; a button to change them is under it. */
+"newSpot.placePhotos.noneShared" = "Nessuna delle foto condivise con OpenSkateMap è stata scattata qui";
+/* VoiceOver: the small x that puts this away for good. */
+"newSpot.placePhotos.dismiss" = "Non mostrare più";

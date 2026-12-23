@@ -701,3 +701,21 @@
 
 /* VoiceOver label of one of those photos; the value is the day it was taken. */
 "newSpot.suggestions.add" = "Добавить фото от %@";
+/* New Spot, under the photos once there's a pin: the person's own photos taken there. */
+"newSpot.placePhotos.title" = "Ваши фото отсюда";
+/* Under it before photo access was asked for. */
+"newSpot.placePhotos.ask.hint" = "Посмотрите, что вы снимали на этом споте. Поиск идёт на устройстве, отправляются только добавленные фото.";
+/* Its button: the system then asks for photo access. */
+"newSpot.placePhotos.ask.button" = "Показать ваши фото";
+/* Under the title when photo access is off. */
+"newSpot.placePhotos.denied.hint" = "Доступ к фото выключен, поэтому найти их за вас не получится. Но их можно выбрать вручную.";
+/* Its button: opens the system's photo picker, which needs no access. */
+"newSpot.placePhotos.denied.button" = "Выбрать фото";
+/* Under the title while the photo library is read. */
+"newSpot.placePhotos.looking" = "Ищем фото, снятые вами здесь";
+/* Under the title when there are none. */
+"newSpot.placePhotos.none" = "Среди ваших фото нет снятых здесь";
+/* The same when the person shares only some photos with the app; a button to change them is under it. */
+"newSpot.placePhotos.noneShared" = "Среди фото, доступных OpenSkateMap, нет снятых здесь";
+/* VoiceOver: the small x that puts this away for good. */
+"newSpot.placePhotos.dismiss" = "Больше не показывать";

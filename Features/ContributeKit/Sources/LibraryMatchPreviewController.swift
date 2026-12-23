@@ -7,7 +7,8 @@ import UIKit
 
 // MARK: - LibraryMatchPreviewController
 
-/// A library match's photo, large and zoomable, over its question and the card's two answers.
+/// A library photo, large and zoomable, over its question (or its day) and its answers: Not This One only when `onSkip`
+/// is set.
 final class LibraryMatchPreviewController: UIViewController {
 
     // MARK: Static Properties
@@ -29,7 +30,7 @@ final class LibraryMatchPreviewController: UIViewController {
 
     @Injected(\.photoLibrary) private var library
 
-    private let card: LibraryMatchCard
+    private let assetID: String
     private let scrollView = UIScrollView().softEdges()
     private let imageView = UIImageView()
     private let closeButton = UIButton(configuration: .glassIcon("xmark", textStyle: .body, scale: .medium))
@@ -46,13 +47,18 @@ final class LibraryMatchPreviewController: UIViewController {
 
     // MARK: Lifecycle
 
-    /// `placeholder` is the card's photo as it is now, so the preview opens on a picture.
-    init(card: LibraryMatchCard, placeholder: UIImage?) {
-        self.card = card
+    /// `placeholder` is the photo as its tile shows it now, so the preview opens on a picture.
+    init(assetID: String, title: String, placeholder: UIImage?) {
+        self.assetID = assetID
         super.init(nibName: nil, bundle: nil)
 
+        questionLabel.text = title
         imageView.image = placeholder
         modalPresentationStyle = .fullScreen
+    }
+
+    convenience init(card: LibraryMatchCard, placeholder: UIImage?) {
+        self.init(assetID: card.match.assetID, title: LibraryMatchCell.question(for: card), placeholder: placeholder)
     }
 
     @available(*, unavailable)
@@ -79,7 +85,6 @@ final class LibraryMatchPreviewController: UIViewController {
         imageView.isUserInteractionEnabled = true
         imageView.isAccessibilityElement = true
         imageView.accessibilityTraits = .image
-        questionLabel.text = LibraryMatchCell.question(for: card)
         questionLabel.font = .preferredFont(forTextStyle: .headline)
         questionLabel.adjustsFontForContentSizeCategory = true
         questionLabel.numberOfLines = 0
@@ -87,6 +92,7 @@ final class LibraryMatchPreviewController: UIViewController {
         imageView.accessibilityLabel = questionLabel.text
         closeButton.accessibilityLabel = ComponentKitStrings.OptionSheet.close
         closeButton.addAction(UIAction { [weak self] _ in self?.dismiss(animated: true) }, for: .primaryActionTriggered)
+        skipButton.isHidden = onSkip == nil
         skipButton.addAction(UIAction { [weak self] _ in self?.onSkip?() }, for: .primaryActionTriggered)
         addButton.addAction(UIAction { [weak self] _ in self?.onAdd?() }, for: .primaryActionTriggered)
         doubleTap.numberOfTapsRequired = 2
@@ -110,7 +116,7 @@ final class LibraryMatchPreviewController: UIViewController {
             .marginStart(margin)
         let rowWidth = view.bounds.width - safe.left - safe.right - margin * 2
         let stacks = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        let buttons = stacks ? [addButton, skipButton] : [skipButton, addButton]
+        let buttons = (stacks ? [addButton, skipButton] : [skipButton, addButton]).filter { !$0.isHidden }
         let frames = RowLayout.frames(
             for: buttons,
             width: rowWidth,
@@ -156,8 +162,7 @@ final class LibraryMatchPreviewController: UIViewController {
 
     private func loadPhoto() {
         let side = min(view.bounds.width, view.bounds.height) * traitCollection.displayScale
-        let assetID = card.match.assetID
-        loading = Task { [library, weak self] in
+        loading = Task { [library, assetID, weak self] in
             for await image in library.images(assetID, side) where !Task.isCancelled {
                 self?.imageView.image = image
                 self?.fitPhoto()
