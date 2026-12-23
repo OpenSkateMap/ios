@@ -1,4 +1,5 @@
 import AccountKit
+import AnalyticsKit
 import AppLinkKit
 import AuthenticationServices
 import ComponentKit
@@ -55,6 +56,7 @@ public final class SignInViewController: UIViewController {
     // MARK: Properties
 
     @Injected(\.authSession) private var authSession
+    @Injected(\.analyticsManager) private var analytics
 
     private let backdropView: SignInBackdropView
     private let wordmarkLabel = Label()
@@ -210,6 +212,17 @@ public final class SignInViewController: UIViewController {
             in: start..<end,
             with: string[start..<end].replacingOccurrences(of: " ", with: "\u{00A0}"),
         )
+    }
+
+    private static func reportingFailure(to analytics: AnalyticsManager, of step: () async throws -> Void) async throws {
+        do {
+            try await step()
+        } catch {
+            if let step = AnalyticsEvent.SignInStep(emailError: error) {
+                analytics.capture(.signIn(method: SignInMethod.Provider.email.rawValue, step: step))
+            }
+            throw error
+        }
     }
 
     private static func legalText() -> NSAttributedString {
@@ -406,11 +419,15 @@ public final class SignInViewController: UIViewController {
             return
         }
         activeProvider = provider
+        analytics.capture(.signIn(method: provider.rawValue, step: .started))
         signInTask = Task {
             switch provider {
             case .apple: await authSession.signInWithApple()
             case .google: await authSession.signInWithGoogle()
             case .email: break
+            }
+            if let step = AnalyticsEvent.SignInStep(endingIn: authSession.phase) {
+                analytics.capture(.signIn(method: provider.rawValue, step: step))
             }
             signInTask = nil
         }
@@ -421,13 +438,18 @@ public final class SignInViewController: UIViewController {
             return
         }
         activeProvider = .email
+        analytics.capture(.signIn(method: SignInMethod.Provider.email.rawValue, step: .started))
         let sheet = EmailCodeSheet.make(
             title: SignInKitStrings.SignIn.Email.title,
             message: SignInKitStrings.SignIn.Email.message,
             confirmTitle: SignInKitStrings.SignIn.Email.signIn,
             failureTitle: SignInKitStrings.SignIn.Email.failed,
-            sendCode: { [authSession] in try await authSession.sendEmailCode(to: $0) },
-            verify: { [authSession] in try await authSession.signInWithEmail($0, code: $1) },
+            sendCode: { [authSession, analytics] email in
+                try await Self.reportingFailure(to: analytics) { try await authSession.sendEmailCode(to: email) }
+            },
+            verify: { [authSession, analytics] email, code in
+                try await Self.reportingFailure(to: analytics) { try await authSession.signInWithEmail(email, code: code) }
+            },
             failureMessage: { $0.emailSignInMessage },
         )
         sheet.overrideUserInterfaceStyle = .dark

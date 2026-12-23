@@ -2,7 +2,7 @@
 
 **Purpose:** The sign-in screen, the whole app while signed out: looping skate footage under one line on what the app is (no headline: Ertem, 2026-12-10, dropped "All over town"), Sign in with Apple, Continue with Google and Continue with Email.
 **Tier:** Feature
-**Project deps:** `AccountKit`, `AppLinkKit`, `ComponentKit` (packages: `FactoryKit`, PinLayout; tests: CustomDump)
+**Project deps:** `AccountKit`, `AnalyticsKit`, `AppLinkKit`, `ComponentKit` (packages: `FactoryKit`, PinLayout; tests: CustomDump)
 **Public Factory keys:** none
 **Entry points:**
 - `SignInViewController` — renders `AuthSession.phase`; its intents are `signInWithApple()`, `signInWithGoogle()` and the email sheet (ComponentKit's `EmailCodeSheet` over `sendEmailCode(to:)` and `signInWithEmail(_:code:)`; its failures are toasts there, `emailSignInMessage`).
@@ -19,8 +19,9 @@
 - Footage (HIG accessibility: autoplay, motion, flashing lights): it autoplays only when `UIAccessibility.isVideoAutoplayEnabled` and Reduce Motion is off, and follows changes to either; the glass pause/play button stops and starts it; otherwise the poster frame shows. Grain animates only while the footage plays. No audio track, muted, `preventsDisplaySleepDuringVideoPlayback = false`, paused in the background, resumed on foreground. Clips with flashing lights (sparks, strobes, flashlights) never go in.
 - `Resources/SignInLoop*.mp4` and their posters `Resources/SignInPoster*.jpg` are Romain Batard's *Giddy* footage (#07, #13), used in the app with his permission (Ertem, 2026-10-10): **not covered by the repo's licence, not for reuse, never committed** (gitignored). They live in the private R2 bucket `openskatemap-ios-assets` under the same paths, and `mise run ios:fetch-assets` puts them in `Resources` for maintainers' builds (`.docs/commands.md` → Media). Three cuts of the same shots: the phone's 9:16 (`SignInLoop`, 720×1280) and iPad's 4:3 and 3:4 (`SignInLoopPadLandscape` 1920×1440, `SignInLoopPadPortrait` 1440×1920, #13 from its 2160p source; Ertem, 2026-12-04: the phone's cut was blurry and cropped on iPad). `SignInFootage.bundled` looks them up in the bundle at run time (never through generated accessors, which exist only when the files do) and is nil without the phone's cut; then the screen is plain black: no video, poster, grain, pause/play button or credit. An iPhone always plays the phone's cut; an iPad plays the cut nearest its window's shape and swaps it as the window rotates or resizes (`SignInBackdropView`), falling back to the phone's cut without the iPad ones. `mise run ios:render-sign-in-loop [-- <cut>…]` cuts, slows (half speed) and crops them and uploads the result; change footage only through it, and only with footage we may ship in the app.
 - The credit "Footage: Romain Batard" sits under the wordmark and opens his YouTube channel; it stays as long as his footage does.
+- Every attempt sends AnalyticsKit's `sign_in`: started on the tap (for email, on opening its sheet), then canceled or failed. Never the address.
 - Separate from onboarding: never show product tours here.
 
 ## Tests
 
-`SignInFootageTests` checks which cut a window gets.
+`SignInFootageTests` checks which cut a window gets; `SignInStepTests`, which step analytics gets for how a sign-in ended.
