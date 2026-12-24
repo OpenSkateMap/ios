@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "Spot bearbeiten";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "Schließen";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "Spot einreichen";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "Für die öffentliche Karte einreichen";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "Zur öffentlichen Karte hinzufügen";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "In %@ sichern";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "Änderung zur Prüfung senden";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "Standort wählen";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "Standort des Fotos verwenden";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "Standort ändern";
 "newSpot.location.adjustPin" = "Pin anpassen";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "Private Sammlungen";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "Kurator:innen prüfen ihn, bevor er auf die Karte kommt";
+"newSpot.visibility.publicHint" = "Alle sehen ihn, sobald ihn jemand aus der Kuration freigibt";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "Nur Personen in dieser Sammlung können ihn sehen, und er wird nicht geprüft";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "Zum Einreichen fehlt noch: %@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "Fast geschafft";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "wer jedes Foto gemacht hat";
 "newSpot.missing.name" = "ein Name";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "Foto entfernen";
 "photoCredit.video.remove" = "Video entfernen";
 "photoCredit.review.previous" = "Zurück";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "Alle von mir";
 "photoCredit.review.next" = "Weiter";
 "photoCredit.review.done" = "Fertig";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "In Arbeit";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "Erforderlich";
 "contribute.refreshFailed.title" = "Deine Spots konnten nicht aktualisiert werden";
 "contribute.refreshFailed.message" = "Prüfe deine Verbindung und versuche es erneut";
 "contribute.yourSpots.retryFailed" = "Erneuter Versuch fehlgeschlagen";
@@ -689,3 +701,21 @@
 
 /* VoiceOver label of one of those photos; the value is the day it was taken. */
 "newSpot.suggestions.add" = "Foto vom %@ hinzufügen";
+/* New Spot, under the photos once there's a pin: the person's own photos taken there. */
+"newSpot.placePhotos.title" = "Deine Fotos von hier";
+/* Under it before photo access was asked for. */
+"newSpot.placePhotos.ask.hint" = "Sieh, was du an diesem Spot geschossen hast. Gesucht wird auf deinem Gerät, gesendet nur, was du hinzufügst.";
+/* Its button: the system then asks for photo access. */
+"newSpot.placePhotos.ask.button" = "Deine Fotos ansehen";
+/* Under the title when photo access is off. */
+"newSpot.placePhotos.denied.hint" = "Der Fotozugriff ist aus, daher können sie nicht für dich gefunden werden. Du kannst sie selbst auswählen.";
+/* Its button: opens the system's photo picker, which needs no access. */
+"newSpot.placePhotos.denied.button" = "Fotos auswählen";
+/* Under the title while the photo library is read. */
+"newSpot.placePhotos.looking" = "Fotos von dir an diesem Ort werden gesucht";
+/* Under the title when there are none. */
+"newSpot.placePhotos.none" = "Keines deiner Fotos wurde hier aufgenommen";
+/* The same when the person shares only some photos with the app; a button to change them is under it. */
+"newSpot.placePhotos.noneShared" = "Keines der für OpenSkateMap freigegebenen Fotos wurde hier aufgenommen";
+/* VoiceOver: the small x that puts this away for good. */
+"newSpot.placePhotos.dismiss" = "Nicht mehr anzeigen";

@@ -57,8 +57,10 @@ struct NewSpotForm: Equatable {
             var isVideo = false
             /// Plays in the photo's place, the prepared photo being its poster.
             var clip: PreparedClip?
-            /// The PhotoKit local identifier of the library photo it came from (a From Your Photos match).
+            /// The PhotoKit local identifier of the library photo it came from, suggested or picked.
             var libraryAssetID: String?
+            /// Where its file says it was taken; only offered as the spot's location, never sent with the photo.
+            var takenPlace: Location?
         }
 
         var stored: Stored? {
@@ -123,7 +125,15 @@ struct NewSpotForm: Equatable {
     }
 
     struct Credit: Equatable {
+        /// The person's own photo, needing no question.
+        static let mine = Credit(isAnswered: true)
+
         var isComplete: Bool {
+            isAnswered && isValid
+        }
+
+        /// Whether the choice as it stands could be confirmed.
+        var isValid: Bool {
             takenBySubmitter || (!trimmedName.isEmpty && hasPermission)
         }
 
@@ -131,9 +141,12 @@ struct NewSpotForm: Equatable {
             name.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
+        /// The person said who took it; until then "I took it" is only what the question starts from.
+        var isAnswered = false
         var takenBySubmitter = true
         var name = ""
         var hasPermission = false
+
     }
 
     struct Location: Equatable {
@@ -266,6 +279,19 @@ struct NewSpotForm: Equatable {
 
     var canAddPhotos: Bool {
         photosLeft > 0
+    }
+
+    /// Where the first photo that knows was taken, while a new spot has no location yet.
+    var photoLocation: Location? {
+        guard mode == .new, location == nil else {
+            return nil
+        }
+        return photos.lazy.compactMap(\.added?.takenPlace).first
+    }
+
+    /// The photos still waiting for the person to say who took them.
+    var uncreditedPhotos: [UUID] {
+        photos.filter { $0.added?.credit.isComplete == false }.map(\.id)
     }
 
     var orderedObstacles: [String] {

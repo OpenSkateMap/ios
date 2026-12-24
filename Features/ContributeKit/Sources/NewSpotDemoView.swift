@@ -65,11 +65,14 @@ public final class NewSpotDemoView: UIView {
     private let dimming = UIView()
     private let sheet = UIView()
     private let formBar = UINavigationBar()
-    private let submitItem = UIBarButtonItem(image: UIImage(systemName: "checkmark"), style: .prominent, target: nil, action: nil)
+    private let submitButton = UIButton(configuration: .primaryCapsule(title: ContributeKitStrings.NewSpot.Submit.publicMap))
     private let content = UIView()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
-    private let suggestions = NewSpotSuggestionsView(library: NewSpotDemoView.library)
+    private let suggestions = NewSpotSuggestionsView(
+        title: ContributeKitStrings.NewSpot.PlacePhotos.title,
+        library: NewSpotDemoView.library,
+    )
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(glyph: UIImage(systemName: "mappin.and.ellipse"), title: "")
     private let locationMap = SpotLocationMapView()
@@ -85,7 +88,10 @@ public final class NewSpotDemoView: UIView {
     private let messageLabel = Label()
     private var timeline = ReviewTimelineView(isEdit: false, stage: .sending, typicalWait: nil)
 
-    private lazy var cards = Self.shots.indices.map { Self.card(at: $0) }
+    private let suggested = NewSpotDemoView.shots.indices.map { index in
+        SuggestedPhoto(assetID: String(index), takenAt: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86400))
+    }
+
     private lazy var photos = Self.shots.map { Self.photo(of: $0) }
 
     // MARK: Lifecycle
@@ -122,33 +128,12 @@ public final class NewSpotDemoView: UIView {
 
     // MARK: Static Functions
 
-    private static func card(at index: Int) -> LibraryMatchCard {
-        LibraryMatchCard(
-            match: LibraryMatch(
-                account: "demo",
-                assetID: String(index),
-                spotID: "demo-forum",
-                day: "2026-06-0\(index + 1)",
-                takenAt: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86400),
-                distanceMeters: 20,
-                score: 1,
-            ),
-            spotTitle: "Fòrum",
-        )
-    }
-
     private static func photo(of file: ContributeKitFile) -> NewSpotForm.Photo {
         let jpeg = (try? Data(contentsOf: file.url)) ?? Data()
         let size = UIImage(data: jpeg)?.size ?? CGSize(width: 900, height: 1200)
-        var added = NewSpotForm.Photo.Added()
+        var added = NewSpotForm.Photo.Added(credit: .mine)
         added.state = .ready(PreparedPhoto(jpeg: jpeg, width: Int(size.width), height: Int(size.height), thumbhash: ""))
         return NewSpotForm.Photo(added)
-    }
-
-    private static func barButton(_ item: UIBarButtonItem) -> UINavigationItem {
-        let navigationItem = UINavigationItem()
-        navigationItem.rightBarButtonItem = item
-        return navigationItem
     }
 
     // MARK: Functions
@@ -183,8 +168,6 @@ public final class NewSpotDemoView: UIView {
         sheet.clipsToBounds = true
         let item = UINavigationItem(title: ContributeKitStrings.NewSpot.title)
         item.leftBarButtonItem = UIBarButtonItem(systemItem: .close)
-        submitItem.tintColor = .label
-        item.rightBarButtonItem = submitItem
         formBar.items = [item]
         namePill.field.text = "Fòrum"
         locationRow.title = "Fòrum"
@@ -201,6 +184,8 @@ public final class NewSpotDemoView: UIView {
         form.add(FormCardView(rows: [kindRow]), spacingBefore: 12)
         content.addSubview(form)
         sheet.addSubview(content)
+        submitButton.isUserInteractionEnabled = false
+        content.addSubview(submitButton)
         sheet.addSubview(formBar)
     }
 
@@ -262,6 +247,10 @@ public final class NewSpotDemoView: UIView {
             .top(4)
             .horizontally(16)
             .sizeToFit(.width)
+        submitButton.pin
+            .bottom(24)
+            .horizontally(16)
+            .height(submitButton.capsuleHeight(fitting: content.bounds.width - 32))
     }
 
     private func layoutSubmitted() {
@@ -337,8 +326,8 @@ public final class NewSpotDemoView: UIView {
 
     private func showPhotos(_ count: Int) {
         cover.show(IdentifiedArray(uniqueElements: photos.prefix(count)), canAddMore: true)
-        suggestions.show(Array(cards.dropFirst(count)))
-        submitItem.isEnabled = count > 0
+        let left = Array(suggested.dropFirst(count))
+        suggestions.show(left.isEmpty ? .hidden : .photos(left, isLimited: false))
         layoutForm()
     }
 
@@ -359,13 +348,13 @@ public final class NewSpotDemoView: UIView {
         }
         try await stage.wait(1.2)
         for added in 1...2 {
-            let tile = tilePoint(of: cards[added - 1]) ?? CGPoint(x: size.width / 2, y: size.height / 2)
+            let tile = tilePoint(of: suggested[added - 1]) ?? CGPoint(x: size.width / 2, y: size.height / 2)
             try await stage.tap(at: tile) {
                 addPhotos(added, on: stage)
             }
             try await stage.wait(0.9)
         }
-        try await stage.tap(at: barButtonPoint(in: formBar, size: size)) {
+        try await stage.tap(at: submitPoint()) {
             submit(on: stage)
         }
         try await stage.hideFinger()
@@ -471,10 +460,14 @@ public final class NewSpotDemoView: UIView {
         return CGPoint(x: x, y: center.y)
     }
 
-    private func tilePoint(of card: LibraryMatchCard) -> CGPoint? {
-        guard let photo = suggestions.photoView(of: card.match.assetID) else {
+    private func submitPoint() -> CGPoint {
+        submitButton.convert(CGPoint(x: submitButton.bounds.midX, y: submitButton.bounds.midY), to: stage.screen)
+    }
+
+    private func tilePoint(of photo: SuggestedPhoto) -> CGPoint? {
+        guard let view = suggestions.photoView(of: photo.assetID) else {
             return nil
         }
-        return photo.convert(CGPoint(x: photo.bounds.midX, y: photo.bounds.midY), to: stage.screen)
+        return view.convert(CGPoint(x: view.bounds.midX, y: view.bounds.midY), to: stage.screen)
     }
 }

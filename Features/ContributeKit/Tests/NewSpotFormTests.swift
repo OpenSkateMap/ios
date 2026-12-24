@@ -91,7 +91,7 @@ struct NewSpotFormTests {
         PreparedPhoto(jpeg: Data([0xFF, 0xD8, tag]), width: 2048, height: 1536, thumbhash: "VHkKLYyId4eAeHd3h2h3iHdweAeH")
     }
 
-    private static func readyPhoto(_ tag: UInt8, credit: NewSpotForm.Credit = NewSpotForm.Credit()) -> NewSpotForm.Photo {
+    private static func readyPhoto(_ tag: UInt8, credit: NewSpotForm.Credit = .mine) -> NewSpotForm.Photo {
         NewSpotForm.Photo(NewSpotForm.Photo.Added(state: .ready(prepared(tag)), credit: credit))
     }
 
@@ -203,7 +203,7 @@ struct NewSpotFormTests {
     @Test
     func `an edit with a photo still preparing waits for it`() {
         var form = NewSpotForm(editing: Self.wellLedges)
-        form.append(NewSpotForm.Photo())
+        form.append(NewSpotForm.Photo(NewSpotForm.Photo.Added(credit: .mine)))
 
         expectNoDifference(form.missing, [.photosReady])
         #expect(form.suggestion() == nil)
@@ -331,7 +331,7 @@ struct NewSpotFormTests {
     @Test
     func `a photo still being prepared, or one that couldn't be read, holds Submit back`() {
         var form = Self.complete()
-        let preparing = NewSpotForm.Photo()
+        let preparing = NewSpotForm.Photo(NewSpotForm.Photo.Added(credit: .mine))
         form.append(preparing)
         #expect(form.missing == [.photosReady])
 
@@ -340,6 +340,38 @@ struct NewSpotFormTests {
 
         form.removePhoto(preparing.id)
         #expect(form.canSubmit)
+    }
+
+    @Test
+    func `a photo nobody was asked about waits for an answer, though "I took it" is chosen`() {
+        var form = Self.complete()
+        let unanswered = Self.readyPhoto(2, credit: NewSpotForm.Credit())
+        form.append(unanswered)
+        #expect(form.missing == [.photoCredits])
+        #expect(form.uncreditedPhotos == [unanswered.id])
+
+        form.updateAddedPhoto(unanswered.id) { $0.credit.isAnswered = true }
+        #expect(form.canSubmit)
+    }
+
+    @Test
+    func `a new spot offers its first located photo's place until it has a location, an edit never does`() {
+        let place = NewSpotForm.Location(coordinate: CLLocationCoordinate2D(latitude: 41.4, longitude: 2.2), name: "Pin")
+        let located = NewSpotForm.Photo(NewSpotForm.Photo.Added(state: .preparing, takenPlace: place))
+        var form = NewSpotForm()
+        form.append(Self.readyPhoto(1))
+        #expect(form.photoLocation == nil)
+
+        form.append(located)
+        #expect(form.photoLocation == place)
+
+        form.location = place
+        #expect(form.photoLocation == nil)
+
+        var edit = NewSpotForm(editing: Self.wellLedges)
+        edit.append(located)
+        edit.location = nil
+        #expect(edit.photoLocation == nil)
     }
 
     @Test
@@ -371,7 +403,7 @@ struct NewSpotFormTests {
         form.obstacles = ["stairs", "banks", "ledges"]
         form.append(Self.readyPhoto(
             2,
-            credit: NewSpotForm.Credit(takenBySubmitter: false, name: " @londonlens ", hasPermission: true),
+            credit: NewSpotForm.Credit(isAnswered: true, takenBySubmitter: false, name: " @londonlens ", hasPermission: true),
         ))
 
         expectNoDifference(
@@ -402,7 +434,7 @@ struct NewSpotFormTests {
             durationMs: 12400,
             bytes: 2_000_000,
         )
-        let clipPhoto = NewSpotForm.Photo(NewSpotForm.Photo.Added(state: .ready(Self.prepared(2)), clip: clip))
+        let clipPhoto = NewSpotForm.Photo(NewSpotForm.Photo.Added(state: .ready(Self.prepared(2)), credit: .mine, clip: clip))
 
         var form = Self.complete()
         form.append(clipPhoto)

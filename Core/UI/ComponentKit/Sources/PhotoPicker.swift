@@ -18,6 +18,13 @@ public final class PhotoPicker: NSObject {
         case video
     }
 
+    /// A place in a pick, before its file arrives.
+    public struct Item: Equatable, Sendable {
+        public let kind: Kind
+        /// The PhotoKit local identifier, for a pick from the photo library: known without access to it.
+        public let assetID: String?
+    }
+
     public enum Pick: Equatable, Sendable {
         /// The image's bytes as stored.
         case photo(Data)
@@ -34,7 +41,7 @@ public final class PhotoPicker: NSObject {
 
     private enum Delivery {
         case whole((_ files: [Data?]) -> Void)
-        case each((_ kinds: [Kind], _ source: Source) -> Receiver)
+        case each((_ items: [Item], _ source: Source) -> Receiver)
     }
 
     // MARK: Static Properties
@@ -64,7 +71,7 @@ public final class PhotoPicker: NSObject {
     public init(presenter: UIViewController,
                 limit: @escaping () -> Int,
                 allowsVideos: Bool = false,
-                onStart: @escaping (_ kinds: [Kind], _ source: Source) -> Receiver) {
+                onStart: @escaping (_ items: [Item], _ source: Source) -> Receiver) {
         self.presenter = presenter
         self.limit = limit
         self.allowsVideos = allowsVideos
@@ -128,16 +135,9 @@ public final class PhotoPicker: NSObject {
         return actions
     }
 
-    private func takePhoto() {
-        let camera = UIImagePickerController()
-        camera.sourceType = .camera
-        camera.mediaTypes = [UTType.image.identifier]
-        camera.delegate = self
-        presenter?.present(camera, animated: true)
-    }
-
-    private func pickPhotos() {
-        var configuration = PHPickerConfiguration()
+    /// The system's own picker: it needs no access to the photo library.
+    public func pickPhotos() {
+        var configuration = PHPickerConfiguration(photoLibrary: .shared())
         configuration.filter = allowsVideos ? .any(of: [.images, .videos]) : .images
         configuration.selectionLimit = limit()
         configuration.preferredAssetRepresentationMode = .current
@@ -146,24 +146,32 @@ public final class PhotoPicker: NSObject {
         presenter?.present(picker, animated: true)
     }
 
-    private func deliver(_ kinds: [Kind], from source: Source, loading load: @escaping (_ index: Int) async -> Pick?) {
-        guard !kinds.isEmpty else {
+    private func takePhoto() {
+        let camera = UIImagePickerController()
+        camera.sourceType = .camera
+        camera.mediaTypes = [UTType.image.identifier]
+        camera.delegate = self
+        presenter?.present(camera, animated: true)
+    }
+
+    private func deliver(_ items: [Item], from source: Source, loading load: @escaping (_ index: Int) async -> Pick?) {
+        guard !items.isEmpty else {
             return
         }
         switch delivery {
         case .whole(let onPick):
             Task {
                 var files = [Data?]()
-                for index in kinds.indices {
+                for index in items.indices {
                     files.append(await load(index)?.photo)
                 }
                 onPick(files)
             }
 
         case .each(let onStart):
-            let receive = onStart(kinds, source)
+            let receive = onStart(items, source)
             Task {
-                for index in kinds.indices {
+                for index in items.indices {
                     receive(index, await load(index))
                 }
             }
@@ -188,8 +196,9 @@ extension PhotoPicker: PHPickerViewControllerDelegate {
     public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         let providers = results.map(\.itemProvider)
         let kinds = providers.map { self.allowsVideos && $0.holdsVideo ? Kind.video : .photo }
+        let items = zip(kinds, results).map { Item(kind: $0, assetID: $1.assetIdentifier) }
         picker.dismiss(animated: true) {
-            self.deliver(kinds, from: .library) { index in
+            self.deliver(items, from: .library) { index in
                 await Self.load {
                     switch kinds[index] {
                     case .photo: try await .photo(providers[index].imageData())
@@ -208,7 +217,10 @@ extension PhotoPicker: UIImagePickerControllerDelegate, UINavigationControllerDe
                                       didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
         let photo = info[.originalImage] as? UIImage
         picker.dismiss(animated: true) {
-            self.deliver([.photo], from: .camera) { _ in await Self.load { try await Self.jpeg(photo) } }
+            self
+                .deliver([Item(kind: .photo, assetID: nil)], from: .camera) { _ in
+                    await Self.load { try await Self.jpeg(photo) }
+                }
         }
     }
 
@@ -223,7 +235,8 @@ extension PhotoPicker: UIDocumentPickerDelegate {
     public func documentPicker(_ picker: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         let files = Array(urls.prefix(max(limit(), 0)))
         let kinds = files.map { self.allowsVideos && Self.isVideo($0) ? Kind.video : .photo }
-        let deliver = { self.deliver(kinds, from: .files) { index in
+        let items = kinds.map { Item(kind: $0, assetID: nil) }
+        let deliver = { self.deliver(items, from: .files) { index in
             switch kinds[index] {
             case .photo: await Self.load { try await Self.read(files[index]) }
             case .video: .video(files[index])

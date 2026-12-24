@@ -134,7 +134,7 @@ public final class NewSpotSheetController: UINavigationController {
     private func addAnother() {
         model.reset()
         hasSubmitted = false
-        form.scrollToTop()
+        form.startOver()
         popToRootViewController(animated: true)
     }
 }

@@ -80,6 +80,9 @@ struct LibraryPhotoIntakeTests {
             try await database.write { db in
                 try LibraryMatch.find(match.id).update { $0.assetID = "asset-2" }.execute(db)
             }
+            for id in model.libraryPhotoTiles {
+                model.edit { $0.updateAddedPhoto(id) { $0.credit.isAnswered = true } }
+            }
             let submission = await model.submit()
 
             guard case .saved = submission else {
@@ -163,6 +166,9 @@ struct LibraryPhotoIntakeTests {
             expectNoDifference(model.libraryPhotoTiles.count, 2)
             for await isReady in Observations({ model.form.photos.allSatisfy { $0.added?.prepared != nil } }) where isReady {
                 break
+            }
+            for id in model.libraryPhotoTiles {
+                model.edit { $0.updateAddedPhoto(id) { $0.credit.isAnswered = true } }
             }
             let submission = await model.submit()
 

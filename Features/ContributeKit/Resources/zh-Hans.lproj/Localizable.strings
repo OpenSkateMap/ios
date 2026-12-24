@@ -97,8 +97,12 @@
 "newSpot.directEditTitle" = "编辑场地";
 /* The close button's VoiceOver label. */
 "newSpot.a11y.close" = "关闭";
-/* The ✓ button's VoiceOver label for a new spot. */
-"newSpot.a11y.submit" = "提交场地";
+/* The button at the foot of New Spot when a curator checks the spot first. */
+"newSpot.submit.publicMap" = "提交到公开地图";
+/* The same button for an admin, whose spot goes on the map without review. */
+"newSpot.submit.direct" = "添加到公开地图";
+/* The same button for a private collection; the value is the collection's name. */
+"newSpot.submit.collection" = "保存到“%@”";
 /* The ✓ button's VoiceOver label for a suggested edit. */
 "newSpot.a11y.sendEdit" = "发送修改以供审核";
 /* The ✓ button's VoiceOver label for an admin's edit. */
@@ -112,6 +116,8 @@
 
 /* The location row before a place is chosen. */
 "newSpot.location.choose" = "选择位置";
+/* Under Choose Location when an added photo's file says where it was taken: one tap uses that place. */
+"newSpot.location.usePhoto" = "使用照片的位置";
 /* Menu items on the chosen location. */
 "newSpot.location.change" = "更改位置";
 "newSpot.location.adjustPin" = "调整标记";
@@ -135,7 +141,7 @@
 /* A menu section listing the person's private collections. */
 "newSpot.visibility.privateCollections" = "私密收藏夹";
 /* Under Visibility, for the public map. */
-"newSpot.visibility.publicHint" = "上地图前需要审核员确认";
+"newSpot.visibility.publicHint" = "管理员通过后，所有人都能看到";
 /* Under Visibility, for a private collection. */
 "newSpot.visibility.privateHint" = "只有此收藏夹中的人可以查看，无需审核";
 /* Under the Public Map destination, for an admin: their spot skips review. */
@@ -175,6 +181,8 @@
 
 /* VoiceOver hint on the dim ✓: what's missing, e.g. "To submit, add a name and the location". The value is a list of the parts below. */
 "newSpot.missing.submit" = "要提交，请添加%@";
+/* The toast's title after a try to submit with something missing; what's missing is under it. */
+"newSpot.missing.title" = "就差一点";
 /* Parts of "To submit, add …". */
 "newSpot.missing.photoCredits" = "每张照片的拍摄者";
 "newSpot.missing.name" = "名称";
@@ -252,6 +260,8 @@
 "photoCredit.remove" = "移除照片";
 "photoCredit.video.remove" = "移除视频";
 "photoCredit.review.previous" = "上一张";
+/* Beside Next on the first of several photos: credits every photo of the pick to the person. */
+"photoCredit.review.allMine" = "全是我拍的";
 "photoCredit.review.next" = "下一张";
 "photoCredit.review.done" = "完成";
 
@@ -488,6 +498,8 @@
 
 /* Errors and progress: a busy row's VoiceOver value, refresh/retry/discard failures, Undo in progress and its failure, the queue's load failure, Approve in progress. */
 "formRow.busy" = "进行中";
+/* VoiceOver: a row or the name field still to fill in before the spot can be sent. */
+"formRow.missing" = "必填";
 "contribute.refreshFailed.title" = "无法刷新我的场地";
 "contribute.refreshFailed.message" = "请检查网络连接后重试";
 "contribute.yourSpots.retryFailed" = "无法重试";
@@ -689,3 +701,21 @@
 
 /* VoiceOver label of one of those photos; the value is the day it was taken. */
 "newSpot.suggestions.add" = "添加 %@ 的照片";
+/* New Spot, under the photos once there's a pin: the person's own photos taken there. */
+"newSpot.placePhotos.title" = "你在这里拍的照片";
+/* Under it before photo access was asked for. */
+"newSpot.placePhotos.ask.hint" = "看看你在这个地点拍过什么。查找只在设备上进行，只会发送你添加的照片。";
+/* Its button: the system then asks for photo access. */
+"newSpot.placePhotos.ask.button" = "查看你的照片";
+/* Under the title when photo access is off. */
+"newSpot.placePhotos.denied.hint" = "照片访问权限已关闭，无法为你查找。你仍可以自己选择。";
+/* Its button: opens the system's photo picker, which needs no access. */
+"newSpot.placePhotos.denied.button" = "选择照片";
+/* Under the title while the photo library is read. */
+"newSpot.placePhotos.looking" = "正在查找你在这里拍的照片";
+/* Under the title when there are none. */
+"newSpot.placePhotos.none" = "你的照片中没有在这里拍的";
+/* The same when the person shares only some photos with the app; a button to change them is under it. */
+"newSpot.placePhotos.noneShared" = "你共享给 OpenSkateMap 的照片中没有在这里拍的";
+/* VoiceOver: the small x that puts this away for good. */
+"newSpot.placePhotos.dismiss" = "不再显示";

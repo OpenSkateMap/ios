@@ -19,6 +19,24 @@ final class NamePillView: UIView {
         }
     }
 
+    var placeholder = "" {
+        didSet {
+            updatePlaceholder()
+        }
+    }
+
+    /// Asked for after a try to submit without it: red, with a mark, so it doesn't rest on colour alone.
+    var isMissing = false {
+        didSet {
+            guard isMissing != oldValue else {
+                return
+            }
+            updatePlaceholder()
+            field.rightViewMode = isMissing ? .always : .never
+            field.accessibilityHint = isMissing ? ContributeKitStrings.FormRow.missing : nil
+        }
+    }
+
     // MARK: Lifecycle
 
     override init(frame: CGRect) {
@@ -28,6 +46,10 @@ final class NamePillView: UIView {
         layer.cornerCurve = .continuous
         field.font = .preferredFont(forTextStyle: .title2, weight: .semibold)
         field.adjustsFontForContentSizeCategory = true
+        let mark = UIImageView(image: UIImage(systemName: "exclamationmark.circle"))
+        mark.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
+        mark.tintColor = .systemRed
+        field.rightView = mark
         addSubview(field)
     }
 
@@ -50,5 +72,14 @@ final class NamePillView: UIView {
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         let lineHeight = field.font?.lineHeight ?? 26
         return CGSize(width: size.width, height: max(Self.minimumHeight, ceil(lineHeight) + 24))
+    }
+
+    // MARK: Functions
+
+    private func updatePlaceholder() {
+        field.attributedPlaceholder = NSAttributedString(
+            string: placeholder,
+            attributes: [.foregroundColor: isMissing ? UIColor.systemRed : .placeholderText],
+        )
     }
 }

@@ -5,7 +5,8 @@ struct NewSpotCopy {
     // MARK: Properties
 
     let title: String
-    let submitLabel: String
+    /// The ✓'s; a new spot has a button that says where it goes instead (`NewSpotModel.submitTitle`).
+    let submitLabel: String?
     let discardMessage: String
     let discardConfirm: String
     /// Nil in review: the queue's notice says why.
@@ -17,7 +18,7 @@ struct NewSpotCopy {
         switch mode {
         case .new:
             title = ContributeKitStrings.NewSpot.title
-            submitLabel = ContributeKitStrings.NewSpot.A11y.submit
+            submitLabel = nil
             discardMessage = ContributeKitStrings.NewSpot.Discard.message
             discardConfirm = ContributeKitStrings.NewSpot.Discard.spot
             saveFailedTitle = ContributeKitStrings.NewSpot.SaveFailed.title
@@ -42,5 +43,13 @@ struct NewSpotCopy {
 extension NewSpotModel {
     var copy: NewSpotCopy {
         NewSpotCopy(mode: form.mode, goesToCurators: goesToCurators)
+    }
+
+    /// A new spot's button, naming where it goes.
+    var submitTitle: String {
+        if let destinationName {
+            return ContributeKitStrings.NewSpot.Submit.collection(destinationName)
+        }
+        return goesToCurators ? ContributeKitStrings.NewSpot.Submit.publicMap : ContributeKitStrings.NewSpot.Submit.direct
     }
 }

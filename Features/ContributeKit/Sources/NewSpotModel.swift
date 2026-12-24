@@ -85,8 +85,33 @@ final class NewSpotModel {
         guard let spotMatches, form.canAddPhotos else {
             return []
         }
-        let added = Set(form.photos.compactMap(\.added?.libraryAssetID))
-        return spotMatches.cards.filter { !added.contains($0.match.assetID) }
+        return spotMatches.cards.filter { !addedAssets.contains($0.match.assetID) }
+    }
+
+    /// What the suggestions under the photos show: an edit's matches, or for a new spot the photos taken at its pin and
+    /// the way to them.
+    var suggestionsContent: NewSpotSuggestionsView.Content {
+        guard let placePhotos else {
+            let photos = suggestions.map(SuggestedPhoto.init)
+            return photos.isEmpty ? .hidden : .photos(photos, isLimited: false)
+        }
+        guard form.canAddPhotos else {
+            return .hidden
+        }
+        switch placePhotos.state {
+        case .hidden: return .hidden
+        case .notAsked: return .invitation(.ask)
+        case .denied: return .invitation(.denied)
+        case .looking: return .invitation(.looking)
+        case .nothingFound(let isLimited): return .invitation(isLimited ? .noneShared : .none)
+        case .found(let assets, let isLimited):
+            let photos = assets.filter { !addedAssets.contains($0.id) }.map(SuggestedPhoto.init)
+            return photos.isEmpty ? .hidden : .photos(photos, isLimited: isLimited)
+        }
+    }
+
+    private var addedAssets: Set<String> {
+        Set(form.photos.compactMap(\.added?.libraryAssetID))
     }
 
     private var looksUpNearby: Bool {
@@ -111,6 +136,9 @@ final class NewSpotModel {
             .where { $0.role.eq(CollectionRole.owner) && $0.visibility.eq(CollectionVisibility.private) }
             .order { $0.position }
     ) var privateCollections: [SpotCollection]
+
+    /// A new spot's: the person's photos taken at the pin.
+    @ObservationIgnored let placePhotos: PlacePhotos?
 
     private var isReviewOver = false
 
@@ -138,6 +166,7 @@ final class NewSpotModel {
             matches.show(spot.spotID)
             return matches
         }
+        placePhotos = spot == nil ? PlacePhotos() : nil
         addLibraryPhotos(libraryPhotoIDs)
     }
 
@@ -145,6 +174,7 @@ final class NewSpotModel {
         form = NewSpotForm(reviewing: card)
         nearby = card.nearby
         spotMatches = nil
+        placePhotos = nil
     }
 
     isolated deinit {
@@ -181,6 +211,14 @@ final class NewSpotModel {
         return addLibraryPhotos([card.match.assetID]).first
     }
 
+    /// A photo taken at the new spot's pin as a new tile; nil once none fit or it's already added.
+    func addPlacePhoto(_ assetID: String) -> UUID? {
+        guard form.canAddPhotos, !addedAssets.contains(assetID) else {
+            return nil
+        }
+        return addLibraryPhotos([assetID]).first
+    }
+
     /// Not This One, for a suggestion still showing the photo the person saw.
     func skipSuggestion(_ card: LibraryMatchCard) async {
         await spotMatches?.skip([card])
@@ -204,11 +242,19 @@ final class NewSpotModel {
     }
 
     /// Tiles for photos still loading from the picker, as many as fit; each shows as preparing until `fillPhoto`, or
-    /// `fillClip` for those at `videos`.
-    func beginPhotos(_ count: Int, videos: IndexSet = []) -> [UUID] {
+    /// `fillClip` for those at `videos`. `credit` is theirs already when it needs no question, as with the camera's;
+    /// `assetIDs` are those picked from the photo library, so they aren't suggested again.
+    func beginPhotos(_ count: Int,
+                     videos: IndexSet = [],
+                     assetIDs: [String?] = [],
+                     credit: NewSpotForm.Credit = NewSpotForm.Credit()) -> [UUID] {
         var ids = [UUID]()
         for index in 0..<count {
-            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(isVideo: videos.contains(index)))
+            let photo = NewSpotForm.Photo(NewSpotForm.Photo.Added(
+                credit: credit,
+                isVideo: videos.contains(index),
+                libraryAssetID: assetIDs.indices.contains(index) ? assetIDs[index] : nil,
+            ))
             guard form.append(photo) else {
                 break
             }
@@ -225,7 +271,12 @@ final class NewSpotModel {
             form.updateAddedPhoto(id) { $0.state = .failed }
             return
         }
+        let readsLocation = form.mode == .new
         preparing[id] = Task<Void, any Error> { [session] in
+            if readsLocation, let coordinate = await PhotoFileLocation.read(from: data) {
+                let name = ContributeKitStrings.NewSpot.Location.droppedPin
+                self.form.updateAddedPhoto(id) { $0.takenPlace = NewSpotForm.Location(coordinate: coordinate, name: name) }
+            }
             let state: NewSpotForm.Photo.Added.State
             do {
                 state = try await .ready(session.prepare(data))
@@ -287,6 +338,7 @@ final class NewSpotModel {
 
     func setLocation(_ location: NewSpotForm.Location) {
         form.location = location
+        placePhotos?.look(at: location.coordinate)
         nearby = []
         loadingNearby?.cancel()
         guard looksUpNearby else {
@@ -357,6 +409,7 @@ final class NewSpotModel {
         form = NewSpotForm()
         nearby = []
         libraryUses = []
+        placePhotos?.look(at: nil)
     }
 
     @discardableResult

@@ -76,7 +76,7 @@ nonisolated enum LibraryMatcher {
     static let sameMoment: TimeInterval = 10
 
     /// Below the shortest a degree of latitude gets (110.57 km at the equator), so the band never falls short.
-    private static let metersPerDegreeLatitude = 110_000.0
+    static let metersPerDegreeLatitude = 110_000.0
 
     private static let skateLabels: [String: Double] = ["skateboarding": 1, "skateboard": 0.8]
     /// A skatepark is the spot itself only where the spot is a park.

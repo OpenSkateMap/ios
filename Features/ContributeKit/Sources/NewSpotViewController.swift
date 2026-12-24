@@ -19,14 +19,21 @@ final class NewSpotViewController: UIViewController {
         namePill.field
     }
 
-    private var trailingItem: UIBarButtonItem {
+    /// A new spot is sent with the button at the foot instead.
+    private var trailingItem: UIBarButtonItem? {
         if cover.isArranging {
             doneArrangingItem
         } else if model.isApproving {
             approvingItem
+        } else if isNewSpot {
+            nil
         } else {
             submitItem
         }
+    }
+
+    private var isNewSpot: Bool {
+        model.form.mode == .new
     }
 
     // MARK: Properties
@@ -43,13 +50,21 @@ final class NewSpotViewController: UIViewController {
     private let scrollView = UIScrollView().softEdges()
     private let form = FormStackView()
     private let cover = NewSpotCoverView()
-    private lazy var suggestionsView = NewSpotSuggestionsView(library: photoLibrary)
+    private lazy var suggestionsView = NewSpotSuggestionsView(
+        title: isNewSpot ? ContributeKitStrings.NewSpot.PlacePhotos.title : ContributeKitStrings.Contribute.FromYourPhotos.header,
+        library: photoLibrary,
+    )
     private let namePill = NamePillView()
     private let locationRow = FormRowButton(
         glyph: UIImage(systemName: "mappin.and.ellipse"),
         title: ContributeKitStrings.NewSpot.Location.choose,
     )
     private let locationMap = SpotLocationMapView()
+    private let photoLocationRow = FormRowButton(
+        glyph: UIImage(systemName: "photo"),
+        title: ContributeKitStrings.NewSpot.Location.usePhoto,
+        accessory: .none,
+    )
     private let nearbyLabel = InsetLabel()
     private let descriptionRow = FormRowButton(
         glyph: UIImage(systemName: "text.alignleft")?.imageFlippedForRightToLeftLayoutDirection(),
@@ -87,7 +102,14 @@ final class NewSpotViewController: UIViewController {
     private let curatorHint = FormText.hint(ContributeKitStrings.NewSpot.Curator.hint)
     private let submitItem = UIBarButtonItem(image: UIImage(systemName: "checkmark"), style: .prominent, target: nil, action: nil)
     private let approvingItem = UIBarButtonItem.spinner()
+    private let submitBar = UIView()
+    private let submitButton = UIButton(configuration: .primaryCapsule(title: ""))
+    /// Set by a try to submit with something missing: from then on the rows still missing are marked.
+    private var marksMissing = false
     private var renaming: Task<Void, Never>?
+    /// The photo's place on offer, and the same place once its address is known.
+    private var photoPlace: (found: NewSpotForm.Location, named: NewSpotForm.Location)?
+    private var namingPhotoPlace: Task<Void, Never>?
     private weak var creditReview: PhotoCreditReview?
     private var hasReviewedLibraryPhotos = false
     private lazy var doneArrangingItem = UIBarButtonItem(
@@ -99,7 +121,7 @@ final class NewSpotViewController: UIViewController {
         presenter: self,
         limit: { [weak self] in self?.model.form.photosLeft ?? 0 },
         allowsVideos: true,
-        onStart: { [weak self] kinds, source in self?.beginPick(kinds, from: source) ?? { _, _ in } },
+        onStart: { [weak self] items, source in self?.beginPick(items, from: source) ?? { _, _ in } },
     )
 
     // MARK: Lifecycle
@@ -117,6 +139,7 @@ final class NewSpotViewController: UIViewController {
 
     isolated deinit {
         renaming?.cancel()
+        namingPhotoPlace?.cancel()
     }
 
     override func viewDidLoad() {
@@ -148,6 +171,7 @@ final class NewSpotViewController: UIViewController {
             .marginHorizontal(inset)
             .sizeToFit(.width)
         scrollView.contentSize = CGSize(width: scrollView.bounds.width, height: form.frame.maxY + 32)
+        layoutSubmitBar(inset: inset)
     }
 
     override func updateProperties() {
@@ -155,12 +179,13 @@ final class NewSpotViewController: UIViewController {
 
         let form = model.form
         cover.show(form.photos, canAddMore: form.canAddPhotos)
-        suggestionsView.show(model.suggestions)
+        suggestionsView.show(model.suggestionsContent)
         creditReview?.refresh()
         if !nameField.isEditing, nameField.text != form.title {
             nameField.text = form.title
         }
         showLocation(form.location)
+        showPhotoLocation(form.photoLocation)
         showNearby(model.nearby)
         let about = form.trimmedAbout
         descriptionRow.title = about.isEmpty ? ContributeKitStrings.NewSpot.Description.row : about
@@ -189,8 +214,12 @@ final class NewSpotViewController: UIViewController {
         for view in [curatorHeader, curatorCard, curatorHint] as [UIView] {
             view.isHidden = !model.goesToCurators
         }
+        showMissing(marksMissing ? form.missing : [])
         submitItem.isEnabled = model.canSubmit
         submitItem.accessibilityHint = Self.missingHint(form.missing)
+        submitButton.configuration?.title = model.submitTitle
+        submitButton.isEnabled = !model.isSubmitting && !model.isCreatingCollection
+        submitButton.accessibilityHint = submitItem.accessibilityHint
         if navigationItem.rightBarButtonItem !== trailingItem {
             navigationItem.rightBarButtonItem = trailingItem
         }
@@ -243,7 +272,10 @@ final class NewSpotViewController: UIViewController {
 
     // MARK: Functions
 
-    func scrollToTop() {
+    /// Add Another: the emptied form from its top, nothing marked as missing yet.
+    func startOver() {
+        marksMissing = false
+        setNeedsUpdateProperties()
         scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
     }
 
@@ -282,7 +314,7 @@ final class NewSpotViewController: UIViewController {
         submitItem.accessibilityLabel = model.copy.submitLabel
         submitItem.tintColor = .label
         approvingItem.accessibilityLabel = ContributeKitStrings.ReviewEdit.approving
-        navigationItem.rightBarButtonItem = submitItem
+        navigationItem.rightBarButtonItem = trailingItem
     }
 
     private func setupViews() {
@@ -290,7 +322,7 @@ final class NewSpotViewController: UIViewController {
         scrollView.alwaysBounceVertical = true
         scrollView.keyboardDismissMode = .interactive
         cover.addPhotosMenu = UIMenu(children: photoPicker.actions() + [findMyShotsElement()])
-        nameField.placeholder = ContributeKitStrings.NewSpot.namePlaceholder
+        namePill.placeholder = ContributeKitStrings.NewSpot.namePlaceholder
         nameField.autocorrectionType = .no
         nameField.returnKeyType = .done
         nameField.accessibilityLabel = ContributeKitStrings.NewSpot.A11y.name
@@ -307,14 +339,50 @@ final class NewSpotViewController: UIViewController {
         noteRow.isPlaceholder = true
         noteRow.titleLines = 2
         destinationRow.showsMenuAsPrimaryAction = true
+        photoLocationRow.isHidden = true
+        photoLocationRow.titleLines = 2
+    }
+
+    private func setupSubmitBar() {
+        submitBar.isHidden = !isNewSpot
+        let edgeEffect = UIScrollEdgeElementContainerInteraction()
+        edgeEffect.scrollView = scrollView
+        edgeEffect.edge = .bottom
+        submitBar.addInteraction(edgeEffect)
+        submitBar.addSubview(submitButton)
+        view.addSubview(submitBar)
+    }
+
+    private func layoutSubmitBar(inset: CGFloat) {
+        guard !submitBar.isHidden else {
+            return
+        }
+        let safe = view.safeAreaInsets
+        let width = view.bounds.width - safe.left - safe.right - inset * 2
+        let height = submitButton.capsuleHeight(fitting: width)
+        let bottom = max(safe.bottom, inset)
+        submitBar.pin
+            .bottom()
+            .horizontally()
+            .height(8 + height + bottom)
+        submitButton.pin
+            .top(8)
+            .horizontally(safe)
+            .height(height)
+            .marginHorizontal(inset)
+        scrollView.contentInset.bottom = submitBar.frame.height - safe.bottom
+        scrollView.verticalScrollIndicatorInsets.bottom = submitBar.frame.height - safe.bottom
     }
 
     private func setupActions() {
         cover.onSelectPhoto = { [weak self] id, cell in self?.editCredit(of: id, from: cell) }
         cover.onMovePhoto = { [weak self] id, index in self?.model.edit { $0.movePhoto(id, to: index) } }
         cover.onRemovePhoto = { [weak self] in self?.model.removePhoto($0) }
-        suggestionsView.onAdd = { [weak self] card in self?.addSuggestion(card) }
-        suggestionsView.onPreview = { [weak self] card, photoView in self?.previewSuggestion(card, from: photoView) }
+        suggestionsView.onAdd = { [weak self] photo in self?.addSuggestion(photo) }
+        suggestionsView.onPreview = { [weak self] photo, photoView in self?.previewSuggestion(photo, from: photoView) }
+        suggestionsView.onAct = { [weak self] invitation in self?.act(on: invitation) }
+        suggestionsView.onChooseMore = { [weak self] in self?.choosePhotosToShare() }
+        suggestionsView.onDismiss = { [weak self] in self?.model.placePhotos?.dismiss() }
         cover.onArrangingChange = { [weak self] in
             guard let self else {
                 return
@@ -324,6 +392,8 @@ final class NewSpotViewController: UIViewController {
         nameField.addAction(UIAction { [weak self] _ in self?.nameChanged() }, for: .editingChanged)
         nameField.addAction(UIAction { [weak self] _ in self?.nameField.resignFirstResponder() }, for: .editingDidEndOnExit)
         locationRow.addAction(UIAction { [weak self] _ in self?.chooseLocation() }, for: .primaryActionTriggered)
+        photoLocationRow.addAction(UIAction { [weak self] _ in self?.usePhotoLocation() }, for: .primaryActionTriggered)
+        submitButton.addAction(UIAction { [weak self] _ in self?.trySubmit() }, for: .primaryActionTriggered)
         descriptionRow.addAction(UIAction { [weak self] _ in self?.editDescription() }, for: .primaryActionTriggered)
         obstaclesRow.addAction(UIAction { [weak self] _ in self?.editObstacles() }, for: .primaryActionTriggered)
         noteRow.addAction(UIAction { [weak self] _ in self?.editNote() }, for: .primaryActionTriggered)
@@ -336,7 +406,7 @@ final class NewSpotViewController: UIViewController {
         form.add(cover, spacingBefore: 16)
         form.add(suggestionsView, spacingBefore: 24)
         form.add(namePill, spacingBefore: 24)
-        form.add(FormCardView(rows: [locationRow, nearbyLabel]), spacingBefore: 12)
+        form.add(FormCardView(rows: [locationRow, photoLocationRow, nearbyLabel]), spacingBefore: 12)
         form.add(FormCardView(rows: [descriptionRow]), spacingBefore: 12)
         form.add(destinationCard, spacingBefore: 12)
         form.add(destinationHint, spacingBefore: 8)
@@ -347,6 +417,7 @@ final class NewSpotViewController: UIViewController {
         form.add(curatorHint, spacingBefore: 8)
         scrollView.addSubview(form)
         view.addSubview(scrollView)
+        setupSubmitBar()
     }
 
     private func setupForMode() {
@@ -421,6 +492,53 @@ final class NewSpotViewController: UIViewController {
         ])
         locationRow.showsMenuAsPrimaryAction = true
         locationMap.show(location.coordinate)
+    }
+
+    /// The photo's place is only offered: photos are often taken from across the street, or added at home from a screenshot.
+    private func showPhotoLocation(_ location: NewSpotForm.Location?) {
+        photoLocationRow.isHidden = location == nil
+        guard location != photoPlace?.found else {
+            return
+        }
+        namingPhotoPlace?.cancel()
+        photoLocationRow.subtitle = nil
+        photoPlace = location.map { ($0, $0) }
+        guard let location else {
+            return
+        }
+        namingPhotoPlace = Task { [geocoding, weak self] in
+            let address = await geocoding.address(location.coordinate)
+            guard !Task.isCancelled, let self, let address else {
+                return
+            }
+            photoPlace?.named = LocationSearchViewController.place(
+                at: location.coordinate,
+                address: address,
+                fallback: location.name,
+            )
+            photoLocationRow.subtitle = address
+            view.setNeedsLayout()
+        }
+    }
+
+    private func usePhotoLocation() {
+        guard let named = photoPlace?.named else {
+            return
+        }
+        let hasAddress = photoLocationRow.subtitle != nil
+        model.setLocation(named)
+        if !hasAddress {
+            lookUpName(of: named, fallback: named.name) { [weak self] named in
+                self?.model.setLocation(named)
+            }
+        }
+        UIAccessibility.post(notification: .layoutChanged, argument: locationRow)
+    }
+
+    private func showMissing(_ missing: [NewSpotForm.Requirement]) {
+        namePill.isMissing = missing.contains(.name)
+        locationRow.isMissing = missing.contains(.location)
+        kindRow.isMissing = missing.contains(.kind)
     }
 
     private func showNearby(_ nearby: [NearbySpot]) {
@@ -524,35 +642,66 @@ final class NewSpotViewController: UIViewController {
     }
 
     /// A suggestion joins as a library photo tile and asks who took it, as the ones the edit opened with do.
-    private func addSuggestion(_ card: LibraryMatchCard) {
-        guard let id = model.addSuggestion(card) else {
+    private func addSuggestion(_ photo: SuggestedPhoto) {
+        let id = isNewSpot ? model.addPlacePhoto(photo.assetID) : suggestedCard(photo).flatMap(model.addSuggestion)
+        guard let id else {
             return
         }
         creditReview = PhotoCreditReview.present(for: [id], model: model, from: self)
     }
 
     /// The suggestion large, growing out of its tile; its answers act only while it's still suggested.
-    private func previewSuggestion(_ card: LibraryMatchCard, from photoView: UIImageView) {
-        let assetID = card.match.assetID
-        let preview = LibraryMatchPreviewController(card: card, placeholder: photoView.image)
+    private func previewSuggestion(_ photo: SuggestedPhoto, from photoView: UIImageView) {
+        let assetID = photo.assetID
+        let preview: LibraryMatchPreviewController
+        if let card = suggestedCard(photo) {
+            preview = LibraryMatchPreviewController(card: card, placeholder: photoView.image)
+            preview.onSkip = { [weak self] in
+                self?.dismiss(animated: true) {
+                    Task { await self?.model.skipSuggestion(card) }
+                }
+            }
+        } else {
+            let day = photo.takenAt.formatted(date: .long, time: .omitted)
+            preview = LibraryMatchPreviewController(assetID: assetID, title: day, placeholder: photoView.image)
+        }
         preview.onAdd = { [weak self] in
             self?.dismiss(animated: true) {
-                self?.addSuggestion(card)
-            }
-        }
-        preview.onSkip = { [weak self] in
-            self?.dismiss(animated: true) {
-                Task { await self?.model.skipSuggestion(card) }
+                self?.addSuggestion(photo)
             }
         }
         preview.preferredTransition = .zoom { [weak self] _ in self?.suggestionsView.photoView(of: assetID) }
         present(preview, animated: true)
     }
 
+    /// The match behind an edit's suggestion, while it's still suggested.
+    private func suggestedCard(_ photo: SuggestedPhoto) -> LibraryMatchCard? {
+        model.suggestions.first { $0.match.assetID == photo.assetID }
+    }
+
+    private func act(on invitation: NewSpotSuggestionsView.Invitation) {
+        switch invitation {
+        case .ask: Task { [model] in await model.placePhotos?.askForAccess() }
+        case .denied: photoPicker.pickPhotos()
+        case .noneShared: choosePhotosToShare()
+        case .looking, .none: break
+        }
+    }
+
+    private func choosePhotosToShare() {
+        Task { [model] in await model.placePhotos?.editSharedPhotos(from: self) }
+    }
+
     /// Each pick shows as a preparing tile at once; its videos go through the trimmer and the cover frame first, then
     /// who took each photo is asked for the whole pick, except for the camera's, which is the person's own.
-    private func beginPick(_ kinds: [PhotoPicker.Kind], from source: PhotoPicker.Source) -> PhotoPicker.Receiver {
-        let ids = model.beginPhotos(kinds.count, videos: IndexSet(kinds.indices.filter { kinds[$0] == .video }))
+    private func beginPick(_ items: [PhotoPicker.Item], from source: PhotoPicker.Source) -> PhotoPicker.Receiver {
+        let kinds = items.map(\.kind)
+        let ids = model.beginPhotos(
+            items.count,
+            videos: IndexSet(kinds.indices.filter { kinds[$0] == .video }),
+            assetIDs: items.map(\.assetID),
+            credit: source == .camera ? .mine : NewSpotForm.Credit(),
+        )
         let videos = zip(ids, kinds).filter { $0.1 == .video }.map(\.0)
         videoIntake.begin(videos) { [weak self] in
             guard let self, source != .camera else {
@@ -595,11 +744,12 @@ final class NewSpotViewController: UIViewController {
             message: ContributeKitStrings.PhotoCredit.message,
             content: editor,
         ) { [weak self, editor] in
-            let credit = editor.draft
+            var credit = editor.draft
+            credit.isAnswered = true
             self?.model.edit { $0.updateAddedPhoto(id) { $0.credit = credit } }
         }
         editor.onChange = { [weak sheet, editor] in
-            sheet?.isConfirmEnabled = editor.draft.isComplete
+            sheet?.isConfirmEnabled = editor.draft.isValid
             sheet?.contentDidChange()
         }
         editor.onMakeCover = { [weak self, weak sheet] in
@@ -610,7 +760,7 @@ final class NewSpotViewController: UIViewController {
             self?.model.removePhoto(id)
             sheet?.dismiss(animated: true)
         }
-        sheet.isConfirmEnabled = editor.draft.isComplete
+        sheet.isConfirmEnabled = editor.draft.isValid
         present(sheet, animated: true)
     }
 
@@ -729,8 +879,44 @@ final class NewSpotViewController: UIViewController {
         present(sheet, animated: true)
     }
 
+    /// The button is never dim for what's missing: a tap says what it is, goes to the first of it and marks the rest.
+    private func trySubmit() {
+        let missing = model.form.missing
+        guard let first = missing.first else {
+            confirmSubmit()
+            return
+        }
+        marksMissing = true
+        UINotificationFeedbackGenerator(view: view).notificationOccurred(.error)
+        setNeedsUpdateProperties()
+        if first == .photoCredits {
+            creditReview = PhotoCreditReview.present(for: model.form.uncreditedPhotos, model: model, from: self)
+            return
+        }
+        scroll(to: first)
+        ToastView.showFailure(ContributeKitStrings.NewSpot.Missing.title, subtitle: Self.missingHint(missing))
+    }
+
+    private func scroll(to requirement: NewSpotForm.Requirement) {
+        let field: UIView =
+            switch requirement {
+            case .photosReady, .photoCredits, .change: cover
+            case .name: namePill
+            case .location: locationRow
+            case .kind: kindRow
+            }
+        let frame = field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -24)
+        scrollView.scrollRectToVisible(frame, animated: !UIAccessibility.isReduceMotionEnabled)
+        if requirement == .name {
+            nameField.becomeFirstResponder()
+        } else {
+            nameField.resignFirstResponder()
+            UIAccessibility.post(notification: .layoutChanged, argument: field)
+        }
+    }
+
     private func confirmSubmit() {
-        guard model.form.mode == .new, model.form.photos.isEmpty else {
+        guard isNewSpot, model.form.photos.isEmpty else {
             submit()
             return
         }
@@ -744,7 +930,7 @@ final class NewSpotViewController: UIViewController {
             self?.submit()
         })
         sheet.addAction(UIAlertAction(title: ContributeKitStrings.NewSpot.Discard.keepEditing, style: .cancel))
-        sheet.popoverPresentationController?.barButtonItem = submitItem
+        sheet.popoverPresentationController?.sourceView = submitButton
         present(sheet, animated: true)
     }
 
