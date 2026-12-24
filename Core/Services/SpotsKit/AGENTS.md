@@ -25,4 +25,4 @@
 - Never write spot tables outside `SpotSyncEngine`; detail answers go through `applyDetails(_:requestedAt:)` with the `detailStamp()` taken as the request went out, which drops answers from before a `reset()` (`generation`) and keeps votes cast since.
 - The cursor is written last in the same transaction as its page. A page whose starting cursor moved is dropped, and the pass pulls again.
 - DEBUG pages by 2, so paging runs on every developer launch.
-- Tests use `FakeSpotServer` (the real sync contract in memory), `FakeDetailServer` and `FakeVoteServer` (answered by hand, in the order a test picks), with `ImmediateClock` and a hand-moved `TestTime`; no sleeps.
+- Tests use `FakeSpotServer` (the real sync contract in memory), `FakeDetailServer` and `FakeVoteServer` (answered by hand, in the order a test picks), with `ImmediateClock` and a hand-moved `TestTime`.

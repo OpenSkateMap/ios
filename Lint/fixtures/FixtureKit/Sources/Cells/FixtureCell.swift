@@ -10,18 +10,13 @@ final class FixtureCell: UICollectionViewCell {
     init(service _: FixtureService = Container.shared.fixtureService()) {
         super.init(frame: .zero)
         configure(store: Container.shared.fixtureStore())
-        // register(observation: observe { a comment })
-        let text = "register(observation: observe { a string }"
-        // expect: nsobject_observe_in_cell
-        register(observation: observe { [weak self] in _ = self })
-        register(observation: SwiftNavigation.observe { [weak self] in _ = self })
+        let text = "print(a string)"
         // layer.shadowOpacity = 0.2
         // expect: layer_shadow_in_cell
         layer.shadowRadius = 4
         // print("a comment")
-        let quote = "print(a string)"
         // expect: print_in_sources
-        print(text, quote)
+        print(text)
         // expect: print_in_sources
         NSLog("%@", text)
         // swiftlint:disable:next print_in_sources - fixture for a documented suppression

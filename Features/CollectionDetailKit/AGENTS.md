@@ -33,5 +33,4 @@
 
 - **Failures are toasts** (Ertem, 2026-10-19): `CollectionFailure.show(_:_:notFound:)`, the "Couldn't …" title over why (`message(for:)`, or what a 404 means there). Alerts are only for confirmations (Delete, Leave, Make Public/Private) and text input (New Collection, Add People). Background pulls never toast.
 - Screens open from cache: lists and the collection read SQLite; only a link to a collection the device doesn't have, someone's public list and the Share sheet are online.
-- No live map in a list: `CollectionMapView` is a snapshot, like the spot sheet's map card.
 - `CollectionModelTests` seed an in-memory database and a session whose pulls fail, so the cache stays as seeded.
