@@ -22,4 +22,4 @@
 - A decision takes the card off the stack at once. Offline, `5xx` and `422` put it back where it was; `403` and `409` reload, after any load already out, so it comes back only as the server's queue has it; a `403` whose reload fails puts it back. Cards decided since a load went out stay off the stack when its answer arrives (`decided`, cleared as each load starts, taken back on undo).
 - `SpotEdits(from:to:)` sends only what changed, compared the way the server stores it (trimmed; obstacles lowercased); a moved pin carries both coordinates.
 - Undo is the server's: the reviewer within ten minutes, admins any time, retries succeed. The app offers it for about five seconds after each decision. An undo that fails is `Notice.undoFailed(_:)` (the decision stands), never the decision notices' "Nothing was decided".
-- Tests use `FakeReviewServer` (the review contract in memory, with scripted failures) and a stub transport for the wire format; no sleeps.
+- Tests use `FakeReviewServer` (the review contract in memory, with scripted failures) and a stub transport for the wire format.

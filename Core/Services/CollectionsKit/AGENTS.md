@@ -25,4 +25,4 @@
 - Pulls run on launch and foreground (the app), after every write here, and after a private spot is published (ContributionsKit's `PublishedSpotHandler`, bound by the app). A failed pull keeps what's cached and is logged at `.notice` (only a refusal's kind, never the server's text).
 - Private spots never come from the public spot sync. They come only from the snapshot, which is the whole set: a private row missing from it is deleted.
 - The app resets `CollectionsSync` with the other writers when an account ends.
-- Tests: `FakeCollectionsServer` answers the snapshot in memory over a real in-memory database; no sleeps.
+- Tests: `FakeCollectionsServer` answers the snapshot in memory over a real in-memory database.

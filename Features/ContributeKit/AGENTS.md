@@ -62,7 +62,6 @@
 - Search suggestions and a dropped pin start around the Map tab's last camera (`map.region` in `UserDefaults`, written by SpotsMapKit), read only.
 - The review stack's visuals are plain on purpose.
 - Take Photo needs `NSCameraUsageDescription` (the app target); it's offered only when `UIImagePickerController.isSourceTypeAvailable(.camera)`.
-- New scroll views chain `.softEdges()` (lint `soft_scroll_edges`).
 - The review queue is owned by `ReviewSession` (cache-first through ReviewKit's `ReviewQueueStore`); this module never stores cards. An edit's card shows "Suggested edit" with each change as before → after (`ReviewCardView.changes`; photos as what it adds, what it removes, or "Reorders the photos"), the photos as the edit leaves them (credits from ReviewKit's `Photo.attribution`: the spot's own "One of the spot's photos" when the uploader took them), and no photo area when it doesn't change them; Edit Before Approving changes only the suggested fields. The editor approves the card it was opened for (by id), not whatever is on top. Notice copy is shared (`ReviewSession.Notice.toast`): the video list shows notices too, and has the queue's loading, failure and settling states, and the Review Queue row counts cards and videos. A reject reason's label lives in one place (`RejectReason+Title`) for both the curator and the submitter.
 
 ## Tests

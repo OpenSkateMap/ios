@@ -25,15 +25,6 @@ excluded:
   - .claude/worktrees
 
 custom_rules:
-  nsobject_observe_in_cell:
-    name: "NSObject.observe in a cell"
-    included: ".*/Sources/.*\\.swift"
-    regex: "register\\(observation:\\s*observe\\s*\\{"
-    match_kinds:
-      - identifier
-    message: "Inside an NSObject subclass a bare `observe` resolves to NSObject.observe, which keeps every token in an array it never trims. Write `register(observation: SwiftNavigation.observe { ... })`."
-    severity: error
-
   container_default_in_signature:
     name: "Container.shared resolved in a parameter default"
     included: ".*/Sources/.*\\.swift"

@@ -23,4 +23,4 @@
 - Cache-first: screens read the cache; `load`, `save`, `loadBlockedUsers` and `setBlocked` refresh it. A failed refresh keeps the cached copy (usable data beats an error screen).
 - A `404` for a profile forgets the cached copy: the person may have blocked you, and the app says only "not available".
 - Every write carries the store's `generation` from before its request; one from before a `reset()` is dropped, so an old account's answer never lands after sign-out.
-- Tests use `FakePeopleServer` (the contract in memory, with the call order including uploads, and scripted failures), an in-memory database (`AppDatabase.inMemory(schemas: [.people])`) read back through the requests, and a stub transport for the wire format; no sleeps.
+- Tests use `FakePeopleServer` (the contract in memory, with the call order including uploads, and scripted failures), an in-memory database (`AppDatabase.inMemory(schemas: [.people])`) read back through the requests, and a stub transport for the wire format.
