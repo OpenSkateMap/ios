@@ -101,6 +101,21 @@ final class PlacePhotosTests {
     }
 
     @Test
+    func `sharing more photos shows those from the place`() async {
+        addPhotos()
+        library.setAccess(.limited)
+        library.share(["far"])
+        let photos = makePhotos()
+        photos.look(at: Self.place)
+        await wait(for: .nothingFound(isLimited: true), in: photos)
+
+        library.share(["far", "new"])
+        photos.lookAgain()
+
+        await waitForPhotos(["new"], isLimited: true, in: photos)
+    }
+
+    @Test
     func `a moved pin shows the new place's photos without reading the library again`() async {
         addPhotos()
         library.setAccess(.full)

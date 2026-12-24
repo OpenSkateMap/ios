@@ -525,7 +525,13 @@ final class NewSpotViewController: UIViewController {
         guard let named = photoPlace?.named else {
             return
         }
+        let hasAddress = photoLocationRow.subtitle != nil
         model.setLocation(named)
+        if !hasAddress {
+            lookUpName(of: named, fallback: named.name) { [weak self] named in
+                self?.model.setLocation(named)
+            }
+        }
         UIAccessibility.post(notification: .layoutChanged, argument: locationRow)
     }
 

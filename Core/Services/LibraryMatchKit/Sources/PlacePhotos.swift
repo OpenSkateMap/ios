@@ -147,9 +147,9 @@ public final class PlacePhotos {
 
     /// With limited access, the system's picker of the photos the person shares; then another look.
     public func editSharedPhotos(from presenter: UIViewController) async {
-        await session.editSharedPhotos(from: presenter)
-        located = nil
-        startSearch()
+        await session.chooseSharedPhotos(from: presenter)
+        lookAgain()
+        Task { [session] in await session.refresh() }
     }
 
     /// Puts the invitation away for good on this device; photos still show once there's access.
@@ -157,6 +157,13 @@ public final class PlacePhotos {
         isDismissed = true
         hasAsked = false
         defaults.set(true, forKey: Self.dismissedKey)
+    }
+
+    /// The photos the person shares changed.
+    func lookAgain() {
+        hasAsked = true
+        located = nil
+        startSearch()
     }
 
     private func startSearch() {

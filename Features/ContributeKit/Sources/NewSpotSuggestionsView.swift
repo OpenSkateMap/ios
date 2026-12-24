@@ -113,6 +113,8 @@ final class NewSpotSuggestionsView: UIView {
         closeButton.configuration?.image = UIImage(systemName: "xmark")
         closeButton.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .footnote)
         closeButton.configuration?.baseForegroundColor = .secondaryLabel
+        closeButton.configuration?.contentInsets = .zero
+        closeButton.contentHorizontalAlignment = .trailing
         closeButton.accessibilityLabel = ContributeKitStrings.NewSpot.PlacePhotos.dismiss
         closeButton.addAction(UIAction { [weak self] _ in self?.onDismiss?() }, for: .primaryActionTriggered)
         button.addAction(UIAction { [weak self] _ in self?.act() }, for: .primaryActionTriggered)
@@ -146,6 +148,11 @@ final class NewSpotSuggestionsView: UIView {
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         CGSize(width: size.width, height: layout(width: size.width))
+    }
+
+    /// The close button is taller than the header it's centered on.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) || (!closeButton.isHidden && closeButton.frame.contains(point))
     }
 
     // MARK: Functions
@@ -240,7 +247,7 @@ final class NewSpotSuggestionsView: UIView {
             .sizeToFit(.width)
         closeButton.pin
             .top(header.frame.midY - closeSide / 2)
-            .end(-14)
+            .end()
             .size(closeSide)
         hint.pin
             .below(of: header)
