@@ -2,7 +2,7 @@ public import Foundation
 public import SQLiteData
 
 /// Where the last finished library scan left off: the next one looks only at what changed since, unless the account,
-/// access or the spots it matched against changed.
+/// access changed, or a spot it matched against moved or went.
 @Table("library_scan")
 public struct LibraryScan: Equatable, Sendable {
     public static let rowID = 1
