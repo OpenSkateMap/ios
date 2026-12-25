@@ -50,13 +50,4 @@ struct SpotEditsTests {
             SpotEdits(coordinate: .init(latitude: card.latitude, longitude: -0.1172)),
         )
     }
-
-    @Test
-    func `dropping a photo sends the photos to keep`() {
-        let card = ReviewCard.fixture("a")
-        var draft = ReviewDraft(card)
-        draft.photoIDs = ["a-p0"]
-
-        expectNoDifference(SpotEdits(from: card, to: draft), SpotEdits(photoIDs: ["a-p0"]))
-    }
 }

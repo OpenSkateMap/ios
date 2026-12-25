@@ -12,7 +12,6 @@ final class FakePeopleServer: Sendable {
     struct State {
         var profiles = [String: PublicProfile]()
         var blocked = [BlockedUser]()
-        var reports = [Report]()
         var calls = [String]()
         var failNext: (call: String, error: any Error & Sendable)?
     }
@@ -25,10 +24,6 @@ final class FakePeopleServer: Sendable {
 
     var calls: [String] {
         state.withLock(\.calls)
-    }
-
-    var reports: [Report] {
-        state.withLock(\.reports)
     }
 
     var api: PeopleAPIManager {
@@ -96,8 +91,8 @@ final class FakePeopleServer: Sendable {
                     }
                 }
             },
-            report: { [self] report in
-                try record("report") { $0.reports.append(report) }
+            report: { [self] _ in
+                try record("report") { _ in }
             },
         )
     }
