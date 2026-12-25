@@ -83,7 +83,7 @@ public final class ReviewSession {
 
     // MARK: Static Functions
 
-    private static func notice(for error: ReviewAPIError) -> Notice {
+    public static func notice(for error: ReviewAPIError) -> Notice {
         switch error {
         case .unauthorized: .signedOut
         case .offline: .offline

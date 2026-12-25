@@ -30,60 +30,66 @@ struct CuratorApplicationsTests {
     @Test
     func `a failed load says so, and Try Again loads once however often it's tapped`() async throws {
         let server = FakeApplications()
-        try await withServer(server) {
-            let controller = CuratorApplicationsViewController()
-            controller.loadViewIfNeeded()
-            var requests = server.requests.makeAsyncIterator()
-            await requests.next()
-            #expect(state(of: controller)?.button.title == nil)
+        let controller = openedList(from: server)
+        var requests = server.requests.makeAsyncIterator()
+        await requests.next()
+        #expect(controller.model.phase == .loading)
+        #expect(state(of: controller)?.button.title == nil)
 
-            server.answer.yield(.failure(.offline))
-            let failed = try await state(of: controller) { $0.phase != .loading }
-            #expect(failed?.text == ContributeKitStrings.Contribute.CuratorApplications.loadFailed)
-            #expect(failed?.secondaryText == ContributeKitStrings.ReviewQueue.Failed.offline)
-            #expect(failed?.button.title == ContributeKitStrings.ReviewQueue.Failed.retry)
+        server.answer.yield(.failure(.offline))
+        let failed = await state(of: controller) { $0.phase != .loading }
+        #expect(failed?.text == ContributeKitStrings.Contribute.CuratorApplications.loadFailed)
+        #expect(failed?.secondaryText == ContributeKitStrings.ReviewQueue.Failed.offline)
+        #expect(failed?.button.title == ContributeKitStrings.ReviewQueue.Failed.retry)
 
-            let retry = try #require(failed?.buttonProperties.primaryAction)
-            retry.performWithSender(nil, target: nil)
-            retry.performWithSender(nil, target: nil)
-            await requests.next()
-            #expect(state(of: controller)?.button.title == nil)
-            #expect(state(of: controller) != nil)
+        let retry = try #require(failed?.buttonProperties.primaryAction)
+        retry.performWithSender(nil, target: nil)
+        retry.performWithSender(nil, target: nil)
+        await requests.next()
+        #expect(controller.model.phase == .loading)
+        #expect(state(of: controller)?.button.title == nil)
 
-            server.answer.yield(.success([Self.application]))
-            #expect(try await state(of: controller) { $0.phase != .loading } == nil)
-            #expect(server.count == 2)
-        }
+        server.answer.yield(.success([Self.application]))
+        #expect(await state(of: controller) { $0.phase != .loading } == nil)
+        #expect(server.count == 2)
     }
 
     @Test
-    func `no applications is not a failure`() async throws {
+    func `an ended session says to sign in again`() async {
         let server = FakeApplications()
-        try await withServer(server) {
-            let controller = CuratorApplicationsViewController()
-            controller.loadViewIfNeeded()
-            server.answer.yield(.success([]))
+        let controller = openedList(from: server)
+        server.answer.yield(.failure(.unauthorized))
 
-            let empty = try await state(of: controller) { $0.phase != .loading }
-            #expect(empty?.text == ContributeKitStrings.Contribute.CuratorApplications.empty)
-            #expect(empty?.button.title == nil)
-        }
+        let failed = await state(of: controller) { $0.phase != .loading }
+        #expect(failed?.secondaryText == ContributeKitStrings.ReviewNotice.signedOut)
     }
 
     @Test
-    func `leaving the screen cancels its load`() async throws {
+    func `no applications is not a failure`() async {
         let server = FakeApplications()
-        try await withServer(server) {
-            var controller: CuratorApplicationsViewController? = CuratorApplicationsViewController()
-            controller?.loadViewIfNeeded()
-            var requests = server.requests.makeAsyncIterator()
-            await requests.next()
+        let controller = openedList(from: server)
+        server.answer.yield(.success([]))
 
-            controller = nil
+        let empty = await state(of: controller) { $0.phase != .loading }
+        #expect(empty?.text == ContributeKitStrings.Contribute.CuratorApplications.empty)
+        #expect(empty?.button.title == nil)
+    }
 
-            var cancellations = server.cancellations.makeAsyncIterator()
-            await cancellations.next()
-        }
+    @Test
+    func `leaving the screen during a retry cancels it`() async throws {
+        let server = FakeApplications()
+        var controller: CuratorApplicationsViewController? = openedList(from: server)
+        var requests = server.requests.makeAsyncIterator()
+        await requests.next()
+        server.answer.yield(.failure(.offline))
+        try await state(of: #require(controller)) { $0.phase != .loading }?
+            .buttonProperties.primaryAction?.performWithSender(nil, target: nil)
+        await requests.next()
+
+        controller = nil
+
+        var cancellations = server.cancellations.makeAsyncIterator()
+        await cancellations.next()
     }
 
     private func state(of controller: CuratorApplicationsViewController) -> UIContentUnavailableConfiguration? {
@@ -93,7 +99,7 @@ struct CuratorApplicationsTests {
 
     /// The state once `model` is as `isReady` wants it.
     private func state(of controller: CuratorApplicationsViewController,
-                       once isReady: (CuratorApplicationsModel) -> Bool) async throws -> UIContentUnavailableConfiguration? {
+                       once isReady: (CuratorApplicationsModel) -> Bool) async -> UIContentUnavailableConfiguration? {
         let (changes, change) = AsyncStream.makeStream(of: Void.self)
         var iterator = changes.makeAsyncIterator()
         while !withObservationTracking({ isReady(controller.model) }, onChange: { change.yield() }) {
@@ -102,12 +108,14 @@ struct CuratorApplicationsTests {
         return state(of: controller)
     }
 
-    private func withServer(_ server: FakeApplications, _ body: () async throws -> Void) async throws {
+    private func openedList(from server: FakeApplications) -> CuratorApplicationsViewController {
         let container = Container.shared
         container.manager.push()
         defer { container.manager.pop() }
         container.curatorApplicationsAPIManager.register { server.api }
-        try await body()
+        let controller = CuratorApplicationsViewController()
+        controller.loadViewIfNeeded()
+        return controller
     }
 }
 

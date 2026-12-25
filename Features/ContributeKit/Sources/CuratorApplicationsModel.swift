@@ -39,7 +39,7 @@ final class CuratorApplicationsModel {
                 return
             }
             Self.logger.notice("Curator applications didn't load: \(String(describing: type(of: error)), privacy: .public)")
-            phase = .failed(error as? ReviewAPIError == .offline ? .offline : .unavailable)
+            phase = .failed((error as? ReviewAPIError).map(ReviewSession.notice(for:)) ?? .unavailable)
         }
     }
 
