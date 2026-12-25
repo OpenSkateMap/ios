@@ -61,7 +61,7 @@ final class SpotsMapModel {
 
     // MARK: Properties
 
-    /// A spot inside `box` but not in `spots` is gone; outside it, unknown.
+    /// A spot inside `box` but not in `spots` is gone, unless `spots` is as many as a query returns; outside it, unknown.
     private(set) var spots = [SpotIndex]()
     private(set) var box: CoordinateBox?
     private(set) var camera: MapCamera?
