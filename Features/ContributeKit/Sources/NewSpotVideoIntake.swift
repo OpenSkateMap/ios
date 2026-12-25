@@ -19,16 +19,6 @@ final class NewSpotVideoIntake {
         let then: () -> Void
     }
 
-    // MARK: Computed Properties
-
-    /// The trimmer and the sheet each wait for their own close, so they only go up over the form itself.
-    private var freePresenter: UIViewController? {
-        guard let presenter, presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else {
-            return nil
-        }
-        return presenter
-    }
-
     // MARK: Properties
 
     private weak var presenter: UIViewController?
@@ -121,7 +111,7 @@ final class NewSpotVideoIntake {
             drop(id, because: ClipPreparationError.unreadable)
             return
         }
-        guard model.form.photos[id: id] != nil, let presenter = freePresenter else {
+        guard let presenter = await freePresenter(for: id) else {
             Self.remove(file)
             model.removePhoto(id)
             return
@@ -151,6 +141,23 @@ final class NewSpotVideoIntake {
         await chooseCover(of: id, in: source)
     }
 
+    /// The form once nothing covers it: the trimmer and the sheet each wait for their own close, so they only go up over
+    /// the form itself. Nil when the form or the tile is gone.
+    private func freePresenter(for id: UUID) async -> UIViewController? {
+        while model.form.photos[id: id] != nil, let presenter {
+            if presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil {
+                return presenter
+            }
+            do {
+                // WORKAROUND: UIKit doesn't tell a form that a sheet over it has closed.
+                try await Task.sleep(for: .milliseconds(250))
+            } catch {
+                return nil
+            }
+        }
+        return nil
+    }
+
     private func chooseCover(of id: UUID, in source: URL) async {
         let video: (seconds: Double, size: CGSize)
         do {
@@ -166,7 +173,7 @@ final class NewSpotVideoIntake {
             return
         }
         let duration = min(video.seconds, ClipPreparer.durations.upperBound)
-        guard let cover = await askForCover(in: source, duration: duration, size: video.size),
+        guard let cover = await askForCover(of: id, in: source, duration: duration, size: video.size),
               model.form.photos[id: id] != nil else {
             Self.remove(source)
             model.removePhoto(id)
@@ -184,8 +191,8 @@ final class NewSpotVideoIntake {
     }
 
     /// The seconds into the clip of the frame chosen; nil when the sheet closed without one.
-    private func askForCover(in source: URL, duration: Double, size: CGSize) async -> Double? {
-        guard let presenter = freePresenter else {
+    private func askForCover(of id: UUID, in source: URL, duration: Double, size: CGSize) async -> Double? {
+        guard let presenter = await freePresenter(for: id) else {
             return nil
         }
         let picker = CoverFramePickerView(file: source, duration: duration, displaySize: size)
