@@ -157,17 +157,82 @@ struct LibraryMatchEngineTests {
     }
 
     @Test
-    func `a new spot, or access that changed, reads the whole library again`() async throws {
-        let ledges = SpotPoint(id: "ledges", latitude: 51.53, longitude: -0.12, kind: .street)
-        photos.add(LibraryMatcherTests.asset("old", near: ledges, takenAt: Self.day))
+    func `access that changed, or a spot that moved, looks at the whole library again`() async throws {
+        photos.add(LibraryMatcherTests.asset("a", takenAt: Self.day))
         _ = await engine.scan(account: Self.account, isLimited: true)
-
         _ = await engine.scan(account: Self.account, isLimited: false)
-        try addSpot(ledges)
+
+        try await database.write { db in try SpotIndex.find("park").update { $0.latitude = 51.6 }.execute(db) }
         _ = await engine.scan(account: Self.account, isLimited: false)
 
         expectNoDifference(photos.reads, ["all", "all", "all"])
-        expectNoDifference(try rows().map(\.assetID), ["old"])
+        expectNoDifference(photos.analyzed, ["a", "a", "a"])
+    }
+
+    @Test
+    func `a new spot looks only at the photos near it, however old`() async throws {
+        let ledges = SpotPoint(id: "ledges", latitude: 51.53, longitude: -0.12, kind: .street)
+        for day in 0..<200 {
+            photos.add(LibraryMatcherTests.asset("a\(day)", takenAt: Self.day.addingTimeInterval(Double(-day) * 86400)))
+        }
+        photos.add(LibraryMatcherTests.asset("old", near: ledges, takenAt: Self.day))
+        _ = await engine.scan(account: Self.account, isLimited: false)
+        let before = photos.analyzed.count
+
+        try addSpot(ledges)
+        _ = await engine.scan(account: Self.account, isLimited: false)
+
+        expectNoDifference(Array(photos.analyzed.dropFirst(before)), ["old"])
+        expectNoDifference(try rows().count, 201)
+        #expect(try rows().contains(Row(id: "ledges/2026-11-13", assetID: "old", state: .new)))
+    }
+
+    @Test
+    func `a photo nearer a new spot moves to it, and its old spot's day takes the runner-up`() async throws {
+        let near = SpotPoint(
+            id: "ledges",
+            latitude: Self.undercroft.latitude + 0.0003,
+            longitude: Self.undercroft.longitude,
+            kind: .street,
+        )
+        photos.add(LibraryMatcherTests.asset("plain", takenAt: Self.day))
+        photos.add(
+            LibraryMatcherTests.asset("trick", near: near, takenAt: Self.day.addingTimeInterval(60)),
+            labels: ["skateboarding": 1],
+        )
+        _ = await engine.scan(account: Self.account, isLimited: false)
+        expectNoDifference(try rows().map(\.assetID), ["trick"])
+
+        try addSpot(near)
+        _ = await engine.scan(account: Self.account, isLimited: false)
+
+        expectNoDifference(try rows(), [
+            Row(id: "ledges/2026-11-13", assetID: "trick", state: .new),
+            Row(id: "undercroft/2026-11-13", assetID: "plain", state: .new),
+        ])
+    }
+
+    @Test
+    func `a photo that moves to a new spot leaves its old one, even when its day has another name since a time zone change`()
+        async throws {
+        let near = SpotPoint(id: "ledges", latitude: Self.undercroft.latitude + 0.0003, longitude: -0.1169, kind: .street)
+        photos.add(LibraryMatcherTests.asset("trick", near: near, takenAt: Self.day))
+        _ = await engine.scan(account: Self.account, isLimited: false)
+        expectNoDifference(try rows().map(\.id), ["undercroft/2026-11-13"])
+        var calendar = LibraryMatcherTests.london
+        calendar.timeZone = try #require(TimeZone(identifier: "Pacific/Kiritimati"))
+        let travelled = LibraryMatchEngine(
+            database: database,
+            library: photos.library,
+            classifier: photos.classifier,
+            now: { LibraryMatcherTests.now },
+            calendar: calendar,
+        )
+
+        try addSpot(near)
+        _ = await travelled.scan(account: Self.account, isLimited: false)
+
+        expectNoDifference(try rows().map(\.id), ["ledges/2026-11-14"])
     }
 
     @Test
