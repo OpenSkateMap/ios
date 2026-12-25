@@ -56,6 +56,7 @@ public final class AuthSession {
     @ObservationIgnored private let endAccountScope: @MainActor () -> Void
     @ObservationIgnored private var refreshing: Task<Void, Never>?
     @ObservationIgnored private var watchingRevocations: Task<Void, Never>?
+    @ObservationIgnored private var signInMethodChanges = 0
 
     // MARK: Lifecycle
 
@@ -287,10 +288,14 @@ public final class AuthSession {
         guard await !endIfAppleRevoked(session) else {
             return
         }
+        let changesBefore = signInMethodChanges
         do {
-            let account = try await api.me(session.token)
+            var account = try await api.me(session.token)
             guard case .signedIn(let current) = state, current.token == session.token else {
                 return
+            }
+            if signInMethodChanges != changesBefore {
+                account.signInMethods = current.account.signInMethods
             }
             var refreshed = current
             refreshed.account = account
@@ -348,6 +353,7 @@ public final class AuthSession {
         guard case .signedIn(var current) = state, current.token == session.token else {
             return
         }
+        signInMethodChanges += 1
         current.account.signInMethods = methods
         store(current)
         state = .signedIn(current)
