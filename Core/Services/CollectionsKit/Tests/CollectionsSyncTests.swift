@@ -1,11 +1,13 @@
 import CustomDump
 import Foundation
 import GRDB
+import OpenAPIRuntime
 import SpotModelKit
 import SpotsKit
 import SQLiteData
 import SQLiteKit
 import Testing
+@testable import APIClientKit
 @testable import CollectionsKit
 
 // MARK: - CollectionsSyncTests
@@ -49,7 +51,10 @@ struct CollectionsSyncTests {
         )
     }
 
-    private static func collection(_ id: String, role: CollectionRole = .owner, spots: [String]) -> RemoteCollection {
+    private static func collection(_ id: String,
+                                   role: CollectionRole = .owner,
+                                   spots: [String],
+                                   updatedAt: Date = Date(timeIntervalSince1970: 0)) -> RemoteCollection {
         RemoteCollection(
             id: id,
             name: "Night spots \(id)",
@@ -65,7 +70,7 @@ struct CollectionsSyncTests {
             coverKey: nil,
             coverThumbhash: nil,
             createdAt: Date(timeIntervalSince1970: 0),
-            updatedAt: Date(timeIntervalSince1970: 0),
+            updatedAt: updatedAt,
         )
     }
 
@@ -100,6 +105,26 @@ struct CollectionsSyncTests {
         expectNoDifference(state.entries, ["a/p1", "a/public", "b/p2"])
         expectNoDifference(state.privateSpots, ["p1", "p2"])
         expectNoDifference(state.publicSpots, ["public"])
+    }
+
+    @Test
+    func `a pull the server answers unchanged writes nothing, whatever its milliseconds`() async throws {
+        let dates = OpenAPIRuntime.Configuration.openSkateMapAPI.dateTranscoder
+        let collections = try (0..<1000).map { millisecond in
+            try Self.collection(
+                "c\(millisecond)",
+                spots: ["public"],
+                updatedAt: dates.decode("2026-12-24T10:11:12.\(String(format: "%03d", millisecond))Z"),
+            )
+        }
+        await server.set(CollectionsSnapshot(collections: collections, privateSpots: []))
+        #expect(await sync.pull() == .synced)
+        let before = try await database.read { db in db.totalChangesCount }
+
+        #expect(await sync.pull() == .synced)
+
+        let written = try await database.read { db in db.totalChangesCount } - before
+        expectNoDifference(written, 0)
     }
 
     @Test
