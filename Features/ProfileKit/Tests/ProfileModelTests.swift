@@ -82,7 +82,9 @@ struct ProfileModelTests {
             return Self.other
         }) {
             let editor = EditProfileViewController(profile: Self.other)
-            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            // WORKAROUND: Tests have no window scene, and UIWindow's initializers without one are deprecated.
+            let window = try #require((UIWindow.self as NSObject.Type).init() as? UIWindow)
+            window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
             window.rootViewController = editor
             window.isHidden = false
             let name = try #require(Self.textFields(in: editor.view).first)
