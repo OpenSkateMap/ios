@@ -486,7 +486,7 @@ final class CollectionViewController: UIViewController {
             cell.contentConfiguration = content
             cell.backgroundConfiguration = .clear()
         }
-        let spot = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
+        let spot = UICollectionView.CellRegistration<CoverCell, Item> { [weak self] cell, _, item in
             guard let self, case .spot(let id) = item, let spot = spotsByID[id] else {
                 return
             }
@@ -518,7 +518,7 @@ final class CollectionViewController: UIViewController {
         }
     }
 
-    private func configure(_ cell: UICollectionViewListCell, for spot: SpotIndex) {
+    private func configure(_ cell: CoverCell, for spot: SpotIndex) {
         let detail = spot.isPrivate
             ? CollectionDetailKitStrings.Collection.Spot.privateDetail(spot.kind.title)
             : spot.kind.title
@@ -538,19 +538,7 @@ final class CollectionViewController: UIViewController {
         cell.accessories = model.removing.contains(spot.id) ? [.spinner()] : []
         cell.accessibilityLabel = CollectionDetailKitStrings.Collection.Spot.a11y(spot.title, detail)
         cell.accessibilityTraits.insert(.button)
-        guard spot.coverKey != nil else {
-            return
-        }
-        let scale = traitCollection.displayScale
-        Task { [weak cell, covers] in
-            guard let image = await covers.cover(key: spot.coverKey, scale: scale),
-                  var updated = cell?.contentConfiguration as? UIListContentConfiguration,
-                  updated.text == spot.title else {
-                return
-            }
-            updated.image = image
-            cell?.contentConfiguration = updated
-        }
+        cell.loadCover(spot.coverKey, from: covers, scale: traitCollection.displayScale)
     }
 }
 
