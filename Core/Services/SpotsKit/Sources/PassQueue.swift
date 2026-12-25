@@ -36,7 +36,8 @@ public actor PassQueue<Outcome: Sendable> {
 
     private func drain(_ pass: @Sendable () async -> Outcome) async {
         while !next.isEmpty {
-            current = next
+            // INVARIANT: Added, not replaced: a caller can join before the pass it joined has begun.
+            current += next
             next = []
             let outcome = await pass()
             let answered = current
