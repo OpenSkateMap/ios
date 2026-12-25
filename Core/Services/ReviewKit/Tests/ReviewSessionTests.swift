@@ -126,6 +126,28 @@ struct ReviewSessionTests {
     }
 
     @Test
+    func `a load that was out while a decision was undone keeps the card`() async {
+        let server = FakeReviewServer(cards: [.fixture("a"), .fixture("b")])
+        server.setVideos([.fixture("v")])
+        let session = ReviewSession(api: server.api)
+        await session.load()
+        await session.approve("a")
+        await session.approveVideo("v")
+
+        server.holdNextQueue()
+        var requests = server.queueHeld.makeAsyncIterator()
+        let reload = Task { await session.load() }
+        _ = await requests.next()
+        await session.undo()
+        await session.undoVideo()
+        server.releaseQueue()
+        await reload.value
+
+        expectNoDifference(session.cards.map(\.id), ["a", "b"])
+        expectNoDifference(session.videoCards.map(\.id), ["v"])
+    }
+
+    @Test
     func `offline puts the card back where it was`() async {
         let server = FakeReviewServer(cards: [.fixture("a"), .fixture("b")])
         let session = ReviewSession(api: server.api)

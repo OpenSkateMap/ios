@@ -4,6 +4,8 @@ import ImageKit
 import SpotModelKit
 import UIKit
 
+// MARK: - CoverImages
+
 @MainActor
 struct CoverImages {
 
@@ -69,6 +71,39 @@ struct CoverImages {
                 width: drawn.width,
                 height: drawn.height,
             ))
+        }
+    }
+}
+
+// MARK: - CoverCell
+
+/// A list row whose picture is replaced by a cover once it loads.
+final class CoverCell: UICollectionViewListCell {
+
+    // MARK: Properties
+
+    private(set) var loading: Task<Void, Never>?
+
+    // MARK: Lifecycle
+
+    isolated deinit {
+        loading?.cancel()
+    }
+
+    // MARK: Functions
+
+    func loadCover(_ key: String?, from covers: CoverImages, scale: CGFloat) {
+        loading?.cancel()
+        guard key != nil else {
+            return
+        }
+        loading = Task { [weak self] in
+            guard let image = await covers.cover(key: key, scale: scale), !Task.isCancelled,
+                  var content = self?.contentConfiguration as? UIListContentConfiguration else {
+                return
+            }
+            content.image = image
+            self?.contentConfiguration = content
         }
     }
 }
