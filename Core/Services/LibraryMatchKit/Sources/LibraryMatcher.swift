@@ -202,12 +202,24 @@ nonisolated enum LibraryMatcher {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    /// Stable across launches (FNV-1a over the sorted ids and places), unlike `Hasher`: a new or moved spot changes it.
+    /// Every spot's fingerprint, sorted: a new or moved spot changes it.
     static func digest(of spots: [SpotPoint]) -> String {
-        let text = spots
-            .map { "\($0.id)," + String(format: "%.5f,%.5f", $0.latitude, $0.longitude) }
-            .sorted()
-            .joined(separator: "\n")
+        spots.map(fingerprint).sorted().joined(separator: " ")
+    }
+
+    /// The spots added since the scan with this digest; nil when it knew none, or one it knew has moved or gone.
+    static func added(to digest: String, in spots: [SpotPoint]) -> [SpotPoint]? {
+        let known = Set(digest.split(separator: " ").map(String.init))
+        guard !known.isEmpty else {
+            return nil
+        }
+        let added = spots.filter { !known.contains(fingerprint(of: $0)) }
+        return spots.count - added.count == known.count ? added : nil
+    }
+
+    /// Stable across launches (FNV-1a over the id and place), unlike `Hasher`.
+    private static func fingerprint(of spot: SpotPoint) -> String {
+        let text = "\(spot.id)," + String(format: "%.5f,%.5f", spot.latitude, spot.longitude)
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in text.utf8 {
             hash ^= UInt64(byte)

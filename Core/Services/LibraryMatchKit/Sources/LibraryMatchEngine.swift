@@ -156,8 +156,8 @@ public actor LibraryMatchEngine {
 
     // MARK: Functions
 
-    /// Looks at what changed since the account's last scan (everything when the account, access or the spots changed
-    /// since), with every spot and day it touches and every waiting match whose spot's photos changed looked at again
+    /// Looks at what changed since the account's last scan (everything when the account or access changed, or
+    /// a spot moved or went), at the photos near spots added since, with every spot and day it touches and every waiting match whose spot's photos changed looked at again
     /// whole. With limited access, waiting matches the person no longer shares go first. `onProgress` hears 0 once that's
     /// done, then the share of candidate photos looked at, up to 1.
     public func scan(account: String,
@@ -285,11 +285,9 @@ public actor LibraryMatchEngine {
                     .map { SpotPoint(id: $0, latitude: $1, longitude: $2, kind: $3) }
                 return (last, spots)
             }
-            let digest = LibraryMatcher.digest(of: spots)
-            let since = last.flatMap {
-                $0.account == account && $0.isLimited == isLimited && $0.spotsDigest == digest ? $0.changeToken : nil
-            }
-            let changes = await library.changes(since)
+            let resumed = last.flatMap { $0.account == account && $0.isLimited == isLimited ? $0 : nil }
+            let added = resumed.flatMap { LibraryMatcher.added(to: $0.spotsDigest, in: spots) }
+            let changes = await library.changes(added == nil ? nil : resumed?.changeToken)
             try Task.checkCancellation()
             let locator = LibraryMatcher.Locator(spots)
             let (stored, decided) = try await database.read { db in
@@ -298,7 +296,13 @@ public actor LibraryMatchEngine {
             }
             let waiting = stored.filter { $0.state == .new }
             let changed = Set(changes.assets.map(\.id)).union(changes.deletedIDs)
-            let delta = LibraryMatcher.candidates(among: changes.assets, near: locator, calendar: calendar)
+            var delta = LibraryMatcher.candidates(among: changes.assets, near: locator, calendar: calendar)
+            var lookedAt = changed
+            if !changes.isComplete, let added, !added.isEmpty {
+                let near = try await candidates(nearAdded: added, to: spots, locator: locator)
+                delta += near
+                lookedAt.formUnion(near.map(\.asset.id))
+            }
             let spotPhotos = try await photos(ofSpots: Set(delta.map(\.spot.id) + waiting.map(\.spotID)))
             let affected: Set<LibraryMatch.ID>?
             let candidates: [LibraryMatcher.Candidate]
@@ -307,7 +311,7 @@ public actor LibraryMatchEngine {
                 candidates = delta
             } else {
                 let pairs = Set(delta.map { LibraryMatch.id(spotID: $0.spot.id, day: $0.day) })
-                    .union(stored.filter { changed.contains($0.assetID) }.map(\.id))
+                    .union(stored.filter { lookedAt.contains($0.assetID) }.map(\.id))
                     .union(waiting.filter(spotPhotos.isStale).map(\.id))
                 affected = pairs
                 candidates = try await wholeGroups(pairs, from: stored + delta.map(\.asLooseMatch), near: locator)
@@ -323,7 +327,7 @@ public actor LibraryMatchEngine {
                 account: account,
                 changeToken: changes.token,
                 isLimited: isLimited,
-                spotsDigest: digest,
+                spotsDigest: LibraryMatcher.digest(of: spots),
                 scannedAt: now(),
             )
             try await save(
@@ -344,6 +348,20 @@ public actor LibraryMatchEngine {
             Self.logger.error("A library scan failed: \(String(describing: type(of: error)), privacy: .public)")
             return .failed
         }
+    }
+
+    /// The photos near spots added since the last scan, each at its nearest spot now and at the one it had before, which
+    /// may lose it. The library is listed whole, but only these are looked at again.
+    private nonisolated func candidates(nearAdded added: [SpotPoint],
+                                        to spots: [SpotPoint],
+                                        locator: LibraryMatcher.Locator) async throws -> [LibraryMatcher.Candidate] {
+        let addedIDs = Set(added.map(\.id))
+        let addedLocator = LibraryMatcher.Locator(added)
+        let assets = await library.changes(nil).assets.filter { addedLocator.nearest(to: $0) != nil }
+        try Task.checkCancellation()
+        let before = LibraryMatcher.Locator(spots.filter { !addedIDs.contains($0.id) })
+        return LibraryMatcher.candidates(among: assets, near: locator, calendar: calendar)
+            + LibraryMatcher.candidates(among: assets, near: before, calendar: calendar)
     }
 
     /// Every photo of those spots and days, changed or not, so each group's best is chosen from all of them again; each

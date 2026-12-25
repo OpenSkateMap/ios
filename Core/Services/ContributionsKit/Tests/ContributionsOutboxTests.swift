@@ -378,6 +378,21 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `a video doesn't wait for a spot that keeps failing`() async throws {
+        await server.set(.offline)
+        _ = try await outbox.add(spot(photos: 1, clips: [0]))
+        let video = try await outbox.addVideo(spotID: "spot-1", url: "https://youtu.be/dQw4w9WgXcQ", caption: "")
+        await outbox.idle()
+        await server.set(.online)
+        await server.failNextClip()
+        time.advance(by: 60)
+
+        await outbox.drain()
+
+        #expect(await server.videoSaves == [video: 1])
+    }
+
+    @Test
     func `a video already on the spot stays failed, saying so, until it's retried or discarded`() async throws {
         await server.refuseNext(status: 409, because: "This video is already on the spot, or waiting for review")
         let id = try await outbox.addVideo(spotID: "spot-1", url: "https://youtu.be/dQw4w9WgXcQ", caption: "")
