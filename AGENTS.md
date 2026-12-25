@@ -66,7 +66,7 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning. Read 
 
 ## Agent Workflow
 
-- **Simulator:** reuse the one named "OpenSkateMap iPhone 17 Pro"; don't create or boot another.
+- **Simulator:** reuse one that's already booted (`SIMULATOR=<udid>` picks it when several are); don't create or boot another.
 - **Review:** read this file and the nearest module `AGENTS.md`.
 - **Maintainers only** (private docs beside this checkout; contributors don't have them): research briefs go in `../docs/research/<topic>.md`, so reference lineage stays out of this repo; a settled rule moves to `../docs/insights/` (`README.md` maps them), then into the owning module's `AGENTS.md`. A review also reads the matching `../docs/insights/*.md` and, for UI, `../docs/design-references.md`.
 - **On a phone:** `mise run ios:install-device` installs on the connected iPhone. Away from it, `mise run ios:speedflight -- "<title>" "<what changed, what to test>" [screenshots…]` (a clean, pushed HEAD) prints the Speedflight build page (`.docs/commands.md`). A shared preview claim needs that page's link for the current head.

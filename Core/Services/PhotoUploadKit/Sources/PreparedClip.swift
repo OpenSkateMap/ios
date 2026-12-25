@@ -1,6 +1,6 @@
 public import Foundation
 
-/// An encoded MP4 ready to upload: one silent H.264 track, upright, at the size and length it plays.
+/// An encoded MP4 ready to upload: one H.264 track, upright, at the size and length it plays, and its sound if it has any.
 public struct PreparedClip: Equatable, Sendable {
     /// Owned by whoever holds the value: `ClipPreparer` writes it to a temporary file, the outbox moves it into its own.
     public var file: URL

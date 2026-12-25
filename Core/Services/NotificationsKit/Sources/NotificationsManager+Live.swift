@@ -8,7 +8,7 @@ extension NotificationsManager {
     private static let clientKey = "bk_pk_IFc9jktzpDjNv6ER4mB0wm3zVgDxzPT2Zd8jeenK"
     private static let apiURL = URL(string: "https://push-api.openskatemap.app")!
 
-    /// Session tracking is off: the privacy policy promises no analytics.
+    /// Session tracking is off: the app's analytics go only through AnalyticsKit, which Share Analytics turns off.
     public static let live: NotificationsManager = {
         let router = TapRouter()
         let subscriberID = Mutex<String?>(nil)
