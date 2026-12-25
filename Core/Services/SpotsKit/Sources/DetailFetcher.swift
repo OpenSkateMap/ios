@@ -27,7 +27,8 @@ public actor DetailFetcher {
     private var visible = [String]()
     /// Ids a running `load(_:)` waits on (library matches), after the selected and visible ones.
     private var wanted = [String]()
-    private var inFlight = Set<String>()
+    /// The request each id is waiting on.
+    private var inFlight = [String: Task<Void, Never>]()
     private var restingUntil = [String: Date]()
     private var failed = Set<String>()
     private var debounce: Task<Void, Never>?
@@ -88,7 +89,8 @@ public actor DetailFetcher {
         }
     }
 
-    /// Asks for the selected spot first; true when its details couldn't be fetched. Retrying skips the pause after a failure.
+    /// Asks for the selected spot on its own, so it never waits for the visible ones; true when its details couldn't be
+    /// fetched. Retrying skips the pause after a failure.
     @discardableResult
     public func select(_ id: String?, retrying: Bool = false) async -> Bool {
         selected = id
@@ -98,7 +100,10 @@ public actor DetailFetcher {
         if retrying {
             restingUntil[id] = nil
         }
-        await flush()
+        if canFetch(id), await needed(among: [id]) == [id], inFlight[id] == nil {
+            start([id])
+        }
+        await inFlight[id]?.value
         return failed.contains(id)
     }
 
@@ -142,28 +147,11 @@ public actor DetailFetcher {
     }
 
     private func fetchNeeded() async {
-        let now = now()
-        var demand = [String]()
         var seen = Set<String>()
-        for id in [selected].compactMap(\.self) + visible + wanted where seen.insert(id).inserted {
-            if !inFlight.contains(id), (restingUntil[id] ?? .distantPast) <= now {
-                demand.append(id)
-            }
-        }
-        guard !demand.isEmpty else {
-            return
-        }
-        let needed: [String]
-        do {
-            needed = try await Self.needingFetch(
-                demand,
-                in: database,
-                freshAfter: now.addingTimeInterval(-Self.freshness),
-            )
-        } catch {
-            Self.logger.error("Reading detail freshness failed: \(String(describing: type(of: error)), privacy: .public)")
-            return
-        }
+        let demand = ([selected].compactMap(\.self) + visible + wanted).filter { seen.insert($0).inserted }
+        // INVARIANT: One already asked for is waited for, then looked at again: its answer may be older than the index.
+        let asked = demand.compactMap { inFlight[$0] }
+        let needed = await needed(among: demand.filter(canFetch))
         let batches = stride(from: 0, to: needed.count, by: Self.batchSize).map {
             Array(needed[$0..<min($0 + Self.batchSize, needed.count)])
         }
@@ -174,11 +162,45 @@ public actor DetailFetcher {
                     await group.next()
                     running -= 1
                 }
-                inFlight.formUnion(batch)
-                group.addTask { await self.fetch(batch) }
+                // INVARIANT: Checked again after each wait: one of these may have been selected and asked for since.
+                let batch = batch.filter { inFlight[$0] == nil }
+                guard !batch.isEmpty else {
+                    continue
+                }
+                let request = start(batch)
+                group.addTask { await request.value }
                 running += 1
             }
         }
+        for request in asked {
+            await request.value
+            demandChangedWhileFlushing = true
+        }
+    }
+
+    private func canFetch(_ id: String) -> Bool {
+        inFlight[id] == nil && (restingUntil[id] ?? .distantPast) <= now()
+    }
+
+    private func needed(among ids: [String]) async -> [String] {
+        guard !ids.isEmpty else {
+            return []
+        }
+        do {
+            return try await Self.needingFetch(ids, in: database, freshAfter: now().addingTimeInterval(-Self.freshness))
+        } catch {
+            Self.logger.error("Reading detail freshness failed: \(String(describing: type(of: error)), privacy: .public)")
+            return []
+        }
+    }
+
+    @discardableResult
+    private func start(_ batch: [String]) -> Task<Void, Never> {
+        let request = Task { await fetch(batch) }
+        for id in batch {
+            inFlight[id] = request
+        }
+        return request
     }
 
     private func fetch(_ batch: [String]) async {
@@ -193,7 +215,9 @@ public actor DetailFetcher {
             rest(batch)
             failed.formUnion(batch)
         }
-        inFlight.subtract(batch)
+        for id in batch {
+            inFlight[id] = nil
+        }
     }
 
     private func rest(_ ids: [String]) {
