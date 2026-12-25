@@ -1,4 +1,5 @@
 import ComponentKit
+import FactoryKit
 import IdentifiedCollections
 import NotificationsKit
 import PinLayout
@@ -31,7 +32,7 @@ final class NotificationSettingsViewController: UIViewController, UICollectionVi
     // MARK: Lifecycle
 
     init(system: SystemAccess) {
-        model = NotificationSettingsModel(system: system)
+        model = NotificationSettingsModel(system: system, notifications: Container.shared.notificationsManager())
         super.init(nibName: nil, bundle: nil)
 
         title = ProfileKitStrings.Notifications.title
