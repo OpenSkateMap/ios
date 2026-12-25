@@ -43,6 +43,7 @@ public actor ContributionsOutbox {
     private let jitter: @Sendable () -> Double
     private var draining: Task<Void, Never>?
     private var drainAgain = false
+    private var isSessionRefused = false
     private var hasResumed = false
     private var wakeup: Task<Void, Never>?
     /// Photos and clips sent again this pass because the server said it hadn't got them.
@@ -415,6 +416,7 @@ public actor ContributionsOutbox {
         var sent = false
         repeat {
             drainAgain = false
+            isSessionRefused = false
             sent = await drain(generation) || sent
         } while drainAgain && !Task.isCancelled && generation == self.generation
         guard generation == self.generation else {
@@ -422,7 +424,10 @@ public actor ContributionsOutbox {
         }
         draining = nil
         shown = nil
-        await scheduleWakeup()
+        // INVARIANT: A 401 leaves entries due now, so a wakeup would ask again at once, forever.
+        if !isSessionRefused {
+            await scheduleWakeup()
+        }
         if sent {
             await refreshHistory()
         }
@@ -474,7 +479,7 @@ public actor ContributionsOutbox {
             switch await send(draft, photos, generation) {
             case .sent: sent = true
             case .refused, .again: continue
-            case .stop: return sent
+            case .stop: return await drainVideos(generation) || sent
             }
         }
         return await drainVideos(generation) || sent
@@ -529,6 +534,7 @@ public actor ContributionsOutbox {
                 outcome = .stop
 
             case .unauthorized:
+                isSessionRefused = generation == self.generation || isSessionRefused
                 next = (.pending, draft.problem, draft.attempts, draft.nextAttemptAt)
                 outcome = .stop
 
@@ -711,6 +717,7 @@ public actor ContributionsOutbox {
                 return .stop
 
             case .unauthorized:
+                isSessionRefused = generation == self.generation || isSessionRefused
                 try await write(generation) { db in
                     try SubmissionDraft.find(draft.id).update { $0.status = #bind(OutboxStatus.pending) }.execute(db)
                 }

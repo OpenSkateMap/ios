@@ -185,7 +185,7 @@ final class CollectionsListViewController: UIViewController {
             cell.contentConfiguration = content
             cell.accessories = [.disclosureIndicator()]
         }
-        let cell = UICollectionView.CellRegistration<UICollectionViewListCell, CollectionRow> { [weak self] cell, _, row in
+        let cell = UICollectionView.CellRegistration<CoverCell, CollectionRow> { [weak self] cell, _, row in
             guard let self else {
                 return
             }
@@ -201,19 +201,7 @@ final class CollectionsListViewController: UIViewController {
             cell.contentConfiguration = content
             cell.accessories = [.disclosureIndicator()]
             cell.accessibilityLabel = CollectionDetailKitStrings.Collections.Row.a11y(face.title, row.subtitle)
-            guard let key = face.pictureKey else {
-                return
-            }
-            let scale = traitCollection.displayScale
-            Task { [weak cell, covers] in
-                guard let image = await covers.cover(key: key, scale: scale),
-                      var updated = cell?.contentConfiguration as? UIListContentConfiguration,
-                      updated.text == face.title else {
-                    return
-                }
-                updated.image = image
-                cell?.contentConfiguration = updated
-            }
+            cell.loadCover(face.pictureKey, from: covers, scale: traitCollection.displayScale)
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
             elementKind: UICollectionView.elementKindSectionHeader

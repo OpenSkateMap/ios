@@ -70,6 +70,7 @@ public final class ReviewSession {
     @ObservationIgnored private let storeGeneration: Int
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var decided = Set<String>()
+    @ObservationIgnored private var undone = Set<String>()
 
     // MARK: Lifecycle
 
@@ -184,6 +185,7 @@ public final class ReviewSession {
 
     private func fetch(restoring: Bool) async {
         decided = []
+        undone = []
         if restoring, let cached = await store.load() {
             cards = IdentifiedArray(cached.cards.filter { !deciding.contains($0.id) }) { first, _ in first }
             videoCards = IdentifiedArray(cached.videos.filter { !deciding.contains($0.id) }) { first, _ in first }
@@ -193,8 +195,13 @@ public final class ReviewSession {
         do {
             let queue = try await api.queue(nil, Self.pageSize)
             let settled = deciding.union(decided)
-            cards = IdentifiedArray(queue.cards.filter { !settled.contains($0.id) }) { first, _ in first }
-            videoCards = IdentifiedArray(queue.videos.filter { !settled.contains($0.id) }) { first, _ in first }
+            // INVARIANT: The queue may have been read before an undo, so a card undone meanwhile stays, on top.
+            cards = IdentifiedArray(
+                cards.filter { undone.contains($0.id) } + queue.cards.filter { !settled.contains($0.id) }
+            ) { first, _ in first }
+            videoCards = IdentifiedArray(
+                videoCards.filter { undone.contains($0.id) } + queue.videos.filter { !settled.contains($0.id) }
+            ) { first, _ in first }
             cities = IdentifiedArray(queue.cities) { first, _ in first }
             phase = .loaded
             isQueueKnown = true
@@ -265,6 +272,7 @@ public final class ReviewSession {
             var card = card
             card.updatedAt = try await send(card.id)
             decided.remove(card.id)
+            undone.insert(card.id)
             self[keyPath: list].remove(id: card.id)
             self[keyPath: list].insert(card, at: 0)
             await saveQueue()

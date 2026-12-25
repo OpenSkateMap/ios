@@ -31,6 +31,8 @@ final class FakePhotoLibrary: Sendable {
         var images = [String: UIImage]()
         var owners = [ObjectIdentifier: String]()
         var reads = [String]()
+        /// The library photos Vision looked at, in order.
+        var analyzed = [String]()
         var expiresTokens = false
         var holdsRead = false
         /// The held read stays held when its scan is cancelled, until `releaseReads()`.
@@ -47,6 +49,10 @@ final class FakePhotoLibrary: Sendable {
 
     var reads: [String] {
         state.withLock(\.reads)
+    }
+
+    var analyzed: [String] {
+        state.withLock(\.analyzed)
     }
 
     /// The spot photos downloaded, in order.
@@ -137,7 +143,11 @@ final class FakePhotoLibrary: Sendable {
     var classifier: ImageClassifier {
         ImageClassifier { [self] image in
             state.withLock { state in
-                state.owners[ObjectIdentifier(image)].flatMap { state.analyses[$0] } ?? ImageAnalysis()
+                guard let owner = state.owners[ObjectIdentifier(image)] else {
+                    return ImageAnalysis()
+                }
+                state.analyzed.append(owner)
+                return state.analyses[owner] ?? ImageAnalysis()
             }
         } featurePrint: { [self] image in
             try state.withLock { state in

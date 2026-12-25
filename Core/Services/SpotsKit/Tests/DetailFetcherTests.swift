@@ -64,6 +64,93 @@ struct DetailFetcherTests {
         await fetcher.select("s2")
         await fetcher.flush()
 
+        #expect(await server.requests.flatMap(\.self).sorted() == ["s1", "s2"])
+    }
+
+    @Test
+    func `the selected spot is asked for on its own and doesn't wait for the visible ones`() async {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        await fetcher.show((0..<100).map { "s\($0)" })
+        await held.next()
+
+        #expect(await fetcher.select("s120") == false)
+
+        #expect(await server.requests.map(\.count) == [100, 1])
+        await server.release()
+    }
+
+    @Test
+    func `selecting a spot leaves the visible ones' old details alone`() async {
+        await fetcher.show((0..<100).map { "s\($0)" })
+        await fetcher.flush()
+        time.advance(by: 6 * 60)
+
+        await fetcher.select("s1")
+
+        #expect(await server.requests.map(\.count) == [100, 1])
+    }
+
+    @Test
+    func `a spot whose index row moves on while it's asked for is asked for again`() async throws {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        async let failed = fetcher.select("s1")
+        await held.next()
+        try await database.write { db in try SpotIndex.find("s1").update { $0.version = 2 }.execute(db) }
+
+        async let refreshed: Void = fetcher.refresh()
+        await server.release()
+        _ = await (failed, refreshed)
+
+        #expect(await server.requests == [["s1"], ["s1"]])
+    }
+
+    @Test
+    func `opening a spot the visible ones' request brings back older than the index asks for it again`() async throws {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        await fetcher.show(["s1", "s2"])
+        await held.next()
+        try await database.write { db in try SpotIndex.find("s1").update { $0.version = 2 }.execute(db) }
+
+        async let failed = fetcher.select("s1")
+        await server.release()
+
+        #expect(await failed == false)
+        #expect(await server.requests.map(Set.init) == [["s1", "s2"], ["s1"]])
+    }
+
+    @Test
+    func `a load of a spot already asked for returns once it's stored`() async throws {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        async let failed = fetcher.select("s1")
+        await held.next()
+
+        async let loaded = {
+            await fetcher.load(["s1"])
+            return try await database.read { db in try SpotDetail.fetchCount(db) }
+        }()
+        await server.release()
+        _ = await failed
+
+        #expect(try await loaded == 1)
+        #expect(await server.requests == [["s1"]])
+    }
+
+    @Test
+    func `selecting a spot already asked for waits for that request`() async {
+        await server.holdNext()
+        var held = server.held.makeAsyncIterator()
+        await server.failNext()
+        await fetcher.show(["s1", "s2"])
+        await held.next()
+
+        async let failed = fetcher.select("s1")
+        await server.release()
+
+        #expect(await failed)
         #expect(await server.requests.map(Set.init) == [["s1", "s2"]])
     }
 
@@ -135,14 +222,13 @@ struct DetailFetcherTests {
     func `a cancelled load returns without waiting, and its spots aren't asked for`() async {
         await server.holdNext()
         var held = server.held.makeAsyncIterator()
-        let selecting = Task { _ = await fetcher.select("s3") }
+        await fetcher.show(["s3"])
         await held.next()
 
         let loading = Task { await fetcher.load(["s1"]) }
         loading.cancel()
         await loading.value
         await server.release()
-        await selecting.value
         await fetcher.flush()
 
         #expect(await server.requests == [["s3"]])

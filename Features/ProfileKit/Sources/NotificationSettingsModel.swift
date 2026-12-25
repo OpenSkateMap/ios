@@ -22,17 +22,20 @@ final class NotificationSettingsModel {
     private(set) var loadFailed = false
     private(set) var saveFailed = false
 
-    @ObservationIgnored @Injected(\.notificationsManager) private var notifications
     @ObservationIgnored private let system: SystemAccess
+    @ObservationIgnored private let notifications: NotificationsManager
     @ObservationIgnored private let isCurator: Bool
+    /// What the server last said, which a change that fails goes back to.
+    @ObservationIgnored private var saved = IdentifiedArrayOf<NotificationTopic>()
     @ObservationIgnored private var latestChange = [NotificationTopic.ID: Int]()
     @ObservationIgnored private var changeCount = 0
     @ObservationIgnored private var isLoaded = false
 
     // MARK: Lifecycle
 
-    init(system: SystemAccess) {
+    init(system: SystemAccess, notifications: NotificationsManager) {
         self.system = system
+        self.notifications = notifications
         if case .signedIn(let account) = Container.shared.authSession().phase {
             isCurator = account.role != .user
         } else {
@@ -41,6 +44,7 @@ final class NotificationSettingsModel {
         topics = []
         if let cached = notifications.cachedTopics() {
             topics = visible(cached)
+            saved = topics
             isLoaded = true
         } else {
             topics = visible(NotificationTopic.placeholders)
@@ -53,6 +57,7 @@ final class NotificationSettingsModel {
         await system.refresh()
         do {
             topics = visible(try await notifications.topics())
+            saved = topics
             isLoaded = true
             loadFailed = false
         } catch {
@@ -73,8 +78,13 @@ final class NotificationSettingsModel {
         latestChange[id] = change
         topics[id: id]?.isOn = isOn
         do {
-            let saved = try await notifications.setTopic(id, isOn)
-            guard latestChange[id] == change, let topic = saved.first(where: { $0.id == id }) else {
+            let answer = try await notifications.setTopic(id, isOn)
+            guard let topic = answer.first(where: { $0.id == id }) else {
+                return
+            }
+            saved[id: id] = topic
+            // INVARIANT: No latest change means it failed, so this earlier one is what the server has.
+            guard latestChange[id] ?? change == change else {
                 return
             }
             topics[id: id] = topic
@@ -82,7 +92,8 @@ final class NotificationSettingsModel {
             guard latestChange[id] == change else {
                 return
             }
-            topics[id: id]?.isOn = !isOn
+            latestChange[id] = nil
+            topics[id: id] = saved[id: id]
             saveFailed = true
         }
     }
