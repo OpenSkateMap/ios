@@ -479,7 +479,7 @@ public actor ContributionsOutbox {
             switch await send(draft, photos, generation) {
             case .sent: sent = true
             case .refused, .again: continue
-            case .stop: return sent
+            case .stop: return await drainVideos(generation) || sent
             }
         }
         return await drainVideos(generation) || sent
