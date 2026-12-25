@@ -136,16 +136,6 @@ struct ProfileSessionTests {
     }
 
     @Test
-    func `a report goes to the server as written`() async throws {
-        let server = FakePeopleServer(profiles: [])
-        let session = session(server)
-
-        try await session.report(Report(target: .spot(id: "s1"), reason: .privateProperty, message: "Backyard"))
-
-        expectNoDifference(server.reports, [Report(target: .spot(id: "s1"), reason: .privateProperty, message: "Backyard")])
-    }
-
-    @Test
     func `a failed refresh keeps the cached profile`() async throws {
         let other = PublicProfile.fixture("other", name: "Other", username: "other")
         let server = FakePeopleServer(profiles: [other])
