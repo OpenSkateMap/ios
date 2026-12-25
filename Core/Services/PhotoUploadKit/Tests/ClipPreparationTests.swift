@@ -12,7 +12,7 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 struct ClipPreparationTests {
     /// Recorded sideways with sound, as a phone held upright records it: 1600 × 900 pixels turned a quarter.
-    private static let portrait = TestVideo(width: 1600, height: 900, seconds: 5, framesPerSecond: 30, turned: true)
+    private static let portrait = TestVideo(width: 1600, height: 900, seconds: 5, framesPerSecond: 5, turned: true)
 
     @Test
     func `a window comes out upright, at most 720 on its short side, H.264 with its sound as AAC, and indexed before its media`() async throws {
@@ -49,6 +49,19 @@ struct ClipPreparationTests {
         #expect(!boxes.contains("moof"))
         let bytes = try clip.file.resourceValues(forKeys: [.fileSizeKey]).fileSize
         expectNoDifference(clip.bytes, bytes)
+    }
+
+    @Test
+    func `picture and sound that wait for each other to interleave both come out`() async throws {
+        // SOURCE: At 30 frames a second a picture fed before its sound waits forever; at 5 the encoders' delay hides it.
+        let source = try await TestVideo(width: 64, height: 36, seconds: 5, framesPerSecond: 30, turned: false).write()
+        defer { try? FileManager.default.removeItem(at: source) }
+
+        let clip = try await ClipPreparation.prepare(source, start: 1, duration: 3)
+        defer { try? FileManager.default.removeItem(at: clip.file) }
+
+        let tracks = try await AVURLAsset(url: clip.file).load(.tracks)
+        expectNoDifference(tracks.map(\.mediaType), [.video, .audio])
     }
 
     @Test

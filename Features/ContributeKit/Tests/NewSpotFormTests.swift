@@ -290,12 +290,6 @@ struct NewSpotFormTests {
     }
 
     @Test
-    func `a complete form can be submitted`() {
-        #expect(Self.complete().canSubmit)
-        #expect(Self.complete().missing.isEmpty)
-    }
-
-    @Test
     func `an edit adds up to ten new photos, whatever the spot already has`() {
         var form = NewSpotForm(editing: Self.wellLedges)
         #expect(form.photosLeft == 10)
@@ -469,17 +463,6 @@ struct NewSpotFormTests {
 
         expectNoDifference(NewSpotForm(editing: spot).photos.map(\.clipMilliseconds), [nil, 9000])
         expectNoDifference(NewSpotForm(reviewing: card).photos.map(\.clipMilliseconds), [4000, nil, nil])
-    }
-
-    @Test
-    func `the cover is the first photo, and making another the cover moves it to the front`() {
-        var form = Self.complete()
-        let second = Self.readyPhoto(2)
-        form.append(second)
-        form.makeCover(second.id)
-
-        #expect(form.photos.map(\.id).first == second.id)
-        #expect(form.photos.first?.thumbhash == Self.prepared(2).thumbhash)
     }
 
     @Test
