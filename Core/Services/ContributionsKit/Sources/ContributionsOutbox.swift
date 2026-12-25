@@ -474,7 +474,7 @@ public actor ContributionsOutbox {
             switch await send(draft, photos, generation) {
             case .sent: sent = true
             case .refused, .again: continue
-            case .stop: return sent
+            case .stop: return await drainVideos(generation) || sent
             }
         }
         return await drainVideos(generation) || sent
@@ -489,7 +489,7 @@ public actor ContributionsOutbox {
                 due = try await database.read { db in
                     try VideoDraft
                         .where { $0.status.eq(OutboxStatus.pending) }
-                        .order(by: \.createdAt)
+                        .order { ($0.attempts, $0.createdAt) }
                         .fetchAll(db)
                         .first { ($0.nextAttemptAt ?? now) <= now }
                 }
@@ -586,11 +586,16 @@ public actor ContributionsOutbox {
     private func nextDue() async throws -> (SubmissionDraft, [DraftPhoto])? {
         let now = now()
         return try await database.read { db in
-            let pending = try SubmissionDraft
+            let due = try SubmissionDraft
                 .where { $0.status.eq(OutboxStatus.pending) }
                 .order(by: \.createdAt)
                 .fetchAll(db)
-            guard let draft = pending.first(where: { ($0.nextAttemptAt ?? now) <= now }) else {
+                .filter { ($0.nextAttemptAt ?? now) <= now }
+            // INVARIANT: A spot's edits go out in the order they were made: the server applies some as they arrive.
+            var editedSpots = Set<String>()
+            let next = due.filter { $0.editsSpotID.map { editedSpots.insert($0).inserted } ?? true }
+            // INVARIANT: The least tried goes first: a failure ends the pass, so one that keeps failing would hold up the rest.
+            guard let draft = next.min(by: { $0.attempts < $1.attempts }) else {
                 return nil
             }
             let photos = try DraftPhoto.where { $0.draftID.eq(draft.id) }.order(by: \.position).fetchAll(db)

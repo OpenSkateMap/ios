@@ -8,6 +8,7 @@ import SpotModelKit
 import SQLiteData
 import SQLiteKit
 import Testing
+import UIKit
 @testable import ProfileKit
 
 @MainActor
@@ -32,6 +33,10 @@ struct ProfileModelTests {
         stats: PublicProfile.Stats(submitted: 1, approved: 1, cities: 1),
         joinedAt: Date(timeIntervalSince1970: 1_791_590_400),
     )
+
+    private static func textFields(in view: UIView) -> [UITextField] {
+        view.subviews.flatMap { ($0 as? UITextField).map { [$0] } ?? textFields(in: $0) }
+    }
 
     // MARK: Functions
 
@@ -65,13 +70,49 @@ struct ProfileModelTests {
         }
     }
 
+    @Test
+    func `pulling Edit Profile down while it saves doesn't offer to discard`() async throws {
+        let (asked, ask) = AsyncStream.makeStream(of: Void.self)
+        let (answers, answer) = AsyncStream.makeStream(of: Void.self)
+        try await withEnvironment(updateMyProfile: { _ in
+            ask.yield()
+            for await _ in answers {
+                break
+            }
+            return Self.other
+        }) {
+            let editor = EditProfileViewController(profile: Self.other)
+            // WORKAROUND: Tests have no window scene, and UIWindow's initializers without one are deprecated.
+            let window = try #require((UIWindow.self as NSObject.Type).init() as? UIWindow)
+            window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+            window.rootViewController = editor
+            window.isHidden = false
+            let name = try #require(Self.textFields(in: editor.view).first)
+            name.text = "Renamed"
+            name.sendActions(for: .editingChanged)
+            editor.navigationItem.rightBarButtonItem?.primaryAction?.performWithSender(nil, target: nil)
+            var requests = asked.makeAsyncIterator()
+            _ = await requests.next()
+
+            editor.presentationControllerDidAttemptToDismiss(
+                UIPresentationController(presentedViewController: editor, presenting: nil)
+            )
+
+            #expect(editor.presentedViewController == nil)
+            answer.yield()
+        }
+    }
+
     private func withEnvironment(profile: @escaping @Sendable (String) async throws -> PublicProfile = { _ in Self.other },
+                                 updateMyProfile: @escaping @Sendable (ProfileUpdate) async throws -> PublicProfile = { _ in
+                                     Self.other
+                                 },
                                  _ body: () async throws -> Void) async throws {
         let database = try AppDatabase.inMemory(schemas: [.people])
         let store = PeopleStore(database: database, now: { Date(timeIntervalSince1970: 1_791_590_400) })
         let api = PeopleAPIManager(
             profile: profile,
-            updateMyProfile: { _ in Self.other },
+            updateMyProfile: updateMyProfile,
             blockedUsers: { [] },
             setBlocked: { _, _ in },
             report: { _ in },
