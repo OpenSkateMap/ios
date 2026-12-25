@@ -50,6 +50,22 @@ struct APIClientKitTests {
     }
 
     @Test
+    func `every millisecond is read as the database reads it back, and goes out as it came`() throws {
+        let dates = Configuration.openSkateMapAPI.dateTranscoder
+        let stored = Date.ISO8601FormatStyle().year().month().day().dateTimeSeparator(.space)
+            .time(includingFractionalSeconds: true)
+        let milliseconds = (0..<1000).map { String(format: "%03d", $0) }
+
+        let differing = try milliseconds.filter {
+            try dates.decode("2026-12-24T10:11:12.\($0)Z") != Date("2026-12-24 10:11:12.\($0)", strategy: stored)
+        }
+        let resent = try milliseconds.map { try dates.encode(dates.decode("2026-12-24T10:11:12.\($0)Z")) }
+
+        expectNoDifference(differing.count, 0)
+        expectNoDifference(resent, milliseconds.map { "2026-12-24T10:11:12.\($0)Z" })
+    }
+
+    @Test
     func `the server URL literal matches the one the OpenAPI document declares`() throws {
         expectNoDifference(URL.openSkateMapAPI, try Servers.Server1.url())
     }
