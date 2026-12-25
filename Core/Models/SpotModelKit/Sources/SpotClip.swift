@@ -1,4 +1,4 @@
-/// A short silent clip that plays in place of a photo, the photo being its poster.
+/// A short clip that plays in place of a photo, the photo being its poster.
 public struct SpotClip: Codable, Equatable, Hashable, Sendable {
     public var key: String
     public var width: Int
