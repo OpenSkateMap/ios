@@ -586,12 +586,16 @@ public actor ContributionsOutbox {
     private func nextDue() async throws -> (SubmissionDraft, [DraftPhoto])? {
         let now = now()
         return try await database.read { db in
-            let pending = try SubmissionDraft
+            let due = try SubmissionDraft
                 .where { $0.status.eq(OutboxStatus.pending) }
-                // INVARIANT: The least tried go first: a failure ends the pass, so one that keeps failing would hold up the rest.
-                .order { ($0.attempts, $0.createdAt) }
+                .order(by: \.createdAt)
                 .fetchAll(db)
-            guard let draft = pending.first(where: { ($0.nextAttemptAt ?? now) <= now }) else {
+                .filter { ($0.nextAttemptAt ?? now) <= now }
+            // INVARIANT: A spot's edits go out in the order they were made: the server applies some as they arrive.
+            var editedSpots = Set<String>()
+            let next = due.filter { $0.editsSpotID.map { editedSpots.insert($0).inserted } ?? true }
+            // INVARIANT: The least tried goes first: a failure ends the pass, so one that keeps failing would hold up the rest.
+            guard let draft = next.min(by: { $0.attempts < $1.attempts }) else {
                 return nil
             }
             let photos = try DraftPhoto.where { $0.draftID.eq(draft.id) }.order(by: \.position).fetchAll(db)

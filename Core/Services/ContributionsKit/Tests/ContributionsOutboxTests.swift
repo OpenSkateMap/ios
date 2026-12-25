@@ -153,6 +153,21 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `a spot's edits go out in the order they were made, though the first has failed before`() async throws {
+        let edit = SpotEditSuggestion(spotID: "spot-9", proposed: spot(photos: 0), changedDetails: [.title], photoEdit: nil)
+        await server.set(.offline)
+        let first = try await outbox.add(edit)
+        await outbox.idle()
+        await server.set(.online)
+        time.advance(by: 1)
+
+        let second = try await outbox.add(edit)
+        await outbox.idle()
+
+        #expect(await server.requests == [.save(first), .save(second)])
+    }
+
+    @Test
     func `a refused clip fails its entry with our words for a clip, not the server's, and a retry sends the same ids`() async throws {
         await server.refuseNextClip(because: "The request body is too large")
         let id = try await outbox.add(spot(photos: 1, clips: [0]))
