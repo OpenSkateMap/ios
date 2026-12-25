@@ -378,6 +378,21 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `a pass refused for the session isn't tried again on its own`() async throws {
+        await server.set(.offline)
+        _ = try await outbox.add(spot(photos: 0))
+        await outbox.idle()
+        time.advance(by: 60)
+        await server.set(.signedOut)
+
+        await outbox.kick()
+        await outbox.idle()
+
+        #expect(await outbox.scheduledWakeup == nil)
+        await server.set(.online)
+    }
+
+    @Test
     func `a video doesn't wait for a spot that keeps failing`() async throws {
         await server.set(.offline)
         _ = try await outbox.add(spot(photos: 1, clips: [0]))
