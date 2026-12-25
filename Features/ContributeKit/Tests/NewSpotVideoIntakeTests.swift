@@ -29,7 +29,8 @@ struct NewSpotVideoIntakeTests {
         } operation: {
             let (events, event) = AsyncStream.makeStream(of: CoveredForm.Event.self)
             let form = CoveredForm()
-            let window = UIWindow()
+            // WORKAROUND: Tests have no window scene, and UIWindow's initializers without one are deprecated.
+            let window = try #require((UIWindow.self as NSObject.Type).init() as? UIWindow)
             window.addSubview(form.view)
             form.event = event
             let model = NewSpotModel()
