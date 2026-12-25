@@ -125,7 +125,7 @@ struct ReviewAPIManagerTests {
     }
 
     @Test
-    func `an approval as submitted sends no edits`() async throws {
+    func `an approval carries the curator's note`() async throws {
         let sent = Mutex([String]())
         let api = ReviewAPIManager.live(credentials: .constant("token")) {
             Client.production(transport: StubTransport(status: .ok, json: Self.decidedJSON) { _, body in
@@ -133,9 +133,11 @@ struct ReviewAPIManagerTests {
             }, middlewares: $0)
         }
 
-        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), nil)
+        _ = try await api.approve("sub-1", .none, Date(timeIntervalSince1970: 1_791_590_400), "Clean line, thanks")
 
-        expectNoDifference(sent.withLock { $0 }, [#"{"seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#])
+        expectNoDifference(sent.withLock { $0 }, [
+            #"{"note":"Clean line, thanks","seenUpdatedAt":"2026-10-10T00:00:00.000Z","wholePhotoList":true}"#
+        ])
     }
 
     @Test
