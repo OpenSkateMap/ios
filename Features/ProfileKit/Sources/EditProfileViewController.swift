@@ -342,6 +342,9 @@ extension EditProfileViewController: UITextViewDelegate {
 
 extension EditProfileViewController: UIAdaptivePresentationControllerDelegate {
     func presentationControllerDidAttemptToDismiss(_: UIPresentationController) {
+        guard !model.isSaving else {
+            return
+        }
         confirmDiscard()
     }
 }
