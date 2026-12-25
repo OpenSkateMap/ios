@@ -100,6 +100,8 @@ public actor DetailFetcher {
         if retrying {
             restingUntil[id] = nil
         }
+        // INVARIANT: One already asked for is looked at again once answered: the answer may be older than the index.
+        await inFlight[id]?.value
         if canFetch(id), await needed(among: [id]) == [id], inFlight[id] == nil {
             start([id])
         }
@@ -150,7 +152,7 @@ public actor DetailFetcher {
         var seen = Set<String>()
         let demand = ([selected].compactMap(\.self) + visible + wanted).filter { seen.insert($0).inserted }
         // INVARIANT: One already asked for is waited for, then looked at again: its answer may be older than the index.
-        let asked = demand.compactMap { inFlight[$0] }
+        var asked = demand.compactMap { inFlight[$0] }
         let needed = await needed(among: demand.filter(canFetch))
         let batches = stride(from: 0, to: needed.count, by: Self.batchSize).map {
             Array(needed[$0..<min($0 + Self.batchSize, needed.count)])
@@ -163,6 +165,7 @@ public actor DetailFetcher {
                     running -= 1
                 }
                 // INVARIANT: Checked again after each wait: one of these may have been selected and asked for since.
+                asked += batch.compactMap { inFlight[$0] }
                 let batch = batch.filter { inFlight[$0] == nil }
                 guard !batch.isEmpty else {
                     continue
