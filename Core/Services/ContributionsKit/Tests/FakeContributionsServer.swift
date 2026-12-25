@@ -12,6 +12,7 @@ actor FakeContributionsServer {
         case online
         case offline
         case unavailable
+        case signedOut
     }
 
     /// What reached the server, in order.
@@ -162,6 +163,7 @@ actor FakeContributionsServer {
         case .online: return
         case .offline: throw ContributionsAPIError.offline
         case .unavailable: throw ContributionsAPIError.unavailable
+        case .signedOut: throw ContributionsAPIError.unauthorized
         }
     }
 
@@ -170,6 +172,7 @@ actor FakeContributionsServer {
         case .online: break
         case .offline: throw PhotoUploadError.offline
         case .unavailable: throw PhotoUploadError.unavailable
+        case .signedOut: throw PhotoUploadError.unauthorized
         }
         if holdsUpload {
             holdsUpload = false
@@ -192,6 +195,7 @@ actor FakeContributionsServer {
         case .online: break
         case .offline: throw PhotoUploadError.offline
         case .unavailable: throw PhotoUploadError.unavailable
+        case .signedOut: throw PhotoUploadError.unauthorized
         }
         requests.append(.clip(id))
         if failsNextClip {

@@ -378,6 +378,21 @@ struct ContributionsOutboxTests {
     }
 
     @Test
+    func `a pass refused for the session isn't tried again on its own`() async throws {
+        await server.set(.offline)
+        _ = try await outbox.add(spot(photos: 0))
+        await outbox.idle()
+        time.advance(by: 60)
+        await server.set(.signedOut)
+
+        await outbox.kick()
+        await outbox.idle()
+
+        #expect(await outbox.scheduledWakeup == nil)
+        await server.set(.online)
+    }
+
+    @Test
     func `a video already on the spot stays failed, saying so, until it's retried or discarded`() async throws {
         await server.refuseNext(status: 409, because: "This video is already on the spot, or waiting for review")
         let id = try await outbox.addVideo(spotID: "spot-1", url: "https://youtu.be/dQw4w9WgXcQ", caption: "")
