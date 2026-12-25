@@ -489,7 +489,7 @@ public actor ContributionsOutbox {
                 due = try await database.read { db in
                     try VideoDraft
                         .where { $0.status.eq(OutboxStatus.pending) }
-                        .order(by: \.createdAt)
+                        .order { ($0.attempts, $0.createdAt) }
                         .fetchAll(db)
                         .first { ($0.nextAttemptAt ?? now) <= now }
                 }
@@ -588,7 +588,8 @@ public actor ContributionsOutbox {
         return try await database.read { db in
             let pending = try SubmissionDraft
                 .where { $0.status.eq(OutboxStatus.pending) }
-                .order(by: \.createdAt)
+                // INVARIANT: The least tried go first: a failure ends the pass, so one that keeps failing would hold up the rest.
+                .order { ($0.attempts, $0.createdAt) }
                 .fetchAll(db)
             guard let draft = pending.first(where: { ($0.nextAttemptAt ?? now) <= now }) else {
                 return nil
