@@ -429,6 +429,41 @@ struct AuthSessionTests {
     }
 
     @Test
+    func `a refresh answered after a sign-in method is added keeps that method`() async throws {
+        let google = SignInMethod(provider: .google, email: "skater@example.com")
+        let (asked, ask) = AsyncStream.makeStream(of: Void.self)
+        let (answers, answer) = AsyncStream.makeStream(of: Account.self)
+        let session = AuthSession(
+            apple: .unused,
+            google: GoogleSignInManager { GoogleCredential(idToken: "google-id-token", rawNonce: "raw-nonce-0123456789") },
+            api: .stub(
+                me: { _ in
+                    ask.yield()
+                    for await account in answers {
+                        return account
+                    }
+                    throw AuthAPIError.offline
+                },
+                linkGoogle: { _, _ in [google] },
+            ),
+            keychain: .storing(.skater),
+            endAccountScope: { },
+        )
+
+        let refreshing = Task { await session.refreshAccount() }
+        var requests = asked.makeAsyncIterator()
+        await requests.next()
+        try await session.connectGoogle()
+        var account = Account.skater
+        account.name = "Renamed"
+        answer.yield(account)
+        await refreshing.value
+
+        account.signInMethods = [google]
+        expectNoDifference(session.phase, .signedIn(account))
+    }
+
+    @Test
     func `a refused change of sign-in methods ends the session`() async {
         let session = AuthSession(
             apple: .unused,

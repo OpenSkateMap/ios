@@ -13,7 +13,7 @@
 ## Rules
 
 - The server sends; the app never does. The app owns the subscriber's attributes (`name`, `role`, `joinedAt`, `cityId`): the server never identifies, since its identify would replace them.
-- Session tracking is off (`automaticSessionTracking: false`): the privacy policy promises no analytics.
+- Session tracking is off (`automaticSessionTracking: false`): the app's analytics go only through AnalyticsKit, which Share Analytics turns off.
 - The client key (`bk_pk_`) is public by design; the server's `bk_ws_` key and the identity secret never ship in the app.
 - Ask for permission only from a tap: the introduction's last step (OnboardingKit: Turn On Notifications, shown while the answer is `notAsked`) replaced the prompt after the welcome screen; nothing asks at launch. Profile → Notifications (ProfileKit) shows the state, offers iOS's prompt before it was answered and links to the app's notification settings after a no.
 - Every kind the app knows always shows in settings, in the catalog's order; one the server doesn't have yet (the topics need the APNs credential on BuzzKit first) stays off and can't change (`isAvailable` false), as all of them do while the person's choices load (`NotificationTopic.placeholders`). Rows never come and go (Ertem, 2026-10-14: they disappeared after loading).
