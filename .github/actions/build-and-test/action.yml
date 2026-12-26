@@ -19,11 +19,29 @@ runs:
         echo "manifests=$MANIFESTS" >> "$GITHUB_OUTPUT"
         echo "DERIVED_DATA=$RUNNER_TEMP/DerivedData" >> "$GITHUB_ENV"
         echo "SIMULATOR_ID=$(mise run -q ios:simulator-id)" >> "$GITHUB_ENV"
+    # The packages as `tuist install` leaves them, less their git history (92% of the size): `generate` never reads it.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: packages
+      with:
+        path: |
+          Tuist/.build/*
+          !Tuist/.build/repositories
+        key: packages-${{ steps.keys.outputs.xcode }}-${{ hashFiles('.mise.toml', 'Tuist/Package.swift', 'Tuist/Package.resolved') }}
+    # Tuist's compiled manifests, each keyed by its content: only the changed ones compile again.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/tuist/Manifests
+          ~/.cache/tuist/ProjectDescriptionHelpers
+        key: manifests-${{ steps.keys.outputs.xcode }}-${{ steps.keys.outputs.manifests }}
+        restore-keys: manifests-${{ steps.keys.outputs.xcode }}-
+    - name: Install the packages
+      if: steps.packages.outputs.cache-hit != 'true'
+      shell: bash
+      run: tuist install
     - name: Generate the workspace
       shell: bash
-      run: |
-        tuist install
-        tuist generate --no-open
+      run: tuist generate --no-open
     # Every key starts with the Xcode build, so one Xcode never builds on another's products. Then its install: each
     # runner image installs Xcode anew, and a build on another install's file times rebuilds most of what it holds.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
