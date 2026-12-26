@@ -156,7 +156,7 @@ final class DiscoverSheetController: UIViewController {
     private var search: SpotSearchModel?
     private var placeLookup: Task<Void, Never>?
     private var resolvingPlaceID: String?
-    private var shownFirstLoad: SpotsMapModel.FirstLoad?
+    private var shownContent = DiscoverContent.loading
     private var detentBeforeSearch = Detent.medium
     private var shownSpots = [String: SpotIndex]()
     private var shownPlaces = [String: SpotSearchModel.Place]()
@@ -862,31 +862,7 @@ final class DiscoverSheetController: UIViewController {
         let items: [Item] = (showsCards ? [.collections] : []) + rows.map { .spot($0.id, .city) }
         let sections: [Section] = (showsCards ? [.collections] : []) + (rows.isEmpty ? [] : [.city])
         apply(items, sections: sections, animated: animated)
-        if model.listedCollection != nil, rows.isEmpty {
-            showEmpty(
-                title: SpotsMapKitStrings.Collections.Empty.title,
-                detail: SpotsMapKitStrings.Collections.Empty.detail,
-                button: SpotsMapKitStrings.Collections.Empty.showAll,
-            ) { [weak self] in self?.model.clearCollection() }
-        } else if model.listedCollection != nil {
-            emptyView.isHidden = true
-        } else if let firstLoad = model.firstLoad {
-            showFirstLoad(firstLoad)
-        } else if model.place == nil {
-            showEmpty(
-                title: SpotsMapKitStrings.Discover.NoCity.title,
-                detail: SpotsMapKitStrings.Discover.NoCity.detail,
-                button: SpotsMapKitStrings.Discover.Empty.search,
-            ) { [weak self] in self?.textField.becomeFirstResponder() }
-        } else if rows.isEmpty, !model.filter.isEmpty {
-            showEmpty(
-                title: SpotsMapKitStrings.Discover.NoMatches.title,
-                detail: SpotsMapKitStrings.Discover.NoMatches.detail,
-                button: SpotsMapKitStrings.Discover.NoMatches.clear,
-            ) { [weak self] in self?.model.setFilter(SpotFilter()) }
-        } else {
-            emptyView.isHidden = true
-        }
+        showMessage(for: model.content)
     }
 
     private func showSearch(_ content: SpotSearchModel.Content) {
@@ -923,9 +899,12 @@ final class DiscoverSheetController: UIViewController {
         apply(items, sections: sections, animated: false)
     }
 
-    private func showFirstLoad(_ firstLoad: SpotsMapModel.FirstLoad) {
-        defer { shownFirstLoad = firstLoad }
-        switch firstLoad {
+    private func showMessage(for content: DiscoverContent) {
+        defer { shownContent = content }
+        switch content {
+        case .list:
+            emptyView.isHidden = true
+
         case .loading:
             var configuration = UIContentUnavailableConfiguration.loading()
             configuration.text = SpotsMapKitStrings.Discover.loading
@@ -933,7 +912,7 @@ final class DiscoverSheetController: UIViewController {
             emptyView.isHidden = false
 
         case .failed:
-            if shownFirstLoad != .failed {
+            if shownContent == .loading {
                 ToastView.showFailure(SpotsMapKitStrings.Discover.Failed.title)
             }
             showEmpty(
@@ -941,6 +920,27 @@ final class DiscoverSheetController: UIViewController {
                 detail: SpotsMapKitStrings.Discover.Failed.detail,
                 button: SpotsMapKitStrings.Discover.Failed.retry,
             ) { [weak self] in self?.model.retrySync() }
+
+        case .noCity:
+            showEmpty(
+                title: SpotsMapKitStrings.Discover.NoCity.title,
+                detail: SpotsMapKitStrings.Discover.NoCity.detail,
+                button: SpotsMapKitStrings.Discover.Empty.search,
+            ) { [weak self] in self?.textField.becomeFirstResponder() }
+
+        case .noMatches:
+            showEmpty(
+                title: SpotsMapKitStrings.Discover.NoMatches.title,
+                detail: SpotsMapKitStrings.Discover.NoMatches.detail,
+                button: SpotsMapKitStrings.Discover.NoMatches.clear,
+            ) { [weak self] in self?.model.setFilter(SpotFilter()) }
+
+        case .emptyCollection:
+            showEmpty(
+                title: SpotsMapKitStrings.Collections.Empty.title,
+                detail: SpotsMapKitStrings.Collections.Empty.detail,
+                button: SpotsMapKitStrings.Collections.Empty.showAll,
+            ) { [weak self] in self?.model.clearCollection() }
         }
     }
 
