@@ -835,22 +835,27 @@ final class DiscoverSheetController: UIViewController {
         let heading = model.listedCollection.map { $0.kind.title(named: $0.name) } ?? model.place?.name
         guard let heading else {
             cityLabel.attributedText = nil
+            cityLabel.accessibilityLabel = nil
             return
         }
         let text = NSMutableAttributedString(string: heading, attributes: [
             .font: UIFont.preferredFont(forTextStyle: .title2, weight: .bold),
             .foregroundColor: UIColor.label,
         ])
-        let isEmptyPlace = count == 0 && model.listedCollection == nil && model.filter.isEmpty
-        let spots = isEmptyPlace ? SpotsMapKitStrings.Discover.noSpots : SpotsMapKitStrings.Discover.spots(count)
-        text.append(NSAttributedString(string: " · \(spots)", attributes: [
-            .font: UIFont.preferredFont(forTextStyle: .body),
-            .foregroundColor: UIColor.secondaryLabel,
-        ]))
+        var spoken = heading
+        if model.content != .loading, model.content != .failed {
+            let isEmptyPlace = count == 0 && model.listedCollection == nil && model.filter.isEmpty
+            let spots = isEmptyPlace ? SpotsMapKitStrings.Discover.noSpots : SpotsMapKitStrings.Discover.spots(count)
+            text.append(NSAttributedString(string: " · \(spots)", attributes: [
+                .font: UIFont.preferredFont(forTextStyle: .body),
+                .foregroundColor: UIColor.secondaryLabel,
+            ]))
+            spoken += ", \(spots)"
+        }
         UIView.transition(with: cityLabel, duration: animated ? 0.3 : 0, options: .transitionCrossDissolve) {
             self.cityLabel.attributedText = text
         }
-        cityLabel.accessibilityLabel = "\(heading), \(spots)"
+        cityLabel.accessibilityLabel = spoken
     }
 
     private func showCity(animated: Bool) {
