@@ -33,7 +33,7 @@
 - **The person's location** is MapKit's blue dot and nothing else (Ertem, 2026-11-25: the blue dot is enough). Selected (a tap on it, ours or MapKit's), MapKit's user location raises a balloon with the contact photo over the dot (a grey silhouette without one), so `mapView(_:didAdd:)` makes its view unselectable and untouchable as it's added: a tap on the dot does nothing, and one on a pin or cluster under it reaches that pin.
 
 **Ownership map:**
-- Pins on screen → reconciled by id and version from `SpotsMapModel.spots` and the box they were queried for. A pin leaves when its own area was queried and it wasn't returned (removed on the server), when the filter leaves it out, or when more than `annotationCap` are on the map; the selected pin always stays.
+- Pins on screen → reconciled by id and version from `SpotsMapModel.spots` and the box they were queried for. A pin leaves when its own area was queried and it wasn't returned (removed on the server; not when the answer is as long as a query returns, `SpotIndex.viewportLimit`, since that may have left it out), when the filter leaves it out, or, outside that area, when more than `annotationCap` are on the map; the selected pin always stays.
 - The open spot → `SpotSelection` (map sets it on tap; the sheet clears it as a swipe-down starts, and a swipe given up restores it, so the pin deselects alongside the sheet). The map lets go of its sheet once that dismissal completes.
 - Recently viewed spots → `UserDefaults` (`map.recentSpots`, at most 20), a per-device convenience like the camera.
 - The last camera → `UserDefaults` (`map.region`), a per-device convenience.

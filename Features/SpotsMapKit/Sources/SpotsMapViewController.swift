@@ -214,6 +214,29 @@ public final class SpotsMapViewController: UIViewController {
         }
     }
 
+    // MARK: Static Functions
+
+    /// Spots stay when the map moves away: removing and re-adding clustered annotations leaves MapKit with stale clusters.
+    static func gone(_ shown: [String: SpotAnnotation],
+                     in box: CoordinateBox?,
+                     now spots: [SpotIndex],
+                     matching filter: SpotFilter) -> [SpotAnnotation] {
+        let incoming = Set(spots.map(\.id))
+        let overCap = shown.count > annotationCap
+        return shown.values.filter { annotation in
+            guard !incoming.contains(annotation.id) else {
+                return false
+            }
+            guard filter.matches(annotation.spot) else {
+                return true
+            }
+            let queried = box?
+                .contains(latitude: annotation.coordinate.latitude, longitude: annotation.coordinate.longitude) ?? false
+            // INVARIANT: A full page may have left this spot out, so its absence doesn't mean it's gone.
+            return queried ? spots.count < SpotIndex.viewportLimit : overCap
+        }
+    }
+
     // MARK: Functions
 
     /// A link or a tap elsewhere: only shows the spot, replacing an edit asked for before.
@@ -356,26 +379,10 @@ public final class SpotsMapViewController: UIViewController {
         animator.addAnimations { [weak self] in self?.relayoutChrome() }
     }
 
-    /// Spots stay when the map moves away: removing and re-adding clustered annotations leaves MapKit with stale clusters.
     private func apply(_ spots: [SpotIndex], queried box: CoordinateBox?) {
-        var incoming = [String: SpotIndex]()
-        for spot in spots {
-            incoming[spot.id] = spot
-        }
         let selected = model.selection.spotID
-        let filter = model.effectiveFilter
-        let overCap = annotations.count > Self.annotationCap
-        let gone = annotations.values.filter { annotation in
-            guard incoming[annotation.id] == nil, annotation.id != selected else {
-                return false
-            }
-            guard filter.matches(annotation.spot) else {
-                return true
-            }
-            let queried = box?
-                .contains(latitude: annotation.coordinate.latitude, longitude: annotation.coordinate.longitude) ?? false
-            return queried || overCap
-        }
+        let gone = Self.gone(annotations, in: box, now: spots, matching: model.effectiveFilter)
+            .filter { $0.id != selected }
         if !gone.isEmpty {
             mapView.removeAnnotations(gone)
             for annotation in gone {
