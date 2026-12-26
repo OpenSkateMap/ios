@@ -144,6 +144,37 @@ struct DiscoverContentTests {
         }
     }
 
+    @Test(arguments: [
+        (false, Sync.running, nil),
+        (false, .synced, SpotsMapKitStrings.Discover.noSpots),
+        (true, .running, SpotsMapKitStrings.Discover.spots(1)),
+        (true, .failed, SpotsMapKitStrings.Discover.spots(1)),
+    ] as [(Bool, Sync, String?)])
+    func `the header counts spots only once they're known`(spots: Bool, sync: Sync, count: String?) async throws {
+        UIView.followLayoutDirection()
+        try await withModel(spots: spots, sync: sync) { model in
+            try expectHeader(of: DiscoverSheetController(model: model), count: count)
+        }
+    }
+
+    @Test
+    func `the header of an empty place says nothing about spots that failed to load`() async throws {
+        UIView.followLayoutDirection()
+        try await withModel(spots: true, sync: .failed) { model in
+            // WORKAROUND: Drawn with spots first: a failure right after the spinner shows a toast, which needs a scene.
+            let sheet = DiscoverSheetController(model: model)
+            try expectHeader(of: sheet, count: SpotsMapKitStrings.Discover.spots(1))
+
+            var elsewhere = Self.area
+            elsewhere.center.latitude += 1
+            model.regionChanged(elsewhere, showing: elsewhere, byUser: true)
+            await wait { model.citySpots.isEmpty }
+
+            #expect(model.content == .failed)
+            try expectHeader(of: sheet, count: nil)
+        }
+    }
+
     @Test
     func `collection cards stay above the spinner`() async throws {
         UIView.followLayoutDirection()
@@ -158,6 +189,14 @@ struct DiscoverContentTests {
             #expect(list.numberOfSections == 1)
             #expect(!message.isHidden)
         }
+    }
+
+    private func expectHeader(of sheet: DiscoverSheetController, count: String?) throws {
+        sheet.loadViewIfNeeded()
+        sheet.updateProperties()
+        let header = try #require(sheet.view.subviews.compactMap { $0 as? UILabel }.first)
+        #expect(header.text == (["London"] + [count].compactMap(\.self)).joined(separator: " · "))
+        #expect(header.accessibilityLabel == (["London"] + [count].compactMap(\.self)).joined(separator: ", "))
     }
 
     /// The map rests on a place whose spots are read, and the first sync is as far as `sync`.
