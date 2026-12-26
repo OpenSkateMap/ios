@@ -109,21 +109,15 @@ final class VideoReviewViewController: UIViewController {
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
 
         case .failed(let notice) where !session.isQueueKnown:
-            var configuration = UIContentUnavailableConfiguration.empty()
-            configuration.image = UIImage(systemName: "wifi.exclamationmark")
-            configuration.text = ContributeKitStrings.ReviewQueue.Failed.title
-            configuration.secondaryText = notice.loadFailureMessage
-            var button = UIButton.Configuration.filled()
-            button.title = ContributeKitStrings.ReviewQueue.Failed.retry
-            button.cornerStyle = .capsule
-            configuration.button = button
-            configuration.buttonProperties.primaryAction = UIAction { [weak self] _ in
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.loadFailure(
+                ContributeKitStrings.ReviewQueue.Failed.title,
+                notice: notice,
+            ) { [weak self] in
                 guard let self else {
                     return
                 }
                 Task { await self.session.load() }
             }
-            contentUnavailableConfiguration = configuration
 
         case .idle, .loading, .failed, .loaded:
             var configuration = UIContentUnavailableConfiguration.empty()

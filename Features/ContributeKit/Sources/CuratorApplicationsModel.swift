@@ -14,7 +14,7 @@ final class CuratorApplicationsModel {
     enum Phase: Equatable {
         case loading
         case loaded([CuratorApplication])
-        case failed
+        case failed(ReviewSession.Notice)
     }
 
     // MARK: Static Properties
@@ -31,13 +31,15 @@ final class CuratorApplicationsModel {
     // MARK: Functions
 
     func load() async {
+        phase = .loading
         do {
             phase = try await .loaded(api.list())
         } catch {
-            Self.logger.notice("Curator applications didn't load: \(String(describing: type(of: error)), privacy: .public)")
-            if case .loading = phase {
-                phase = .failed
+            guard !Task.isCancelled else {
+                return
             }
+            Self.logger.notice("Curator applications didn't load: \(String(describing: type(of: error)), privacy: .public)")
+            phase = .failed((error as? ReviewAPIError).map(ReviewSession.notice(for:)) ?? .unavailable)
         }
     }
 

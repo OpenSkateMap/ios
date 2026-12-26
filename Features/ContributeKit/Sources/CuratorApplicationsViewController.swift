@@ -8,11 +8,12 @@ final class CuratorApplicationsViewController: UIViewController {
 
     // MARK: Properties
 
-    private let model = CuratorApplicationsModel()
+    let model = CuratorApplicationsModel()
+
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout()).softEdges()
     private var dataSource: UICollectionViewDiffableDataSource<Int, CuratorApplication.ID>?
     private var applications = [CuratorApplication.ID: CuratorApplication]()
-    private var shownFailure = false
+    private var loading: Task<Void, Never>?
 
     // MARK: Lifecycle
 
@@ -26,6 +27,10 @@ final class CuratorApplicationsViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
+    }
+
+    isolated deinit {
+        loading?.cancel()
     }
 
     override func viewDidLoad() {
@@ -44,7 +49,7 @@ final class CuratorApplicationsViewController: UIViewController {
         dataSource = UICollectionViewDiffableDataSource(collectionView: collectionView) { view, indexPath, id in
             view.dequeueConfiguredReusableCell(using: cell, for: indexPath, item: id)
         }
-        Task { await model.load() }
+        load()
     }
 
     override func viewDidLayoutSubviews() {
@@ -63,12 +68,11 @@ final class CuratorApplicationsViewController: UIViewController {
         case .loading:
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
 
-        case .failed:
-            contentUnavailableConfiguration = nil
-            if !shownFailure {
-                shownFailure = true
-                ToastView.showFailure(ContributeKitStrings.Contribute.CuratorApplications.loadFailed)
-            }
+        case .failed(let notice):
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.loadFailure(
+                ContributeKitStrings.Contribute.CuratorApplications.loadFailed,
+                notice: notice,
+            ) { [weak self] in self?.load() }
 
         case .loaded(let loaded):
             list = loaded
@@ -90,6 +94,16 @@ final class CuratorApplicationsViewController: UIViewController {
     }
 
     // MARK: Functions
+
+    private func load() {
+        guard loading == nil else {
+            return
+        }
+        loading = Task { [weak self, model] in
+            await model.load()
+            self?.loading = nil
+        }
+    }
 
     private func makeLayout() -> UICollectionViewLayout {
         UICollectionViewCompositionalLayout.readable { _, environment in
