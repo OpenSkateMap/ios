@@ -17,13 +17,6 @@ import SQLiteKit
 @Observable
 final class SpotsMapModel {
 
-    // MARK: Types
-
-    enum FirstLoad: Equatable {
-        case loading
-        case failed
-    }
-
     // MARK: Static Properties
 
     private static let settle = Duration.milliseconds(150)
@@ -49,7 +42,23 @@ final class SpotsMapModel {
         storedCards
     }
 
-    var firstLoad: FirstLoad? {
+    var content: DiscoverContent {
+        guard cityRows.isEmpty else {
+            return .list
+        }
+        if listedCollection != nil {
+            return .emptyCollection
+        }
+        if let firstLoad {
+            return firstLoad
+        }
+        if place == nil {
+            return .noCity
+        }
+        return filter.isEmpty ? .list : .noMatches
+    }
+
+    private var firstLoad: DiscoverContent? {
         guard cities.isEmpty else {
             return nil
         }
